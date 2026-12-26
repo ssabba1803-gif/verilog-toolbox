@@ -34,6 +34,9 @@ void printSummary(const vpe::ExtractResult& res) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  // 파이프로 실행했을 때 크래시 직전까지의 출력이 남도록 버퍼링을 끈다.
+  std::setvbuf(stdout, nullptr, _IONBF, 0);
+  std::setvbuf(stderr, nullptr, _IONBF, 0);
   QCoreApplication app(argc, argv);
   QCoreApplication::setOrganizationName("SolSol");
   QCoreApplication::setApplicationName("VerilogPortExtractor");
