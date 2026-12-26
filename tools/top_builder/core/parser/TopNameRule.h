@@ -1,5 +1,8 @@
 #pragma once
 #include <QString>
+#include <QVector>
+#include "types/NetInfo.h"
+#include "types/TopModel.h"
 
 namespace top {
 
@@ -9,5 +12,10 @@ QString topModuleNameError(const QString& name);
 
 // 파일명에서 뽑은 모듈명(<모듈명>) 검사. 문제가 없으면 빈 문자열.
 QString moduleTypeNameError(const QString& name);
+
+// Top 모듈명이 Top Net Name·인스턴스 이름·서브모듈 이름과 겹치는지 본다.
+QString topNameClashError(const QString& name,
+                          const QVector<ModuleSource>& modules,
+                          const QVector<NetInfo>& nets);
 
 }  // namespace top

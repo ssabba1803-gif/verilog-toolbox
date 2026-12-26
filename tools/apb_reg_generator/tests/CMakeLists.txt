@@ -8,6 +8,9 @@ set(APB_TEST_SOURCES
   "test_reg_rules.cpp"
   "test_review_rtl.cpp"
   "test_review_files.cpp"
+  "test_attack_apb.cpp"
+  "test_attack_apb_rtl.cpp"
+  "apb_attack_util.h"
   "test_util.h"
 )
 

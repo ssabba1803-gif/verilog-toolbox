@@ -42,3 +42,23 @@ TEST(SourceScan, ExactNamePrefersGivenColumn) {
   EXPECT_EQ(exactName("  data,", "data", 3u), 2u);
   EXPECT_EQ(exactName("  data,", "data", 1u), 2u);
 }
+
+TEST(SourceScan, PortNamedRefOrModuleBusKeepsRange) {
+  const std::string src =
+      "module top (\n"
+      "  input [7:0] module_bus,\n"
+      "  output [3:0] ref\n"
+      ");\n"
+      "endmodule\n";
+  const std::string clean = sanitizeSource(src);
+  const size_t bus = src.find("module_bus");
+  const size_t inPos = src.find("input");
+  EXPECT_EQ(lastDeclKeyword(clean, bus), inPos);
+  EXPECT_EQ(bracketsBetween(clean, inPos, bus), "[7:0]");
+  const size_t refPos = src.find("ref");
+  const size_t outPos = src.find("output");
+  EXPECT_EQ(lastDeclKeyword(clean, refPos), outPos);
+  EXPECT_EQ(bracketsBetween(clean, outPos, refPos), "[3:0]");
+  // 문장 경계 검색도 이름 안의 'module'을 키워드로 보지 않는다.
+  EXPECT_EQ(lastDeclKeyword(clean, bus), inPos);
+}

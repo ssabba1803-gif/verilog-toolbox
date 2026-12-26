@@ -26,4 +26,26 @@ QString moduleTypeNameError(const QString& name) {
                            QStringLiteral("파일명의 모듈명"));
 }
 
+QString topNameClashError(const QString& name,
+                          const QVector<ModuleSource>& modules,
+                          const QVector<NetInfo>& nets) {
+  const QString t = name.trimmed();
+  for (const NetInfo& net : nets) {
+    if (net.name != t) { continue; }
+    return QStringLiteral("Top 모듈명 '%1'이(가) Top Net Name과 같아 "
+                          "포트·네트 선언이 충돌합니다.").arg(t);
+  }
+  for (const ModuleSource& m : modules) {
+    if (m.instanceName == t) {
+      return QStringLiteral("Top 모듈명 '%1'이(가) 인스턴스 이름과 같습니다.")
+          .arg(t);
+    }
+    if (m.moduleName == t) {
+      return QStringLiteral("Top 모듈명 '%1'이(가) 서브모듈 이름과 같아 "
+                            "자기 인스턴스가 됩니다.").arg(t);
+    }
+  }
+  return QString();
+}
+
 }  // namespace top

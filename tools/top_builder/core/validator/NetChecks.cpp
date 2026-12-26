@@ -1,3 +1,4 @@
+#include <QSet>
 #include "parser/TokenRules.h"
 #include "validator/NetInternal.h"
 
@@ -23,6 +24,24 @@ bool checkTypeAndWidth(const NetInfo& net, QVector<SourceError>& errors) {
     }
   }
   return problem;
+}
+
+// 네트 이름이 모듈 인스턴스 이름(u_su1_fifo 등)과 같으면 생성된 Top 모듈
+// 안에서 wire/port와 인스턴스가 같은 이름을 두 번 선언하게 된다.
+void checkNetNameClashes(const QVector<NetInfo>& nets,
+                         const QVector<ModuleSource>& modules,
+                         QVector<SourceError>& errors) {
+  QSet<QString> instances;
+  for (const ModuleSource& m : modules) {
+    if (!m.instanceName.isEmpty()) { instances.insert(m.instanceName); }
+  }
+  for (const NetInfo& net : nets) {
+    if (!instances.contains(net.name)) { continue; }
+    reportAtFirst(net, errors,
+        QString("Top Net Name '%1'이(가) 모듈 인스턴스 이름과 같아 선언이 "
+                "충돌합니다.").arg(net.name),
+        "네트 이름을 바꾸거나 su 번호·모듈명을 바꾸세요.");
+  }
 }
 
 }  // namespace netdetail

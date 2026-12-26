@@ -37,6 +37,22 @@ size_t exactName(const std::string& line, const std::string& name,
   }
   return p;
 }
+// 단어 경계를 지키며 before 이전에 끝나는 키워드만 찾는다. 포트 이름이
+// 'ref'이거나 이름에 'module'이 들어 있어도 자기 이름을 키워드로 오인하지
+// 않는다.
+size_t rfindWord(const std::string& clean, const char* kw, size_t before) {
+  const size_t klen = std::strlen(kw);
+  size_t p = clean.rfind(kw, before);
+  while (p != std::string::npos) {
+    const bool inRange = p + klen <= before;
+    const bool leftOk = p == 0 || !ident(clean[p - 1]);
+    const bool rightOk =
+        p + klen >= clean.size() || !ident(clean[p + klen]);
+    if (inRange && leftOk && rightOk) { return p; }
+    p = p == 0 ? std::string::npos : clean.rfind(kw, p - 1);
+  }
+  return std::string::npos;
+}
 // 문장 경계: 이전의 ; ) 또는 module 키워드 다음부터만 선언 키워드를 찾는다.
 size_t statementStart(const std::string& clean, size_t before) {
   size_t lo = 0;
@@ -44,7 +60,7 @@ size_t statementStart(const std::string& clean, size_t before) {
   if (semi != std::string::npos) { lo = semi + 1; }
   const size_t close = clean.rfind(')', before);
   if (close != std::string::npos && close + 1 > lo) { lo = close + 1; }
-  const size_t mod = clean.rfind("module", before);
+  const size_t mod = rfindWord(clean, "module", before);
   if (mod != std::string::npos && mod > lo) { lo = mod; }
   return lo;
 }
@@ -54,13 +70,7 @@ size_t lastDeclKeyword(const std::string& clean, size_t before) {
   const size_t lo = statementStart(clean, before);
   size_t best = none;
   for (const char* kw : {"input", "output", "inout", "ref"}) {
-    const size_t klen = std::strlen(kw);
-    size_t p = clean.rfind(kw, before);
-    while (p != none && p >= lo &&
-           ((p > 0 && ident(clean[p - 1])) ||
-            (p + klen < clean.size() && ident(clean[p + klen])))) {
-      p = p == 0 ? none : clean.rfind(kw, p - 1);
-    }
+    const size_t p = rfindWord(clean, kw, before);
     if (p == none || p < lo) { continue; }
     best = (best == none || p > best) ? p : best;
   }

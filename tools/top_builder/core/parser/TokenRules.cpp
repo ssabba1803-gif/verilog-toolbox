@@ -1,21 +1,10 @@
 #include "parser/TokenRules.h"
 #include <QRegularExpression>
+#include "parser/BitDepthExpr.h"
 #include "parser/VerilogKeywords.h"
 
 namespace top {
 namespace {
-bool validExprChars(const QString& s) {
-  for (const QChar c : s) {
-    const ushort u = c.unicode();
-    const bool letter = (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z');
-    const bool digit = (u >= '0' && u <= '9');
-    const bool sym = u == '_' || u == '$' || u == '+' || u == '-' ||
-        u == '*' || u == '/' || u == '(' || u == ')' || u == ' ';
-    if (!letter && !digit && !sym) { return false; }
-  }
-  return true;
-}
-
 QString stripLeadingZeros(const QString& digits) {
   QString out = digits;
   while (out.size() > 1 && out.startsWith(QLatin1Char('0'))) {
@@ -50,10 +39,7 @@ bool isSimpleName(const QString& s) {
 }
 
 bool bitDepthSyntaxOk(const QString& expr) {
-  const QString s = expr.trimmed();
-  if (s.isEmpty() || !validExprChars(s)) { return false; }
-  if (!isAllDigits(s)) { return true; }
-  return s.toLongLong() >= 1;
+  return bitDepthExprOk(expr);
 }
 
 bool sameBitDepth(const QString& a, const QString& b) {

@@ -10,6 +10,11 @@ set(TOP_TEST_SOURCES
   "test_reader_xlsx.cpp"
   "test_save.cpp"
   "test_integration.cpp"
+  "test_attack_rules.cpp"
+  "test_attack_names.cpp"
+  "test_attack_module_signal.cpp"
+  "test_attack_xlsx.cpp"
+  "test_attack_xlsx2.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

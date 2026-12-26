@@ -1,0 +1,36 @@
+{
+  "module": "hostile_ident",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "module_bus",
+      "direction": "input",
+      "width": 8,
+      "status": "ok"
+    },
+    {
+      "name": "Priority",
+      "direction": "output",
+      "width": 4,
+      "status": "ok"
+    },
+    {
+      "name": "INT",
+      "direction": "input",
+      "width": 16,
+      "status": "ok"
+    },
+    {
+      "name": "single_bit",
+      "direction": "output",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "rev_range",
+      "direction": "input",
+      "width": 8,
+      "status": "ok"
+    }
+  ]
+}

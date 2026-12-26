@@ -20,6 +20,7 @@ set(VPE_TEST_SOURCES
   "test_expected.cpp"
   "test_cli_options.cpp"
   "test_source_scan.cpp"
+  "test_cli_hostile.cpp"
   "../cli/CliOptions.cpp"
   "fixture_util.h"
   "fake_frontend.h"
@@ -39,4 +40,8 @@ target_compile_definitions(vpe_tests PRIVATE
   VPE_EXPECTED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/expected"
   VPE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
+if(TARGET vpe_cli)
+  target_compile_definitions(vpe_tests PRIVATE
+    VPE_CLI_PATH="$<SHELL_PATH:$<TARGET_FILE:vpe_cli>>")
+endif()
 add_test(NAME vpe_tests COMMAND vpe_tests)

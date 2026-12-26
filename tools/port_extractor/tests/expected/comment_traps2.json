@@ -1,0 +1,19 @@
+{
+  "module": "comment_traps2",
+  "severity": "ok",
+  "skipComments": true,
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 8,
+      "status": "ok"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 1,
+      "status": "ok"
+    }
+  ]
+}

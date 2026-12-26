@@ -30,6 +30,11 @@ Collected collectNets(const QVector<ModuleSource>& modules);
 // 타입·폭 일치 검사. 문제가 있으면 true(드라이버 검사는 건너뛴다).
 bool checkTypeAndWidth(const NetInfo& net, QVector<SourceError>& errors);
 
+// 네트 이름이 모듈 인스턴스 이름과 겹치면 오류.
+void checkNetNameClashes(const QVector<NetInfo>& nets,
+                         const QVector<ModuleSource>& modules,
+                         QVector<SourceError>& errors);
+
 // input 네트: 서브모듈 output이 물리면 오류.
 void checkInputNet(const NetInfo& net, QVector<SourceError>& errors);
 

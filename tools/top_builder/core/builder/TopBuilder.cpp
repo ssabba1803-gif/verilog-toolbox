@@ -3,6 +3,7 @@
 #include "parser/FolderScan.h"
 #include "parser/TopNameRule.h"
 #include "parser/WorkbookReader.h"
+#include "validator/ModuleSignalChecks.h"
 #include "validator/NetValidator.h"
 
 namespace top {
@@ -17,6 +18,9 @@ bool regenerateTop(const BuildResult& parsed, const QString& topName,
     error = "조립할 su<숫자>_<모듈명>.xlsx 모듈이 없습니다.";
     return false;
   }
+  const QString clash = topNameClashError(topName, parsed.modules,
+                                          parsed.nets);
+  if (!clash.isEmpty()) { error = clash; return false; }
   return generateTop(topName.trimmed(), parsed.modules, parsed.nets,
                      parsed.params, code, error);
 }
@@ -32,6 +36,7 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName) {
     ModuleSource mod;
     if (readModuleWorkbook(f, mod, res.errors)) { res.modules.append(mod); }
   }
+  checkModuleSignals(res.modules, res.errors);
   const NetCheckOutput chk = validateNets(res.modules, res.errors);
   res.nets = chk.nets;
   res.params = chk.params;
@@ -48,7 +53,8 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName) {
     SourceError e;
     e.file = QStringLiteral("Top 모듈명");
     e.cause = err;
-    e.action = "영문/숫자/_/$만 쓰고 숫자로 시작하지 않게, 키워드는 피하세요.";
+    e.action = "Top 모듈명을 영문/숫자/_/$로 쓰고 숫자로 시작하지 않게, "
+        "키워드·포트·인스턴스·서브모듈 이름과 다르게 정하세요.";
     res.errors.append(e);
     return res;
   }
