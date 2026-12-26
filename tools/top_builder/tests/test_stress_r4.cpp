@@ -12,7 +12,7 @@ top::InputRow mrow(int r, const char* dir, const char* w, const QString& sig,
 }
 }  // namespace
 
-TEST(StressR4, TwentyModulesHundredPortsGenerateAndLintDump) {
+TEST(LintDump, TwentyModulesHundredPortsStress) {
   QVector<top::ModuleSource> mods;
   QVector<top::SourceError> errors;
   for (int m = 0; m < 20; ++m) {
