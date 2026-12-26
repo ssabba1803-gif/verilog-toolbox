@@ -54,3 +54,20 @@ TEST(ExpressionEval, DeepNestingIsUnsupportedNotCrash) {
   EXPECT_EQ(evalExpr("--5", {}).value(), 5);
   EXPECT_EQ(evalExpr("-+-5", {}).value(), 5);
 }
+
+TEST(ExpressionEval, PowerOperatorEvaluatesAndPreservesSymbolic) {
+  EXPECT_EQ(evalExpr("2**3", {}).value(), 8);
+  EXPECT_EQ(evalExpr("2**3-1", {}).value(), 7);
+  EXPECT_EQ(evalExpr("2**3**2", {}).value(), 64);
+  EXPECT_EQ(evalExpr("-2**2", {}).value(), 4);
+  EXPECT_EQ(evalExpr("2**W-1", {{"W", 8}}).value(), 255);
+  EXPECT_EQ(evalExpr("2**-1", {}).state, ExprState::Unsupported);
+  EXPECT_EQ(evalExpr("2**63", {}).state, ExprState::Invalid);
+  WidthResult sym = computeWidth(makeRangePort("[2**W-1:0]"), {}, {});
+  EXPECT_EQ(sym.state, WidthState::Unresolved);
+  EXPECT_EQ(sym.widthText, "2**W");
+  WidthResult num =
+      computeWidth(makeRangePort("[2**W-1:0]"), {{"W", 8}}, {});
+  EXPECT_EQ(num.state, WidthState::Resolved);
+  EXPECT_EQ(num.widthText, "256");
+}

@@ -77,7 +77,13 @@ bool ambiguousIdentifier(const std::vector<KwTok>& toks, size_t k) {
   if (w == "do") { return !doWhileStart(next); }
   if (w == "sequence") { return !hasLater(toks, k, "endsequence"); }
   if (w == "property") { return !hasLater(toks, k, "endproperty"); }
-  if (w == "ref") { return prev != "(" && prev != ","; }
+  if (w == "ref") {
+    const bool listSlot = prev == "(" || prev == ",";
+    const bool nameNext = next == "," || next == ")" || next == ";" ||
+                          next == "=" ||
+                          (next == "[" && bracketDeclarator(toks, k));
+    return !listSlot || nameNext;
+  }
   return false;
 }
 }  // namespace kwdetail

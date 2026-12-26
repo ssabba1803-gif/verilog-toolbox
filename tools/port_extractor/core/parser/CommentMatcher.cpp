@@ -79,4 +79,12 @@ std::string trailingComment(const std::string& text, int lineNumber) {
   if (col == std::string::npos) { return ""; }
   return normalizeComment(line.substr(col + 2));
 }
+
+// 줄 끝의 */ 가 // 라인 주석 안이면 블록 주석 종료가 아니다(// note */).
+bool blockCloseAtEnd(const std::string& line) {
+  const std::string t = trimText(line);
+  if (t.size() < 2 || t.compare(t.size() - 2, 2, "*/") != 0) { return false; }
+  const size_t col = findLineCommentColumn(t);
+  return col == std::string::npos || col >= t.size() - 2;
+}
 }  // namespace vpe

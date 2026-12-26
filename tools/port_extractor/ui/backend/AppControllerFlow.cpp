@@ -37,6 +37,7 @@ void VpeAppController::reset() {
   preview_->setPorts({});
   errorText_.clear();
   warningText_.clear();
+  moduleLabel_.clear(); moduleNames_.clear();
   moduleChoiceOpen_ = false;
   excelPath_.clear();
   folderPath_.clear();

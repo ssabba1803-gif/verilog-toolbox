@@ -59,4 +59,24 @@ ExprResult arithNeg(long long a) {
   if (a == LLONG_MIN) { return overflow(); }
   return exprOk(-a);
 }
+
+// 정수 거듭제곱. 음수 지수는 IEEE에서도 0/x로 갈려 폭 계산에는 쓰지 않는다.
+ExprResult arithPow(long long a, long long b) {
+  if (b < 0) {
+    return exprFail(ExprState::Unsupported, "음수 지수 거듭제곱");
+  }
+  long long r = 1;
+  long long base = a;
+  long long e = b;
+  while (e > 0) {
+    ExprResult m = arithMul(r, (e & 1) ? base : 1);
+    if (m.state != ExprState::Ok) { return m; }
+    r = m.value;
+    e >>= 1;
+    ExprResult q = arithMul(base, base);
+    if (q.state != ExprState::Ok) { return e > 0 ? q : exprOk(r); }
+    base = q.value;
+  }
+  return exprOk(r);
+}
 }  // namespace vpe

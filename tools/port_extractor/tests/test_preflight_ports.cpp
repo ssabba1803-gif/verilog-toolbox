@@ -50,3 +50,31 @@ TEST(VerilogPreflight, SvKeywordWithPackedRangeIsRejected) {
   EXPECT_TRUE(checkVerilogSource(
       "module top (input a);\n  wire bit = a;\nendmodule\n").empty());
 }
+
+TEST(VerilogPreflight, NonAnsiPortListRefAndDotConnAreNames) {
+  EXPECT_TRUE(checkVerilogSource(
+      "module m (ref);\n  output ref;\nendmodule\n").empty());
+  EXPECT_TRUE(checkVerilogSource(
+      "module m (a, ref);\n  input a; output ref;\nendmodule\n").empty());
+  EXPECT_TRUE(checkVerilogSource(
+      "module t; wire ref; sub u (.p(ref)); endmodule\n").empty());
+  // SV 방향 지정자 ref 는 계속 차단한다.
+  EXPECT_FALSE(checkVerilogSource(
+      "module t; task foo(ref a); endtask endmodule\n").empty());
+  EXPECT_FALSE(checkVerilogSource(
+      "module t; task foo(ref int b); endtask endmodule\n").empty());
+}
+
+TEST(VerilogPreflight, IncDecOperatorOnlyRejectsSvContext) {
+  const std::string ok =
+      "module t; wire a, b; assign y = a--b; assign z = a++b;\n"
+      "  initial x = ++i;\nendmodule\n";
+  EXPECT_TRUE(checkVerilogSource(ok).empty());
+  EXPECT_FALSE(checkVerilogSource(
+      "module t; initial i++; endmodule\n").empty());
+  EXPECT_FALSE(checkVerilogSource(
+      "module t; initial i--; endmodule\n").empty());
+  EXPECT_FALSE(checkVerilogSource(
+      "module t; integer i;\n"
+      "  initial for (i = 0; i < 4; ++i) x = i;\nendmodule\n").empty());
+}

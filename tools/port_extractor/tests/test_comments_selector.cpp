@@ -44,6 +44,16 @@ TEST(CommentMatcher, BlockAfterCodeAndInlineBlock) {
   EXPECT_EQ(trailingComment("input d; /* x // y */\n", 1), "");
 }
 
+TEST(CommentMatcher, LineCommentEndingWithStarSlashIsNotBlock) {
+  std::string text = "wire x;\nwire a; // note */\ninput b;\n"
+                     "wire c; /* real */\ninput d;\n";
+  EXPECT_EQ(commentForLine(text, 3), "");
+  EXPECT_EQ(commentForLine(text, 5), "real");
+  // 블록 주석 안의 // 는 블록 종료를 가리지 않는다.
+  std::string blk = "/* http://x */\ninput e;\n";
+  EXPECT_EQ(commentForLine(blk, 2), "http://x");
+}
+
 TEST(ModuleSelector, UniqueTopAndExplicitChoiceOnly) {
   std::vector<ModuleCandidate> tree = {
       {"top", "a.v", 1, false}, {"sub", "a.v", 5, true}};

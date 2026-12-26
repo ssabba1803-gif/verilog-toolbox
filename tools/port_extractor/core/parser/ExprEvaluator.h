@@ -21,6 +21,7 @@ class ExprEvaluator {
   ExprResult parseAdd();
   ExprResult parseAddBody();
   ExprResult parseMul();
+  ExprResult parsePow();
   ExprResult parseUnary();
   ExprResult parsePrimary();
   ExprResult parseParen();

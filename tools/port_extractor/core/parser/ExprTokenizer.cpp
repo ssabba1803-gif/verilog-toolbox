@@ -65,6 +65,14 @@ std::vector<ExprToken> tokenizeExpr(const std::string& s) {
       out.push_back(identToken(s, i));
       continue;
     }
+    if (c == '*' && i + 1 < s.size() && s[i + 1] == '*') {
+      ExprToken t;
+      t.kind = ExprTokKind::Op;
+      t.text = "**";
+      out.push_back(t);
+      i += 2;
+      continue;
+    }
     ExprToken t;
     t.kind = ExprTokKind::Op;
     t.text = std::string(1, c);

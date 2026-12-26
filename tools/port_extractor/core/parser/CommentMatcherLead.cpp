@@ -36,6 +36,7 @@ std::string blockAbove(const std::string& text, int lastLine) {
   int n = lastLine;
   while (n >= 1) {
     std::string t = trimText(lineAt(text, n));
+    if (endsWith(t, "*/") && !blockCloseAtEnd(t)) { break; }
     if (startsWith(t, "/*")) {
       parts.push_back(normalizeComment(stripBlockMarkers(t)));
       break;
@@ -72,7 +73,7 @@ std::string leadingComment(const std::string& text, int lineNumber) {
     return joinParts(parts);
   }
   std::string prev = trimText(lineAt(text, lineNumber - 1));
-  if (endsWith(prev, "*/")) { return blockAbove(text, lineNumber - 1); }
+  if (blockCloseAtEnd(prev)) { return blockAbove(text, lineNumber - 1); }
   return "";
 }
 
