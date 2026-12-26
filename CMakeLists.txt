@@ -75,6 +75,14 @@ if(EXISTS "${TOOLBOX_DEPS_DIR}/OpenXLSX/CMakeLists.txt")
     target_compile_options(OpenXLSX PRIVATE -include cstdint)
     set(TOOLBOX_NEEDS_CSTDINT_FIX TRUE)
   endif()
+  # OpenXLSX v0.3.2 XLSheet.hpp의 `query.template setParam(...)`처럼 비종속 이름에
+  # template 키워드를 붙인 코드가 MSVC /permissive-에서 C2187로 실패한다.
+  # OpenXLSX 타깃과 이 헤더를 포함하는 코어 타깃만 /permissive로 완화한다.
+  set(TOOLBOX_NEEDS_PERMISSIVE_FIX FALSE)
+  if(TARGET OpenXLSX AND MSVC)
+    target_compile_options(OpenXLSX PRIVATE /permissive)
+    set(TOOLBOX_NEEDS_PERMISSIVE_FIX TRUE)
+  endif()
   set(TOOLBOX_HAS_OPENXLSX TRUE)
 else()
   message(STATUS "OpenXLSX 미반입: Excel 읽기 스텁으로 빌드")
