@@ -60,6 +60,15 @@ TEST(PreviousCap, IgnoresFarColumnsBeyondUsedRange) {
   EXPECT_EQ(out[1].name, "q");
 }
 
+TEST(PreviousCap, ReadsLegacyDescriptionColumn) {
+  std::vector<PreviousPort> out;
+  std::string err;
+  ASSERT_TRUE(readPreviousWorkbook(fixturePath("prev_desc.xlsx"), out, err));
+  ASSERT_EQ(out.size(), 2u);
+  EXPECT_EQ(out[0].name + ":" + out[0].description, "d:data in");
+  EXPECT_EQ(out[1].name + ":" + out[1].description, "q:data out");
+}
+
 TEST(PreviousCap, CorruptWorkbookReturnsError) {
   const std::filesystem::path dir =
       std::filesystem::temp_directory_path() / "vpe_prev_corrupt";

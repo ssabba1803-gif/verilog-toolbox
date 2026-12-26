@@ -6,9 +6,9 @@
 #include <sstream>
 
 namespace apb {
+namespace {
 
-QString cellText(OpenXLSX::XLWorksheet& sheet, const QString& ref) {
-  OpenXLSX::XLCellValue value = sheet.cell(ref.toStdString()).value();
+QString valueText(OpenXLSX::XLCellValue value) {
   switch (value.type()) {
     case OpenXLSX::XLValueType::Empty:
       return QString();
@@ -33,6 +33,28 @@ QString cellText(OpenXLSX::XLWorksheet& sheet, const QString& ref) {
   }
 }
 
+}  // namespace
+
+// 셀 하나씩 ws.cell(r,c)로 찾으면 OpenXLSX가 행을 앞에서부터 훑어 O(행²)가
+// 되므로, 행 노드가 가진 셀을 왼쪽부터 순서대로 한 번에 읽는다.
+QStringList sheetRowTexts(OpenXLSX::XLRow& row, int maxCol) {
+  QStringList out;
+  if (row.cellCount() == 0 || maxCol < 1) { return out; }
+  const uint16_t last = static_cast<uint16_t>(maxCol);
+  for (auto cell : row.cells(1, last)) {
+    const uint16_t col = cell.cellReference().column();
+    if (col == 0 || col > last) { continue; }
+    while (out.size() < col) { out << QString(); }
+    out[col - 1] = valueText(cell.value());
+  }
+  return out;
+}
+
+QString rowTextAt(const QStringList& cells, int column) {
+  if (column < 1 || column > cells.size()) { return QString(); }
+  return cells.at(column - 1);
+}
+
 uint32_t sheetRowCount(OpenXLSX::XLWorksheet& sheet) {
   return sheet.rowCount();
 }
@@ -46,7 +68,8 @@ int sheetLastRow(OpenXLSX::XLWorksheet& sheet, int cap) {
 }  // namespace apb
 #else
 namespace apb {
-QString cellText(OpenXLSX::XLWorksheet&, const QString&) { return QString(); }
+QStringList sheetRowTexts(OpenXLSX::XLRow&, int) { return QStringList(); }
+QString rowTextAt(const QStringList&, int) { return QString(); }
 uint32_t sheetRowCount(OpenXLSX::XLWorksheet&) { return 0; }
 int sheetLastRow(OpenXLSX::XLWorksheet&, int) { return 0; }
 }  // namespace apb

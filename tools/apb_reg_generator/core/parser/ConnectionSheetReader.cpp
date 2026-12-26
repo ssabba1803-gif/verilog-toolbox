@@ -1,10 +1,14 @@
+#ifdef APB_HAS_OPENXLSX
 #include "parser/ConnectionSheetReader.h"
+#include <OpenXLSX.hpp>
 #include "parser/RangeUtil.h"
 #include "parser/XlsxCellText.h"
 #include "types/AddressConstants.h"
 
 namespace apb {
 namespace {
+
+constexpr int kConnectionMaxCol = 3;  // A~C열
 
 bool isBlankConn(const SignalConn& conn) {
   return conn.name.trimmed().isEmpty() && conn.rangeText.trimmed().isEmpty() &&
@@ -32,15 +36,25 @@ void ConnectionSheetReader::read(OpenXLSX::XLWorksheet& sheet,
                                  MapDocument& doc) {
   reportRowOverflow(sheet, doc);
   const int lastRow = sheetLastRow(sheet, kSheetReadRowCap);
-  for (int r = kFirstDataRow; r <= lastRow; ++r) {
+  for (auto& row : sheet.rows()) {
+    const uint32_t r = row.rowNumber();
+    if (r < static_cast<uint32_t>(kFirstDataRow)) { continue; }
+    if (r > static_cast<uint32_t>(lastRow)) { break; }
+    const QStringList cells = sheetRowTexts(row, kConnectionMaxCol);
     SignalConn conn;
-    conn.excelRow = r;
-    conn.name = cellText(sheet, cellRef(0, r));
-    conn.rangeText = cellText(sheet, cellRef(1, r));
-    conn.directionText = cellText(sheet, cellRef(2, r));
+    conn.excelRow = static_cast<int>(r);
+    conn.name = rowTextAt(cells, 1);
+    conn.rangeText = rowTextAt(cells, 2);
+    conn.directionText = rowTextAt(cells, 3);
     if (isBlankConn(conn)) { continue; }
     doc.conns.append(conn);
   }
 }
 
 }  // namespace apb
+#else
+#include "parser/ConnectionSheetReader.h"
+namespace apb {
+void ConnectionSheetReader::read(OpenXLSX::XLWorksheet&, MapDocument&) {}
+}  // namespace apb
+#endif

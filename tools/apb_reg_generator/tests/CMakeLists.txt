@@ -19,6 +19,7 @@ set(APB_TEST_SOURCES
   "test_escape_r3.cpp"
   "test_readable_path.cpp"
   "test_sheet_cap.cpp"
+  "test_sheet_reader_r5.cpp"
   "apb_attack_util.h"
   "lint_dump_util.h"
   "test_util.h"
