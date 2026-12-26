@@ -47,7 +47,11 @@ TEST(ReaderXlsx, RejectsThreeColumnWorkbook) {
   EXPECT_TRUE(res.code.isEmpty());
   EXPECT_TRUE(testutil::hasErrorContaining(
       res.errors, "Top Net Name / Top Type 열이 없습니다"));
-  EXPECT_TRUE(testutil::hasErrorContaining(res.errors, "su1_old.xlsx"));
+  bool named = false;
+  for (const top::SourceError& e : res.errors) {
+    if (e.file == "su1_old.xlsx") { named = true; }
+  }
+  EXPECT_TRUE(named);
 #endif
 }
 
