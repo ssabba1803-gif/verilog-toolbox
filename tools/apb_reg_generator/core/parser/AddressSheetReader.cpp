@@ -44,9 +44,23 @@ void scanExtraRows(OpenXLSX::XLWorksheet& sheet, MapDocument& doc,
 }  // namespace
 
 void AddressSheetReader::read(OpenXLSX::XLWorksheet& sheet, MapDocument& doc) {
-  const int lastRow = sheetLastRow(sheet, 10000);
+  const uint32_t rows = sheetRowCount(sheet);
+  const int lastRow = sheetLastRow(sheet, kSheetReadRowCap);
   for (int a = 0; a < kAddressCount; ++a) {
     doc.rows.append(readTemplateRow(sheet, a + kFirstDataRow));
+  }
+  if (rows > static_cast<uint32_t>(kSheetReadRowCap)) {
+    ValidationError err;
+    err.sheet = QStringLiteral("Address Map");
+    err.cell = cellRef(0, kSheetReadRowCap + 1);
+    err.cause = QString("Address Map 시트가 %1행 상한을 넘어 %2행까지 "
+                        "있습니다(유효 범위는 2~513행).")
+                    .arg(kSheetReadRowCap)
+                    .arg(rows);
+    err.action = "Address Map은 2~513행(주소 0~511)만 사용합니다. "
+                 "514행 이후 내용과 서식을 지우고 다시 열어 주세요.";
+    doc.errors.append(err);
+    return;
   }
   const int extraStart = kFirstDataRow + kAddressRowCount;
   if (lastRow >= extraStart) { scanExtraRows(sheet, doc, lastRow); }

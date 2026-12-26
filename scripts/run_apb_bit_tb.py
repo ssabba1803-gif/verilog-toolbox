@@ -24,9 +24,10 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB_PATH = os.path.join(ROOT, "tools", "apb_reg_generator", "tb",
                        "apb_bit_tb.v")
-PSTRB_PATTERNS = [0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b1111]
+PSTRB_PATTERNS = [0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b0011,
+                  0b1100, 0b0101, 0b1010, 0b1111]
 KIND_ORDER = ["reset", "walk1", "walk0", "pstrb", "ro", "unmapped",
-              "input_pat", "input1", "input0", "output"]
+              "input_pat", "input1", "input0", "output", "corner"]
 KIND_LABEL = {
     "reset": "리셋 초기값",
     "walk1": "쓰기 비트 walking-1",
@@ -38,6 +39,7 @@ KIND_LABEL = {
     "input1": "입력 비트 walking-1",
     "input0": "입력 비트 walking-0",
     "output": "출력 포트 정합성",
+    "corner": "코너(백투백·PSTRB0·비정렬)",
 }
 
 
@@ -169,6 +171,9 @@ class Plan:
         self.regs = {a: init for a, (_mask, init) in self.spec["bytes"].items()}
 
     def model_write(self, word, data, strb):
+        # RTL은 워드 정렬 PADDR(case 9'h000 등)만 디코딩한다.
+        if word % 4 != 0:
+            return
         for lane in range(4):
             if not (strb >> lane) & 1:
                 continue
@@ -231,6 +236,13 @@ class Plan:
     def read(self, word, kind, name):
         self.add_row("R", addr=word, exp_rd=self.model_read(word),
                      exp_pt=self.model_port(), kind=kind, name=name)
+
+    def burst(self, word, data, strb, kind, name):
+        """Back-to-back write then read with PSEL held high (TB op B)."""
+        self.model_write(word, data, strb)
+        self.add_row("B", addr=word, data=data, strb=strb,
+                     exp_rd=self.model_read(word), exp_pt=self.model_port(),
+                     kind=kind, name=name)
 
 
 def build_plan(name, spec):
@@ -335,7 +347,27 @@ def build_plan(name, spec):
                     "output walking-1 reg bit %d" % bit)
             p.read(word, "output", "output walking-1 reg bit %d: pin" % bit)
 
-    # 8) PRESETn returns every register to its reset value.
+    # 8) Corner cases: PSTRB=0000 write ignored, unaligned PADDR, and
+    #    back-to-back write->read with PSEL held high (no idle cycle).
+    p.reset(cfg=0)
+    if wbits:
+        p.write(word, 0xA5A5A5A5, 0xF, "corner",
+                "corner seed: 0xA5A5A5A5 write")
+        p.write(word, 0x5A5A5A5A, 0x0, "corner",
+                "PSTRB=0000 write 무시")
+        p.read(word, "corner", "PSTRB=0000 뒤 값 유지")
+        p.burst(word, 0x3C3C3C3C, 0xF, "corner",
+                "연속 백투백 write→read")
+        p.burst(word, 0xFFFF0000, 0xF, "corner",
+                "연속 백투백 write→read 2회째")
+    unaligned = word + 1
+    p.read(unaligned, "corner",
+           "비정렬 PADDR 0x%03X read = 0" % unaligned)
+    p.write(unaligned, 0xFFFFFFFF, 0xF, "corner",
+            "비정렬 PADDR 0x%03X write 무시" % unaligned)
+    p.read(word, "corner", "비정렬 write 뒤 word 불변")
+
+    # 9) PRESETn returns every register to its reset value.
     p.write(word, 0xFFFFFFFF, 0xF, "reset", "리셋 복귀 전 0xFFFFFFFF write")
     p.read(word, "reset", "리셋 복귀 전 readback")
     p.reset(cfg=0)
@@ -400,7 +432,8 @@ def run_module(name, dut_path, plan, args):
         if "TB_DONE" not in log:
             result["error"] = ("simulation did not finish (TB_DONE missing)")
             return result
-        rows = {r["idx"]: r for r in plan.rows if r["op"] in ("W", "R")}
+        rows = {r["idx"]: r for r in plan.rows
+                if r["op"] in ("W", "R", "B")}
         seen = set()
         for line in log.splitlines():
             match = CHECK_RE.match(line.strip())
@@ -517,8 +550,12 @@ def render_report(results, apb_dir, errors, args, iverilog_ver, vvp_ver):
     lines.append("쓰기 가능 비트는 모든 비트를 하나씩 walking-1(그 비트만 1)과 "
                  "walking-0(그 비트만 0)으로 write/read했고, RO/미사용 비트 위치는 "
                  "32비트 전체를 하나씩 walking-1로 write해 읽기값이 변하지 않는지 "
-                 "확인했습니다. PSTRB 6조합(0000/0001/0010/0100/1000/1111)으로 "
-                 "set·clear 방향 바이트 레인 마스킹을 검증했습니다.")
+                 "확인했습니다. PSTRB 10조합(0000/0001/0010/0100/1000/0011/"
+                 "1100/0101/1010/1111)으로 set·clear 방향 바이트 레인 마스킹을 "
+                 "검증했습니다.")
+    lines.append("코너 케이스로 PSTRB=0000 쓰기 무시, 비정렬 PADDR(워드+1) 읽기 0·"
+                 "쓰기 무시, PSEL을 유지한 연속 백투백 write→read를 추가로 "
+                 "검증했습니다.")
     lines.append("모든 APB 트랜잭션은 SETUP(PSEL=1, PENABLE=0) → "
                  "ENABLE(PSEL=1, PENABLE=1) 2사이클로 구동했고, "
                  "각 체크에서 `PREADY == 1'b1` 과 `PSLVERR == 1'b0` 을 "

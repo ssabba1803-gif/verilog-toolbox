@@ -17,6 +17,7 @@ set(APB_TEST_SOURCES
   "test_sim_tb.cpp"
   "test_spec_doc.cpp"
   "test_readable_path.cpp"
+  "test_sheet_cap.cpp"
   "apb_attack_util.h"
   "lint_dump_util.h"
   "test_util.h"
@@ -29,4 +30,10 @@ endif()
 
 add_executable(apb_tests ${APB_TEST_SOURCES})
 target_link_libraries(apb_tests PRIVATE apb_core ${TOOLBOX_GTEST_TARGETS})
+target_compile_definitions(apb_tests PRIVATE
+  APB_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+)
+if(TOOLBOX_HAS_OPENXLSX)
+  target_compile_definitions(apb_tests PRIVATE APB_HAS_OPENXLSX_TEST)
+endif()
 add_test(NAME apb_tests COMMAND apb_tests)

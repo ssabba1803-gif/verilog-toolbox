@@ -33,8 +33,12 @@ QString cellText(OpenXLSX::XLWorksheet& sheet, const QString& ref) {
   }
 }
 
+uint32_t sheetRowCount(OpenXLSX::XLWorksheet& sheet) {
+  return sheet.rowCount();
+}
+
 int sheetLastRow(OpenXLSX::XLWorksheet& sheet, int cap) {
-  const uint32_t rows = sheet.rowCount();
+  const uint32_t rows = sheetRowCount(sheet);
   if (rows > static_cast<uint32_t>(cap)) { return cap; }
   return static_cast<int>(rows);
 }
@@ -43,6 +47,7 @@ int sheetLastRow(OpenXLSX::XLWorksheet& sheet, int cap) {
 #else
 namespace apb {
 QString cellText(OpenXLSX::XLWorksheet&, const QString&) { return QString(); }
+uint32_t sheetRowCount(OpenXLSX::XLWorksheet&) { return 0; }
 int sheetLastRow(OpenXLSX::XLWorksheet&, int) { return 0; }
 }  // namespace apb
 #endif

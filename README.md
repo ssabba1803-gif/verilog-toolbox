@@ -186,7 +186,7 @@ python3 scripts/verify_code_rules.py
 - `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top Verilog를
   `iverilog`·`verilator`로 린트하고, `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
   비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, 입력 바이트 레인, 출력
-  포트)을 실행해 `apb-bit-tb-report.md`를 Step Summary와 `apb-bit-tb-report` 아티팩트로
+  포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를 Step Summary와 `apb-bit-tb-report` 아티팩트로
   남긴다.
 실행 옵션과 벡터 형식은 [tools/apb_reg_generator/tb/README.md](tools/apb_reg_generator/tb/README.md).
 

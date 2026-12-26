@@ -8,7 +8,9 @@
 //   W : APB4 write (SETUP -> ENABLE) addr/data/strb; PREADY/PSLVERR checked
 //   R : APB4 read  (SETUP -> ENABLE) addr; PRDATA, output port,
 //       PREADY == 1 and PSLVERR == 0 checked against expected values
-// Every W/R vector prints one CHECK line that the Python runner scores.
+//   B : back-to-back write then read with PSEL held high (no idle cycle);
+//       write PREADY/PSLVERR and read PRDATA/port/PREADY/PSLVERR checked
+// Every W/R/B vector prints one CHECK line that the Python runner scores.
 //
 // Compile-time macros:
 //   TB_DUT          : DUT module name
@@ -158,6 +160,8 @@ module apb_bit_tb;
   reg  [15:0]  got_pt;
   reg          got_ready;
   reg          got_err;
+  reg          wr_ready;
+  reg          wr_err;
   reg          ok;
   reg  [1023:0] vec_path;
 
@@ -193,6 +197,34 @@ module apb_bit_tb;
           apb_read(addr_v[8:0], got_rd, got_ready, got_err);
           got_pt = port_obs;
           ok = (got_rd === exp_rd) && (got_pt === exp_pt[15:0]) &&
+               (got_ready === 1'b1) && (got_err === 1'b0);
+          $display("CHECK %0d %0s op=%0s addr=%03h exp_rdata=%08h got_rdata=%08h exp_port=%04h got_port=%04h pready=%b pslverr=%b",
+                   idx, ok ? "PASS" : "FAIL", op, addr_v[8:0],
+                   exp_rd, got_rd, exp_pt[15:0], got_pt, got_ready, got_err);
+        end else if (op == "B") begin
+          // write SETUP -> ENABLE, then keep PSEL=1 and go straight to read.
+          PSEL = 1'b1; PENABLE = 1'b0; PWRITE = 1'b1;
+          PADDR = addr_v[8:0]; PWDATA = data_v; PSTRB = strb_v[3:0];
+          @(negedge PCLK);
+          PENABLE = 1'b1;
+          #1;
+          wr_ready = PREADY;
+          wr_err = PSLVERR;
+          @(posedge PCLK);
+          @(negedge PCLK);
+          PENABLE = 1'b0; PWRITE = 1'b0;
+          @(negedge PCLK);
+          PENABLE = 1'b1;
+          #1;
+          got_rd = PRDATA;
+          got_ready = PREADY;
+          got_err = PSLVERR;
+          @(posedge PCLK);
+          @(negedge PCLK);
+          PSEL = 1'b0; PENABLE = 1'b0;
+          got_pt = port_obs;
+          ok = (wr_ready === 1'b1) && (wr_err === 1'b0) &&
+               (got_rd === exp_rd) && (got_pt === exp_pt[15:0]) &&
                (got_ready === 1'b1) && (got_err === 1'b0);
           $display("CHECK %0d %0s op=%0s addr=%03h exp_rdata=%08h got_rdata=%08h exp_port=%04h got_port=%04h pready=%b pslverr=%b",
                    idx, ok ? "PASS" : "FAIL", op, addr_v[8:0],

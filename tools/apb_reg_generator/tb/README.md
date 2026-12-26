@@ -42,16 +42,19 @@ python3 scripts/run_apb_bit_tb.py lint-dump/apb
 | `I` | 리셋 없이 `cfgA` 핀만 `data[15:0]` 로 구동 |
 | `W` | APB4 write (SETUP→ENABLE). `PREADY==1 && PSLVERR==0` 확인 |
 | `R` | APB4 read (SETUP→ENABLE). `PRDATA`, 출력 포트 핀, `PREADY==1`, `PSLVERR==0` 을 기대값과 비교 |
+| `B` | 백투백 write→read (`PSEL` 유지, idle 없음). write `PREADY`/`PSLVERR` 와 read `PRDATA`·포트·`PREADY`·`PSLVERR` 함께 확인 |
 
-`W`/`R` 벡터마다 `CHECK <idx> PASS|FAIL ...` 줄이 출력되고, 실행기가
+`W`/`R`/`B` 벡터마다 `CHECK <idx> PASS|FAIL ...` 줄이 출력되고, 실행기가
 벡터 목록의 시나리오 이름과 함께 집계합니다.
 
 ## 검증 시나리오 (모듈별 레지스터 맵 기준)
 
 1. `PRESETn` 해제 직후 초기값, dirty 상태에서 리셋 재인가 후 초기값 복귀
 2. 쓰기 가능 비트 전체 walking-1 / walking-0 (비트당 write+read)
-3. `PSTRB[3:0]` 6조합(0000/0001/0010/0100/1000/1111) set·clear 방향 레인 마스킹
+3. `PSTRB[3:0]` 10조합(0000/0001/0010/0100/1000/0011/1100/0101/1010/1111) set·clear 방향 레인 마스킹
 4. RO/미사용 비트 위치 32비트 전체 walking-1 write 무시, `0xFFFFFFFF`/`0x00000000` 보호
 5. 미정의 주소 read 0, write 무시, 다른 주소 레지스터 불변
 6. `cfgA` 입력 패턴 읽기 + 입력 비트 전체 walking-1 / walking-0 (바이트 레인 조립)
 7. `output` 포트 핀 정합성 (walking-1 레지스터 비트별)
+8. 코너 케이스: `PSTRB=0000` 쓰기 무시, 비정렬 `PADDR`(워드+1) 읽기 0·쓰기 무시,
+   `PSEL` 유지 연속 백투백 write→read (`B` 벡터)
