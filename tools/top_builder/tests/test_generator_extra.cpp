@@ -24,10 +24,10 @@ TEST(Generator, ScalarPortHasNoRangeAndNoParams) {
   const top::NetCheckOutput chk = top::validateNets(mods, errors);
   QString code, err;
   ASSERT_TRUE(top::generateTop("top", mods, chk.nets, chk.params, code, err));
-  EXPECT_NE(code.find("// Parameters used: (none)\n"), std::string::npos);
-  EXPECT_NE(code.find("  input  clk,\n"), std::string::npos);
-  EXPECT_NE(code.find("  output y\n"), std::string::npos);
-  EXPECT_EQ(code.find("wire"), std::string::npos);
+  EXPECT_TRUE(code.contains("// Parameters used: (none)\n"));
+  EXPECT_TRUE(code.contains("  input  clk,\n"));
+  EXPECT_TRUE(code.contains("  output y\n"));
+  EXPECT_FALSE(code.contains("wire"));
 }
 
 TEST(Generator, RejectsBadTopNameAndEmptyDesign) {
@@ -57,6 +57,6 @@ TEST(Generator, SameModuleTwoInstancesGetDistinctNames) {
   const top::NetCheckOutput chk = top::validateNets(mods, errors);
   QString code, err;
   ASSERT_TRUE(top::generateTop("top", mods, chk.nets, chk.params, code, err));
-  EXPECT_NE(code.find("u_su1_leaf"), std::string::npos);
-  EXPECT_NE(code.find("u_su2_leaf"), std::string::npos);
+  EXPECT_TRUE(code.contains("u_su1_leaf"));
+  EXPECT_TRUE(code.contains("u_su2_leaf"));
 }

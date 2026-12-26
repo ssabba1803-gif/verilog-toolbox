@@ -55,8 +55,8 @@ TEST(SafeSave, RejectsBadPathsClearly) {
   const QString missing =
       QDir(dir.path()).filePath("no_such_folder/top.v");
   EXPECT_FALSE(top::saveTextFileSafely(missing, "x", err));
-  EXPECT_NE(err.find("폴더"), std::string::npos);
+  EXPECT_TRUE(err.contains("폴더"));
   const QString longPath = QDir(dir.path()).filePath(QString(250, 'a') + ".v");
   EXPECT_FALSE(top::saveTextFileSafely(longPath, "x", err));
-  EXPECT_NE(err.find("260"), std::string::npos);
+  EXPECT_TRUE(err.contains("260"));
 }

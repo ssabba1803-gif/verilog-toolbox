@@ -27,11 +27,11 @@ TEST(ReaderXlsx, ReadsFiveColumnWorkbookAndBuildsTop) {
   const int at10 = static_cast<int>(res.code.indexOf("u_su10_mon"));
   EXPECT_GT(at2, 0);
   EXPECT_GT(at10, at2);
-  EXPECT_NE(res.code.find("// Parameters used: WIDTH\n"), std::string::npos);
-  EXPECT_NE(res.code.find("[WIDTH-1:0]"), std::string::npos);
-  EXPECT_NE(res.code.find(".mode (4'hF)"), std::string::npos);
-  EXPECT_NE(res.code.find(".flag ()"), std::string::npos);
-  EXPECT_NE(res.code.find(".nc_o ()"), std::string::npos);
+  EXPECT_TRUE(res.code.contains("// Parameters used: WIDTH\n"));
+  EXPECT_TRUE(res.code.contains("[WIDTH-1:0]"));
+  EXPECT_TRUE(res.code.contains(".mode (4'hF)"));
+  EXPECT_TRUE(res.code.contains(".flag ()"));
+  EXPECT_TRUE(res.code.contains(".nc_o ()"));
   EXPECT_EQ(res.portCount, 4);
   EXPECT_EQ(res.wireCount, 1);
 #endif

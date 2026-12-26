@@ -16,13 +16,13 @@ TEST(Integration, BasicFolderBuildsAndRenamesTop) {
   const top::BuildResult res = top::buildFromFolder(fixture("basic"), "top");
   ASSERT_TRUE(res.ok) << res.errors.first().toText().toStdString();
   EXPECT_TRUE(res.errors.isEmpty());
-  EXPECT_NE(res.code.find("module top (\n"), std::string::npos);
-  EXPECT_NE(res.code.find("endmodule\n"), std::string::npos);
+  EXPECT_TRUE(res.code.contains("module top (\n"));
+  EXPECT_TRUE(res.code.contains("endmodule\n"));
   QString code, err;
   ASSERT_TRUE(top::regenerateTop(res, "top_wrap", code, err));
-  EXPECT_NE(code.find("// Top module: top_wrap\n"), std::string::npos);
-  EXPECT_NE(code.find("module top_wrap (\n"), std::string::npos);
-  EXPECT_EQ(code.find("module top ("), std::string::npos);
+  EXPECT_TRUE(code.contains("// Top module: top_wrap\n"));
+  EXPECT_TRUE(code.contains("module top_wrap (\n"));
+  EXPECT_FALSE(code.contains("module top ("));
   EXPECT_FALSE(top::regenerateTop(res, "2bad", code, err));
   EXPECT_FALSE(err.isEmpty());
 #endif
