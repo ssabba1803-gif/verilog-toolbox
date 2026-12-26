@@ -61,8 +61,8 @@ TEST(ExpressionEval, PowerOperatorEvaluatesAndPreservesSymbolic) {
   EXPECT_EQ(evalExpr("2**3**2", {}).value(), 64);
   EXPECT_EQ(evalExpr("-2**2", {}).value(), 4);
   EXPECT_EQ(evalExpr("2**W-1", {{"W", 8}}).value(), 255);
-  EXPECT_EQ(evalExpr("2**-1", {}).state, ExprState::Unsupported);
-  EXPECT_EQ(evalExpr("2**63", {}).state, ExprState::Invalid);
+  EXPECT_EQ(evaluateExpr("2**-1", {}).state, ExprState::Unsupported);
+  EXPECT_EQ(evaluateExpr("2**63", {}).state, ExprState::Invalid);
   WidthResult sym = computeWidth(makeRangePort("[2**W-1:0]"), {}, {});
   EXPECT_EQ(sym.state, WidthState::Unresolved);
   EXPECT_EQ(sym.widthText, "2**W");
