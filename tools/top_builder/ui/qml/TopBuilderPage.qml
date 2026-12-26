@@ -29,6 +29,15 @@ Item {
       errorText: page.ui.errorText || ""
       onFolderRequested: dialogs.openFolder()
       onRebuildRequested: topBuilder.rebuild()
+      onAutoMatchRequested: topBuilder.autoMatch()
+    }
+
+    WarningPanel {
+      visible: page.ui.hasFolder === true
+      Layout.fillWidth: true
+      warningCount: page.ui.warningCount || 0
+      warnings: page.ui.warnings || []
+      notes: page.ui.autoNotes || []
     }
 
     EmptyState {
@@ -48,6 +57,9 @@ Item {
       codeText: page.ui.codeText || ""
       codeReady: page.ui.codeReady === true
       onSaveRequested: dialogs.saveVerilog()
+      onSvgRequested: dialogs.saveSvg()
+      onStubRequested: dialogs.saveStubs()
+      onConstraintRequested: dialogs.saveConstraints()
     }
 
     StatusBadge {

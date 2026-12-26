@@ -5,6 +5,8 @@ set(TOP_BACKEND_SOURCES
   "backend/TopControllerApply.cpp"
   "backend/TopControllerState.cpp"
   "backend/TopControllerSave.cpp"
+  "backend/TopControllerExports.cpp"
+  "backend/TopControllerStubs.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
@@ -25,6 +27,8 @@ set(TOP_QML_FILES
   "qml/FileRow.qml"
   "qml/FileList.qml"
   "qml/CodeView.qml"
+  "qml/ExportActions.qml"
+  "qml/WarningPanel.qml"
   "qml/Workspace.qml"
   "qml/ErrorItem.qml"
   "qml/ErrorDialog.qml"

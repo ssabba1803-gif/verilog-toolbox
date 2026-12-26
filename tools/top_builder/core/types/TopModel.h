@@ -16,6 +16,7 @@ struct InputRow {
   bool isNet = false;    // 일반 네트(연결 규칙 대상)
   bool isNc = false;     // .port ()
   bool isConst = false;  // .port (상수 리터럴)
+  bool autoFill = false;  // 자동 매칭이 채워 줄 빈 Top Net Name/Type 행
 };
 
 // su<숫자>_<모듈명>.xlsx 파일 하나에서 읽은 모듈 정보.

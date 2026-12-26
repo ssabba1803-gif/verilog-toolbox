@@ -6,10 +6,19 @@ Item {
   function openFolder() { folderDialog.open() }
   function saveVerilog() {
     var url = topBuilder.ui.suggestedSaveUrl || ""
-    if (url.length > 0) {
-      saveDialog.currentFile = url
-    }
+    if (url.length > 0) { saveDialog.currentFile = url }
     saveDialog.open()
+  }
+  function saveSvg() {
+    var url = topBuilder.ui.suggestedSvgUrl || ""
+    if (url.length > 0) { svgDialog.currentFile = url }
+    svgDialog.open()
+  }
+  function saveStubs() { stubDialog.open() }
+  function saveConstraints() {
+    var url = topBuilder.ui.suggestedConstraintUrl || ""
+    if (url.length > 0) { constraintDialog.currentFile = url }
+    constraintDialog.open()
   }
 
   FolderDialog {
@@ -24,5 +33,26 @@ Item {
     defaultSuffix: "v"
     nameFilters: ["Verilog (*.v)"]
     onAccepted: topBuilder.saveVerilog(selectedFile)
+  }
+  FileDialog {
+    id: svgDialog
+    title: "연결 블록도 SVG 저장"
+    fileMode: FileDialog.SaveFile
+    defaultSuffix: "svg"
+    nameFilters: ["SVG (*.svg)"]
+    onAccepted: topBuilder.saveBlockDiagram(selectedFile)
+  }
+  FolderDialog {
+    id: stubDialog
+    title: "서브모듈 스텁 .v 저장 폴더 선택"
+    onAccepted: topBuilder.saveStubs(selectedFolder)
+  }
+  FileDialog {
+    id: constraintDialog
+    title: "제약 초안 저장 (SDC / XDC)"
+    fileMode: FileDialog.SaveFile
+    defaultSuffix: "sdc"
+    nameFilters: ["SDC (*.sdc)", "XDC (*.xdc)", "Tcl (*.tcl)"]
+    onAccepted: topBuilder.saveConstraints(selectedFile)
   }
 }

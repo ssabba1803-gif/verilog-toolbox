@@ -8,6 +8,7 @@ GlassPanel {
   property string errorText: ""
   signal folderRequested()
   signal rebuildRequested()
+  signal autoMatchRequested()
 
   implicitHeight: 64
 
@@ -37,6 +38,10 @@ GlassPanel {
     PillButton {
       text: "폴더 열기"
       onClicked: bar.folderRequested()
+    }
+    PillButton {
+      text: "자동 매칭"
+      onClicked: bar.autoMatchRequested()
     }
     PillButton {
       text: "다시 조립"

@@ -10,6 +10,13 @@ QString TopAppController::suggestedSaveUrl() const {
   return QUrl::fromLocalFile(QDir(folderPath_).filePath(name)).toString();
 }
 
+QString TopAppController::suggestedExportUrl(const QString& suffix) const {
+  if (folderPath_.isEmpty()) { return QString(); }
+  const QString base = topName_.isEmpty() ? QString("top") : topName_;
+  return QUrl::fromLocalFile(
+      QDir(folderPath_).filePath(base + suffix)).toString();
+}
+
 QVariantList TopAppController::filesToVariant() const {
   QVariantList list;
   for (const top::FoundFile& f : last_.files) {
@@ -67,6 +74,17 @@ void TopAppController::pushUi() {
   map.insert("instanceCount", last_.instanceCount);
   map.insert("paramCount", static_cast<int>(last_.params.size()));
   map.insert("suggestedSaveUrl", suggestedSaveUrl());
+  map.insert("warningCount", static_cast<int>(last_.warnings.size()));
+  map.insert("warnings", warningsToVariant());
+  map.insert("autoMatchRun", last_.autoMatchRun);
+  map.insert("autoMatched", last_.autoMatched);
+  map.insert("autoUnresolved", last_.autoUnresolved);
+  map.insert("autoNotes", last_.autoNotes);
+  map.insert("suggestedSvgUrl", suggestedExportUrl(".svg"));
+  map.insert("suggestedConstraintUrl", suggestedExportUrl(".sdc"));
+  map.insert("stubFolderUrl",
+             folderPath_.isEmpty() ? QString()
+                 : QUrl::fromLocalFile(folderPath_).toString());
   ui_ = map;
   emit uiChanged();
 }

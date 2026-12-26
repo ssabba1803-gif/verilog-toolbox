@@ -16,7 +16,11 @@ class TopAppController : public QObject {
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
   Q_INVOKABLE void setTopName(const QString& name);
   Q_INVOKABLE void rebuild();
+  Q_INVOKABLE void autoMatch();
   Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);
+  Q_INVOKABLE void saveBlockDiagram(const QString& pathOrUrl);
+  Q_INVOKABLE void saveStubs(const QString& folderUrl);
+  Q_INVOKABLE void saveConstraints(const QString& pathOrUrl);
   Q_INVOKABLE void closeErrors();
   Q_INVOKABLE void copyErrors();
 
@@ -29,8 +33,10 @@ class TopAppController : public QObject {
   void applyBuild(const top::BuildResult& res);
   bool canRegenerate() const;
   QString suggestedSaveUrl() const;
+  QString suggestedExportUrl(const QString& suffix) const;
   QVariantList filesToVariant() const;
   QVariantList errorsToVariant() const;
+  QVariantList warningsToVariant() const;
   void pushUi();
 
   top::BuildResult last_;

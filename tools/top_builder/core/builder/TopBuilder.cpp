@@ -1,8 +1,10 @@
 #include "builder/TopBuilder.h"
+#include "builder/AutoMatchApply.h"
 #include "generator/TopGenerator.h"
 #include "parser/FolderScan.h"
 #include "parser/TopNameRule.h"
 #include "parser/WorkbookReader.h"
+#include "validator/ClockResetLint.h"
 #include "validator/ModuleSignalChecks.h"
 #include "validator/NetValidator.h"
 
@@ -25,17 +27,21 @@ bool regenerateTop(const BuildResult& parsed, const QString& topName,
                      parsed.params, code, error);
 }
 
-BuildResult buildFromFolder(const QString& folderPath, const QString& topName) {
+BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
+                            bool autoMatch) {
   BuildResult res;
   res.folderPath = folderPath;
+  res.autoMatchRun = autoMatch;
   const ScanResult scan = scanFolder(folderPath);
   res.files = scan.files;
   res.errors = scan.errors;
   for (const FoundFile& f : scan.files) {
     if (!f.recognized) { continue; }
     ModuleSource mod;
-    if (readModuleWorkbook(f, mod, res.errors)) { res.modules.append(mod); }
+    const bool ok = readModuleWorkbook(f, mod, res.errors, autoMatch);
+    if (ok) { res.modules.append(mod); }
   }
+  if (autoMatch) { applyAutoMatchToBuild(res); }
   checkModuleSignals(res.modules, res.errors);
   const NetCheckOutput chk = validateNets(res.modules, res.errors);
   res.nets = chk.nets;
@@ -48,6 +54,7 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName) {
     }
   }
   if (!res.errors.isEmpty()) { return res; }
+  res.warnings = checkClockResetLint(res.modules);
   QString code, err;
   if (!regenerateTop(res, topName, code, err)) {
     SourceError e;

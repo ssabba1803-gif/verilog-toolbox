@@ -10,6 +10,7 @@
 #endif
 #include "ToolRegistry.h"
 #include "ToolboxMeta.h"
+#include "WorkspaceController.h"
 #include "backend/ApbAppController.h"
 #include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
@@ -47,6 +48,7 @@ int main(int argc, char** argv) {
   VpeAppController portExtractor;
   ApbAppController apbReg;
   TopAppController topBuilder;
+  WorkspaceController workspace(&portExtractor, &apbReg, &topBuilder);
   ToolRegistry registry;
   registry.add("port_extractor", "Port Extractor",
                "Verilog → Excel 포트 추출",
@@ -61,6 +63,7 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
   engine.rootContext()->setContextProperty("apbReg", &apbReg);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
+  engine.rootContext()->setContextProperty("workspace", &workspace);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);
   QVariantMap meta;
   meta.insert("version", QString::fromLatin1(toolbox::kVersion));

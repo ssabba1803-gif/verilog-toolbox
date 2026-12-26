@@ -7,6 +7,15 @@ set(TOP_TEST_SOURCES
   "test_conn_types.cpp"
   "test_generator.cpp"
   "test_generator_extra.cpp"
+  "test_automatch.cpp"
+  "test_automatch_skip.cpp"
+  "automatch_util.h"
+  "test_automatch_xlsx.cpp"
+  "test_svg.cpp"
+  "test_stub.cpp"
+  "test_clock_lint.cpp"
+  "test_constraints.cpp"
+  "test_workspace_state.cpp"
   "test_reader_xlsx.cpp"
   "test_save.cpp"
   "test_integration.cpp"
@@ -25,7 +34,8 @@ if(NOT TOOLBOX_GTEST_TARGETS)
 endif()
 
 add_executable(top_tests ${TOP_TEST_SOURCES})
-target_link_libraries(top_tests PRIVATE top_core ${TOOLBOX_GTEST_TARGETS})
+target_link_libraries(top_tests PRIVATE top_core toolbox_shared
+                      ${TOOLBOX_GTEST_TARGETS})
 target_compile_definitions(top_tests PRIVATE
   TOP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
 )

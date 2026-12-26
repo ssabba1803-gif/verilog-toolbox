@@ -6,7 +6,9 @@ namespace top {
 
 // 폴더의 su<숫자>_<모듈명>.xlsx들을 읽어 검증하고 Top Verilog 코드까지 만든다.
 // 오류가 하나라도 있으면 ok=false·code 빈 문자열로 돌려준다.
-BuildResult buildFromFolder(const QString& folderPath, const QString& topName);
+// autoMatch가 true면 Top Net Name/Top Type이 둘 다 빈 행을 먼저 자동 매칭한다.
+BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
+                            bool autoMatch = false);
 
 // 이미 읽어 둔 결과(modules·nets·params)로 Top 모듈명만 바꿔 다시 생성한다.
 bool regenerateTop(const BuildResult& parsed, const QString& topName,

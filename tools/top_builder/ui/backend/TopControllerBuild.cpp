@@ -34,3 +34,10 @@ void TopAppController::rebuild() {
   errorDialogOpen_ = false;
   loadFolder(folderPath_);
 }
+
+// Top Net Name/Top Type이 둘 다 빈 행만 같은 Signal Name 규칙으로 채운다.
+void TopAppController::autoMatch() {
+  if (!hasFolder_) { return; }
+  errorDialogOpen_ = false;
+  applyBuild(top::buildFromFolder(folderPath_, topName_, true));
+}

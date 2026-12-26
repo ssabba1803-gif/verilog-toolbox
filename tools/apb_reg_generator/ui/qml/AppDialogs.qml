@@ -6,6 +6,16 @@ Item {
   function openExcel() { openDialog.open() }
   function openTemplate() { templateDialog.open() }
   function openVerilog() { saveDialog.open() }
+  function openHeader() {
+    var url = apbReg.ui.suggestedHeaderUrl || ""
+    if (url.length > 0) { headerDialog.currentFile = url }
+    headerDialog.open()
+  }
+  function openSpec() {
+    var url = apbReg.ui.suggestedSpecUrl || ""
+    if (url.length > 0) { specDialog.currentFile = url }
+    specDialog.open()
+  }
 
   FileDialog {
     id: openDialog
@@ -28,5 +38,21 @@ Item {
     defaultSuffix: "v"
     nameFilters: ["Verilog (*.v)"]
     onAccepted: apbReg.saveVerilog(selectedFile)
+  }
+  FileDialog {
+    id: headerDialog
+    title: "C 헤더 파일 저장 (.h)"
+    fileMode: FileDialog.SaveFile
+    defaultSuffix: "h"
+    nameFilters: ["C header (*.h)"]
+    onAccepted: apbReg.saveCHeader(selectedFile)
+  }
+  FileDialog {
+    id: specDialog
+    title: "레지스터 사양서 저장 (.html / .md)"
+    fileMode: FileDialog.SaveFile
+    defaultSuffix: "html"
+    nameFilters: ["HTML (*.html)", "Markdown (*.md)"]
+    onAccepted: apbReg.saveSpecDoc(selectedFile)
   }
 }

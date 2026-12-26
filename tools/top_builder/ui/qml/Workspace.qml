@@ -6,6 +6,9 @@ RowLayout {
   property string codeText: ""
   property bool codeReady: false
   signal saveRequested()
+  signal svgRequested()
+  signal stubRequested()
+  signal constraintRequested()
 
   spacing: 14
 
@@ -21,5 +24,8 @@ RowLayout {
     codeText: space.codeText
     codeReady: space.codeReady
     onSaveRequested: space.saveRequested()
+    onSvgRequested: space.svgRequested()
+    onStubRequested: space.stubRequested()
+    onConstraintRequested: space.constraintRequested()
   }
 }

@@ -1,29 +1,16 @@
 #include "ClipboardEncoder.h"
 #include "FormulaGuard.h"
+#include "HtmlEscape.h"
 #include "PortsTable.h"
 
 namespace vpe {
 namespace {
-std::string escapeHtml(const std::string& s) {
-  std::string out;
-  for (char c : s) {
-    if (c == '&') { out += "&amp;"; continue; }
-    if (c == '<') { out += "&lt;"; continue; }
-    if (c == '>') { out += "&gt;"; continue; }
-    if (c == '"') { out += "&quot;"; continue; }
-    if (c == '\'') { out += "&#39;"; continue; }
-    if (c == '\n' || c == '\r' || c == '\t') { out += " "; continue; }
-    out.push_back(c);
-  }
-  return out;
-}
-
 std::string cellHtml(const std::string& text, bool numeric) {
   std::string align = numeric ? "right" : "left";
   std::string css = "border:1px solid #999999;padding:4px 8px;"
       "vertical-align:middle;text-align:" + align + ";";
   return "<td style=\"" + css + "\">" +
-         escapeHtml(guardFormula(text)) + "</td>";
+         escapeHtmlText(guardFormula(text)) + "</td>";
 }
 
 std::string headHtml(const char* text) {

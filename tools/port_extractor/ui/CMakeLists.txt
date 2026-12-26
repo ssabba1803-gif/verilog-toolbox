@@ -17,6 +17,11 @@ set(VPE_BACKEND_SOURCES
   "backend/ConfigText.cpp"
   "backend/Worker.h"
   "backend/Worker.cpp"
+  "backend/PortDiffWorker.h"
+  "backend/PortDiffWorker.cpp"
+  "backend/VpeDiffController.h"
+  "backend/VpeDiffController.cpp"
+  "backend/VpeDiffRun.cpp"
 )
 
 add_library(vpe_backend STATIC ${VPE_BACKEND_SOURCES})
@@ -43,6 +48,10 @@ set(VPE_QML_FILES
   "qml/SettingsAdvanced.qml"
   "qml/SettingsDialog.qml"
   "qml/ModuleChoiceDialog.qml"
+  "qml/PortDiffDialog.qml"
+  "qml/PortDiffControls.qml"
+  "qml/PortDiffTable.qml"
+  "qml/DiffRow.qml"
   "qml/PortExtractorPage.qml"
 )
 

@@ -48,6 +48,7 @@ void ApbAppController::pushUi() {
   QVariantMap map;
   map.insert("hasFile", doc_.loaded);
   map.insert("fileName", fileName_);
+  map.insert("excelPath", excelPath_);
   map.insert("statusText", statusText_);
   map.insert("errorText", errorText_);
   map.insert("moduleName", moduleName_);
@@ -59,6 +60,14 @@ void ApbAppController::pushUi() {
   map.insert("codeReady", codeReady_);
   map.insert("codeText", codeText_);
   map.insert("previewCount", preview_->count());
+  map.insert("simEnabled", simEnabled_);
+  map.insert("simDialogOpen", simDialogOpen_);
+  map.insert("simPass", simPass_);
+  map.insert("simMissing", simMissing_);
+  map.insert("simTitle", simTitle_);
+  map.insert("simLog", simLog_);
+  map.insert("suggestedHeaderUrl", suggestedBaseUrl(".h"));
+  map.insert("suggestedSpecUrl", suggestedBaseUrl(".html"));
   ui_ = map;
   emit uiChanged();
 }

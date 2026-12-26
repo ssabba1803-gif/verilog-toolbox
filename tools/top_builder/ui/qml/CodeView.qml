@@ -7,6 +7,9 @@ GlassPanel {
   property string codeText: ""
   property bool codeReady: false
   signal saveRequested()
+  signal svgRequested()
+  signal stubRequested()
+  signal constraintRequested()
   strong: true
 
   ColumnLayout {
@@ -38,6 +41,13 @@ GlassPanel {
         enabled: view.codeReady
         onClicked: view.saveRequested()
       }
+    }
+    ExportActions {
+      Layout.fillWidth: true
+      ready: view.codeReady
+      onSvgRequested: view.svgRequested()
+      onStubRequested: view.stubRequested()
+      onConstraintRequested: view.constraintRequested()
     }
     Text {
       visible: !view.codeReady

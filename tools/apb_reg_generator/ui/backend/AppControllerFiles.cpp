@@ -15,6 +15,7 @@ void ApbAppController::openFile(const QString& pathOrUrl) {
   errorDialogOpen_ = false;
   errorText_.clear();
   fileName_.clear();
+  excelPath_.clear();
   if (path.isEmpty()) {
     statusText_ = "파일 경로가 비어 있습니다.";
     errorText_ = "열 파일 경로를 확인하세요.";
@@ -30,6 +31,7 @@ void ApbAppController::openFile(const QString& pathOrUrl) {
     return;
   }
   fileName_ = QFileInfo(path).fileName();
+  excelPath_ = path;
   statusText_ = QString("엑셀을 읽었습니다. 사용 주소 %1개. "
                         "[검증 실행]을 눌러 주세요.")
                     .arg(doc_.usedCount());

@@ -36,6 +36,7 @@ QVariantMap VpeAppController::ui() const {
   m["definesText"] = definesText_;
   m["paramsText"] = paramsText_;
   m["hasInput"] = !inputPath_.isEmpty();
+  m["inputPath"] = inputPath_;
   return m;
 }
 

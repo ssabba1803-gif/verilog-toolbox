@@ -71,11 +71,7 @@ ApplicationWindow {
         }
       }
       Item { width: 1; height: 8 }
-      Text {
-        text: "v" + toolboxMeta.version + " · 오프라인 · Qt 6"
-        color: Theme.textDim
-        font.pixelSize: 11
-      }
+      WorkspaceBar { width: parent.width }
     }
   }
 

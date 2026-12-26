@@ -4,8 +4,9 @@
 #ifndef TOP_HAS_OPENXLSX
 namespace top {
 bool readModuleWorkbook(const FoundFile& file, ModuleSource& out,
-                        QVector<SourceError>& errors) {
+                        QVector<SourceError>& errors, bool allowBlankTop) {
   (void)out;
+  (void)allowBlankTop;
   SourceError e;
   e.file = file.fileName;
   e.cause = "OpenXLSX v0.3.2가 반입되지 않아 Excel을 열 수 없습니다.";
@@ -23,7 +24,7 @@ bool readModuleWorkbook(const FoundFile& file, ModuleSource& out,
 namespace top {
 
 bool readModuleWorkbook(const FoundFile& file, ModuleSource& out,
-                        QVector<SourceError>& errors) {
+                        QVector<SourceError>& errors, bool allowBlankTop) {
   out = ModuleSource();
   out.index = file.index;
   out.moduleName = file.moduleName;
@@ -47,7 +48,7 @@ bool readModuleWorkbook(const FoundFile& file, ModuleSource& out,
   try {
     OpenXLSX::XLDocument doc;
     doc.open(openPath.toUtf8().toStdString());
-    ok = wbdetail::readOpenDoc(doc, file, out, errors);
+    ok = wbdetail::readOpenDoc(doc, file, out, errors, allowBlankTop);
     doc.close();
   } catch (const std::exception& ex) {
     wbdetail::addFileError(errors, file.fileName,

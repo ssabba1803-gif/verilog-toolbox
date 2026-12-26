@@ -24,6 +24,7 @@ Item {
         font.bold: true
         Layout.fillWidth: true
       }
+      PillButton { text: "버전 비교"; onClicked: portDiffer.openDiff() }
       IconButton { glyph: "⚙"; onClicked: page.settingsOpen = true }
     }
 
@@ -56,6 +57,11 @@ Item {
   }
 
   ModuleChoiceDialog { visible: page.ui.moduleChoiceOpen === true }
+  PortDiffDialog {
+    anchors.fill: parent
+    visible: portDiffer.ui.diffOpen === true
+    onClosed: portDiffer.closeDiff()
+  }
   SettingsDialog {
     visible: page.settingsOpen
     ui: page.ui

@@ -17,9 +17,15 @@ void addFileError(QVector<SourceError>& errors, const QString& fileName,
 bool checkHeader(OpenXLSX::XLWorksheet& ws, const QString& fileName,
                  QVector<SourceError>& errors);
 
+// Excel 한 행을 읽어 검증하고 out.rows에 추가한다(빈 행은 건너뜀).
+void readOneWorkbookRow(OpenXLSX::XLWorksheet& ws, int r,
+                        const QString& fileName, ModuleSource& out,
+                        QVector<SourceError>& errors, bool allowBlankTop);
+
 // 문서 하나에서 Ports 시트를 찾아 모든 행을 읽어 검증한다.
 bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
-                 ModuleSource& out, QVector<SourceError>& errors);
+                 ModuleSource& out, QVector<SourceError>& errors,
+                 bool allowBlankTop);
 
 }  // namespace wbdetail
 }  // namespace top

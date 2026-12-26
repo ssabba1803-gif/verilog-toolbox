@@ -47,8 +47,10 @@ bool ApbAppController::generateRtl() {
   codeText_ = apb::VerilogGenerator::generate(lastResult_.design, moduleName_);
   codeReady_ = true;
   errorDialogOpen_ = false;
-  statusText_ = QString("RTL 생성 완료 (%1.v). [Verilog 저장]으로 저장하세요.")
+  statusText_ = QString("RTL 생성 완료 (%1.v). [Verilog 저장]·[C 헤더 저장]·"
+                        "[사양서 저장]을 쓸 수 있습니다.")
                     .arg(moduleName_);
   pushUi();
+  if (simEnabled_) { runSimCheck(); }
   return true;
 }

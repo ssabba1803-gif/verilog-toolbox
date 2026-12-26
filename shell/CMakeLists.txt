@@ -1,6 +1,8 @@
 set(SHELL_QML_FILES
   "qml/Theme.qml"
   "qml/SidebarItem.qml"
+  "qml/WorkspaceButton.qml"
+  "qml/WorkspaceBar.qml"
   "qml/ToolHost.qml"
   "qml/Main.qml"
 )
@@ -18,6 +20,9 @@ qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
   "main.cpp"
   "ToolRegistry.h"
   "ToolRegistry.cpp"
+  "WorkspaceController.h"
+  "WorkspaceController.cpp"
+  "WorkspaceLoad.cpp"
 )
 qt_add_qml_module(verilog_toolbox
   URI ToolboxShell

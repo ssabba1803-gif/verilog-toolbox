@@ -32,6 +32,14 @@ Item {
       onGenerateRequested: apbReg.generateRtl()
     }
 
+    SimBar {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      simEnabled: page.ui.simEnabled === true
+      onSimToggled: function (v) { apbReg.setSimEnabled(v) }
+      onRunRequested: apbReg.runSimCheck()
+    }
+
     EmptyState {
       visible: page.ui.hasFile !== true
       Layout.fillWidth: true
@@ -50,6 +58,8 @@ Item {
       codeText: page.ui.codeText || ""
       codeReady: page.ui.codeReady === true
       onSaveRequested: dialogs.openVerilog()
+      onHeaderRequested: dialogs.openHeader()
+      onSpecRequested: dialogs.openSpec()
     }
 
     StatusBadge {
@@ -62,12 +72,7 @@ Item {
   }
 
   AppDialogs { id: dialogs }
-
-  ErrorDialog {
-    anchors.fill: parent
-    visible: page.ui.errorDialogOpen === true
-    onClosed: apbReg.closeErrors()
-  }
+  PageOverlays { anchors.fill: parent }
 
   DropArea {
     anchors.fill: parent

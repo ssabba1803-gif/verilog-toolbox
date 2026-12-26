@@ -6,6 +6,8 @@ RowLayout {
   property string codeText: ""
   property bool codeReady: false
   signal saveRequested()
+  signal headerRequested()
+  signal specRequested()
 
   spacing: 14
 
@@ -21,5 +23,7 @@ RowLayout {
     codeText: space.codeText
     codeReady: space.codeReady
     onSaveRequested: space.saveRequested()
+    onHeaderRequested: space.headerRequested()
+    onSpecRequested: space.specRequested()
   }
 }

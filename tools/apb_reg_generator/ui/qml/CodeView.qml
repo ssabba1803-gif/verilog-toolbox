@@ -7,6 +7,8 @@ GlassPanel {
   property string codeText: ""
   property bool codeReady: false
   signal saveRequested()
+  signal headerRequested()
+  signal specRequested()
   strong: true
 
   ColumnLayout {
@@ -38,6 +40,12 @@ GlassPanel {
         enabled: view.codeReady
         onClicked: view.saveRequested()
       }
+    }
+    HeaderActions {
+      Layout.fillWidth: true
+      ready: view.codeReady
+      onHeaderRequested: view.headerRequested()
+      onSpecRequested: view.specRequested()
     }
     Text {
       visible: !view.codeReady

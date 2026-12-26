@@ -41,6 +41,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   Excel의 `Ports` 시트는 오른쪽에 빈 `Top Net Name` · `Top Type` 2열을 함께 저장한다(Top Builder 입력용).
   미리보기와 복사 표는 3열 그대로 유지한다.
 - 이전 같은 이름의 Excel이 있으면 추가/삭제/변경과 사용자가 고친 설명을 보존한다.
+- `[버전 비교]`(Port Diff): 이전 `.v`와 새 `.v`의 최상위 모듈 포트를 기존 `DiffEngine`으로 비교해
+  추가(`+`)·삭제(`-`)·폭 변경(`~`)·방향 변경(`!`) 항목만 표로 보여 주고 TSV+HTML 표로 복사한다.
 - CLI: `port_extract input.v [--top MODULE] [-D NAME=VALUE]...` (종료 코드 0/1/2).
 
 ### APB Reg Generator 요약
@@ -51,6 +53,16 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - 생성 RTL은 APB4(`PSTRB[3:0]`, 리틀 엔디언 바이트 레인) 슬레이브 레지스터 맵의 순수 Verilog-2001이다.
 - `Signal Connection`에 `input`/`output`을 적은 Signal만 외부 포트가 되고, 나머지는 내부
   `REG_<Signal>`로만 존재한다.
+- `[C 헤더 저장(.h)]`: 펌웨어 전달용 순수 C99 헤더(`#ifndef <MODULE>_REGS_H`)로 워드 바이트
+  오프셋(`0x000`~`0x1FC`)과 레지스터/신호별 `_ADDR · _SHIFT · _MASK · _INIT · _RO` 매크로를
+  만든다. 리틀 엔디언 바이트 레인(`addr 0~3 = AA,BB,CC,DD ↔ 0xDDCCBBAA`)과 input의
+  빅엔디언 2주소 조립 규칙을 주석으로 명시한다.
+- `[사양서 저장]`: 인쇄용 라이트 HTML(`.html`, 인쇄→PDF) 또는 Markdown(`.md`) 표로 레지스터
+  사양서를 생성한다(워드 오프셋·레인·비트 범위·신호·방향/`REG_*`·Read Only·초기값, HTML 이스케이프).
+- `[시뮬레이션 검증]` 토글(기본 OFF)과 `[시뮬레이션 실행]`: 로컬 `iverilog`/`vvp`가 있으면
+  임시 폴더에서 RTL + 자동 비트 단위 TB(리셋·walking-1/0·`PSTRB` 마스크·RO 보호)를 컴파일·실행해
+  PASS/FAIL 팝업(복사 가능)을 띄운다. 도구가 없으면 안내 팝업만 띄우고 RTL 생성·저장은 그대로 동작한다.
+- Excel 입력은 Windows 한글/비ASCII 경로(8.3 짧은 경로 → 임시 복사본)와 260자 제한을 명확한 오류로 처리한다.
 
 ### Top Builder 요약
 
@@ -65,6 +77,22 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   헤더 주석 `// Parameters used: ...`에 나열한다.
 - Top 모듈명 입력(기본 `top`) → `.v` 미리보기 → `[.v 저장]`(임시 파일 안전 교체·롤백).
   260자 초과 경로와 CP949로 표현할 수 없는 임시 경로는 명확한 오류로 알린다.
+  Top 모듈명이 포트/인스턴스 이름과 충돌하면 필드 아래에 이유를 표시하고 미리보기를 비운다.
+- `[자동 매칭]`: `Top Net Name`과 `Top Type`이 둘 다 빈 행만 같은 Signal Name 규칙(1 output +
+  input들 → `wire`, 단일 인스턴스 input/output → `input`/`output`)으로 채우고, 폭 불일치·다중
+  드라이버 등 모호한 항목은 비워 둔 채 "N개 자동 연결됨, M개 수동 확인 필요"와 사유를 보여 준다.
+- `[블록도 .svg]`: 외부 라이브러리 없이 밝은 카드형 연결 블록도 SVG(문서 삽입용)를 만들고 XML
+  특수문자를 이스케이프한다. `[스텁 .v]`: 서브모듈 빈 껍데기 모듈(방향·폭 동일)을 폴더에 저장한다.
+- `[제약 초안]`: Top 포트 기준 주석 처리된 SDC/XDC 템플릿(`create_clock`·`set_input_delay`·
+  `set_output_delay`, 모든 수치는 `<TODO: ...>` 자리표시자)을 저장한다.
+- 클럭/리셋 이름 기반 참고 경고: 같은 인스턴스에 서로 다른 클럭/리셋 네트, clk/rst의 NC·상수·output
+  연결을 조립을 막지 않는 경고로 표시한다(합성·정밀 CDC 검사 대체 아님).
+
+### 작업 상태 저장·불러오기
+
+- 사이드바 하단 `[작업 저장]` / `[작업 불러오기]`: Top 폴더·Top 모듈명, APB Excel 경로·모듈명·
+  시뮬레이션 토글(기본 OFF), Port Extractor 최근 파일 경로를 `.json` 한 파일로 저장·복원한다.
+  없는 경로나 깨진 JSON은 크래시 없이 명확한 안내 메시지로 처리한다.
 
 ## 저장소 구조
 

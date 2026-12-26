@@ -9,12 +9,12 @@ bool AddressMapReader::read(const QString&, MapDocument&, QString& error) {
 }
 }  // namespace apb
 #else
-#include <QFileInfo>
-#include <cstdint>
+#include <QFile>
 #include <OpenXLSX.hpp>
 #include <exception>
 #include "parser/AddressSheetReader.h"
 #include "parser/ConnectionSheetReader.h"
+#include "parser/ReadablePath.h"
 
 namespace apb {
 namespace {
@@ -29,45 +29,50 @@ QString openErrorMessage(const QString& what) {
       .arg(what);
 }
 
+bool readSheets(OpenXLSX::XLDocument& doc, MapDocument& out, QString& error) {
+  auto wb = doc.workbook();
+  if (!wb.worksheetExists("Address Map")) {
+    error = "'Address Map' 시트가 없습니다. 템플릿을 사용해 주세요.";
+    return false;
+  }
+  if (!wb.worksheetExists("Signal Connection")) {
+    error = "'Signal Connection' 시트가 없습니다. 템플릿을 사용해 주세요.";
+    return false;
+  }
+  auto addressSheet = wb.worksheet("Address Map");
+  AddressSheetReader::read(addressSheet, out);
+  auto connectionSheet = wb.worksheet("Signal Connection");
+  ConnectionSheetReader::read(connectionSheet, out);
+  return true;
+}
+
 }  // namespace
 
 bool AddressMapReader::read(const QString& filePath, MapDocument& out,
                             QString& error) {
   out = MapDocument();
   out.filePath = filePath;
-  if (!QFileInfo::exists(filePath)) {
-    error = "파일을 찾을 수 없습니다: " + filePath;
+  QString openPath, tempCopy, err;
+  if (!resolveApbReadablePath(filePath, openPath, tempCopy, err)) {
+    error = err;
     return false;
   }
-  if (!QFileInfo(filePath).isFile()) {
-    error = "파일이 아닙니다(.xlsx 파일을 선택하세요): " + filePath;
-    return false;
-  }
+  bool ok = false;
   try {
     OpenXLSX::XLDocument doc;
-    doc.open(filePath.toUtf8().toStdString());
-    auto wb = doc.workbook();
-    if (!wb.worksheetExists("Address Map")) {
-      error = "'Address Map' 시트가 없습니다. 템플릿을 사용해 주세요.";
-      return false;
-    }
-    if (!wb.worksheetExists("Signal Connection")) {
-      error = "'Signal Connection' 시트가 없습니다. 템플릿을 사용해 주세요.";
-      return false;
-    }
-    auto addressSheet = wb.worksheet("Address Map");
-    AddressSheetReader::read(addressSheet, out);
-    auto connectionSheet = wb.worksheet("Signal Connection");
-    ConnectionSheetReader::read(connectionSheet, out);
+    doc.open(openPath.toUtf8().toStdString());
+    ok = readSheets(doc, out, error);
+    doc.close();
   } catch (const std::exception& ex) {
     error = openErrorMessage(QString::fromUtf8(ex.what()));
-    return false;
+    ok = false;
   } catch (...) {
     error = QString("Excel 파일을 열지 못했습니다(알 수 없는 오류).");
-    return false;
+    ok = false;
   }
-  out.loaded = true;
-  return true;
+  if (!tempCopy.isEmpty()) { QFile::remove(tempCopy); }
+  if (ok) { out.loaded = true; }
+  return ok;
 }
 
 }  // namespace apb
