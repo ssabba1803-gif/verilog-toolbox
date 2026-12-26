@@ -12,6 +12,7 @@
 #endif
 #include <windows.h>
 #else
+#include <sys/wait.h>
 #include <unistd.h>
 #endif
 
@@ -69,7 +70,11 @@ inline int runCli(const std::filesystem::path& exe, const std::string& args) {
   // cmd.exe는 앞뒤가 모두 따옴표이면 바깥 따옴표를 벗겨낸다. 한 겹 더 감싼다.
   return std::system(("\"" + inner + "\"").c_str());
 #else
-  return std::system(inner.c_str());
+  // POSIX system()은 wait 상태(종료 코드 << 8)를 돌려주므로 벗겨 낸다.
+  const int st = std::system(inner.c_str());
+  if (st == -1) { return -1; }
+  if (WIFEXITED(st)) { return WEXITSTATUS(st); }
+  return WIFSIGNALED(st) ? 128 + WTERMSIG(st) : st;
 #endif
 }
 

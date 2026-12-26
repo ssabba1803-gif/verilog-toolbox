@@ -25,6 +25,7 @@ set(VPE_TEST_SOURCES
   "test_expected.cpp"
   "test_cli_options.cpp"
   "test_source_scan.cpp"
+  "test_previous_cap.cpp"
   "test_cli_hostile.cpp"
   "test_attack_inproc.cpp"
   "cli_run_util.h"

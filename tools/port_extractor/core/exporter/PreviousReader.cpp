@@ -14,7 +14,13 @@ bool readPreviousWorkbook(const std::string& path,
     OpenXLSX::XLDocument doc;
     doc.open(path);
     std::vector<xlsdetail::DetailRow> details;
-    xlsdetail::readDetails(doc, details);
+    std::string detailError;
+    xlsdetail::readDetails(doc, details, detailError);
+    if (!detailError.empty()) {
+      error = detailError;
+      doc.close();
+      return false;
+    }
     xlsdetail::DetailIndex detailIndex = xlsdetail::indexDetails(details);
     auto wb = doc.workbook();
     for (const std::string& sheet : wb.worksheetNames()) {
@@ -22,16 +28,23 @@ bool readPreviousWorkbook(const std::string& path,
       if (!isPorts) { continue; }
       auto ws = wb.worksheet(sheet);
       uint32_t last = ws.rowCount();
+      if (last > kPreviousReadRowCap) {
+        error = xlsdetail::rowCapError(sheet, last);
+        doc.close();
+        return false;
+      }
       // 4열은 새 포맷에서 Top Net Name이다. 헤더가 Description일 때만 설명으로 읽는다.
       const bool descColumn =
           xlsdetail::cellText(ws, 1, 4) == "Description";
-      for (uint32_t r = 2; r <= last; ++r) {
+      for (auto& row : ws.rows()) {
+        if (row.rowNumber() < 2) { continue; }
+        const auto texts = xlsdetail::sheetRowTexts(row, 4);
         PreviousPort p;
         p.sheetName = sheet;
-        p.direction = xlsdetail::cellText(ws, r, 1);
-        p.bitDepth = xlsdetail::cellText(ws, r, 2);
-        p.name = xlsdetail::cellText(ws, r, 3);
-        if (descColumn) { p.description = xlsdetail::cellText(ws, r, 4); }
+        p.direction = xlsdetail::cellTextAt(texts, 1);
+        p.bitDepth = xlsdetail::cellTextAt(texts, 2);
+        p.name = xlsdetail::cellTextAt(texts, 3);
+        if (descColumn) { p.description = xlsdetail::cellTextAt(texts, 4); }
         if (p.name.empty()) { continue; }
         p.moduleName = xlsdetail::moduleFor(details, detailIndex, sheet,
                                             p.name);

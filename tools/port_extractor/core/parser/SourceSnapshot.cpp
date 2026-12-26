@@ -29,9 +29,16 @@ std::shared_ptr<const SourceSnapshot> readSnapshot(const std::string& path) {
   }
   if (!in.good() && !in.eof()) { return {}; }
   value->clean = sanitizeSource(value->text);
+  buildScanIndex(*value);
   return value;
 }
 }  // namespace
+SourceSnapshot makeSourceSnapshot(const std::string& rawText) {
+  SourceSnapshot snap;
+  snap.clean = sanitizeSource(rawText);
+  buildScanIndex(snap);
+  return snap;
+}
 std::shared_ptr<const SourceSnapshot> sourceSnapshotFor(
     const std::string& path) {
   std::error_code ec;

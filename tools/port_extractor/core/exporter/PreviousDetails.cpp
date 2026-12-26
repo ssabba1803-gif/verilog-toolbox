@@ -1,38 +1,27 @@
 #include "PreviousInternal.h"
 #ifdef VPE_HAS_OPENXLSX
 #include <cstdint>
-#include <sstream>
 #include <string>
+#include <vector>
 namespace vpe {
 namespace xlsdetail {
-std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint16_t c) {
-  auto cell = ws.cell(OpenXLSX::XLCellReference(r, c));
-  auto type = cell.value().type();
-  if (type == OpenXLSX::XLValueType::Empty) { return ""; }
-  if (type == OpenXLSX::XLValueType::String) {
-    return cell.value().get<std::string>();
-  }
-  if (type == OpenXLSX::XLValueType::Integer) {
-    return std::to_string(cell.value().get<int64_t>());
-  }
-  if (type == OpenXLSX::XLValueType::Float) {
-    std::ostringstream ss;
-    ss << cell.value().get<double>();
-    return ss.str();
-  }
-  return "";
-}
-void readDetails(OpenXLSX::XLDocument& doc,
-                 std::vector<DetailRow>& out) {
+void readDetails(OpenXLSX::XLDocument& doc, std::vector<DetailRow>& out,
+                 std::string& error) {
   auto wb = doc.workbook();
   if (!wb.sheetExists("Details")) { return; }
   auto ws = wb.worksheet("Details");
   uint32_t last = ws.rowCount();
-  for (uint32_t r = 2; r <= last; ++r) {
+  if (last > kPreviousReadRowCap) {
+    error = rowCapError("Details", last);
+    return;
+  }
+  for (auto& row : ws.rows()) {
+    if (row.rowNumber() < 2) { continue; }
+    const auto texts = sheetRowTexts(row, 13);
     DetailRow d;
-    d.moduleName = cellText(ws, r, 1);
-    d.name = cellText(ws, r, 6);
-    d.comment = cellText(ws, r, 13);
+    d.moduleName = cellTextAt(texts, 1);
+    d.name = cellTextAt(texts, 6);
+    d.comment = cellTextAt(texts, 13);
     if (d.name.empty()) { continue; }
     out.push_back(d);
   }
