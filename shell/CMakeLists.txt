@@ -1,0 +1,40 @@
+set(SHELL_QML_FILES
+  "qml/Theme.qml"
+  "qml/SidebarItem.qml"
+  "qml/ToolHost.qml"
+  "qml/Main.qml"
+)
+
+foreach(qml_file IN LISTS SHELL_QML_FILES)
+  get_filename_component(qml_name "${qml_file}" NAME)
+  set_source_files_properties("${qml_file}"
+    PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")
+endforeach()
+set_source_files_properties("qml/Theme.qml"
+  PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+# 단일 실행 파일: 왼쪽 사이드바(ToolboxShell) + 두 도구 화면(VpeUi, ApbUi).
+qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
+  "main.cpp"
+  "ToolRegistry.h"
+  "ToolRegistry.cpp"
+)
+qt_add_qml_module(verilog_toolbox
+  URI ToolboxShell
+  VERSION 1.0
+  QML_FILES ${SHELL_QML_FILES}
+)
+target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(verilog_toolbox PRIVATE
+  toolbox_shared
+  vpe_ui vpe_backend vpe_core
+  apb_ui apb_backend apb_core
+  Qt6::Core Qt6::Quick
+)
+if(TARGET Qt6::QuickControls2)
+  target_link_libraries(verilog_toolbox PRIVATE Qt6::QuickControls2)
+endif()
+if(TARGET Qt6::QuickDialogs2)
+  target_link_libraries(verilog_toolbox PRIVATE Qt6::QuickDialogs2)
+endif()
+qt_finalize_executable(verilog_toolbox)

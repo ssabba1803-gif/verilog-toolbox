@@ -1,0 +1,58 @@
+set(APB_BACKEND_SOURCES
+  "backend/ApbAppController.h"
+  "backend/ApbAppController.cpp"
+  "backend/AppControllerFiles.cpp"
+  "backend/AppControllerRun.cpp"
+  "backend/PreviewTableModel.h"
+  "backend/PreviewTableModel.cpp"
+  "backend/ErrorListModel.h"
+  "backend/ErrorListModel.cpp"
+)
+
+add_library(apb_backend STATIC ${APB_BACKEND_SOURCES})
+target_include_directories(apb_backend PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(apb_backend PUBLIC apb_core Qt6::Core Qt6::Quick)
+
+set(APB_QML_FILES
+  "qml/Theme.qml"
+  "qml/Backdrop.qml"
+  "qml/GlassPanel.qml"
+  "qml/PillButton.qml"
+  "qml/StatusBadge.qml"
+  "qml/DropCard.qml"
+  "qml/ModuleField.qml"
+  "qml/PreviewRow.qml"
+  "qml/PreviewTable.qml"
+  "qml/CodeView.qml"
+  "qml/ErrorItem.qml"
+  "qml/ErrorDialog.qml"
+  "qml/TopBar.qml"
+  "qml/FileBar.qml"
+  "qml/Workspace.qml"
+  "qml/EmptyState.qml"
+  "qml/AppDialogs.qml"
+  "qml/ApbRegGeneratorPage.qml"
+)
+
+foreach(qml_file IN LISTS APB_QML_FILES)
+  get_filename_component(qml_name "${qml_file}" NAME)
+  set_source_files_properties("${qml_file}"
+    PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")
+endforeach()
+set_source_files_properties("qml/Theme.qml"
+  PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+# 정적 QML 모듈(ApbUi). ToolboxShell의 Loader가 qrc:/qt/qml/ApbUi/ 경로로 읽는다.
+qt_add_library(apb_ui STATIC)
+qt_add_qml_module(apb_ui
+  URI ApbUi
+  VERSION 1.0
+  QML_FILES ${APB_QML_FILES}
+)
+target_link_libraries(apb_ui PUBLIC Qt6::Quick apb_backend)
+if(TARGET Qt6::QuickControls2)
+  target_link_libraries(apb_ui PUBLIC Qt6::QuickControls2)
+endif()
+if(TARGET Qt6::QuickDialogs2)
+  target_link_libraries(apb_ui PUBLIC Qt6::QuickDialogs2)
+endif()

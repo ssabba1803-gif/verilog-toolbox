@@ -1,0 +1,65 @@
+#include <QCoreApplication>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QString>
+#include <QVariantMap>
+#include <cstdio>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+#include "ToolRegistry.h"
+#include "ToolboxMeta.h"
+#include "backend/ApbAppController.h"
+#include "backend/VpeAppController.h"
+
+namespace {
+void enableUtf8Console() {
+#ifdef _WIN32
+  SetConsoleOutputCP(CP_UTF8);
+  SetConsoleCP(CP_UTF8);
+#endif
+}
+
+// 처리한 인자면 종료 코드 0, 모르는 인자면 -1을 돌려준다.
+int handleArgs(const QString& arg) {
+  if (arg == "--version" || arg == "-v") {
+    printf("%s %s\n", toolbox::kAppName, toolbox::kVersion);
+    return 0;
+  }
+  if (arg == "--help" || arg == "-h") {
+    printf("verilog_toolbox [-v|--version] [-h|--help]\n");
+    return 0;
+  }
+  return -1;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+  enableUtf8Console();
+  QGuiApplication app(argc, argv);
+  const int argCode = (argc > 1)
+      ? handleArgs(QString::fromLocal8Bit(argv[1])) : -1;
+  if (argCode >= 0) { return argCode; }
+  QCoreApplication::setOrganizationName(toolbox::kOrgName);
+  QCoreApplication::setApplicationName("VerilogToolbox");
+  VpeAppController portExtractor;
+  ApbAppController apbReg;
+  ToolRegistry registry;
+  registry.add("port_extractor", "Port Extractor",
+               "Verilog → Excel 포트 추출",
+               "qrc:/qt/qml/VpeUi/PortExtractorPage.qml");
+  registry.add("apb_reg_generator", "APB Reg Generator",
+               "Excel → APB4 RTL 생성",
+               "qrc:/qt/qml/ApbUi/ApbRegGeneratorPage.qml");
+  QQmlApplicationEngine engine;
+  engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
+  engine.rootContext()->setContextProperty("apbReg", &apbReg);
+  engine.rootContext()->setContextProperty("toolRegistry", &registry);
+  QVariantMap meta;
+  meta.insert("version", QString::fromLatin1(toolbox::kVersion));
+  engine.rootContext()->setContextProperty("toolboxMeta", meta);
+  engine.loadFromModule("ToolboxShell", "Main");
+  if (engine.rootObjects().isEmpty()) { return 1; }
+  return app.exec();
+}

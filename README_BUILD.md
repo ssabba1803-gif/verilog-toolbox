@@ -1,0 +1,217 @@
+# verilog-toolbox — 빌드 안내
+
+C++20 / CMake / Qt 6 Quick(QML) 프로젝트. Windows(MSVC 2022)와 Linux(GCC/Clang)에서 같은
+CMake로 빌드한다. 외부 전송 기능이 없어 Qt Core와 Quick만 사용하며 네트워크 모듈과
+런타임 DLL은 필요 없다.
+
+## 1. 폴더 구조
+
+```
+verilog-toolbox/
+  CMakeLists.txt / CMakePresets.json / README_BUILD.md
+  README.md / SECURITY.md / LICENSE
+  docs/ADD_NEW_TOOL.md, docs/*.pdf
+  deps/VERSIONS.md
+  scripts/verify_code_rules.py
+  shell/          main.cpp, ToolRegistry.h/.cpp, qml/(Main, SidebarItem, ToolHost, Theme)
+  shared/         ToolboxMeta.h (INTERFACE 타깃 toolbox_shared)
+  tools/
+    port_extractor/
+      core/       (GUI를 모르는 코어 vpe_core: types, reader, parser, validator,
+                   exporter, file_guard, json, pipeline)
+      ui/         backend/(vpe_backend: VpeAppController 등), qml/(Page + 위젯) → VpeUi
+      cli/        port_extract.exe (타깃 vpe_cli)
+      tests/      vpe_tests (fixtures/, expected/, test_*.cpp)
+    apb_reg_generator/
+      core/       (apb_core: types, parser, validator, generator)
+      ui/         backend/(apb_backend: ApbAppController 등), qml/ → ApbUi
+      tests/      apb_tests
+  third_party/    (오프라인 반입 의존성 소스 — 저장소에 포함하지 않음)
+```
+
+## 2. 0단계 — DRM 체크 (개발 전, 회사 PC)
+
+문서 보안(DRM)으로 소스·Excel 파일이 암호화되어 있으면 `slang`, `libxlsxwriter`,
+`OpenXLSX`가 파일을 읽지 못한다. 반입 전에 회사 PC에서 아래를 확인한다.
+
+```powershell
+# PowerShell: 파일 먼저 읽어보기 (암호문이면 첫 줄이 평문 module 이 아님)
+$p = "C:\work\sample.v"
+$head = [System.IO.File]::ReadAllBytes($p)[0..63]
+[System.Text.Encoding]::ASCII.GetString($head)
+```
+
+- `module ...` 같은 평문이 보이면 그대로 진행한다.
+- 깨진 문자/알 수 없는 헤더면 DRM 적용 파일이다 → 보안 담당 부서와 형식·예외를 먼저 협의한다.
+- 같은 방식으로 `.xlsx`(zip 헤더 `PK`)도 확인한다.
+- Excel 파일이 열려 있을 때 이름 변경이 막히는 동작은 `FileLockChecker`가 처리한다.
+
+## 3. 의존성 오프라인 반입 (third_party/)
+
+`deps/VERSIONS.md`의 버전·라이선스 표대로 인터넷이 되는 PC에서 받아 복사한다.
+**빌드 중 다운로드는 하지 않는다.** 루트 `CMakeLists.txt`가 `third_party/`를
+(`TOOLBOX_DEPS_DIR`) **딱 한 번만** 로드하므로 두 도구가 같은 사본을 공유한다.
+
+```
+third_party/
+  slang/            (MIT,  CMake 프로젝트, target: slang / slang::slang)  — Port Extractor
+  libxlsxwriter/    (BSD,  CMake 프로젝트, target: xlsxwriter)            — 두 도구 공통
+  OpenXLSX/         (BSD,  CMake 프로젝트, target: OpenXLSX::OpenXLSX)    — 두 도구 공통
+  googletest/       (BSD,  CMake 프로젝트, target: gtest_main)            — 테스트
+```
+
+- 의존성이 일부 없으면 해당 어댑터만 컴파일 스텁으로 빌드된다
+  (`VPE_HAS_SLANG`, `VPE_HAS_XLSXWRITER`, `VPE_HAS_OPENXLSX`, `APB_HAS_XLSXWRITER`,
+  `APB_HAS_OPENXLSX` 미정의). 순수 로직 단위 테스트는 의존성 없이도 실행된다.
+  실제 실행에는 세 라이브러리가 모두 필요하다.
+- Qt 6.5 이상(검증 기준 6.8.0 LTS)을 설치하고 `Qt6_DIR`를 지정한다.
+  LGPL 조건에 맞춰 DLL 동적 링크를 유지한다. **Core와 Quick만 사용**한다.
+  QML이 `QtQuick.Controls`를 쓰므로 QuickControls2, `QtQuick.Dialogs`를 쓰므로
+  QuickDialogs2가 있으면 함께 링크한다(보통 Qt 설치본에 포함).
+
+## 4. Windows MSVC 2022 빌드
+
+```powershell
+# 1) Qt 6 (msvc2022_64) 설치 후 경로 지정 (필요 시)
+$env:Qt6_DIR = "C:\Qt\6.8.0\msvc2022_64\lib\cmake\Qt6"
+
+# 2) 구성 (msvc-release 프리셋은 TOOLBOX_BUILD_TESTS=ON)
+cmake --preset msvc-release
+
+# 3) 빌드
+cmake --build --preset msvc-release
+
+# 4) 테스트 (GoogleTest 반입 시)
+ctest --preset msvc-release --output-on-failure
+
+# 5) 실행 파일
+build\msvc-release\shell\Release\verilog_toolbox.exe
+build\msvc-release\tools\port_extractor\cli\Release\port_extract.exe
+build\msvc-release\tools\port_extractor\tests\Release\vpe_tests.exe
+build\msvc-release\tools\apb_reg_generator\tests\Release\apb_tests.exe
+```
+
+- 디버그 빌드: `cmake --preset msvc-debug`, `cmake --build --preset msvc-debug`
+- `third_party/`와 `build/`는 `.gitignore`에 들어 있다.
+- 루트 옵션: `TOOLBOX_BUILD_GUI`(기본 ON), `TOOLBOX_BUILD_CLI`(기본 ON),
+  `TOOLBOX_BUILD_TESTS`(기본 ON), `TOOLBOX_DEPS_DIR`(기본 `third_party`).
+
+## 5. 포터블 `.zip` 패키징 (오프라인 PC 배포)
+
+배포는 설치 파일이 아니라 **포터블 `.zip` 하나**다.
+
+```powershell
+# 1) Release로 구성·빌드
+cmake --preset msvc-release
+cmake --build --preset msvc-release
+
+# 2) GUI 폴더에 Qt 런타임 배치 (QML 3개 모듈 디렉터리를 모두 지정)
+cd build\msvc-release\shell\Release
+windeployqt.exe --release verilog_toolbox.exe `
+  --qmldir ..\..\..\..\shell\qml `
+  --qmldir ..\..\..\..\tools\port_extractor\ui\qml `
+  --qmldir ..\..\..\..\tools\apb_reg_generator\ui\qml
+
+# 3) CLI와 라이선스 문서를 같은 폴더에 복사
+Copy-Item ..\..\..\tools\port_extractor\cli\Release\port_extract.exe .
+Copy-Item ..\..\..\..\LICENSE, ..\..\..\..\README.md, ..\..\..\..\SECURITY.md .
+
+# 4) 폴더를 zip으로 묶기 (7-Zip 예)
+7z a ..\..\..\..\..\VerilogToolbox-1.0.0-win64.zip .\*
+```
+
+- zip에는 소스(`tools/`), `docs/`, `third_party/`, `build/`를 넣지 않는다.
+- 배포 전 라이선스(Qt LGPL, slang MIT, libxlsxwriter/OpenXLSX/GoogleTest BSD)를 사내 절차로 확인한다.
+- 인터넷이 끊긴 PC에서 압축을 풀고 `verilog_toolbox.exe`를 실행해 사이드바 전환과 두 도구를 확인한다.
+- 사용자 설정은 레지스트리에만 저장되며 zip에는 들어가지 않는다.
+  Port Extractor 설정은 기존 그대로 `HKCU\Software\SolSol\VerilogPortExtractor`에 저장된다.
+- CLI만 배포할 때는 `port_extract.exe`와 Qt Core DLL, MSVC 런타임을 같은 폴더에 둔다.
+
+### 경량 배포 포인트
+
+- 원격 검사·전송 계층이 없어 Qt Network 모듈과 그 DLL을 링크·배포하지 않는다.
+- Release 빌드는 CMake에서 최적화 옵션을 자동으로 켠다
+  (MSVC `/O2 /Gy /Gw` + `/OPT:REF /OPT:ICF`, GCC `-ffunction-sections` + `--gc-sections`).
+- 미리보기 단계에서는 Excel/TXT 파일을 만들지 않고, 저장 버튼을 누를 때만 임시 파일 쌍을 쓴다.
+
+## 6. Linux GCC/Clang 빌드 (개발·검증용)
+
+```bash
+sudo apt install build-essential ninja-build qt6-base-dev qt6-declarative-dev \
+     libgtest-dev zlib1g-dev
+
+cmake --preset linux-gcc-release
+cmake --build --preset linux-gcc-release
+ctest --preset linux-gcc-release --output-on-failure
+./build/linux-gcc-release/shell/verilog_toolbox
+./build/linux-gcc-release/tools/port_extractor/cli/port_extract
+```
+
+- GUI 없이 CLI·테스트만: `-DTOOLBOX_BUILD_GUI=OFF`
+- Port Extractor CLI·테스트만: `-DTOOLBOX_BUILD_GUI=OFF -DTOOLBOX_BUILD_CLI=ON`
+- Linux에서는 CP949 한글 주석이 `?`로 대체된다(iconv 미사용). 한글 주석은 Windows 빌드를 쓴다.
+
+## 7. 정적 검증
+
+```bash
+python3 scripts/verify_code_rules.py
+```
+
+줄 수 분포(90줄 이하), 80칸 초과, `if` 중첩 의심, expected JSON, CMake 소스 등록 일치,
+폴더 구조, 금지 네트워크 토큰, `.github/workflows` 미포함, `.gitignore` `/core` 규칙,
+QML 모듈 URI/등록 URL, 컨텍스트 이름, CMake 타깃 이름, 전역 심볼 충돌, 창 루트 QML
+단일성을 검사하고 모두 통과하면 `PASS`로 끝난다.
+
+## 8. CI 워크플로 스니펫 (GitHub 웹에 직접 추가)
+
+앱 토큰에 `workflows` 권한이 없어 `.github/workflows/`는 저장소에 커밋하지 않는다.
+GitHub 웹 편집기에서 `.github/workflows/quality.yml`을 만들고 아래를 붙여넣는다.
+
+```yaml
+name: quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verify source rules, layout and collision checks
+        run: python3 scripts/verify_code_rules.py
+```
+
+slang, Excel 라이브러리, Qt는 저장소에 넣지 않는 오프라인 반입 의존성이라 전체 Windows
+빌드와 `ctest`는 의존성을 반입한 PC에서 수행한다. 사내 CI에 `third_party/` 아카이브를
+제공할 수 있게 되면 아래처럼 `windows-2022`에 Debug+`ctest`와 Release+`windeployqt`를
+분리해 잡을 추가한다.
+
+```yaml
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.0'
+          arch: win64_msvc2022_64
+      # third_party/는 아카이브로 복원한다 (저장소 미포함)
+      - run: cmake --preset msvc-debug && cmake --build --preset msvc-debug
+      - run: ctest --preset msvc-release --output-on-failure
+```
+
+## 9. 컴파일 확인이 필요한 어댑터 (기존 프로젝트에서 이어짐)
+
+- `SlangFrontend.cpp`, `SlangCollect*.cpp`, `SlangPortFill.cpp`, `SlangPortSource*.cpp`:
+  slang v9.0 공개 API(`Driver`, `Compilation`, `PortSymbol`, `Type`, `SourceManager`) 버전 차이.
+- `Excel*.cpp` (VPE), `TemplateWriter`/`TemplateFormats` (APB): libxlsxwriter C API와 `lxw_error`.
+- `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`, `ConnectionSheetReader`:
+  OpenXLSX v0.3.2 `XLDocument`/`XLWorksheet`.
+- QML: `MultiEffect`(QtQuick.Effects), `qt_add_qml_module`의 `QT_RESOURCE_ALIAS`,
+  정적 QML 모듈(`VpeUi`, `ApbUi`) 링크와 `qrc:/qt/qml/<URI>/<Page>.qml` 지연 로드.

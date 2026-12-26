@@ -1,0 +1,21 @@
+set(APB_TEST_SOURCES
+  "test_parser.cpp"
+  "test_validator.cpp"
+  "test_generator.cpp"
+  "test_generator_extra.cpp"
+  "test_generator_reg.cpp"
+  "test_validation_extra.cpp"
+  "test_reg_rules.cpp"
+  "test_review_rtl.cpp"
+  "test_review_files.cpp"
+  "test_util.h"
+)
+
+if(NOT TOOLBOX_GTEST_TARGETS)
+  message(WARNING "GoogleTest 없음: apb_tests 빌드를 생략합니다")
+  return()
+endif()
+
+add_executable(apb_tests ${APB_TEST_SOURCES})
+target_link_libraries(apb_tests PRIVATE apb_core ${TOOLBOX_GTEST_TARGETS})
+add_test(NAME apb_tests COMMAND apb_tests)
