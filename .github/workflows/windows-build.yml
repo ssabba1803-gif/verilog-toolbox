@@ -31,10 +31,10 @@ jobs:
           python-version: '3.x'
       - name: Verify source rules, layout and collision checks
         run: |
-          # verify_code_rules.py는 작업 트리에 .github/workflows가 없어야 PASS한다.
-          # (앱 토큰에 workflows 권한이 없어 워크플로는 GitHub 웹에서만 커밋한다.)
-          # CI 체크아웃에는 이 워크플로 파일이 들어 있으므로 검사 중에만 잠시 치운다.
-          mv .github "$RUNNER_TEMP/github-workflows-hold"
+          
+          
+          
+          
           python3 scripts/verify_code_rules.py
 
   windows-build:
@@ -99,7 +99,8 @@ jobs:
           & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release verilog_toolbox.exe `
             --qmldir ../../../../shell/qml `
             --qmldir ../../../../tools/port_extractor/ui/qml `
-            --qmldir ../../../../tools/apb_reg_generator/ui/qml
+            --qmldir ../../../../tools/apb_reg_generator/ui/qml `
+            --qmldir ../../../../tools/top_builder/ui/qml
           Pop-Location
           $stage = "dist/VerilogToolbox-win64"
           New-Item -ItemType Directory -Force $stage | Out-Null
