@@ -9,6 +9,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 | **Port Extractor** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 |
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 
+- 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
   [APB Reg Generator](docs/APB-Reg-Generator-Guide.pdf)
 - 빌드 안내: [README_BUILD.md](README_BUILD.md) · 의존성 고정: [deps/VERSIONS.md](deps/VERSIONS.md)
@@ -61,7 +62,7 @@ verilog-toolbox/
 │   ├── port_extractor/     # core/ (vpe_core), ui/ (vpe_backend + QML 모듈 VpeUi),
 │   │                       # cli/ (vpe_cli → port_extract), tests/ (vpe_tests)
 │   └── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests)
-├── docs/                   # ADD_NEW_TOOL.md, 컨셉·가이드 PDF 2종
+├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
 └── scripts/verify_code_rules.py
 ```
 
@@ -72,6 +73,7 @@ verilog-toolbox/
 | 코어 라이브러리 | `vpe_core` (네임스페이스 `vpe`) | `apb_core` (`apb`) | — |
 | 백엔드 라이브러리 | `vpe_backend` (`VpeAppController`) | `apb_backend` (`ApbAppController`) | — |
 | QML 모듈 URI | `VpeUi` | `ApbUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | (실행 파일 모듈) |
 | Context property | `portExtractor` | `apbReg` | `toolRegistry`, `toolboxMeta` |
 | 실행 파일 | `vpe_cli` → `port_extract` | — (라이브러리만) | `verilog_toolbox` |
 | 테스트 | `vpe_tests` | `apb_tests` | — |
@@ -114,10 +116,12 @@ ctest --preset msvc-release --output-on-failure
 python3 scripts/verify_code_rules.py
 ```
 
-파일당 90줄 이하·80칸 이하·`if` 중첩 0·expected JSON·CMake 소스 등록 일치·폴더 구조·
-금지 네트워크 토큰 0·`.github/workflows` 미포함·`.gitignore`의 `/core` 규칙·
-QML 모듈 URI/컨텍스트/타깃 이름 충돌 0·두 도구 간 전역 심볼 충돌 0·창 루트 QML 단일성을
-검사하고 모두 통과하면 `PASS`(exit 0)로 끝난다.
+파일당 90줄 이하·80칸 이하·`if` 중첩 0·expected JSON(19개)·fixture 짝·CMake 소스
+등록 일치·폴더 구조·금지 네트워크 토큰 0·`.github/workflows` 미포함·`.gitignore`의
+`/core` 규칙·`.gitattributes` PDF binary·QML 모듈 URI/컨텍스트/타깃 이름 충돌 0·
+정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`·Theme 속성/싱글턴·ToolHost `Loader.Error`
+처리·C++ 인용 `#include` 경로 해석·CMake 타깃 링크 그래프·두 도구 간 전역 심볼 충돌 0·
+창 루트 QML 단일성을 검사하고 모두 통과하면 `PASS`(exit 0)로 끝난다.
 
 ## CI
 

@@ -7,23 +7,23 @@
 #include "SheetNames.h"
 #ifdef _WIN32
 #include "../file_guard/FileGuard.h"
+#include "../file_guard/PathUtil.h"
 #include "../file_guard/TimeStamp.h"
 #endif
 
 namespace vpe {
 namespace {
 #ifdef _WIN32
+// libxlsxwriter는 Windows에서 UTF-8 경로를 받는다(ANSI path.string()은 한글에서 깨짐).
 std::string asciiTempPath(const std::string& finalPath) {
   namespace fs = std::filesystem;
-  const fs::path target(std::u8string(finalPath.begin(), finalPath.end()));
-  const fs::path dir = target.parent_path();
-  const std::u8string dirU8 = dir.u8string();
-  const bool asciiDir = !dirU8.empty() &&
+  const fs::path dir = pathFromUtf8(finalPath).parent_path();
+  const std::string dirU8 = pathToUtf8(dir);
+  const bool ascii = !dirU8.empty() &&
       std::all_of(dirU8.begin(), dirU8.end(),
-                  [](char8_t c) { return c < 0x80; });
-  const std::string name = "vpe_" + nowStamp() + ".xlsx";
-  if (asciiDir) { return (dir / name).string(); }
-  return (fs::temp_directory_path() / name).string();
+                  [](char c) { return static_cast<unsigned char>(c) < 0x80; });
+  const fs::path base = ascii ? dir : fs::temp_directory_path();
+  return pathToUtf8(base / uniqueTempName(".xlsx"));
 }
 #endif
 }  // namespace

@@ -22,6 +22,10 @@ void Worker::run() {
     result = vpe::ExtractResult{};
     result.status = "error";
     errorText = QString("분석 중 예외: ") + QString::fromUtf8(e.what());
+  } catch (...) {
+    result = vpe::ExtractResult{};
+    result.status = "error";
+    errorText = QString("분석 중 알 수 없는 예외가 발생했습니다");
   }
   exitCode = 0;
   if (result.status == "warning") { exitCode = 1; }

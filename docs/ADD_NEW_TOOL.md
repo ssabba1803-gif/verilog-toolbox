@@ -13,6 +13,7 @@
 | C++ 네임스페이스 | 코어는 자기 네임스페이스 하나 | `namespace xx { ... }` |
 | 전역 클래스 | 컨트롤러는 `<Xx>AppController` (전역 `AppController` 금지) | `RegDiffAppController` |
 | QML 모듈 URI | 도구당 하나, 기존 URI 금지 | `XxUi` |
+| QML 플러그인 타깃 | 자동 생성되는 `<xx>_uiplugin`을 셸에 링크 | `xx_uiplugin` |
 | QML 페이지 | 루트는 `Item` — `ApplicationWindow`/`Window` 금지 | `XxPage.qml` |
 | Context property | 도구 전용 이름, `app` 금지 | `xxController` |
 | 의존성 | `add_subdirectory(third_party/...)` 금지 — 루트가 한 번만 로드 | `TOOLBOX_HAS_*` 사용 |
@@ -101,18 +102,29 @@ qt_add_library(xx_ui STATIC)
 qt_add_qml_module(xx_ui
   URI XxUi
   VERSION 1.0
+  RESOURCE_PREFIX /qt/qml
   QML_FILES ${XX_QML_FILES}
 )
 target_link_libraries(xx_ui PUBLIC Qt6::Quick xx_backend)
 if(TARGET Qt6::QuickControls2)
   target_link_libraries(xx_ui PUBLIC Qt6::QuickControls2)
 endif()
+if(TARGET Qt6::QuickDialogs2)
+  target_link_libraries(xx_ui PUBLIC Qt6::QuickDialogs2)
+endif()
 ```
 
-- 모든 QML 파일에 `QT_RESOURCE_ALIAS <파일명>`을 붙여 리소스 경로가
-  `qrc:/qt/qml/XxUi/<파일명>.qml`이 되게 한다. `Theme.qml`은 `pragma Singleton`.
+- 모든 QML 파일에 `QT_RESOURCE_ALIAS <파일명>`을 붙이고 `RESOURCE_PREFIX /qt/qml`을
+  명시해야 리소스 경로가 (Qt 정책 기본값과 무관하게) `qrc:/qt/qml/XxUi/<파일명>.qml`이
+  된다. `Theme.qml`은 `pragma Singleton` + `QT_QML_SINGLETON_TYPE TRUE`.
+- `qt_add_qml_module`은 정적 라이브러리용 플러그인 타깃 `xx_uiplugin`(클래스
+  `XxUiPlugin`)을 자동으로 만든다. 셸은 backing 타깃 `xx_ui`가 아니라 이 플러그인
+  타깃을 링크해야 Qt가 `Q_IMPORT_PLUGIN` 초기화 객체와 qrc 리소스를 실행 파일에
+  남긴다. `main.cpp`에 `Q_IMPORT_QML_PLUGIN`을 또 적을 필요는 없다(플러그인 타깃의
+  초기화 객체가 이미 포함한다).
 - `Theme.qml`·`GlassPanel.qml`·`PillButton.qml` 등은 기존 도구의 파일을 복사해 쓴다
-  (모듈 URI가 다르므로 이름이 같아도 충돌하지 않는다).
+  (모듈 URI가 다르므로 이름이 같아도 충돌하지 않는다). `Theme` 속성도 도구별로
+  정의해야 한다(`verify_code_rules.py`가 `Theme.<속성>` 존재를 검사).
 
 ## 5. QML 페이지 — 창이 아니라 `Item`
 
@@ -182,11 +194,14 @@ registry.add("xx", "Xx Tool", "한 줄 설명",
 engine.rootContext()->setContextProperty("xxController", &xxController);
 ```
 
-3. `shell/CMakeLists.txt` — 링크 목록에 추가:
+3. `shell/CMakeLists.txt` — 링크 목록에 `xx_ui`가 아니라 플러그인 타깃을 추가:
 
 ```cmake
-target_link_libraries(verilog_toolbox PRIVATE xx_ui xx_backend xx_core)
+target_link_libraries(verilog_toolbox PRIVATE xx_uiplugin xx_backend xx_core)
 ```
+
+   (정적 QML 모듈의 플러그인 타깃이 없으면 configure 단계에서 멈추도록
+   `if(NOT TARGET xx_uiplugin) message(FATAL_ERROR ...)`를 함께 둔다.)
 
 사이드바(`shell/qml/Main.qml`)는 `toolRegistry.tools`를 그대로 반복하므로 **고칠 필요가 없다.**
 `registry.add(...)`의 4번째 인자 URL은 `scripts/verify_code_rules.py`가 URI 선언과 실제
@@ -211,6 +226,8 @@ add_test(NAME xx_tests COMMAND xx_tests)
       (줄 수·80칸·if 중첩·CMake 등록·폴더 구조·금지 토큰·URI/컨텍스트/타깃/전역 심볼
       충돌·창 루트 QML 단일성 자동 검사)
 - [ ] 새 파일이 모두 도구 안 `CMakeLists.txt`에 등록됐는가
+- [ ] `qt_add_qml_module`에 `RESOURCE_PREFIX /qt/qml`을 넣었는가
+- [ ] 셸이 backing 타깃 `xx_ui` 대신 플러그인 타깃 `xx_uiplugin`을 링크하는가
 - [ ] QML이 `app.`이 아닌 자기 컨텍스트 이름만 쓰는가
 - [ ] `third_party/`를 다시 `add_subdirectory`하지 않았는가
 - [ ] 페이지 루트가 `Item`이고 `ApplicationWindow`는 `shell/qml/Main.qml` 하나뿐인가

@@ -178,8 +178,15 @@ def gitignore_check():
     return not problems, problems
 
 
+def cmake_list_var(text, var):
+    m = re.search(r"set\(\s*%s\b(.*?)\n\)" % re.escape(var), text, re.S)
+    if not m:
+        return []
+    return re.findall(r'"([^"]+)"', m.group(1))
+
+
 def qml_module_blocks():
-    """qt_add_qml_module(...) 호출을 (target, uri, dir) 목록으로 돌려준다."""
+    """qt_add_qml_module(...) 호출을 (target, uri, dir, qml_names, body)로 돌려준다."""
     blocks = []
     for p in walk_files(names=("CMakeLists.txt",)):
         text = open(p, encoding="utf-8").read()
@@ -188,34 +195,213 @@ def qml_module_blocks():
             end = tail.find("\n)")
             body = tail[:end] if end >= 0 else tail
             um = re.search(r"\bURI\s+([A-Za-z_][\w.]*)", body)
-            if um:
-                blocks.append((m.group(1), um.group(1), os.path.dirname(p)))
+            if not um:
+                continue
+            fm = re.search(r"\bQML_FILES\s+([^\n]+)", body)
+            names = []
+            if fm:
+                for tok in fm.group(1).split():
+                    vm = re.match(r"^\$\{(\w+)\}$", tok)
+                    if vm:
+                        names += [os.path.basename(x)
+                                  for x in cmake_list_var(text, vm.group(1))]
+                    else:
+                        names.append(os.path.basename(tok.strip('"')))
+            blocks.append((m.group(1), um.group(1), os.path.dirname(p),
+                           names, body))
     return blocks
 
 
 def registry_url_check(blocks):
     problems = []
     uris = {}
-    for target, uri, d in blocks:
+    by_uri = {}
+    for target, uri, d, names, body in blocks:
         uris.setdefault(uri, []).append(d)
+        by_uri.setdefault(uri, set()).update(names)
     for uri, dirs in uris.items():
         if len(dirs) > 1:
             problems.append("duplicate URI %s: %s" % (uri, dirs))
-    qml_names = {}
-    for p in walk_files(suffixes=(".qml",)):
-        qml_names.setdefault(os.path.basename(p), []).append(rel(p))
     main_cpp = os.path.join(ROOT, "shell", "main.cpp")
     text = open(main_cpp, encoding="utf-8").read() if os.path.isfile(main_cpp) else ""
     urls = re.findall(r'"(qrc:/qt/qml/([\w.]+)/([\w.-]+\.qml))"', text)
     if not urls:
         problems.append("no qrc tool URL registered in shell/main.cpp")
     for full, uri, fname in urls:
-        if uri not in uris:
+        if uri not in by_uri:
             problems.append("URL URI not declared: %s" % full)
             continue
-        if fname not in qml_names:
-            problems.append("URL qml file missing: %s" % full)
+        if fname not in by_uri[uri]:
+            problems.append("URL qml not in module QML_FILES: %s" % full)
     return problems, urls
+
+
+def qml_plugin_check(blocks):
+    """정적 QML 모듈은 RESOURCE_PREFIX /qt/qml + 플러그인 타깃 링크가 필수다."""
+    problems = []
+    main_cpp = os.path.join(ROOT, "shell", "main.cpp")
+    main_text = open(main_cpp, encoding="utf-8").read() if os.path.isfile(main_cpp) else ""
+    imported = set(re.findall(
+        r"Q_IMPORT_QML_PLUGIN\(\s*([A-Za-z_]\w*)\s*\)", main_text))
+    shell_cmake = os.path.join(ROOT, "shell", "CMakeLists.txt")
+    shell_text = open(shell_cmake, encoding="utf-8").read() if os.path.isfile(shell_cmake) else ""
+    link_blocks = re.findall(
+        r"target_link_libraries\(\s*verilog_toolbox\b(.*?)\n\)",
+        shell_text, re.S)
+    link_text = "\n".join(link_blocks)
+    for target, uri, d, names, body in blocks:
+        if not re.search(r"\bRESOURCE_PREFIX\s+/qt/qml\b", body):
+            problems.append("RESOURCE_PREFIX /qt/qml missing: %s (%s)" % (target, uri))
+        cm_path = os.path.join(ROOT, d, "CMakeLists.txt") if d else ""
+        cm = open(cm_path, encoding="utf-8").read() if cm_path and os.path.isfile(cm_path) else ""
+        is_static = re.search(
+            r"(?:add_library|qt_add_library)\(\s*%s\s+STATIC\b" % re.escape(target),
+            cm) is not None
+        if not is_static:
+            continue
+        plugin = target + "plugin"
+        cls = re.sub(r"[^A-Za-z0-9]", "_", uri) + "Plugin"
+        linked = re.search(r"\b%s\b" % re.escape(plugin), link_text) is not None
+        if not linked:
+            problems.append("static QML plugin not linked: %s (%s)" % (plugin, uri))
+        if re.search(r"\b%s\b" % re.escape(target), link_text):
+            problems.append("backing target linked directly too: %s (%s)" %
+                            (target, uri))
+        if imported and cls not in imported:
+            problems.append("Q_IMPORT_QML_PLUGIN class mismatch: %s (%s)" % (uri, cls))
+    for cls in sorted(imported):
+        expected = {re.sub(r"[^A-Za-z0-9]", "_", uri) + "Plugin"
+                    for _, uri, _, _, _ in blocks}
+        if cls not in expected:
+            problems.append("Q_IMPORT_QML_PLUGIN unknown class: %s" % cls)
+    return problems
+
+
+def cmake_link_check():
+    declared = set()
+    links = []
+    for p in walk_files(names=("CMakeLists.txt",)):
+        text = open(p, encoding="utf-8").read()
+        declared.update(re.findall(
+            r"(?:qt_add_executable|qt_add_library|add_executable|add_library)"
+            r"\(\s*([A-Za-z_]\w*)", text))
+        for m in re.finditer(
+                r"target_link_libraries\(\s*([A-Za-z_]\w*)([^)]*)\)",
+                text, re.S):
+            for tok in m.group(2).split():
+                if tok in ("PRIVATE", "PUBLIC", "INTERFACE"):
+                    continue
+                links.append((rel(p), m.group(1), tok.strip('"')))
+    allowed = declared | {d + "plugin" for d in declared} | {
+        "Qt6::Core", "Qt6::Quick", "Qt6::QuickControls2", "Qt6::QuickDialogs2",
+        "GTest::gtest", "GTest::gtest_main", "gtest", "gtest_main",
+        "slang", "slang::slang", "xlsxwriter", "OpenXLSX",
+        "OpenXLSX::OpenXLSX", "toolbox_shared"}
+    problems = ["%s: %s links unknown target %s" % (f, owner, dep)
+                for f, owner, dep in links
+                if dep not in allowed and not dep.startswith("$")]
+    return problems, len(links)
+
+
+def include_check():
+    roots = {
+        "shell": ["shell", "shared", "tools/port_extractor/core",
+                  "tools/port_extractor/ui", "tools/apb_reg_generator/core",
+                  "tools/apb_reg_generator/ui"],
+        "vpe": ["tools/port_extractor/core", "tools/port_extractor",
+                "tools/port_extractor/ui", "tools/port_extractor/cli"],
+        "apb": ["tools/apb_reg_generator/core", "tools/apb_reg_generator",
+                "tools/apb_reg_generator/ui"],
+    }
+    problems = []
+    total = 0
+    for p in walk_code_files():
+        if not p.endswith((".cpp", ".h", ".hpp")):
+            continue
+        r = rel(p)
+        key = "vpe" if r.startswith("tools/port_extractor/") else (
+            "apb" if r.startswith("tools/apb_reg_generator/") else "shell")
+        text = open(p, encoding="utf-8").read()
+        for i, line in enumerate(text.splitlines(), 1):
+            m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
+            if not m:
+                continue
+            total += 1
+            inc = m.group(1)
+            cand = os.path.normpath(os.path.join(os.path.dirname(p), inc))
+            if os.path.isfile(cand):
+                continue
+            if any(os.path.isfile(os.path.join(ROOT, r2, inc))
+                   for r2 in roots[key]):
+                continue
+            problems.append("%s:%d include not found: %s" % (r, i, inc))
+    return problems, total
+
+
+def qml_theme_check(blocks):
+    problems = []
+    for target, uri, d, names, body in blocks:
+        if not d:
+            continue
+        qdir = os.path.join(ROOT, d, "qml")
+        if not os.path.isdir(qdir):
+            continue
+        theme = os.path.join(qdir, "Theme.qml")
+        if os.path.isfile(theme):
+            t = open(theme, encoding="utf-8").read()
+            props = set(re.findall(r"readonly property \w+ (\w+)", t))
+            for f in sorted(x for x in os.listdir(qdir) if x.endswith(".qml")):
+                fp = os.path.join(qdir, f)
+                text = open(fp, encoding="utf-8").read()
+                for m in re.finditer(r"\bTheme\.(\w+)", text):
+                    if m.group(1) not in props:
+                        problems.append("%s uses undefined Theme.%s" %
+                                        (rel(fp), m.group(1)))
+            cm = os.path.join(ROOT, d, "CMakeLists.txt")
+            ctext = open(cm, encoding="utf-8").read() if os.path.isfile(cm) else ""
+            if "qml/Theme.qml" in ctext and \
+                    "QT_QML_SINGLETON_TYPE TRUE" not in ctext:
+                problems.append("Theme.qml singleton missing: %s" % rel(qdir))
+        on_disk = {f for f in os.listdir(qdir) if f.endswith(".qml")}
+        listed = set(names)
+        if on_disk != listed:
+            problems.append("%s QML_FILES mismatch: missing=%s extra=%s" %
+                            (target, sorted(on_disk - listed),
+                             sorted(listed - on_disk)))
+    return problems
+
+
+def toolhost_check():
+    problems = []
+    path = os.path.join(ROOT, "shell", "qml", "ToolHost.qml")
+    if not os.path.isfile(path):
+        return ["ToolHost.qml missing"]
+    text = open(path, encoding="utf-8").read()
+    if "source: modelData.qmlUrl" not in text:
+        problems.append("ToolHost Loader source must be modelData.qmlUrl")
+    if "Loader.Error" not in text:
+        problems.append("ToolHost does not handle Loader.Error")
+    return problems
+
+
+def expected_fixture_check():
+    ex_dir = os.path.join(ROOT, "tools/port_extractor/tests/expected")
+    fx_dir = os.path.join(ROOT, "tools/port_extractor/tests/fixtures")
+    if not os.path.isdir(ex_dir) or not os.path.isdir(fx_dir):
+        return ["expected/fixtures dir missing"], 0
+    stems = {os.path.splitext(f)[0] for f in os.listdir(fx_dir)}
+    ex = sorted(f for f in os.listdir(ex_dir) if f.endswith(".json"))
+    problems = ["expected without fixture: %s" % f for f in ex
+                if os.path.splitext(f)[0] not in stems]
+    return problems, len(ex)
+
+
+def gitattributes_check():
+    path = os.path.join(ROOT, ".gitattributes")
+    if not os.path.isfile(path):
+        return ["missing .gitattributes"]
+    lines = [ln.strip() for ln in open(path, encoding="utf-8").read().splitlines()]
+    return [] if "*.pdf binary" in lines else ["*.pdf binary rule missing"]
 
 
 def context_property_check():
@@ -389,6 +575,33 @@ def main():
     print("  도구 URL %d개: %s" % (len(urls), [u[0] for u in urls]))
     print("  문제: %d건 %s" % (len(uri_problems), uri_problems[:10]))
 
+    print("\n== 정적 QML 플러그인 / RESOURCE_PREFIX ==")
+    plugin_problems = qml_plugin_check(blocks)
+    print("  문제: %d건 %s" % (len(plugin_problems), plugin_problems[:10]))
+
+    print("\n== QML Theme 속성 / 싱글턴 / ToolHost 로더 ==")
+    theme_problems = qml_theme_check(blocks) + toolhost_check()
+    print("  문제: %d건 %s" % (len(theme_problems), theme_problems[:10]))
+
+    print("\n== C++ #include 상대경로 해석 ==")
+    inc_problems, inc_total = include_check()
+    print("  인용 include %d개, 해석 실패 %d건 %s" % (
+        inc_total, len(inc_problems), inc_problems[:10]))
+
+    print("\n== expected JSON ↔ fixture 짝 ==")
+    exp_problems, exp_count = expected_fixture_check()
+    print("  expected %d개, 문제 %d건 %s" % (
+        exp_count, len(exp_problems), exp_problems[:10]))
+
+    print("\n== .gitattributes (PDF binary) ==")
+    ga_problems = gitattributes_check()
+    print("  문제: %d건 %s" % (len(ga_problems), ga_problems[:10]))
+
+    print("\n== CMake 타깃 링크 그래프 ==")
+    link_problems, link_total = cmake_link_check()
+    print("  링크 항목 %d개, 미선언 타깃 %d건 %s" % (
+        link_total, len(link_problems), link_problems[:10]))
+
     print("\n== Context Property 이름 ==")
     ctx_problems, props = context_property_check()
     print("  %s" % props)
@@ -416,7 +629,9 @@ def main():
           and not missing_on_disk and not code_files and not layout_bad
           and not banned and not wf_exists and gi_ok and not uri_problems
           and not ctx_problems and not dup_targets and not missing_targets
-          and not shared_syms and not win_problems)
+          and not shared_syms and not win_problems and not plugin_problems
+          and not theme_problems and not inc_problems and not exp_problems
+          and not ga_problems and not link_problems)
     print("\n결과:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

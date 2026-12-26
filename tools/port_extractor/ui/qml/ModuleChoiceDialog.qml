@@ -9,7 +9,7 @@ Rectangle {
   property int selected: 0
   readonly property var choices: portExtractor.ui.candidates || []
 
-  onVisibleChanged: function (v) { if (v) { veil.selected = 0 } }
+  onVisibleChanged: { if (visible) { veil.selected = 0 } }
 
   GlassPanel {
     anchors.centerIn: parent

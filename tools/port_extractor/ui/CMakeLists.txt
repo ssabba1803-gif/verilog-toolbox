@@ -59,6 +59,7 @@ qt_add_library(vpe_ui STATIC)
 qt_add_qml_module(vpe_ui
   URI VpeUi
   VERSION 1.0
+  RESOURCE_PREFIX /qt/qml
   QML_FILES ${VPE_QML_FILES}
 )
 target_link_libraries(vpe_ui PUBLIC Qt6::Quick vpe_backend)

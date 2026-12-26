@@ -55,6 +55,8 @@ void VpeAppController::onStep(int index, const QString& state) {
 }
 
 void VpeAppController::onWorkerDone() {
+  if (worker_ == nullptr) { return; }
+  worker_->wait();  // finished 신호 직후 스레드가 아직 정리 중일 수 있다.
   busy_ = false;
   result_ = worker_->result;
   if (!worker_->errorText.isEmpty()) { errorText_ = worker_->errorText; }

@@ -1,8 +1,8 @@
 #include "parser/XlsxCellText.h"
 
 #ifdef APB_HAS_OPENXLSX
-#include <OpenXLSX.hpp>
 #include <cstdint>
+#include <OpenXLSX.hpp>
 #include <sstream>
 
 namespace apb {

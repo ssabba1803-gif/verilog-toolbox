@@ -24,14 +24,12 @@ void fillLocal(std::tm& tm, std::time_t t) {
 
 std::tm localNow() {
   std::time_t t = std::time(nullptr);
-  std::tm tm{};
-  fillLocal(tm, t);
+  std::tm tm{}; fillLocal(tm, t);
   return tm;
 }
 
 std::string two(int v) {
-  if (v < 10) { return "0" + std::to_string(v); }
-  return std::to_string(v);
+  return v < 10 ? "0" + std::to_string(v) : std::to_string(v);
 }
 
 int currentPid() {
@@ -45,9 +43,8 @@ int currentPid() {
 std::string uniqueToken(int attempt) {
   using namespace std::chrono;
   auto now = system_clock::now();
-  std::time_t t = system_clock::to_time_t(now);
   std::tm tm{};
-  fillLocal(tm, t);
+  fillLocal(tm, system_clock::to_time_t(now));
   auto ms = duration_cast<milliseconds>(now.time_since_epoch()) % 1000;
   unsigned seed = static_cast<unsigned>(now.time_since_epoch().count());
   std::mt19937 gen(seed ^ (static_cast<unsigned>(attempt) * 2654435761u));
@@ -75,11 +72,14 @@ std::string formatDisplay(const std::tm& tm) {
 std::string nowStamp() { return formatStamp(localNow()); }
 std::string nowDisplay() { return formatDisplay(localNow()); }
 
+std::string uniqueTempName(const std::string& ext) {
+  return uniqueToken(0) + ext;
+}
+
 std::string makeUniqueTempDir(const std::string& base) {
   namespace fs = std::filesystem;
-  std::error_code ec;
   // base는 UTF-8 경로다(Windows 한글 사용자 이름 포함).
-  fs::create_directories(pathFromUtf8(base), ec);
+  std::error_code ec; fs::create_directories(pathFromUtf8(base), ec);
   for (int attempt = 0; attempt < 64; ++attempt) {
     std::string dir = base + "/" + uniqueToken(attempt);
     std::error_code made;

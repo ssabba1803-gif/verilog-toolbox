@@ -68,8 +68,12 @@ if(EXISTS "${TOOLBOX_DEPS_DIR}/OpenXLSX/CMakeLists.txt")
   add_subdirectory("${TOOLBOX_DEPS_DIR}/OpenXLSX"
                    "${CMAKE_BINARY_DIR}/deps/OpenXLSX" EXCLUDE_FROM_ALL)
   # OpenXLSX v0.3.2는 GCC 13/Clang에서 <cstdint> 누락으로 컴파일되지 않는다.
-  if(TARGET OpenXLSX AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  # OpenXLSX 자체와 OpenXLSX.hpp를 include하는 코어 타깃 모두 강제 포함한다.
+  # (clang-cl은 MSVC STL이라 불필요하고 -include 옵션 형식도 다르므로 제외.)
+  set(TOOLBOX_NEEDS_CSTDINT_FIX FALSE)
+  if(TARGET OpenXLSX AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT MSVC)
     target_compile_options(OpenXLSX PRIVATE -include cstdint)
+    set(TOOLBOX_NEEDS_CSTDINT_FIX TRUE)
   endif()
   set(TOOLBOX_HAS_OPENXLSX TRUE)
 else()

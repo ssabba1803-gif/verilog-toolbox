@@ -47,6 +47,7 @@ qt_add_library(apb_ui STATIC)
 qt_add_qml_module(apb_ui
   URI ApbUi
   VERSION 1.0
+  RESOURCE_PREFIX /qt/qml
   QML_FILES ${APB_QML_FILES}
 )
 target_link_libraries(apb_ui PUBLIC Qt6::Quick apb_backend)

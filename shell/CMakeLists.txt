@@ -22,13 +22,19 @@ qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
 qt_add_qml_module(verilog_toolbox
   URI ToolboxShell
   VERSION 1.0
+  RESOURCE_PREFIX /qt/qml
   QML_FILES ${SHELL_QML_FILES}
 )
 target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+# 정적 QML 모듈은 backing 타깃(vpe_ui)이 아니라 플러그인 타깃(vpe_uiplugin)을
+# 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
+if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin)
+  message(FATAL_ERROR "정적 QML 플러그인 타깃 누락: vpe_uiplugin/apb_uiplugin")
+endif()
 target_link_libraries(verilog_toolbox PRIVATE
   toolbox_shared
-  vpe_ui vpe_backend vpe_core
-  apb_ui apb_backend apb_core
+  vpe_uiplugin vpe_backend vpe_core
+  apb_uiplugin apb_backend apb_core
   Qt6::Core Qt6::Quick
 )
 if(TARGET Qt6::QuickControls2)

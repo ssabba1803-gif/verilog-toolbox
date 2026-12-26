@@ -72,19 +72,19 @@ third_party/
 ## 4. Windows MSVC 2022 빌드
 
 ```powershell
-# 1) Qt 6 (msvc2022_64) 설치 후 경로 지정 (필요 시)
-$env:Qt6_DIR = "C:\Qt\6.8.0\msvc2022_64\lib\cmake\Qt6"
-
-# 2) 구성 (msvc-release 프리셋은 TOOLBOX_BUILD_TESTS=ON)
+# 1) 구성 (msvc-release 프리셋은 TOOLBOX_BUILD_TESTS=ON)
+#    프리셋 기본 Qt6_DIR는 C:/Qt/6.8.0/msvc2022_64/lib/cmake/Qt6 이다.
+#    Qt를 다른 곳에 설치했으면 -DQt6_DIR=... 로 넘겨 덮어쓴다.
 cmake --preset msvc-release
+# cmake --preset msvc-release -DQt6_DIR="D:/Qt/6.8.0/msvc2022_64/lib/cmake/Qt6"
 
-# 3) 빌드
+# 2) 빌드
 cmake --build --preset msvc-release
 
-# 4) 테스트 (GoogleTest 반입 시)
+# 3) 테스트 (GoogleTest 반입 시)
 ctest --preset msvc-release --output-on-failure
 
-# 5) 실행 파일
+# 4) 실행 파일
 build\msvc-release\shell\Release\verilog_toolbox.exe
 build\msvc-release\tools\port_extractor\cli\Release\port_extract.exe
 build\msvc-release\tools\port_extractor\tests\Release\vpe_tests.exe
@@ -125,6 +125,8 @@ Copy-Item ..\..\..\..\LICENSE, ..\..\..\..\README.md, ..\..\..\..\SECURITY.md .
 - 인터넷이 끊긴 PC에서 압축을 풀고 `verilog_toolbox.exe`를 실행해 사이드바 전환과 두 도구를 확인한다.
 - 사용자 설정은 레지스트리에만 저장되며 zip에는 들어가지 않는다.
   Port Extractor 설정은 기존 그대로 `HKCU\Software\SolSol\VerilogPortExtractor`에 저장된다.
+- 정적 QML 모듈 `VpeUi`/`ApbUi`는 각각의 플러그인 타깃(`vpe_uiplugin`/`apb_uiplugin`)을
+  `verilog_toolbox`에 링크해 qrc 리소스와 `Q_IMPORT_PLUGIN` 초기화 객체를 포함한다.
 - CLI만 배포할 때는 `port_extract.exe`와 Qt Core DLL, MSVC 런타임을 같은 폴더에 둔다.
 
 ### 경량 배포 포인트
@@ -160,7 +162,9 @@ python3 scripts/verify_code_rules.py
 줄 수 분포(90줄 이하), 80칸 초과, `if` 중첩 의심, expected JSON, CMake 소스 등록 일치,
 폴더 구조, 금지 네트워크 토큰, `.github/workflows` 미포함, `.gitignore` `/core` 규칙,
 QML 모듈 URI/등록 URL, 컨텍스트 이름, CMake 타깃 이름, 전역 심볼 충돌, 창 루트 QML
-단일성을 검사하고 모두 통과하면 `PASS`로 끝난다.
+단일성, 정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`, Theme 속성/싱글턴, ToolHost
+`Loader.Error` 처리, C++ 인용 `#include` 경로, CMake 타깃 링크 그래프, expected JSON ↔
+fixture 짝, `.gitattributes` PDF binary 규칙을 검사하고 모두 통과하면 `PASS`로 끝난다.
 
 ## 8. CI 워크플로 스니펫 (GitHub 웹에 직접 추가)
 
@@ -203,7 +207,7 @@ slang, Excel 라이브러리, Qt는 저장소에 넣지 않는 오프라인 반�
           arch: win64_msvc2022_64
       # third_party/는 아카이브로 복원한다 (저장소 미포함)
       - run: cmake --preset msvc-debug && cmake --build --preset msvc-debug
-      - run: ctest --preset msvc-release --output-on-failure
+      - run: ctest --preset msvc-debug --output-on-failure
 ```
 
 ## 9. 컴파일 확인이 필요한 어댑터 (기존 프로젝트에서 이어짐)
@@ -213,5 +217,7 @@ slang, Excel 라이브러리, Qt는 저장소에 넣지 않는 오프라인 반�
 - `Excel*.cpp` (VPE), `TemplateWriter`/`TemplateFormats` (APB): libxlsxwriter C API와 `lxw_error`.
 - `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`, `ConnectionSheetReader`:
   OpenXLSX v0.3.2 `XLDocument`/`XLWorksheet`.
-- QML: `MultiEffect`(QtQuick.Effects), `qt_add_qml_module`의 `QT_RESOURCE_ALIAS`,
-  정적 QML 모듈(`VpeUi`, `ApbUi`) 링크와 `qrc:/qt/qml/<URI>/<Page>.qml` 지연 로드.
+- QML: `MultiEffect`(QtQuick.Effects), `qt_add_qml_module`의 `QT_RESOURCE_ALIAS`·
+  `RESOURCE_PREFIX /qt/qml`, 정적 QML 플러그인 타깃(`vpe_uiplugin`, `apb_uiplugin`) 링크와
+  `qrc:/qt/qml/<URI>/<Page>.qml` 지연 로드. 정적 QML 모듈을 플러그인 타깃 없이 backing
+  타깃만 링크하면 MSVC `/OPT:REF`·정적 아카이브 링크에서 qrc/플러그인 초기화가 빠질 수 있다.

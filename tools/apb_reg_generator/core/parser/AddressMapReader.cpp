@@ -10,6 +10,7 @@ bool AddressMapReader::read(const QString&, MapDocument&, QString& error) {
 }  // namespace apb
 #else
 #include <QFileInfo>
+#include <cstdint>
 #include <OpenXLSX.hpp>
 #include <exception>
 #include "parser/AddressSheetReader.h"

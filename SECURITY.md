@@ -43,7 +43,8 @@ verilog-toolbox는 사내 RTL 소스와 레지스터 맵 Excel을 다루므로 *
   복원(또는 새 파일 삭제)으로 롤백한 뒤 양쪽 최종 상태를 오류에 기록한다. 저장 실패 시
   성공으로 보고하지 않는다.
 - 파일 잠금 감지(`FileLockChecker`)와 백업(`_backup_<stamp>`)으로 열려 있는 사용자 파일
-  덮어쓰기를 피한다. Windows 한글 경로는 ASCII 임시 파일 → `MoveFileExW`로 교체한다.
+  덮어쓰기를 피한다. Windows 한글 경로는 libxlsxwriter에 UTF-8(또는 ASCII 단축) 임시
+  경로를 넘기고 `MoveFileExW`로 교체한다.
 - 임시 변환 파일이 필요할 때만 매 실행 고유 이름의 임시 디렉터리를 만들고, 생성에
   성공한 경우에만 사용·정리한다.
 
