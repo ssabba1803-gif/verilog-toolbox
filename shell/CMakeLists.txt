@@ -13,7 +13,7 @@ endforeach()
 set_source_files_properties("qml/Theme.qml"
   PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-# 단일 실행 파일: 왼쪽 사이드바(ToolboxShell) + 두 도구 화면(VpeUi, ApbUi).
+# 단일 실행 파일: 왼쪽 사이드바(ToolboxShell) + 세 도구 화면(VpeUi/ApbUi/TopUi).
 qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
   "main.cpp"
   "ToolRegistry.h"
@@ -28,13 +28,15 @@ qt_add_qml_module(verilog_toolbox
 target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # 정적 QML 모듈은 backing 타깃(vpe_ui)이 아니라 플러그인 타깃(vpe_uiplugin)을
 # 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
-if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin)
-  message(FATAL_ERROR "정적 QML 플러그인 타깃 누락: vpe_uiplugin/apb_uiplugin")
+if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin
+   OR NOT TARGET top_uiplugin)
+  message(FATAL_ERROR "정적 QML 플러그인 타깃 누락: vpe/apb/top_uiplugin")
 endif()
 target_link_libraries(verilog_toolbox PRIVATE
   toolbox_shared
   vpe_uiplugin vpe_backend vpe_core
   apb_uiplugin apb_backend apb_core
+  top_uiplugin top_backend top_core
   Qt6::Core Qt6::Quick
 )
 if(TARGET Qt6::QuickControls2)

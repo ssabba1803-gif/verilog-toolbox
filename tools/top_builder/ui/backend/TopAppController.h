@@ -1,0 +1,46 @@
+#pragma once
+#include <QObject>
+#include <QString>
+#include <QVariantList>
+#include <QVariantMap>
+#include "types/BuildResult.h"
+
+// Top Builder(3번째 도구)의 QML 컨트롤러. 컨텍스트 이름은 topBuilder.
+class TopAppController : public QObject {
+  Q_OBJECT
+  Q_PROPERTY(QVariantMap ui READ ui NOTIFY uiChanged)
+ public:
+  explicit TopAppController(QObject* parent = nullptr);
+  QVariantMap ui() const { return ui_; }
+
+  Q_INVOKABLE void openFolder(const QString& pathOrUrl);
+  Q_INVOKABLE void setTopName(const QString& name);
+  Q_INVOKABLE void rebuild();
+  Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);
+  Q_INVOKABLE void closeErrors();
+  Q_INVOKABLE void copyErrors();
+
+ signals:
+  void uiChanged();
+
+ private:
+  QString normalizePath(const QString& pathOrUrl) const;
+  void loadFolder(const QString& folderPath);
+  void applyBuild(const top::BuildResult& res);
+  bool canRegenerate() const;
+  QString suggestedSaveUrl() const;
+  QVariantList filesToVariant() const;
+  QVariantList errorsToVariant() const;
+  void pushUi();
+
+  top::BuildResult last_;
+  QString folderPath_;
+  QString topName_ = QStringLiteral("top");
+  QString topNameError_;
+  QString code_;
+  bool hasFolder_ = false;
+  bool errorDialogOpen_ = false;
+  QString statusText_;
+  QString errorText_;
+  QVariantMap ui_;
+};

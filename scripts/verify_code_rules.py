@@ -24,8 +24,12 @@ REQUIRED_TARGETS = (
     "apb_tests",
     "vpe_backend",
     "apb_backend",
+    "top_core",
+    "top_backend",
+    "top_tests",
     "vpe_ui",
     "apb_ui",
+    "top_ui",
     "toolbox_shared",
     "verilog_toolbox",
 )
@@ -307,11 +311,14 @@ def include_check():
     roots = {
         "shell": ["shell", "shared", "tools/port_extractor/core",
                   "tools/port_extractor/ui", "tools/apb_reg_generator/core",
-                  "tools/apb_reg_generator/ui"],
+                  "tools/apb_reg_generator/ui", "tools/top_builder/core",
+                  "tools/top_builder/ui"],
         "vpe": ["tools/port_extractor/core", "tools/port_extractor",
                 "tools/port_extractor/ui", "tools/port_extractor/cli"],
         "apb": ["tools/apb_reg_generator/core", "tools/apb_reg_generator",
                 "tools/apb_reg_generator/ui"],
+        "top": ["tools/top_builder/core", "tools/top_builder",
+                "tools/top_builder/ui", "tools/top_builder/tests"],
     }
     problems = []
     total = 0
@@ -320,7 +327,8 @@ def include_check():
             continue
         r = rel(p)
         key = "vpe" if r.startswith("tools/port_extractor/") else (
-            "apb" if r.startswith("tools/apb_reg_generator/") else "shell")
+            "apb" if r.startswith("tools/apb_reg_generator/") else (
+                "top" if r.startswith("tools/top_builder/") else "shell"))
         text = open(p, encoding="utf-8").read()
         for i, line in enumerate(text.splitlines(), 1):
             m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
@@ -614,12 +622,15 @@ def main():
     print("  선언 %d개, 중복 %d건 %s" % (len(targets), len(dup_targets), dup_targets))
     print("  필수 타깃 누락: %d건 %s" % (len(missing_targets), missing_targets))
 
-    print("\n== 두 도구 간 전역 심볼 충돌 ==")
+    print("\n== 도구 간 전역 심볼 충돌 ==")
     vpe_syms = global_symbols(os.path.join(ROOT, "tools", "port_extractor"))
     apb_syms = global_symbols(os.path.join(ROOT, "tools", "apb_reg_generator"))
-    shared_syms = sorted(vpe_syms & apb_syms)
-    print("  vpe 전역 %d개, apb 전역 %d개, 겹침 %d건 %s" % (
-        len(vpe_syms), len(apb_syms), len(shared_syms), shared_syms[:10]))
+    top_syms = global_symbols(os.path.join(ROOT, "tools", "top_builder"))
+    shared_syms = sorted((vpe_syms & apb_syms)
+                         | (vpe_syms & top_syms) | (apb_syms & top_syms))
+    print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, 겹침 %d건 %s" % (
+        len(vpe_syms), len(apb_syms), len(top_syms), len(shared_syms),
+        shared_syms[:10]))
 
     print("\n== 창(Window) 루트 QML 단일성 ==")
     win_problems = window_root_check()

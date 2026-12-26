@@ -11,6 +11,7 @@
 #include "ToolRegistry.h"
 #include "ToolboxMeta.h"
 #include "backend/ApbAppController.h"
+#include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
 
 namespace {
@@ -45,6 +46,7 @@ int main(int argc, char** argv) {
   QCoreApplication::setApplicationName("VerilogToolbox");
   VpeAppController portExtractor;
   ApbAppController apbReg;
+  TopAppController topBuilder;
   ToolRegistry registry;
   registry.add("port_extractor", "Port Extractor",
                "Verilog → Excel 포트 추출",
@@ -52,9 +54,13 @@ int main(int argc, char** argv) {
   registry.add("apb_reg_generator", "APB Reg Generator",
                "Excel → APB4 RTL 생성",
                "qrc:/qt/qml/ApbUi/ApbRegGeneratorPage.qml");
+  registry.add("top_builder", "Top Builder",
+               "su*.xlsx → Top Verilog",
+               "qrc:/qt/qml/TopUi/TopBuilderPage.qml");
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
   engine.rootContext()->setContextProperty("apbReg", &apbReg);
+  engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);
   QVariantMap meta;
   meta.insert("version", QString::fromLatin1(toolbox::kVersion));

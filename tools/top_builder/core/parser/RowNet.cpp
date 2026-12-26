@@ -1,0 +1,68 @@
+#include "parser/RowInternal.h"
+#include "parser/TokenRules.h"
+#include "parser/VerilogKeywords.h"
+
+namespace top {
+namespace rowdetail {
+namespace {
+
+bool checkNcType(const InputRow& row, const QString& file,
+                 QVector<SourceError>& errors) {
+  const QString tt = row.topType;
+  if (tt.isEmpty() || tt == "nc" || tt == "const") { return true; }
+  addRowError(errors, file, row.excelRow, "E",
+              QString("Top Net Name이 NC/상수(%1)인데 Top Type이 '%2'입니다.")
+                  .arg(row.topNet, row.topType),
+              "Top Type을 비워 두거나 nc / const를 적으세요.");
+  return false;
+}
+
+}  // namespace
+
+bool checkTopSide(InputRow& row, const QString& file,
+                  QVector<SourceError>& errors) {
+  if (row.topNet.isEmpty()) {
+    addRowError(errors, file, row.excelRow, "D",
+                "Top Net Name이 비어 있습니다.",
+                "연결할 네트 이름을 적거나, 연결하지 않을 포트는 NC, "
+                "상수는 1'b0 같은 리터럴을 적으세요.");
+    return false;
+  }
+  row.topType = row.topType.toLower();
+  if (isNcName(row.topNet)) {
+    row.isNc = true;
+    return checkNcType(row, file, errors);
+  }
+  if (isConstLiteral(row.topNet)) {
+    row.isConst = true;
+    return checkNcType(row, file, errors);
+  }
+  if (!isVerilogIdentifier(row.topNet)) {
+    addRowError(errors, file, row.excelRow, "D",
+                QString("Top Net Name '%1'이(가) 올바른 Verilog 식별자가 "
+                        "아닙니다.").arg(row.topNet),
+                "영문/숫자/_/$만 쓰고 숫자로 시작하지 않게 적으세요. "
+                "상수 고정은 1'b0 같은 리터럴로 적으세요.");
+    return false;
+  }
+  if (row.topType.isEmpty()) {
+    addRowError(errors, file, row.excelRow, "E",
+                "Top Type이 비어 있습니다.",
+                "input/output/wire 중 하나를 적으세요"
+                "(NC·상수는 비워 둬도 됩니다).");
+    return false;
+  }
+  if (row.topType == "input" || row.topType == "output" ||
+      row.topType == "wire") {
+    row.isNet = true;
+    return true;
+  }
+  addRowError(errors, file, row.excelRow, "E",
+              QString("Top Type '%1'은(는) 지원하지 않습니다.")
+                  .arg(row.topType),
+              "input/output/wire 중 하나만 쓸 수 있습니다.");
+  return false;
+}
+
+}  // namespace rowdetail
+}  // namespace top

@@ -1,0 +1,22 @@
+#include "validator/NetValidator.h"
+#include "validator/NetInternal.h"
+
+namespace top {
+
+NetCheckOutput validateNets(const QVector<ModuleSource>& modules,
+                            QVector<SourceError>& errors) {
+  using namespace netdetail;
+  NetCheckOutput out;
+  Collected collected = collectNets(modules);
+  out.params = collected.params;
+  for (const NetInfo& net : collected.nets) {
+    if (checkTypeAndWidth(net, errors)) { continue; }
+    out.nets.append(net);
+    if (net.topType == "input") { checkInputNet(net, errors); continue; }
+    if (net.topType == "output") { checkOutputNet(net, errors); continue; }
+    if (net.topType == "wire") { checkWireNet(net, errors); }
+  }
+  return out;
+}
+
+}  // namespace top

@@ -29,6 +29,8 @@ TEST(ClipboardHtml, TableHasHeaderStylesAndEscaping) {
   EXPECT_NE(html.find(">Direction<"), std::string::npos);
   EXPECT_NE(html.find(">Bit Depth<"), std::string::npos);
   EXPECT_NE(html.find(">Signal Name<"), std::string::npos);
+  EXPECT_EQ(html.find(">Top Net Name<"), std::string::npos);
+  EXPECT_EQ(html.find(">Top Type<"), std::string::npos);
   EXPECT_NE(html.find(">clk<"), std::string::npos);
   EXPECT_EQ(html.find("Description"), std::string::npos);
   EXPECT_NE(html.find("y&lt;z&gt;&amp;&quot;q&quot;"), std::string::npos);

@@ -1,2 +1,4 @@
 # PDF는 Git이 텍스트로 변환·줄끝 변경하지 않도록 바이너리로 고정한다.
 *.pdf binary
+# 테스트용 xlsx 픽스처도 바이너리로 고정한다.
+*.xlsx binary

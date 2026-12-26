@@ -10,6 +10,7 @@ set(VPE_TEST_SOURCES
   "test_validator.cpp"
   "test_diff.cpp"
   "test_export_text.cpp"
+  "test_excel_columns.cpp"
   "test_clipboard_html.cpp"
   "test_file_guard.cpp"
   "test_pipeline.cpp"

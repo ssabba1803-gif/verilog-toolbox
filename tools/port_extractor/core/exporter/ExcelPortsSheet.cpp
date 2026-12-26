@@ -7,6 +7,8 @@
 
 namespace vpe {
 namespace {
+const int kPortsColumns = 5;
+
 lxw_error writeBitDepthCell(lxw_worksheet* ws, uint32_t r,
                             const std::string& text) {
   double value = 0.0;
@@ -14,6 +16,17 @@ lxw_error writeBitDepthCell(lxw_worksheet* ws, uint32_t r,
     return worksheet_write_number(ws, r, 1, value, nullptr);
   }
   return worksheet_write_string(ws, r, 1, text.c_str(), nullptr);
+}
+
+lxw_error setPortsColumnWidths(lxw_worksheet* ws) {
+  const lxw_col_t first[kPortsColumns] = {0, 1, 2, 3, 4};
+  const double widths[kPortsColumns] = {12, 12, 32, 24, 12};
+  lxw_error err = LXW_NO_ERROR;
+  for (int i = 0; i < kPortsColumns; ++i) {
+    if (err != LXW_NO_ERROR) { return err; }
+    err = worksheet_set_column(ws, first[i], first[i], widths[i], nullptr);
+  }
+  return err;
 }
 }  // namespace
 
@@ -24,8 +37,10 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
   lxw_format* bold = workbook_add_format(wb);
   if (bold == nullptr) { return LXW_ERROR_MEMORY_MALLOC_FAILED; }
   format_set_bold(bold);
-  const char* headers[3] = {"Direction", "Bit Depth", "Signal Name"};
-  for (int c = 0; c < 3; ++c) {
+  // 오른쪽 두 열(Top Net Name · Top Type)은 Top Builder 입력용 빈 열이다.
+  const char* headers[kPortsColumns] = {
+      "Direction", "Bit Depth", "Signal Name", "Top Net Name", "Top Type"};
+  for (int c = 0; c < kPortsColumns; ++c) {
     lxw_error err = worksheet_write_string(ws, 0,
         static_cast<lxw_col_t>(c), headers[c], bold);
     if (err != LXW_NO_ERROR) { return err; }
@@ -43,17 +58,10 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
     if (err != LXW_NO_ERROR) { return err; }
   }
   lxw_error err = worksheet_autofilter(ws, 0, 0,
-      static_cast<uint32_t>(rows.size()), 2);
+      static_cast<uint32_t>(rows.size()), kPortsColumns - 1);
   if (err != LXW_NO_ERROR) { return err; }
   worksheet_freeze_panes(ws, 1, 0);
-  err = worksheet_set_column(ws, 0, 0, 12, nullptr);
-  if (err == LXW_NO_ERROR) {
-    err = worksheet_set_column(ws, 1, 1, 12, nullptr);
-  }
-  if (err == LXW_NO_ERROR) {
-    err = worksheet_set_column(ws, 2, 2, 32, nullptr);
-  }
-  return err;
+  return setPortsColumnWidths(ws);
 }
 }  // namespace vpe
 #endif

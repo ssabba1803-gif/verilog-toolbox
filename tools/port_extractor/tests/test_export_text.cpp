@@ -47,6 +47,8 @@ TEST(ClipboardEncoder, TsvHeaderSelectionAndGuard) {
   EXPECT_NE(all.find("Direction\tBit Depth\tSignal Name\n"),
             std::string::npos);
   EXPECT_EQ(all.find("Description"), std::string::npos);
+  EXPECT_EQ(all.find("Top Net Name"), std::string::npos);
+  EXPECT_EQ(all.find("Top Type"), std::string::npos);
   EXPECT_NE(all.find("input\t1\tclk\n"), std::string::npos);
   EXPECT_NE(all.find("output\tunknown\ty\n"), std::string::npos);
   std::string only = encodePortsTsv(m, {1}, false);

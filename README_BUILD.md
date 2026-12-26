@@ -26,6 +26,10 @@ verilog-toolbox/
       core/       (apb_core: types, parser, validator, generator)
       ui/         backend/(apb_backend: ApbAppController 등), qml/ → ApbUi
       tests/      apb_tests
+    top_builder/
+      core/       (top_core: types, parser, validator, generator, io, builder)
+      ui/         backend/(top_backend: TopAppController 등), qml/ → TopUi
+      tests/      top_tests (fixtures/*.xlsx 포함)
   third_party/    (오프라인 반입 의존성 소스 — 저장소에 포함하지 않음)
 ```
 
@@ -50,19 +54,19 @@ $head = [System.IO.File]::ReadAllBytes($p)[0..63]
 
 `deps/VERSIONS.md`의 버전·라이선스 표대로 인터넷이 되는 PC에서 받아 복사한다.
 **빌드 중 다운로드는 하지 않는다.** 루트 `CMakeLists.txt`가 `third_party/`를
-(`TOOLBOX_DEPS_DIR`) **딱 한 번만** 로드하므로 두 도구가 같은 사본을 공유한다.
+(`TOOLBOX_DEPS_DIR`) **딱 한 번만** 로드하므로 세 도구가 같은 사본을 공유한다.
 
 ```
 third_party/
   slang/            (MIT,  CMake 프로젝트, target: slang / slang::slang)  — Port Extractor
-  libxlsxwriter/    (BSD,  CMake 프로젝트, target: xlsxwriter)            — 두 도구 공통
-  OpenXLSX/         (BSD,  CMake 프로젝트, target: OpenXLSX::OpenXLSX)    — 두 도구 공통
+  libxlsxwriter/    (BSD,  CMake 프로젝트, target: xlsxwriter)            — 도구 공통
+  OpenXLSX/         (BSD,  CMake 프로젝트, target: OpenXLSX::OpenXLSX)    — 도구 공통
   googletest/       (BSD,  CMake 프로젝트, target: gtest_main)            — 테스트
 ```
 
 - 의존성이 일부 없으면 해당 어댑터만 컴파일 스텁으로 빌드된다
   (`VPE_HAS_SLANG`, `VPE_HAS_XLSXWRITER`, `VPE_HAS_OPENXLSX`, `APB_HAS_XLSXWRITER`,
-  `APB_HAS_OPENXLSX` 미정의). 순수 로직 단위 테스트는 의존성 없이도 실행된다.
+  `APB_HAS_OPENXLSX`, `TOP_HAS_OPENXLSX` 미정의). 순수 로직 단위 테스트는 의존성 없이도 실행된다.
   실제 실행에는 세 라이브러리가 모두 필요하다.
 - Qt 6.5 이상(검증 기준 6.8.0 LTS)을 설치하고 `Qt6_DIR`를 지정한다.
   LGPL 조건에 맞춰 DLL 동적 링크를 유지한다. **Core와 Quick만 사용**한다.
@@ -89,6 +93,7 @@ build\msvc-release\shell\Release\verilog_toolbox.exe
 build\msvc-release\tools\port_extractor\cli\Release\port_extract.exe
 build\msvc-release\tools\port_extractor\tests\Release\vpe_tests.exe
 build\msvc-release\tools\apb_reg_generator\tests\Release\apb_tests.exe
+build\msvc-release\tools\top_builder\tests\Release\top_tests.exe
 ```
 
 - 디버그 빌드: `cmake --preset msvc-debug`, `cmake --build --preset msvc-debug`
@@ -105,12 +110,13 @@ build\msvc-release\tools\apb_reg_generator\tests\Release\apb_tests.exe
 cmake --preset msvc-release
 cmake --build --preset msvc-release
 
-# 2) GUI 폴더에 Qt 런타임 배치 (QML 3개 모듈 디렉터리를 모두 지정)
+# 2) GUI 폴더에 Qt 런타임 배치 (QML 4개 모듈 디렉터리를 모두 지정)
 cd build\msvc-release\shell\Release
 windeployqt.exe --release verilog_toolbox.exe `
   --qmldir ..\..\..\..\shell\qml `
   --qmldir ..\..\..\..\tools\port_extractor\ui\qml `
-  --qmldir ..\..\..\..\tools\apb_reg_generator\ui\qml
+  --qmldir ..\..\..\..\tools\apb_reg_generator\ui\qml `
+  --qmldir ..\..\..\..\tools\top_builder\ui\qml
 
 # 3) CLI와 라이선스 문서를 같은 폴더에 복사
 Copy-Item ..\..\..\tools\port_extractor\cli\Release\port_extract.exe .
@@ -122,10 +128,10 @@ Copy-Item ..\..\..\..\LICENSE, ..\..\..\..\README.md, ..\..\..\..\SECURITY.md .
 
 - zip에는 소스(`tools/`), `docs/`, `third_party/`, `build/`를 넣지 않는다.
 - 배포 전 라이선스(Qt LGPL, slang MIT, libxlsxwriter/OpenXLSX/GoogleTest BSD)를 사내 절차로 확인한다.
-- 인터넷이 끊긴 PC에서 압축을 풀고 `verilog_toolbox.exe`를 실행해 사이드바 전환과 두 도구를 확인한다.
+- 인터넷이 끊긴 PC에서 압축을 풀고 `verilog_toolbox.exe`를 실행해 사이드바 전환과 세 도구를 확인한다.
 - 사용자 설정은 레지스트리에만 저장되며 zip에는 들어가지 않는다.
   Port Extractor 설정은 기존 그대로 `HKCU\Software\SolSol\VerilogPortExtractor`에 저장된다.
-- 정적 QML 모듈 `VpeUi`/`ApbUi`는 각각의 플러그인 타깃(`vpe_uiplugin`/`apb_uiplugin`)을
+- 정적 QML 모듈 `VpeUi`/`ApbUi`/`TopUi`는 각각의 플러그인 타깃(`vpe_uiplugin`/`apb_uiplugin`/`top_uiplugin`)을
   `verilog_toolbox`에 링크해 qrc 리소스와 `Q_IMPORT_PLUGIN` 초기화 객체를 포함한다.
 - CLI만 배포할 때는 `port_extract.exe`와 Qt Core DLL, MSVC 런타임을 같은 폴더에 둔다.
 
@@ -218,6 +224,6 @@ slang, Excel 라이브러리, Qt는 저장소에 넣지 않는 오프라인 반�
 - `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`, `ConnectionSheetReader`:
   OpenXLSX v0.3.2 `XLDocument`/`XLWorksheet`.
 - QML: `MultiEffect`(QtQuick.Effects), `qt_add_qml_module`의 `QT_RESOURCE_ALIAS`·
-  `RESOURCE_PREFIX /qt/qml`, 정적 QML 플러그인 타깃(`vpe_uiplugin`, `apb_uiplugin`) 링크와
+  `RESOURCE_PREFIX /qt/qml`, 정적 QML 플러그인 타깃(`vpe_uiplugin`, `apb_uiplugin`, `top_uiplugin`) 링크와
   `qrc:/qt/qml/<URI>/<Page>.qml` 지연 로드. 정적 QML 모듈을 플러그인 타깃 없이 backing
   타깃만 링크하면 MSVC `/OPT:REF`·정적 아카이브 링크에서 qrc/플러그인 초기화가 빠질 수 있다.

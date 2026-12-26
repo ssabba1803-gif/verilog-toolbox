@@ -1,0 +1,61 @@
+#include "backend/TopAppController.h"
+#include "builder/TopBuilder.h"
+#include "parser/TopNameRule.h"
+
+void TopAppController::applyBuild(const top::BuildResult& res) {
+  last_ = res;
+  code_ = res.code;
+  int recognized = 0;
+  for (const top::FoundFile& f : res.files) {
+    if (f.recognized) { recognized += 1; }
+  }
+  if (res.files.isEmpty()) {
+    errorText_ = "폴더에 .xlsx 파일이 없습니다.";
+    statusText_ = "su<숫자>_<모듈명>.xlsx 파일이 있는 폴더를 고르세요.";
+    errorDialogOpen_ = false;
+    pushUi();
+    return;
+  }
+  if (recognized == 0) {
+    errorText_ = "su<숫자>_<모듈명>.xlsx 형식으로 인식된 파일이 없습니다.";
+    statusText_ = "파일명을 su1_모듈명.xlsx 형식으로 바꾼 뒤 [다시 조립]을 "
+        "누르세요.";
+    errorDialogOpen_ = false;
+    pushUi();
+    return;
+  }
+  errorText_.clear();
+  errorDialogOpen_ = !res.errors.isEmpty();
+  if (res.ok) {
+    statusText_ = QString("조립 완료: 포트 %1개 · wire %2개 · 인스턴스 %3개 · "
+                          "파라미터 %4개")
+                      .arg(res.portCount)
+                      .arg(res.wireCount)
+                      .arg(res.instanceCount)
+                      .arg(res.params.size());
+  } else {
+    statusText_ = QString("오류 %1건 — Top Verilog 생성이 차단됩니다.")
+                      .arg(res.errors.size());
+  }
+  pushUi();
+}
+
+void TopAppController::setTopName(const QString& name) {
+  topName_ = name.trimmed();
+  topNameError_ = top::topModuleNameError(topName_);
+  if (!canRegenerate()) {
+    pushUi();
+    return;
+  }
+  QString code, err;
+  if (!top::regenerateTop(last_, topName_, code, err)) {
+    pushUi();
+    return;
+  }
+  code_ = code;
+  last_.code = code;
+  last_.ok = true;
+  statusText_ = "Top 모듈명을 바꿔 .v 미리보기를 다시 만들었습니다: " +
+      topName_;
+  pushUi();
+}

@@ -8,6 +8,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 |---|---|---|---|
 | **Port Extractor** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 |
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
+| **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -23,8 +24,9 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   `visible`만 바꿔 숨겨 둔다. **다른 도구에 다녀와도 입력·미리보기·검증 상태가 그대로 남는다.**
 - 도구별 메인 화면은 `ApplicationWindow`가 아니라 `Item` 기반 페이지 컴포넌트라 창 안에
   창이 겹치지 않는다. 창(QML `ApplicationWindow`)은 셸 `shell/qml/Main.qml` 하나뿐이다.
-- 두 도구의 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
-  `portExtractor`(VPE), `apbReg`(APB), `toolRegistry`(도구 목록), `toolboxMeta`(버전).
+- 세 도구의 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
+  `portExtractor`(VPE), `apbReg`(APB), `topBuilder`(Top Builder), `toolRegistry`(도구 목록),
+  `toolboxMeta`(버전).
 
 ### Port Extractor 요약
 
@@ -36,6 +38,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   `datawith*2`, `UNKNOWN`)을 그대로 Bit Depth 열에 보존한다.
 - 미리보기 우선 UX: 3열 표(`Direction | Bit Depth | Signal Name`), `[Excel 저장]` 버튼으로만
   `.xlsx` + `_report.txt` 저장, 클립보드는 HTML 표 + TSV로 디자인 그대로 복사(수식 주입 방지).
+  Excel의 `Ports` 시트는 오른쪽에 빈 `Top Net Name` · `Top Type` 2열을 함께 저장한다(Top Builder 입력용).
+  미리보기와 복사 표는 3열 그대로 유지한다.
 - 이전 같은 이름의 Excel이 있으면 추가/삭제/변경과 사용자가 고친 설명을 보존한다.
 - CLI: `port_extract input.v [--top MODULE] [-D NAME=VALUE]...` (종료 코드 0/1/2).
 
@@ -47,6 +51,20 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - 생성 RTL은 APB4(`PSTRB[3:0]`, 리틀 엔디언 바이트 레인) 슬레이브 레지스터 맵의 순수 Verilog-2001이다.
 - `Signal Connection`에 `input`/`output`을 적은 Signal만 외부 포트가 되고, 나머지는 내부
   `REG_<Signal>`로만 존재한다.
+
+### Top Builder 요약
+
+- 폴더(드래그 앤 드롭 또는 [폴더 열기])의 `su<숫자>_<모듈명>.xlsx`(숫자 오름차순)만 조립한다.
+  모듈 타입 `<모듈명>`, 인스턴스명 `u_su<숫자>_<모듈명>`. 규칙에 맞지 않는 `.xlsx`는 목록에
+  빨간색 “인식되지 않는 파일명 형식”으로 표시만 하고 제외한다.
+- 입력 Excel은 5열 `Direction | Bit Depth | Signal Name | Top Net Name | Top Type`.
+  3열 파일(`Top Net Name / Top Type` 없음), 빈칸, `inout`, 동일 네트의 타입·폭 불일치,
+  드라이버 0/2개 이상, 한쪽만 연결된 `wire`는 모두 오류 팝업(파일·행·열·원인·조치)으로 차단한다.
+- `NC`/상수 리터럴(`1'b0` 등)은 `Top Type` 빈칸/`nc`/`const` 허용 → `.port ()` / `.port (1'b0)`.
+  계산 안 된 파라미터 폭(`WIDTH`, `datawith*2`)은 추정하지 않고 `[WIDTH-1:0]` 원문 그대로 출력하고
+  헤더 주석 `// Parameters used: ...`에 나열한다.
+- Top 모듈명 입력(기본 `top`) → `.v` 미리보기 → `[.v 저장]`(임시 파일 안전 교체·롤백).
+  260자 초과 경로와 CP949로 표현할 수 없는 임시 경로는 명확한 오류로 알린다.
 
 ## 저장소 구조
 
@@ -61,22 +79,23 @@ verilog-toolbox/
 ├── tools/
 │   ├── port_extractor/     # core/ (vpe_core), ui/ (vpe_backend + QML 모듈 VpeUi),
 │   │                       # cli/ (vpe_cli → port_extract), tests/ (vpe_tests)
-│   └── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests)
+│   ├── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests)
+│   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
 ├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
 └── scripts/verify_code_rules.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | 셸 |
-|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (네임스페이스 `vpe`) | `apb_core` (`apb`) | — |
-| 백엔드 라이브러리 | `vpe_backend` (`VpeAppController`) | `apb_backend` (`ApbAppController`) | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — (라이브러리만) | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | — |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | 셸 |
+|---|---|---|---|---|
+| 코어 라이브러리 | `vpe_core` (네임스페이스 `vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | — |
+| 백엔드 라이브러리 | `vpe_backend` (`VpeAppController`) | `apb_backend` (`ApbAppController`) | `top_backend` (`TopAppController`) | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `topBuilder` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — (라이브러리만) | — (라이브러리만) | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -120,7 +139,7 @@ python3 scripts/verify_code_rules.py
 등록 일치·폴더 구조·금지 네트워크 토큰 0·`.github/workflows` 미포함·`.gitignore`의
 `/core` 규칙·`.gitattributes` PDF binary·QML 모듈 URI/컨텍스트/타깃 이름 충돌 0·
 정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`·Theme 속성/싱글턴·ToolHost `Loader.Error`
-처리·C++ 인용 `#include` 경로 해석·CMake 타깃 링크 그래프·두 도구 간 전역 심볼 충돌 0·
+처리·C++ 인용 `#include` 경로 해석·CMake 타깃 링크 그래프·도구 간 전역 심볼 충돌 0·
 창 루트 QML 단일성을 검사하고 모두 통과하면 `PASS`(exit 0)로 끝난다.
 
 ## CI

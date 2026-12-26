@@ -9,6 +9,7 @@ set(VPE_CORE_SOURCES
   "exporter/ExcelDetailsSheet.cpp"
   "exporter/ExcelPortsSheet.cpp"
   "exporter/ExcelReportSheet.cpp"
+  "exporter/ExcelSheetProbe.cpp"
   "exporter/ExcelSheets.h"
   "exporter/ExcelWriter.cpp"
   "exporter/ExcelWriter.h"

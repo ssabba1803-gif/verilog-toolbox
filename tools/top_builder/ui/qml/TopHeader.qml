@@ -1,0 +1,37 @@
+import QtQuick
+import QtQuick.Layouts
+
+RowLayout {
+  id: bar
+  property string topName: ""
+  property string topNameError: ""
+  signal topNameEdited(string value)
+  signal folderRequested()
+
+  spacing: 12
+
+  Text {
+    text: "Top Builder"
+    color: Theme.textMain
+    font.pixelSize: 20
+    font.bold: true
+  }
+  Text {
+    text: "su<숫자>_<모듈명>.xlsx → Top Verilog-2001"
+    color: Theme.accent
+    font.pixelSize: 13
+  }
+  Item { Layout.fillWidth: true }
+  ModuleField {
+    Layout.preferredWidth: 230
+    Layout.alignment: Qt.AlignVCenter
+    text: bar.topName
+    errorText: bar.topNameError
+    onEdited: function (value) { bar.topNameEdited(value) }
+  }
+  PillButton {
+    text: "폴더 열기"
+    highlight: true
+    onClicked: bar.folderRequested()
+  }
+}

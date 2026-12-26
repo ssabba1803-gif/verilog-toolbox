@@ -1,0 +1,60 @@
+#include "builder/TopBuilder.h"
+#include "generator/TopGenerator.h"
+#include "parser/FolderScan.h"
+#include "parser/TopNameRule.h"
+#include "parser/WorkbookReader.h"
+#include "validator/NetValidator.h"
+
+namespace top {
+
+bool regenerateTop(const BuildResult& parsed, const QString& topName,
+                   QString& code, QString& error) {
+  code.clear();
+  error.clear();
+  const QString nameErr = topModuleNameError(topName.trimmed());
+  if (!nameErr.isEmpty()) { error = nameErr; return false; }
+  if (parsed.modules.isEmpty()) {
+    error = "조립할 su<숫자>_<모듈명>.xlsx 모듈이 없습니다.";
+    return false;
+  }
+  return generateTop(topName.trimmed(), parsed.modules, parsed.nets,
+                     parsed.params, code, error);
+}
+
+BuildResult buildFromFolder(const QString& folderPath, const QString& topName) {
+  BuildResult res;
+  res.folderPath = folderPath;
+  const ScanResult scan = scanFolder(folderPath);
+  res.files = scan.files;
+  res.errors = scan.errors;
+  for (const FoundFile& f : scan.files) {
+    if (!f.recognized) { continue; }
+    ModuleSource mod;
+    if (readModuleWorkbook(f, mod, res.errors)) { res.modules.append(mod); }
+  }
+  const NetCheckOutput chk = validateNets(res.modules, res.errors);
+  res.nets = chk.nets;
+  res.params = chk.params;
+  res.instanceCount = static_cast<int>(res.modules.size());
+  for (const NetInfo& n : res.nets) {
+    if (n.topType == "wire") { res.wireCount += 1; }
+    if (n.topType == "input" || n.topType == "output") {
+      res.portCount += 1;
+    }
+  }
+  if (!res.errors.isEmpty()) { return res; }
+  QString code, err;
+  if (!regenerateTop(res, topName, code, err)) {
+    SourceError e;
+    e.file = QStringLiteral("Top 모듈명");
+    e.cause = err;
+    e.action = "영문/숫자/_/$만 쓰고 숫자로 시작하지 않게, 키워드는 피하세요.";
+    res.errors.append(e);
+    return res;
+  }
+  res.code = code;
+  res.ok = true;
+  return res;
+}
+
+}  // namespace top

@@ -22,13 +22,16 @@ bool readPreviousWorkbook(const std::string& path,
       if (!isPorts) { continue; }
       auto ws = wb.worksheet(sheet);
       uint32_t last = ws.rowCount();
+      // 4열은 새 포맷에서 Top Net Name이다. 헤더가 Description일 때만 설명으로 읽는다.
+      const bool descColumn =
+          xlsdetail::cellText(ws, 1, 4) == "Description";
       for (uint32_t r = 2; r <= last; ++r) {
         PreviousPort p;
         p.sheetName = sheet;
         p.direction = xlsdetail::cellText(ws, r, 1);
         p.bitDepth = xlsdetail::cellText(ws, r, 2);
         p.name = xlsdetail::cellText(ws, r, 3);
-        p.description = xlsdetail::cellText(ws, r, 4);
+        if (descColumn) { p.description = xlsdetail::cellText(ws, r, 4); }
         if (p.name.empty()) { continue; }
         p.moduleName = xlsdetail::moduleFor(details, detailIndex, sheet,
                                             p.name);

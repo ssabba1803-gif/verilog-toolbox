@@ -1,0 +1,13 @@
+#pragma once
+#include <QString>
+
+namespace top {
+
+// Top 모듈명(GUI 입력, 기본 top)으로 쓸 수 있는지 검사한다.
+// 문제가 없으면 빈 문자열, 있으면 안내 문장을 돌려준다.
+QString topModuleNameError(const QString& name);
+
+// 파일명에서 뽑은 모듈명(<모듈명>) 검사. 문제가 없으면 빈 문자열.
+QString moduleTypeNameError(const QString& name);
+
+}  // namespace top

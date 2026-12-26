@@ -1,0 +1,28 @@
+set(TOP_TEST_SOURCES
+  "test_util.h"
+  "test_filenames.cpp"
+  "test_row_rules.cpp"
+  "test_row_fields.cpp"
+  "test_conn_rules.cpp"
+  "test_conn_types.cpp"
+  "test_generator.cpp"
+  "test_generator_extra.cpp"
+  "test_reader_xlsx.cpp"
+  "test_save.cpp"
+  "test_integration.cpp"
+)
+
+if(NOT TOOLBOX_GTEST_TARGETS)
+  message(WARNING "GoogleTest 없음: top_tests 빌드를 생략합니다")
+  return()
+endif()
+
+add_executable(top_tests ${TOP_TEST_SOURCES})
+target_link_libraries(top_tests PRIVATE top_core ${TOOLBOX_GTEST_TARGETS})
+target_compile_definitions(top_tests PRIVATE
+  TOP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+)
+if(TOOLBOX_HAS_OPENXLSX)
+  target_compile_definitions(top_tests PRIVATE TOP_HAS_OPENXLSX_TEST)
+endif()
+add_test(NAME top_tests COMMAND top_tests)
