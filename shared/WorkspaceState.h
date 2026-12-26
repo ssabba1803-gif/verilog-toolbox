@@ -54,9 +54,15 @@ inline bool workspaceFromJson(const QByteArray& data, WorkspaceState& out,
   }
   const QJsonObject root = doc.object();
   const QJsonValue ver = root.value("version");
-  if (!ver.isUndefined() && ver.toInt(1) != 1) {
-    error = QString("지원하지 않는 작업 파일 버전입니다: %1")
-                .arg(ver.toInt());
+  const double v = ver.toDouble(0.0);
+  const bool whole = ver.isDouble() && v > -9.0e15 && v < 9.0e15 &&
+      v == static_cast<double>(static_cast<qint64>(v));
+  if (!ver.isUndefined() && !whole) {
+    error = "작업 파일 버전 값이 올바르지 않습니다(숫자 1만 지원).";
+    return false;
+  }
+  if (!ver.isUndefined() && v != 1.0) {
+    error = QString("지원하지 않는 작업 파일 버전입니다: %1").arg(v);
     return false;
   }
   WorkspaceState s;

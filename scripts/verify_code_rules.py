@@ -365,6 +365,11 @@ def qml_theme_check(blocks):
                     if m.group(1) not in props:
                         problems.append("%s uses undefined Theme.%s" %
                                         (rel(fp), m.group(1)))
+                uses_layout = re.search(
+                    r"\b(RowLayout|ColumnLayout|GridLayout)\b|\bLayout\.", text)
+                if uses_layout and "import QtQuick.Layouts" not in text:
+                    problems.append("%s uses Layouts without QtQuick.Layouts import"
+                                    % rel(fp))
             cm = os.path.join(ROOT, d, "CMakeLists.txt")
             ctext = open(cm, encoding="utf-8").read() if os.path.isfile(cm) else ""
             if "qml/Theme.qml" in ctext and \
@@ -428,6 +433,10 @@ def context_property_check():
             problems.append("generic context property name: %s" % name)
     if "toolRegistry" not in props:
         problems.append("toolRegistry context property missing")
+    for name in ("portExtractor", "portDiffer", "apbReg", "topBuilder",
+                 "workspace", "toolRegistry", "toolboxMeta"):
+        if name not in props:
+            problems.append("QML context property missing: %s" % name)
     for p in walk_files(suffixes=(".qml",)):
         text = open(p, encoding="utf-8").read()
         for ln in text.splitlines():

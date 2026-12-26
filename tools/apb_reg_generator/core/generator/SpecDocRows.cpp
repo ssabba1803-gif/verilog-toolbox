@@ -1,5 +1,6 @@
 #include "generator/SpecDocInternal.h"
 #include "generator/VerilogInternal.h"
+#include "validator/IdentifierRules.h"
 
 namespace apb {
 namespace specdoc {
@@ -32,7 +33,7 @@ QString directionText(const RtlDesign& design, const RtlBit& bit) {
   if (!bit.mapped) { return "-"; }
   if (bit.isInput) { return "input"; }
   const RtlSignal* sig = verilog::findSignal(design, bit.signal);
-  const QString name = "REG_" + bit.signal;
+  const QString name = regInternalName(bit.signal);
   if (sig != nullptr && sig->direction == QLatin1String("output")) {
     return "output (" + name + ")";
   }

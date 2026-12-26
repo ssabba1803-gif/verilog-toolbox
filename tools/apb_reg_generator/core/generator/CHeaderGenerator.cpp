@@ -53,4 +53,34 @@ QString CHeaderGenerator::generate(const RtlDesign& design,
   return out.join("\n") + "\n";
 }
 
+namespace cheader {
+QSet<QString> usedMacroBases(const QString& prefix, const RtlDesign& design) {
+  QSet<QString> used;
+  for (int a = 0; a < kAddressCount; ++a) {
+    if (!design.bytes.at(a).used) { continue; }
+    used.insert(QString("%1_BYTE_%2")
+                    .arg(prefix).arg(a, 3, 10, QLatin1Char('0')));
+  }
+  return used;
+}
+QString uniqueSignalIdent(const QString& prefix, const QString& rawName,
+                          const QList<int>& words, QSet<QString>& used) {
+  const QString base = macroIdent(rawName);
+  for (int n = 1;; ++n) {
+    const QString cand = n == 1 ? base : QString("%1_%2").arg(base).arg(n);
+    QStringList bases;
+    for (const int w : words) {
+      QString b = prefix + "_" + cand;
+      if (words.size() > 1) { b += "_W" + hexOffset3(w).mid(2); }
+      bases << b;
+    }
+    bool clash = false;
+    for (const QString& b : bases) { clash = clash || used.contains(b); }
+    if (clash) { continue; }
+    for (const QString& b : bases) { used.insert(b); }
+    return cand;
+  }
+}
+}  // namespace cheader
+
 }  // namespace apb

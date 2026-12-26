@@ -63,3 +63,21 @@ TEST(WorkspaceState, UnsupportedVersionAndWrongTypesAreSafe) {
   EXPECT_FALSE(out.apbSimEnabled);
   EXPECT_EQ(out.topName, QString("top"));
 }
+
+TEST(WorkspaceState, VersionMustBeWholeNumberOne) {
+  toolbox::WorkspaceState out;
+  QString error;
+  const char* bad[] = {"{\"version\":\"2\"}", "{\"version\":\"1\"}",
+                       "{\"version\":1.5}", "{\"version\":null}",
+                       "{\"version\":true}", "{\"version\":[1]}"};
+  for (const char* text : bad) {
+    error.clear();
+    EXPECT_FALSE(toolbox::workspaceFromJson(text, out, error)) << text;
+    EXPECT_TRUE(error.contains("버전")) << text;
+  }
+  error.clear();
+  EXPECT_TRUE(toolbox::workspaceFromJson("{\"version\": 1.0}", out, error));
+  EXPECT_TRUE(toolbox::workspaceFromJson("{}", out, error));
+  EXPECT_FALSE(toolbox::workspaceFromJson("{\"version\": 2.0}", out, error));
+  EXPECT_TRUE(error.contains("지원하지 않는 작업 파일 버전"));
+}

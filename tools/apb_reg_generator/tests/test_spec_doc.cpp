@@ -70,3 +70,17 @@ TEST(SpecDoc, MarkdownHasPipeTableAndEscapedCells) {
   EXPECT_TRUE(escaped.contains("m\\|1"));
   EXPECT_TRUE(escaped.contains("q&lt;&amp;\\|"));
 }
+
+TEST(SpecDoc, RegPrefixedSignalKeepsItsWireName) {
+  apb::RtlDesign d;
+  d.bytes[0].used = true;
+  apb::RtlBit b; b.mapped = true; b.signal = "REG_flag";
+  d.bytes[0].bits[0] = b;
+  apb::RtlSignal s; s.name = "REG_flag"; s.direction = "output";
+  d.ports.append(s);
+  const QString h = apb::SpecDocGenerator::generateHtml(d, "m");
+  EXPECT_TRUE(h.contains("output (REG_flag)"));
+  EXPECT_FALSE(h.contains("REG_REG_flag"));
+  EXPECT_FALSE(apb::SpecDocGenerator::generateMarkdown(d, "m")
+                   .contains("REG_REG_flag"));
+}

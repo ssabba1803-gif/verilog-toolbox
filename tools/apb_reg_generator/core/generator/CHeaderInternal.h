@@ -1,4 +1,6 @@
 #pragma once
+#include <QList>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include "types/RtlDesign.h"
@@ -16,6 +18,14 @@ QString hexWord(quint32 value);
 QString hexOffset3(int addr);
 QString registerSection(const RtlDesign& design, const QString& prefix);
 QString signalSection(const RtlDesign& design, const QString& prefix);
+
+// 레지스터(BYTE_xxx) 매크로 기본 이름을 이미 쓰인 이름으로 채워 돌려준다.
+QSet<QString> usedMacroBases(const QString& prefix, const RtlDesign& design);
+
+// 신호 매크로 기본 이름이 이미 쓰인 이름과 겹치면 접미사(_2, _3…)를 붙여
+// 겹치지 않는 식별자를 돌려주고, 그 기본 이름들을 used에 등록한다.
+QString uniqueSignalIdent(const QString& prefix, const QString& rawName,
+                          const QList<int>& words, QSet<QString>& used);
 
 }  // namespace cheader
 }  // namespace apb

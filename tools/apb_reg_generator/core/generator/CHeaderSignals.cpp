@@ -61,10 +61,12 @@ void addSegment(const QVector<BitRef>& bits, int word,
 QString signalSection(const RtlDesign& design, const QString& prefix) {
   QStringList lines;
   lines << "/* ---- Signals: ports and internal REG_* registers ---- */";
+  QSet<QString> used = usedMacroBases(prefix, design);
   for (const RtlSignal& sig : design.ports) {
     const QMap<int, QVector<BitRef>> byWord = groupByWord(design, sig.name);
     if (byWord.isEmpty()) { continue; }
-    const QString ident = macroIdent(sig.name);
+    const QString ident = uniqueSignalIdent(prefix, sig.name,
+                                            byWord.keys(), used);
     const QString dir = sig.direction == QLatin1String("input")
         ? QStringLiteral("input, big-endian across I2C addresses")
         : sig.direction;
