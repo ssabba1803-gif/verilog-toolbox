@@ -4,6 +4,7 @@ import QtQuick
 // 오가도 입력·미리보기·검증 상태가 그대로 남는다.
 Item {
   id: host
+  clip: true
   property var tools: []
   property int currentIndex: 0
 

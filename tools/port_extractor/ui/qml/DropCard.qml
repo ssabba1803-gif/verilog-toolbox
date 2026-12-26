@@ -36,6 +36,7 @@ GlassPanel {
       color: Theme.textBody
       font.pixelSize: 15
       horizontalAlignment: Text.AlignHCenter
+      wrapMode: Text.Wrap
       Layout.fillWidth: true
     }
     PillButton {
