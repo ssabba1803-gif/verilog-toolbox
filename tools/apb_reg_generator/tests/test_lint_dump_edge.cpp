@@ -30,15 +30,14 @@ TEST(LintDump, InternalOnlyAndExplicitOutput) {
   EXPECT_TRUE(code.contains("assign shown = REG_shown;"));
 }
 
-TEST(LintDump, PartialWriteMaskKeepsInputBits) {
+TEST(LintDump, AllReadOnlyInputHasNoWriteBranch) {
   apb::MapDocument doc;
   doc.loaded = true;
-  doc.rows.append(testutil::makeRow(0, "[7:4] cfgA[11:8], [3:0] lo[3:0]"));
-  doc.conns.append(testutil::makeConn("cfgA", "11:8", "input"));
-  const QString code = generateDump(doc, "apb_partial_mask");
-  EXPECT_TRUE(code.contains("8'hF0"));
-  EXPECT_TRUE(code.contains("8'h0F"));
-  EXPECT_TRUE(code.contains("if (PSTRB[0])"));
+  doc.rows.append(testutil::makeRow(0, "[7:0] cfgA", "0", "O"));
+  doc.conns.append(testutil::makeConn("cfgA", "7:0", "input"));
+  const QString code = generateDump(doc, "apb_read_only_all");
+  EXPECT_TRUE(code.contains("input  wire [7:0]  cfgA"));
+  EXPECT_FALSE(code.contains("else if (PSEL && PENABLE && PWRITE)"));
 }
 
 TEST(LintDump, Address511BoundaryWord) {
