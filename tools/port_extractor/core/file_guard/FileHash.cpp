@@ -1,6 +1,5 @@
 #include "FileHash.h"
 #include <cstdio>
-#include "TextFile.h"
 
 namespace vpe {
 std::string hashBytes(const std::string& data) {
@@ -12,11 +11,5 @@ std::string hashBytes(const std::string& data) {
   char buf[32];
   std::snprintf(buf, sizeof(buf), "%016llx", h);
   return std::string(buf);
-}
-
-std::string hashFile(const std::string& path) {
-  std::string bytes;
-  if (!readAllBytes(path, bytes)) { return ""; }
-  return hashBytes(bytes);
 }
 }  // namespace vpe
