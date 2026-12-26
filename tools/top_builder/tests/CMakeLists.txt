@@ -15,6 +15,8 @@ set(TOP_TEST_SOURCES
   "test_attack_module_signal.cpp"
   "test_attack_xlsx.cpp"
   "test_attack_xlsx2.cpp"
+  "test_lint_dump.cpp"
+  "lint_dump_util.h"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

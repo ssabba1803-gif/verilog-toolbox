@@ -10,7 +10,10 @@ set(APB_TEST_SOURCES
   "test_review_files.cpp"
   "test_attack_apb.cpp"
   "test_attack_apb_rtl.cpp"
+  "test_lint_dump.cpp"
+  "test_lint_dump_edge.cpp"
   "apb_attack_util.h"
+  "lint_dump_util.h"
   "test_util.h"
 )
 
