@@ -42,7 +42,6 @@ target_compile_definitions(vpe_tests PRIVATE
   VPE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
 if(TARGET vpe_cli)
-  target_compile_definitions(vpe_tests PRIVATE
-    VPE_CLI_PATH="$<SHELL_PATH:$<TARGET_FILE:vpe_cli>>")
+  target_compile_definitions(vpe_tests PRIVATE VPE_CLI_AVAILABLE)
 endif()
 add_test(NAME vpe_tests COMMAND vpe_tests)
