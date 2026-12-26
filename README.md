@@ -79,10 +79,11 @@ verilog-toolbox/
 ├── tools/
 │   ├── port_extractor/     # core/ (vpe_core), ui/ (vpe_backend + QML 모듈 VpeUi),
 │   │                       # cli/ (vpe_cli → port_extract), tests/ (vpe_tests)
-│   ├── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests)
+│   ├── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests),
+│   │                       # tb/apb_bit_tb.v (비트 단위 APB4 write/read 테스트벤치)
 │   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
 ├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
-└── scripts/verify_code_rules.py
+└── scripts/                # verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
@@ -147,6 +148,12 @@ python3 scripts/verify_code_rules.py
 `.github/workflows/`는 앱 토큰에 `workflows` 권한이 없어 저장소에 넣지 않는다.
 대신 [README_BUILD.md](README_BUILD.md)의 “CI 워크플로 스니펫”을 GitHub 웹 편집기에서
 직접 파일로 붙여넣어 사용한다. 정적 검사 스크립트는 의존성 없이 어디서나 돈다.
+
+`verilog-lint` 워크플로는 `LintDump.*` 테스트가 생성한 APB RTL을 `iverilog`·`verilator`로
+린트한 뒤 `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로 비트 단위 write/read
+시뮬레이션(walking-1/0, PSTRB, RO 보호, 입력 바이트 레인, 출력 포트)을 실행하고
+`apb-bit-tb-report.md`를 Step Summary와 `apb-bit-tb-report` 아티팩트로 남긴다.
+실행 옵션과 벡터 형식은 [tools/apb_reg_generator/tb/README.md](tools/apb_reg_generator/tb/README.md).
 
 ## 라이선스·보안
 
