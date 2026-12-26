@@ -55,16 +55,16 @@ TEST(CliHostile, RejectsIncludeAndSvExtensionWithNonZeroExit) {
   const fs::path inc = dir / "inc.v";
   writeAllBytes(inc.string(),
       "`include \"x.v\"\nmodule inc (input a);\nendmodule\n");
-  EXPECT_NE(cliutil::runCli(cli, cliutil::quoted(inc)), 0);
+  EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(inc)), 2);
   EXPECT_FALSE(fs::exists(dir / "inc_ports.xlsx"));
   const fs::path sv = dir / "top.sv";
   writeAllBytes(sv.string(), "module top (input a);\nendmodule\n");
-  EXPECT_NE(cliutil::runCli(cli, cliutil::quoted(sv)), 0);
+  EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(sv)), 2);
   EXPECT_FALSE(fs::exists(dir / "top_ports.xlsx"));
   // preflight를 통과해 slang까지 간 뒤 구문 오류로 끝나는 입력.
   const fs::path syn = dir / "syn.v";
   writeAllBytes(syn.string(), "module syn (input a;\nendmodule\n");
-  EXPECT_NE(cliutil::runCli(cli, cliutil::quoted(syn)), 0);
+  EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(syn)), 2);
   EXPECT_FALSE(fs::exists(dir / "syn_ports.xlsx"));
   fs::remove_all(dir);
 }

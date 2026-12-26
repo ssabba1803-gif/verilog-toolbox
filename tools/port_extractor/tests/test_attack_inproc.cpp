@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-#include <cstdio>
 #include <filesystem>
 #include <string>
 #include "file_guard/TempPaths.h"
@@ -11,8 +10,7 @@
 using namespace vpe;
 namespace fs = std::filesystem;
 
-// CLI가 크래시한 입력을 같은 코어 라이브러리로 분석·저장해 본다.
-// stderr 표시로 어느 단계에서 멈추는지 CI 로그에 남긴다.
+// CLI가 다루던 입력을 같은 코어 라이브러리로 분석·저장해 보는 회귀 테스트.
 TEST(AttackInProc, AnalyzeAndSaveHostileSource) {
   const fs::path dir = fs::temp_directory_path() / "vpe_inproc_hostile";
   fs::remove_all(dir);
@@ -31,13 +29,9 @@ TEST(AttackInProc, AnalyzeAndSaveHostileSource) {
   if (res.parserVersion.find("미연결") != std::string::npos) {
     GTEST_SKIP() << "slang 미연결 빌드";
   }
-  std::fprintf(stderr, "[inproc] analyze status=%s modules=%zu\n",
-               res.status.c_str(), res.modules.size());
   EXPECT_EQ(res.status, "ok");
   std::string err;
   const bool saved = saveExtractOutputs(cfg, res, nowStamp(), err);
-  std::fprintf(stderr, "[inproc] saved=%d err=%s\n", saved ? 1 : 0,
-               err.c_str());
   EXPECT_TRUE(saved) << err;
   EXPECT_TRUE(fs::exists(dir / "hostile_ports.xlsx"));
   fs::remove_all(dir);
