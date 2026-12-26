@@ -28,7 +28,7 @@ TEST(AttackApb, Address511BuildsAnd512OrBadAddressIsRejected) {
   EXPECT_TRUE(code.contains("reg [7:0] r_511;"));
   EXPECT_TRUE(code.contains("wire [7:0] rd_511 = r_511;"));
   EXPECT_TRUE(code.contains(
-      "9'h1FC: rdata_mux = {8'h00, 8'h00, 8'h00, rd_511};"));
+      "9'h1FC: rdata_mux = {rd_511, 8'h00, 8'h00, 8'h00};"));
   EXPECT_TRUE(code.contains("       9'h1FC: begin"));
   EXPECT_TRUE(code.contains("if (PSTRB[3]) r_511 <= PWDATA[31:24];"));
   EXPECT_TRUE(code.contains("r_511 <= 8'hAB;"));

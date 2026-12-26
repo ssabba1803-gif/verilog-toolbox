@@ -1,36 +1,13 @@
 #include <gtest/gtest.h>
-#include <cstdlib>
 #include <filesystem>
 #include <string>
 #include <vector>
+#include "cli_run_util.h"
 #include "exporter/ExcelWriter.h"
 #include "file_guard/TextFile.h"
 
 using namespace vpe;
 namespace fs = std::filesystem;
-
-#ifdef VPE_CLI_PATH
-namespace {
-void prependQtPath() {
-#ifdef _WIN32
-  const char* qt = std::getenv("QT_ROOT_DIR");
-  if (qt == nullptr) { return; }
-  const char* old = std::getenv("PATH");
-  std::string path = std::string(qt) + "/bin";
-  if (old != nullptr) { path += ";" + std::string(old); }
-  _putenv_s("PATH", path.c_str());
-#endif
-}
-int runCli(const std::string& args) {
-  prependQtPath();
-  const std::string cmd = "\"" + std::string(VPE_CLI_PATH) + "\" " + args;
-  return std::system(cmd.c_str());
-}
-std::string quoted(const fs::path& p) {
-  return "\"" + p.string() + "\"";
-}
-}  // namespace
-#endif
 
 TEST(CliHostile, ExtractsHostileFileAndReopensPreviousWorkbook) {
 #ifdef VPE_CLI_PATH
@@ -44,7 +21,7 @@ TEST(CliHostile, ExtractsHostileFileAndReopensPreviousWorkbook) {
       "  output [3:0] Priority,\n"
       "  input [0:7] rev_bus\n"
       ");\nendmodule\n");
-  EXPECT_EQ(runCli(quoted(src)), 0);
+  EXPECT_EQ(cliutil::runCli(cliutil::quoted(src)), 0);
   const fs::path xlsx = dir / "hostile_ports.xlsx";
   ASSERT_TRUE(fs::exists(xlsx));
   std::vector<std::string> row;
@@ -57,7 +34,7 @@ TEST(CliHostile, ExtractsHostileFileAndReopensPreviousWorkbook) {
   EXPECT_EQ(row[3], "");
   EXPECT_EQ(row[4], "");
   // 같은 파일을 두 번 돌려 PreviousReader가 5열 결과를 읽는지 확인한다.
-  EXPECT_EQ(runCli(quoted(src)), 0);
+  EXPECT_EQ(cliutil::runCli(cliutil::quoted(src)), 0);
   std::string report;
   ASSERT_TRUE(readAllBytes((dir / "hostile_ports_report.txt").string(),
                            report));
@@ -77,11 +54,11 @@ TEST(CliHostile, RejectsIncludeAndSvExtensionWithNonZeroExit) {
   const fs::path inc = dir / "inc.v";
   writeAllBytes(inc.string(),
       "`include \"x.v\"\nmodule inc (input a);\nendmodule\n");
-  EXPECT_NE(runCli(quoted(inc)), 0);
+  EXPECT_NE(cliutil::runCli(cliutil::quoted(inc)), 0);
   EXPECT_FALSE(fs::exists(dir / "inc_ports.xlsx"));
   const fs::path sv = dir / "top.sv";
   writeAllBytes(sv.string(), "module top (input a);\nendmodule\n");
-  EXPECT_NE(runCli(quoted(sv)), 0);
+  EXPECT_NE(cliutil::runCli(cliutil::quoted(sv)), 0);
   EXPECT_FALSE(fs::exists(dir / "top_ports.xlsx"));
   fs::remove_all(dir);
 #else
