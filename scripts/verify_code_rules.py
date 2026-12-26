@@ -575,10 +575,12 @@ def main():
     banned = banned_token_hits()
     print("  검출: %d건 %s" % (len(banned), banned[:10]))
 
-    print("\n== .github/workflows 미포함 ==")
+    print("\n== .github/workflows CI 워크플로 ==")
     wf = os.path.join(ROOT, ".github", "workflows")
-    wf_exists = os.path.isdir(wf)
-    print("  .github/workflows 존재: %s" % ("예(위반)" if wf_exists else "아니오(OK)"))
+    wf_files = sorted(
+        f for f in os.listdir(wf)
+        if f.endswith((".yml", ".yaml"))) if os.path.isdir(wf) else []
+    print("  워크플로 %d개: %s" % (len(wf_files), wf_files))
 
     print("\n== .gitignore /core 규칙 ==")
     gi_ok, gi_problems = gitignore_check()
@@ -647,7 +649,7 @@ def main():
 
     ok = (not over90 and not over80 and not if_hits and not bad_json
           and not missing_on_disk and not code_files and not layout_bad
-          and not banned and not wf_exists and gi_ok and not uri_problems
+          and not banned and gi_ok and not uri_problems
           and not ctx_problems and not dup_targets and not missing_targets
           and not shared_syms and not win_problems and not plugin_problems
           and not theme_problems and not inc_problems and not exp_problems

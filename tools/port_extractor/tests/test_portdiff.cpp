@@ -19,6 +19,9 @@ TEST(PortDiff, AddedRemovedWidthAndDirectionChange) {
   EXPECT_EQ(d.summary.widthChanged, 1);
   EXPECT_EQ(d.summary.directionChanged, 1);
   EXPECT_EQ(d.summary.total(), 4);
+  for (const vpe::ChangeEntry& e : d.changes) {
+    EXPECT_EQ(e.moduleName, std::string("top"));
+  }
   EXPECT_TRUE(hasChange(d, vpe::ChangeKind::Added, "new_port", "", "1"));
   EXPECT_TRUE(hasChange(d, vpe::ChangeKind::Removed, "old_port",
                         "output / 1", ""));

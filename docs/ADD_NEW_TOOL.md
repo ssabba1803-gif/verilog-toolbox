@@ -1,7 +1,7 @@
 # 새 도구 추가 1장 가이드 (ADD_NEW_TOOL)
 
 `verilog-toolbox`에 3번째·4번째 도구를 **별도로 코딩해 붙이는** 방법이다.
-기존 두 도구(`port_extractor`, `apb_reg_generator`)를 그대로 본뜨면 10분이면 붙는다.
+기존 세 도구(`port_extractor`, `apb_reg_generator`, `top_builder`)를 그대로 본뜨면 10분이면 붙는다.
 아래 `<xx>` 자리에 새 도구의 소문자 접두사(예: `regdiff`), `<Xx>`에 대문자 접두사
 (예: `RegDiff`)를 넣는다.
 

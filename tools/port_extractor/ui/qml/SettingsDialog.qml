@@ -19,6 +19,9 @@ Item {
     height: Math.min(parent.height - 80, 520)
     strong: true
 
+    // Clicking inside the dialog must not fall through to the backdrop.
+    MouseArea { anchors.fill: parent }
+
     ColumnLayout {
       anchors.fill: parent
       anchors.margins: 24

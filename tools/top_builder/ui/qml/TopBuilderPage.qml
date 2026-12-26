@@ -33,7 +33,6 @@ Item {
     }
 
     WarningPanel {
-      visible: page.ui.hasFolder === true
       Layout.fillWidth: true
       warningCount: page.ui.warningCount || 0
       warnings: page.ui.warnings || []

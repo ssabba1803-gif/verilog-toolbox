@@ -33,6 +33,7 @@ void VpeDiffController::setDiffOldFile(const QString& pathOrUrl) {
   oldPath_ = normalizePath(pathOrUrl);
   oldLabel_ = QFileInfo(oldPath_).fileName();
   errorText_.clear();
+  summaryText_.clear();
   done_ = false;
   rows_.clear();
   pushUi();
@@ -42,6 +43,7 @@ void VpeDiffController::setDiffNewFile(const QString& pathOrUrl) {
   newPath_ = normalizePath(pathOrUrl);
   newLabel_ = QFileInfo(newPath_).fileName();
   errorText_.clear();
+  summaryText_.clear();
   done_ = false;
   rows_.clear();
   pushUi();

@@ -2,7 +2,7 @@
 
 RTL 설계 보조 도구를 **왼쪽 사이드바 메뉴** 하나로 묶은 통합 데스크톱 앱이다.
 C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`) 테마다.
-외부 전송·네트워크 계층 없이 **완전 오프라인**으로 동작하며 Qt Core와 Quick만 링크한다.
+외부 전송·네트워크 계층 없이 **완전 오프라인**으로 동작하며 Qt Core와 Quick(+ 있으면 QuickControls2·QuickDialogs2)만 링크한다.
 
 | 도구 | 화면 | 엔진(코어) | 하는 일 |
 |---|---|---|---|
@@ -25,8 +25,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - 도구별 메인 화면은 `ApplicationWindow`가 아니라 `Item` 기반 페이지 컴포넌트라 창 안에
   창이 겹치지 않는다. 창(QML `ApplicationWindow`)은 셸 `shell/qml/Main.qml` 하나뿐이다.
 - 세 도구의 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
-  `portExtractor`(VPE), `apbReg`(APB), `topBuilder`(Top Builder), `toolRegistry`(도구 목록),
-  `toolboxMeta`(버전).
+  `portExtractor`(VPE), `portDiffer`(VPE 버전 비교), `apbReg`(APB), `topBuilder`(Top Builder),
+  `workspace`(작업 상태 저장·불러오기), `toolRegistry`(도구 목록), `toolboxMeta`(버전).
 
 ### Port Extractor 요약
 
@@ -102,8 +102,9 @@ verilog-toolbox/
 ├── CMakePresets.json       # msvc-release/debug, linux-gcc-release/debug
 ├── README.md / README_BUILD.md / SECURITY.md / LICENSE
 ├── deps/VERSIONS.md        # slang v9.0, libxlsxwriter v1.2.2, OpenXLSX v0.3.2, GoogleTest v1.15.2
-├── shell/                  # 통합 셸: main.cpp, ToolRegistry, qml/(Main, SidebarItem, ToolHost, Theme)
-├── shared/                 # 공통 헤더(ToolboxMeta.h) INTERFACE 타깃
+├── shell/                  # 통합 셸: main.cpp, ToolRegistry, WorkspaceController,
+│                           #   qml/(Main, SidebarItem, ToolHost, Theme, WorkspaceBar, WorkspaceButton)
+├── shared/                 # 공통 헤더(ToolboxMeta.h, WorkspaceState.h) INTERFACE 타깃
 ├── tools/
 │   ├── port_extractor/     # core/ (vpe_core), ui/ (vpe_backend + QML 모듈 VpeUi),
 │   │                       # cli/ (vpe_cli → port_extract), tests/ (vpe_tests)
@@ -164,23 +165,27 @@ ctest --preset msvc-release --output-on-failure
 python3 scripts/verify_code_rules.py
 ```
 
-파일당 90줄 이하·80칸 이하·`if` 중첩 0·expected JSON(19개)·fixture 짝·CMake 소스
-등록 일치·폴더 구조·금지 네트워크 토큰 0·`.github/workflows` 미포함·`.gitignore`의
+파일당 90줄 이하·80칸 이하·`if` 중첩 0·expected JSON(26개)·fixture 짝·CMake 소스
+등록 일치·폴더 구조·금지 네트워크 토큰 0·`.gitignore`의
 `/core` 규칙·`.gitattributes` PDF binary·QML 모듈 URI/컨텍스트/타깃 이름 충돌 0·
 정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`·Theme 속성/싱글턴·ToolHost `Loader.Error`
-처리·C++ 인용 `#include` 경로 해석·CMake 타깃 링크 그래프·도구 간 전역 심볼 충돌 0·
-창 루트 QML 단일성을 검사하고 모두 통과하면 `PASS`(exit 0)로 끝난다.
+처리·QML 레이아웃 import·C++ 인용 `#include` 경로 해석·CMake 타깃 링크 그래프·도구 간
+전역 심볼 충돌 0·창 루트 QML 단일성을 검사하고 모두 통과하면 `PASS`(exit 0)로 끝난다.
 
 ## CI
 
-`.github/workflows/`는 앱 토큰에 `workflows` 권한이 없어 저장소에 넣지 않는다.
-대신 [README_BUILD.md](README_BUILD.md)의 “CI 워크플로 스니펫”을 GitHub 웹 편집기에서
-직접 파일로 붙여넣어 사용한다. 정적 검사 스크립트는 의존성 없이 어디서나 돈다.
+`.github/workflows/`에 GitHub Actions 워크플로 두 개가 있다(앱 토큰에 `workflows` 권한이
+없어 워크플로 변경은 GitHub 웹에서 직접 커밋한다). 정적 검사 스크립트는 의존성 없이
+어디서나 돈다.
 
-`verilog-lint` 워크플로는 `LintDump.*` 테스트가 생성한 APB RTL을 `iverilog`·`verilator`로
-린트한 뒤 `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로 비트 단위 write/read
-시뮬레이션(walking-1/0, PSTRB, RO 보호, 입력 바이트 레인, 출력 포트)을 실행하고
-`apb-bit-tb-report.md`를 Step Summary와 `apb-bit-tb-report` 아티팩트로 남긴다.
+- `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top_tests)·`windeployqt`·포터블 패키지
+  (`VerilogToolbox-win64` 아티팩트).
+- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top Verilog를
+  `iverilog`·`verilator`로 린트하고, `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
+  비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, 입력 바이트 레인, 출력
+  포트)을 실행해 `apb-bit-tb-report.md`를 Step Summary와 `apb-bit-tb-report` 아티팩트로
+  남긴다.
 실행 옵션과 벡터 형식은 [tools/apb_reg_generator/tb/README.md](tools/apb_reg_generator/tb/README.md).
 
 ## 라이선스·보안

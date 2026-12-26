@@ -59,8 +59,9 @@ Value mulValues(const Value& a, const Value& b) {
 }
 
 Value divValues(const Value& a, const Value& b) {
+  if (b.constant && b.v == 0) { return failValue(); }
   if (!a.constant || !b.constant) { return nonConstValue(); }
-  if (b.v == 0 || (a.v == LLONG_MIN && b.v == -1)) { return failValue(); }
+  if (a.v == LLONG_MIN && b.v == -1) { return failValue(); }
   return constValue(a.v / b.v);
 }
 

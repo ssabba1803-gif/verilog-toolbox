@@ -1,8 +1,8 @@
 # verilog-toolbox — 빌드 안내
 
 C++20 / CMake / Qt 6 Quick(QML) 프로젝트. Windows(MSVC 2022)와 Linux(GCC/Clang)에서 같은
-CMake로 빌드한다. 외부 전송 기능이 없어 Qt Core와 Quick만 사용하며 네트워크 모듈과
-런타임 DLL은 필요 없다.
+CMake로 빌드한다. 외부 전송 기능이 없어 Qt Core와 Quick(+ 있으면 QuickControls2·
+QuickDialogs2)만 사용하며 네트워크 모듈과 런타임 DLL은 필요 없다.
 
 ## 1. 폴더 구조
 
@@ -12,9 +12,10 @@ verilog-toolbox/
   README.md / SECURITY.md / LICENSE
   docs/ADD_NEW_TOOL.md, docs/*.pdf
   deps/VERSIONS.md
-  scripts/verify_code_rules.py
-  shell/          main.cpp, ToolRegistry.h/.cpp, qml/(Main, SidebarItem, ToolHost, Theme)
-  shared/         ToolboxMeta.h (INTERFACE 타깃 toolbox_shared)
+  scripts/verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
+  shell/          main.cpp, ToolRegistry.h/.cpp, WorkspaceController.h/.cpp, WorkspaceLoad.cpp,
+                  qml/(Main, SidebarItem, ToolHost, Theme, WorkspaceBar, WorkspaceButton)
+  shared/         ToolboxMeta.h, WorkspaceState.h (INTERFACE 타깃 toolbox_shared)
   tools/
     port_extractor/
       core/       (GUI를 모르는 코어 vpe_core: types, reader, parser, validator,
@@ -27,7 +28,7 @@ verilog-toolbox/
       ui/         backend/(apb_backend: ApbAppController 등), qml/ → ApbUi
       tests/      apb_tests
     top_builder/
-      core/       (top_core: types, parser, validator, generator, io, builder)
+      core/       (top_core: types, parser, validator, matcher, generator, io, builder)
       ui/         backend/(top_backend: TopAppController 등), qml/ → TopUi
       tests/      top_tests (fixtures/*.xlsx 포함)
   third_party/    (오프라인 반입 의존성 소스 — 저장소에 포함하지 않음)
@@ -166,63 +167,41 @@ python3 scripts/verify_code_rules.py
 ```
 
 줄 수 분포(90줄 이하), 80칸 초과, `if` 중첩 의심, expected JSON, CMake 소스 등록 일치,
-폴더 구조, 금지 네트워크 토큰, `.github/workflows` 미포함, `.gitignore` `/core` 규칙,
+폴더 구조, 금지 네트워크 토큰, `.gitignore` `/core` 규칙,
 QML 모듈 URI/등록 URL, 컨텍스트 이름, CMake 타깃 이름, 전역 심볼 충돌, 창 루트 QML
 단일성, 정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`, Theme 속성/싱글턴, ToolHost
-`Loader.Error` 처리, C++ 인용 `#include` 경로, CMake 타깃 링크 그래프, expected JSON ↔
-fixture 짝, `.gitattributes` PDF binary 규칙을 검사하고 모두 통과하면 `PASS`로 끝난다.
+`Loader.Error` 처리, QML 레이아웃 import, C++ 인용 `#include` 경로, CMake 타깃 링크
+그래프, expected JSON ↔ fixture 짝, `.gitattributes` PDF binary 규칙을 검사하고 모두
+통과하면 `PASS`로 끝난다.
 
-## 8. CI 워크플로 스니펫 (GitHub 웹에 직접 추가)
+## 8. CI 워크플로 (`.github/workflows/`)
 
-앱 토큰에 `workflows` 권한이 없어 `.github/workflows/`는 저장소에 커밋하지 않는다.
-GitHub 웹 편집기에서 `.github/workflows/quality.yml`을 만들고 아래를 붙여넣는다.
+GitHub Actions 워크플로 두 개가 저장소에 있다. 앱 토큰에 `workflows` 권한이 없어
+워크플로 파일 변경은 GitHub 웹에서 직접 커밋한다.
 
-```yaml
-name: quality
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-jobs:
-  static-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: Verify source rules, layout and collision checks
-        run: python3 scripts/verify_code_rules.py
-```
+- `windows-build.yml`
+  - `static-check`(ubuntu-latest): `python3 scripts/verify_code_rules.py`
+  - `windows-build`(windows-2022): MSVC 2022 x64, Qt 6.8.0(`msvc2022_64`), `third_party/`
+    캐시·반입(slang v9.0·libxlsxwriter v1.2.2·OpenXLSX v0.3.2·GoogleTest v1.15.2),
+    zlib v1.3.1 정적 빌드 → `cmake --preset msvc-release` → 빌드 → `ctest --preset
+    msvc-release` → `windeployqt` → `VerilogToolbox-win64` zip 아티팩트 업로드
+- `verilog-lint.yml`
+  - Ubuntu GCC 13, `TOOLBOX_BUILD_GUI=OFF`로 `apb_tests`·`top_tests` 빌드 →
+    `LintDump.*`가 생성한 Verilog를 `scripts/run_verilog_lint.py`(`iverilog -g2001 -Wall`·
+    `verilator --lint-only -Wall`)로 린트 → `scripts/run_apb_bit_tb.py` 비트 단위 시뮬레이션
+    → `apb-bit-tb-report`·`verilog-lint-dump` 아티팩트 업로드
 
-slang, Excel 라이브러리, Qt는 저장소에 넣지 않는 오프라인 반입 의존성이라 전체 Windows
-빌드와 `ctest`는 의존성을 반입한 PC에서 수행한다. 사내 CI에 `third_party/` 아카이브를
-제공할 수 있게 되면 아래처럼 `windows-2022`에 Debug+`ctest`와 Release+`windeployqt`를
-분리해 잡을 추가한다.
+로컬에 의존성을 반입한 PC는 같은 프리셋(`msvc-release`/`msvc-debug`,
+`linux-gcc-release`/`linux-gcc-debug`)으로 빌드·`ctest`를 실행한다.
 
-```yaml
-  windows:
-    runs-on: windows-2022
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ilammy/msvc-dev-cmd@v1
-      - uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.8.0'
-          arch: win64_msvc2022_64
-      # third_party/는 아카이브로 복원한다 (저장소 미포함)
-      - run: cmake --preset msvc-debug && cmake --build --preset msvc-debug
-      - run: ctest --preset msvc-debug --output-on-failure
-```
+## 9. CI에서 컴파일·실행으로 확인하는 어댑터
 
-## 9. 컴파일 확인이 필요한 어댑터 (기존 프로젝트에서 이어짐)
-
+`windows-build`와 `verilog-lint` 워크플로가 아래 어댑터를 실제로 컴파일·테스트한다.
 - `SlangFrontend.cpp`, `SlangCollect*.cpp`, `SlangPortFill.cpp`, `SlangPortSource*.cpp`:
-  slang v9.0 공개 API(`Driver`, `Compilation`, `PortSymbol`, `Type`, `SourceManager`) 버전 차이.
+  slang v9.0 공개 API(`Driver`, `Compilation`, `PortSymbol`, `Type`, `SourceManager`).
 - `Excel*.cpp` (VPE), `TemplateWriter`/`TemplateFormats` (APB): libxlsxwriter C API와 `lxw_error`.
-- `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`, `ConnectionSheetReader`:
-  OpenXLSX v0.3.2 `XLDocument`/`XLWorksheet`.
+- `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`, `ConnectionSheetReader`,
+  Top Builder `Workbook*.cpp`: OpenXLSX v0.3.2 `XLDocument`/`XLWorksheet`.
 - QML: `MultiEffect`(QtQuick.Effects), `qt_add_qml_module`의 `QT_RESOURCE_ALIAS`·
   `RESOURCE_PREFIX /qt/qml`, 정적 QML 플러그인 타깃(`vpe_uiplugin`, `apb_uiplugin`, `top_uiplugin`) 링크와
   `qrc:/qt/qml/<URI>/<Page>.qml` 지연 로드. 정적 QML 모듈을 플러그인 타깃 없이 backing

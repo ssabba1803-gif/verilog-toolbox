@@ -1,5 +1,6 @@
 #include "parser/BitDepthExpr.h"
 #include "parser/BitDepthParser.h"
+#include "parser/VerilogKeywords.h"
 
 namespace top {
 namespace bdexpr {
@@ -24,7 +25,9 @@ Value Parser::parsePrimary() {
 
 Value Parser::parseIdent(const Tok& k) {
   ++pos_;
-  if (!k.text.startsWith(QLatin1Char('$'))) { return nonConstValue(); }
+  const bool system = k.text.startsWith(QLatin1Char('$'));
+  if (!system && isVerilogKeyword(k.text)) { return failValue(); }
+  if (!system) { return nonConstValue(); }
   if (k.text != QLatin1String("$clog2")) { return failValue(); }
   if (!takeOp(QLatin1Char('('))) { return failValue(); }
   const Value arg = parseGroup();

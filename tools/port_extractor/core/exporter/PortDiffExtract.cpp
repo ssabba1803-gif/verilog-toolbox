@@ -59,7 +59,10 @@ PortDiffResult diffModulePorts(const ModuleInfo& oldMod,
   out.newModule = newMod.name;
   out.oldPortCount = static_cast<int>(oldMod.ports.size());
   out.newPortCount = static_cast<int>(newMod.ports.size());
-  for (const ChangeEntry& e : out.changes) { countChange(e, out.summary); }
+  for (ChangeEntry& e : out.changes) {
+    if (e.moduleName.empty()) { e.moduleName = oldMod.name; }
+    countChange(e, out.summary);
+  }
   out.ok = true;
   return out;
 }

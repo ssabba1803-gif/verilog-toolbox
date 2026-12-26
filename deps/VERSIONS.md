@@ -10,8 +10,8 @@ PC에서 아래 태그로 받아 `third_party/`에 복사해 반입한다.
 | 라이브러리 | 쓰는 도구 | 용도 | 고정 버전(권장) | 라이선스 | 반입 위치 / CMake 타깃 |
 |---|---|---|---|---|---|
 | slang | Port Extractor | Verilog 파서 (C++ 라이브러리) | **v9.0** (태그 `v9.0`) | MIT | `third_party/slang`, target `slang::slang` 또는 `slang` |
-| libxlsxwriter | 공통(두 도구) | Excel 쓰기 | **v1.2.2** (ZLIB 1.2.8+ 필요) | BSD-2-Clause | `third_party/libxlsxwriter`, target `xlsxwriter` |
-| OpenXLSX | 공통(두 도구) | Excel 읽기·비교 | **v0.3.2** | BSD-3-Clause | `third_party/OpenXLSX`, target `OpenXLSX::OpenXLSX` 또는 `OpenXLSX` |
+| libxlsxwriter | Port Extractor · APB Reg Generator | Excel 쓰기 | **v1.2.2** (ZLIB 1.2.8+ 필요) | BSD-2-Clause | `third_party/libxlsxwriter`, target `xlsxwriter` |
+| OpenXLSX | Port Extractor · APB · Top Builder | Excel 읽기·비교 | **v0.3.2** | BSD-3-Clause | `third_party/OpenXLSX`, target `OpenXLSX::OpenXLSX` 또는 `OpenXLSX` |
 | GoogleTest | 공통(테스트) | 단위/통합 테스트 | **v1.15.2** (태그 확인됨) | BSD-3-Clause | `third_party/googletest`, target `gtest_main` |
 | Qt | 통합 셸·GUI·CLI | Core / Quick (+ QuickControls2, QuickDialogs2) | 6.5 이상 (검증 기준 **6.8.0 LTS**, `msvc2022_64`) | LGPLv3 / 상용 | 설치본, `Qt6_DIR` |
 | MSVC / GCC | 전체 | 컴파일러 | MSVC 2022 (VS 17, x64) / Linux GCC 13 | — | `CMakePresets.json` |
@@ -30,6 +30,7 @@ PC에서 아래 태그로 받아 `third_party/`에 복사해 반입한다.
 |---|---|---|
 | `vpe_core` | `VPE_HAS_SLANG`, `VPE_HAS_XLSXWRITER`, `VPE_HAS_OPENXLSX` | slang/Excel 실제 어댑터 사용 |
 | `apb_core` | `APB_HAS_XLSXWRITER`, `APB_HAS_OPENXLSX` | Excel 실제 어댑터 사용 |
+| `top_core` | `TOP_HAS_OPENXLSX` | Excel 실제 어댑터 사용(읽기 전용) |
 
 정의가 없는 어댑터는 스텁으로 빌드된다.
 
@@ -51,6 +52,7 @@ PC에서 아래 태그로 받아 `third_party/`에 복사해 반입한다.
   지정하거나 `third_party/`에 함께 복사해 둔다.
 - **libxlsxwriter v1.2.2**: **ZLIB 1.2.8 이상**이 필요하다. Windows는 별도로 ZLIB를
   반입해야 한다(예: vcpkg `zlib:x64-windows`). Linux는 `zlib1g-dev`.
+  CI(`windows-build.yml`)는 zlib **v1.3.1**을 정적 빌드해 `ZLIB_ROOT`로 넘긴다.
 - **OpenXLSX v0.3.2**: pugixml / zippy / nowide가 소스에 내장되어 오프라인 반입에
   유리하다. **v0.5.1**은 구성 시 네트워크 fetch가 발생하므로 쓰지 않는다. v0.3.2의
   `XLDocument::open`은 `std::string`(UTF-8)을 받는다.

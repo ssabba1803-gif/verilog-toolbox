@@ -19,6 +19,10 @@ TEST(AttackRules, BitDepthRejectsNonPositiveAndMalformed) {
   EXPECT_FALSE(bitDepthSyntaxOk("2-3"));
   EXPECT_FALSE(bitDepthSyntaxOk("0+0"));
   EXPECT_FALSE(bitDepthSyntaxOk("1/0"));
+  EXPECT_FALSE(bitDepthSyntaxOk("WIDTH/0"));
+  EXPECT_FALSE(bitDepthSyntaxOk("WIDTH/(2-2)"));
+  EXPECT_FALSE(bitDepthSyntaxOk("module"));
+  EXPECT_TRUE(bitDepthSyntaxOk("WIDTH/OFFSET"));
   EXPECT_FALSE(bitDepthSyntaxOk("8.0"));
   EXPECT_FALSE(bitDepthSyntaxOk("[7:0]"));
   EXPECT_FALSE(bitDepthSyntaxOk("W I D T H"));

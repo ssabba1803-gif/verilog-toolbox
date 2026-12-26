@@ -9,7 +9,8 @@ verilog-toolbox는 사내 RTL 소스와 레지스터 맵 Excel을 다루므로 *
    `third_party/`에 고정 버전으로 반입한다(`deps/VERSIONS.md`). 루트 `CMakeLists.txt`는
    외부에서 소스를 가져오지 않고 반입된 사본만 한 번 로드한다.
 2. **완전 오프라인 동작**: 포트 추출·Excel 저장·검증·RTL 생성은 모두 로컬에서 끝난다.
-   Qt 링크는 Core(셸/CLI)와 Quick(GUI)뿐이며 네트워크 모듈을 사용하지 않는다.
+   Qt 링크는 Core(셸/CLI)와 Quick(GUI, 있으면 QuickControls2·QuickDialogs2)뿐이며 네트워크
+   모듈을 사용하지 않는다.
 3. **단일 파일 경계(Port Extractor)**: 입력은 `.v` 파일 하나만 받는다. 여러 파일, `.f`
    목록, include 폴더, `` `include `` 지시문은 분석 전에 오류로 거부해 프로젝트 밖 파일을
    읽지 않는다.
@@ -50,8 +51,9 @@ verilog-toolbox는 사내 RTL 소스와 레지스터 맵 Excel을 다루므로 *
 
 ## 저장소 운영
 
-- `.github/workflows/`는 앱 토큰 권한 문제로 저장소에 커밋하지 않는다. CI가 필요하면
-  GitHub 웹 화면에서 직접 만들고 `README_BUILD.md`의 스니펫을 붙여넣는다.
+- `.github/workflows/`의 CI 워크플로(`windows-build.yml`, `verilog-lint.yml`)는
+  `contents: read` 권한만 사용한다. 워크플로 변경은 앱 토큰에 `workflows` 권한이 없어
+  GitHub 웹에서 직접 커밋한다.
 - `.gitignore`는 루트 코어 덤프만 무시하도록 `/core` + `core.[0-9]*`를 쓰고 맨 `core`는
   쓰지 않는다(`tools/.../core/` 보호).
 - 오프라인 의존성 소스(`third_party/`)와 사용자 설정·산출물은 저장소에 올리지 않는다.
