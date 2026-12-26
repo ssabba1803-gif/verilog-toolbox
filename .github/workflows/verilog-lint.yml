@@ -1,0 +1,25 @@
+name: verilog-lint
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verilog-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lint tools
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - uses: jurplel/install-qt-action@v4
+        with: {version: '6.8.0', arch: linux_gcc_64, cache: true}
+      - run: mkdir -p third_party && git clone -q --depth 1 -b v1.15.2 https://github.com/google/googletest.git third_party/googletest
+      - run: cmake -S . -B b -DTOOLBOX_BUILD_GUI=OFF -DTOOLBOX_BUILD_CLI=OFF -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
+      - run: cmake --build b --target apb_tests top_tests --parallel
+      - name: Dump generated Verilog
+        run: |
+          rm -rf lint-dump
+          VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/apb ./b/tools/apb_reg_generator/tests/apb_tests --gtest_filter='LintDump.*'
+          VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/top ./b/tools/top_builder/tests/top_tests --gtest_filter='LintDump.*'
+      - run: python3 scripts/run_verilog_lint.py lint-dump
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: verilog-lint-dump, path: lint-dump}
