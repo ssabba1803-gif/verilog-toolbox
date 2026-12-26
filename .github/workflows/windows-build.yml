@@ -84,7 +84,7 @@ jobs:
           cmake --build deps_build/zlib-build --config Release --target install
 
       - name: Configure (msvc-release preset)
-        run: cmake --preset msvc-release -DZLIB_ROOT="${{ github.workspace }}/deps_build/zlib-prefix"
+        run: cmake --preset msvc-release -DZLIB_ROOT="${{ github.workspace }}/deps_build/zlib-prefix" -DZLIB_USE_STATIC_LIBS=ON
 
       - name: Build (Release)
         run: cmake --build --preset msvc-release --parallel
