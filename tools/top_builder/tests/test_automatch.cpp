@@ -34,3 +34,15 @@ TEST(AutoMatch, SharedInputsWithSingleDriverWire) {
   EXPECT_EQ(s.matched, 3);
   EXPECT_EQ(s.unresolved, 0);
 }
+
+TEST(AutoMatch, CaseDifferingSignalsAreDistinct) {
+  QVector<top::ModuleSource> mods = {module(1, "a", {
+      blank(2, "input", "8", "Data"), blank(3, "output", "8", "data")})};
+  const top::AutoMatchSummary s = top::applyAutoMatch(mods);
+  EXPECT_EQ(s.matched, 2);
+  EXPECT_EQ(s.unresolved, 0);
+  EXPECT_EQ(mods[0].rows[0].topNet, QString("Data"));
+  EXPECT_EQ(mods[0].rows[1].topNet, QString("data"));
+  EXPECT_EQ(mods[0].rows[0].topType, QString("input"));
+  EXPECT_EQ(mods[0].rows[1].topType, QString("output"));
+}

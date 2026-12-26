@@ -47,7 +47,15 @@ bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
   }
   auto ws = wb.worksheet(sheetName.toUtf8().toStdString());
   if (!checkHeader(ws, file.fileName, errors)) { return false; }
-  const int lastRow = sheetLastRow(ws, 20000);
+  const uint32_t rows = sheetRowCount(ws);
+  if (rows > static_cast<uint32_t>(kPortsReadRowCap)) {
+    addFileError(errors, file.fileName,
+        QString("Ports 시트가 %1행 상한을 넘어 %2행까지 있습니다.")
+            .arg(kPortsReadRowCap).arg(rows),
+        "20001행 이후의 빈 행과 내용을 지우고 다시 저장하세요.");
+    return false;
+  }
+  const int lastRow = sheetLastRow(ws, kPortsReadRowCap);
   for (int r = 2; r <= lastRow; ++r) {
     readOneWorkbookRow(ws, r, file.fileName, out, errors, allowBlankTop);
   }

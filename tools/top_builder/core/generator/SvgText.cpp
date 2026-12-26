@@ -7,12 +7,15 @@ QString xmlEscape(const QString& text) {
   QString out;
   out.reserve(text.size() + 8);
   for (const QChar c : text) {
+    const ushort u = c.unicode();
     if (c == QLatin1Char('&')) { out += QStringLiteral("&amp;"); }
     else if (c == QLatin1Char('<')) { out += QStringLiteral("&lt;"); }
     else if (c == QLatin1Char('>')) { out += QStringLiteral("&gt;"); }
     else if (c == QLatin1Char('"')) { out += QStringLiteral("&quot;"); }
     else if (c == QLatin1Char('\'')) { out += QStringLiteral("&#39;"); }
-    else { out += c; }
+    else if (u < 0x20 || u == 0xFFFE || u == 0xFFFF) {
+      out += QLatin1Char(' ');
+    } else { out += c; }
   }
   return out;
 }

@@ -49,6 +49,7 @@ set(TOP_CORE_SOURCES
   "validator/ModuleSignalChecks.cpp"
   "validator/SameModuleCheck.cpp"
   "validator/ClockResetLint.h"
+  "validator/ClockResetNames.h"
   "validator/ClockResetInternal.h"
   "validator/ClockResetLint.cpp"
   "validator/ClockResetLintMixed.cpp"
