@@ -5,6 +5,7 @@
 #include <QJsonParseError>
 #include <QJsonValue>
 #include <QString>
+#include "WorkspaceGuard.h"
 
 namespace toolbox {
 
@@ -40,6 +41,10 @@ inline QByteArray workspaceToJson(const WorkspaceState& s) {
 inline bool workspaceFromJson(const QByteArray& data, WorkspaceState& out,
                               QString& error) {
   error.clear();
+  if (data.size() > kMaxWorkspaceBytes) {
+    error = QStringLiteral("작업 파일이 너무 큽니다(최대 64KB).");
+    return false;
+  }
   QJsonParseError pe;
   const QJsonDocument doc = QJsonDocument::fromJson(data, &pe);
   if (pe.error != QJsonParseError::NoError) {
@@ -53,18 +58,7 @@ inline bool workspaceFromJson(const QByteArray& data, WorkspaceState& out,
     return false;
   }
   const QJsonObject root = doc.object();
-  const QJsonValue ver = root.value("version");
-  const double v = ver.toDouble(0.0);
-  const bool whole = ver.isDouble() && v > -9.0e15 && v < 9.0e15 &&
-      v == static_cast<double>(static_cast<qint64>(v));
-  if (!ver.isUndefined() && !whole) {
-    error = "작업 파일 버전 값이 올바르지 않습니다(숫자 1만 지원).";
-    return false;
-  }
-  if (!ver.isUndefined() && v != 1.0) {
-    error = QString("지원하지 않는 작업 파일 버전입니다: %1").arg(v);
-    return false;
-  }
+  if (!checkWorkspaceVersion(root, error)) { return false; }
   WorkspaceState s;
   const QJsonObject top = root.value("topBuilder").toObject();
   const QJsonObject apb = root.value("apbReg").toObject();
@@ -77,6 +71,10 @@ inline bool workspaceFromJson(const QByteArray& data, WorkspaceState& out,
   s.apbExcelPath = apb.value("excelPath").toString();
   s.apbSimEnabled = apb.value("simEnabled").toBool(false);
   s.vpeInputPath = vpe.value("inputPath").toString();
+  const bool safe = workspaceFieldsSafe(s.topFolder, s.topName,
+                                        s.apbExcelPath, s.apbModuleName,
+                                        s.vpeInputPath, error);
+  if (!safe) { return false; }
   out = s;
   return true;
 }

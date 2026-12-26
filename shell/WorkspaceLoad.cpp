@@ -19,6 +19,10 @@ void WorkspaceController::loadWorkspace(const QString& pathOrUrl) {
     setStatus("작업 파일을 찾을 수 없습니다: " + path, true);
     return;
   }
+  if (QFileInfo(path).size() > toolbox::kMaxWorkspaceBytes) {
+    setStatus("작업 파일이 너무 큽니다(최대 64KB).", true);
+    return;
+  }
   if (!file.open(QIODevice::ReadOnly)) {
     setStatus("작업 파일을 열 수 없습니다: " + file.errorString(), true);
     return;
