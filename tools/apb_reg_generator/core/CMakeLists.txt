@@ -71,6 +71,7 @@ set(APB_CORE_SOURCES
   "generator/CHeaderGenerator.h"
   "generator/CHeaderGenerator.cpp"
   "generator/CHeaderFormat.cpp"
+  "generator/CHeaderSafe.cpp"
   "generator/CHeaderSignals.cpp"
   "generator/SpecDocInternal.h"
   "generator/SpecDocGenerator.h"

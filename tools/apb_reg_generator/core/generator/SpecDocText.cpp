@@ -8,11 +8,13 @@ QString htmlEscape(const QString& text) {
   QString out;
   out.reserve(text.size() + 8);
   for (const QChar c : text) {
+    const ushort u = c.unicode();
     if (c == QLatin1Char('&')) { out += QStringLiteral("&amp;"); }
     else if (c == QLatin1Char('<')) { out += QStringLiteral("&lt;"); }
     else if (c == QLatin1Char('>')) { out += QStringLiteral("&gt;"); }
     else if (c == QLatin1Char('"')) { out += QStringLiteral("&quot;"); }
     else if (c == QLatin1Char('\'')) { out += QStringLiteral("&#39;"); }
+    else if (u < 0x20 || u == 0x7F) { out += QLatin1Char(' '); }
     else { out += c; }
   }
   return out;
@@ -21,6 +23,7 @@ QString htmlEscape(const QString& text) {
 QString mdCell(const QString& text) {
   QString out = htmlEscape(text);
   out.replace(QLatin1Char('|'), QStringLiteral("\\|"));
+  out.replace(QLatin1Char('`'), QStringLiteral("&#96;"));
   out.replace(QLatin1Char('\n'), QLatin1Char(' '));
   return out;
 }

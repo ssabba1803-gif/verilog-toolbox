@@ -16,6 +16,7 @@ set(APB_TEST_SOURCES
   "test_c_header_ident.cpp"
   "test_sim_tb.cpp"
   "test_spec_doc.cpp"
+  "test_escape_r3.cpp"
   "test_readable_path.cpp"
   "test_sheet_cap.cpp"
   "apb_attack_util.h"

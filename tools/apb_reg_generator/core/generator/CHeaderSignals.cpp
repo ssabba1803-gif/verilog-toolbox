@@ -77,7 +77,7 @@ QString signalSection(const RtlDesign& design, const QString& prefix) {
         base += "_W" + hexOffset3(it.key()).mid(2);
       }
       if (first) {
-        lines << QString("/* %1: %2 */").arg(sig.name, dir);
+        lines << QString("/* %1: %2 */").arg(commentSafe(sig.name), dir);
         first = false;
       }
       addSegment(it.value(), it.key(), base, lines);

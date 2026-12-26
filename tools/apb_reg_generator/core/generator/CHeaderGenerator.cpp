@@ -10,7 +10,7 @@ QString headerComment(const QString& moduleName) {
   lines << "/* ----------------------------------------------------------"
            "-------";
   lines << QString(" * %1 - APB4 register map C99 header (generated)").arg(
-      moduleName);
+      cheader::commentSafe(moduleName));
   lines << " * DO NOT EDIT BY HAND: regenerate from the Excel map.";
   lines << " *";
   lines << " * Address model:";
@@ -36,7 +36,8 @@ QString headerComment(const QString& moduleName) {
 
 QString CHeaderGenerator::generate(const RtlDesign& design,
                                    const QString& moduleName) {
-  const QString guard = cheader::macroIdent(moduleName + "_REGS_H");
+  const QString guard = cheader::c99Prefix(moduleName + "_REGS_H");
+  const QString prefix = cheader::c99Prefix(moduleName);
   QStringList out;
   out << headerComment(moduleName);
   out << QString("#ifndef %1").arg(guard);
@@ -44,10 +45,9 @@ QString CHeaderGenerator::generate(const RtlDesign& design,
   out << "";
   out << "#include <stdint.h>";
   out << "";
-  out << cheader::registerSection(design,
-                                  cheader::macroIdent(moduleName));
+  out << cheader::registerSection(design, prefix);
   out << "";
-  out << cheader::signalSection(design, cheader::macroIdent(moduleName));
+  out << cheader::signalSection(design, prefix);
   out << "";
   out << QString("#endif /* %1 */").arg(guard);
   return out.join("\n") + "\n";
