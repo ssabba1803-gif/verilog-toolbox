@@ -20,6 +20,14 @@ jobs:
           VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/apb ./b/tools/apb_reg_generator/tests/apb_tests --gtest_filter='LintDump.*'
           VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/top ./b/tools/top_builder/tests/top_tests --gtest_filter='LintDump.*'
       - run: python3 scripts/run_verilog_lint.py lint-dump
+      - name: APB bit-level TB
+        run: python3 scripts/run_apb_bit_tb.py lint-dump/apb
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: apb-bit-tb-report, path: apb-bit-tb-report.md}
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: verilog-lint-dump, path: lint-dump}
+
+
+
