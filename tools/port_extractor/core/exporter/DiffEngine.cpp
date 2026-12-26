@@ -24,9 +24,7 @@ const PreviousPort* findPrev(const PreviousIndex& index,
   auto exact = index.exact.find(portKey(m.name, p.name));
   if (exact != index.exact.end()) { return &index.rows[exact->second]; }
   auto wildcard = index.wildcard.find(p.name);
-  if (wildcard != index.wildcard.end()) {
-    return &index.rows[wildcard->second];
-  }
+  if (wildcard != index.wildcard.end()) return &index.rows[wildcard->second];
   return nullptr;
 }
 void diffOne(const ModuleInfo& m, const PortInfo& p,
@@ -54,9 +52,9 @@ DiffOutput diffAgainstPrevious(const std::vector<PreviousPort>& previous,
                                const std::vector<ModuleInfo>& now) {
   DiffOutput out;
   PreviousIndex index = indexPrevious(previous);
-  std::unordered_set<std::string> currentPorts;
-  std::unordered_set<std::string> currentNames;
+  std::unordered_set<std::string> currentPorts, currentNames, moduleNames;
   for (const ModuleInfo& m : now) {
+    moduleNames.insert(m.name);
     for (const PortInfo& p : m.ports) {
       currentPorts.insert(portKey(m.name, p.name));
       currentNames.insert(p.name);
@@ -64,6 +62,10 @@ DiffOutput diffAgainstPrevious(const std::vector<PreviousPort>& previous,
     }
   }
   for (const PreviousPort& q : previous) {
+    // 이번에 분석하지 않는 모듈의 이전 행은 삭제로 보고하지 않는다.
+    if (!q.moduleName.empty() && !moduleNames.count(q.moduleName)) {
+      continue;
+    }
     bool stillThere = q.moduleName.empty() ? currentNames.count(q.name) != 0 :
         currentPorts.count(portKey(q.moduleName, q.name)) != 0;
     if (stillThere) { continue; }

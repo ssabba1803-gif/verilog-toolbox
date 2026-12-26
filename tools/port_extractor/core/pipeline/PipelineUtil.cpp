@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <map>
 #include <string>
+#include "../file_guard/PathUtil.h"
 #include "../validator/DiagnosticMapper.h"
 #include "PipelineInternal.h"
 
@@ -9,14 +10,22 @@ namespace pipeline {
 std::string mapToOriginal(const PreparedInputs& prep,
                           const std::string& tempFile) {
   auto it = prep.utf8ToOriginal.find(tempFile);
-  if (it == prep.utf8ToOriginal.end()) { return tempFile; }
-  return it->second;
+  if (it != prep.utf8ToOriginal.end()) { return it->second; }
+  // slang은 현재 폴더 기준 상대 경로를 주므로 정규화 키로 한 번 더 찾는다.
+  const std::string key = pathKey(tempFile);
+  for (const auto& kv : prep.utf8ToOriginal) {
+    if (pathKey(kv.first) == key) { return kv.second; }
+  }
+  return tempFile;
 }
 
 const std::string* findSourceText(const PreparedInputs& prep,
                                   const std::string& origPath) {
+  const std::string key = pathKey(origPath);
   for (const SourceText& st : prep.sources) {
-    if (st.path == origPath) { return &st.text; }
+    if (st.path == origPath || pathKey(st.path) == key) {
+      return &st.text;
+    }
   }
   return nullptr;
 }

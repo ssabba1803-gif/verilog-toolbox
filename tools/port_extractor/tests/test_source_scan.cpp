@@ -37,7 +37,7 @@ TEST(SourceScan, CommentBracketsAreNotRanges) {
 
 TEST(SourceScan, ExactNamePrefersGivenColumn) {
   EXPECT_EQ(exactName("  input a, b;", "b", 12u), 11u);
-  EXPECT_EQ(exactName("  input ab;", "b", 0u), 9u);
+  EXPECT_EQ(exactName("  input ab;", "b", 0u), std::string::npos);
   EXPECT_EQ(exactName("  x = aa;", "b", 0u), std::string::npos);
   EXPECT_EQ(exactName("  data,", "data", 3u), 2u);
   EXPECT_EQ(exactName("  data,", "data", 1u), 2u);
