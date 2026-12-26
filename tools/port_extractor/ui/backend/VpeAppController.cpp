@@ -1,6 +1,7 @@
 #include "VpeAppController.h"
 #include <QFileInfo>
 #include "ConfigText.h"
+#include "Worker.h"
 
 VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   preview_ = new PreviewModel(this);

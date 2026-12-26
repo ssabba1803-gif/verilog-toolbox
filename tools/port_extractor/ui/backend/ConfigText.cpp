@@ -1,4 +1,5 @@
 #include "ConfigText.h"
+#include <QStringList>
 
 namespace vpe {
 std::vector<std::string> splitItemLines(const QString& text) {
