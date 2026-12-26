@@ -11,6 +11,10 @@ import tempfile
 # the module, and read-only maps do not use the fixed APB PWDATA/PSTRB ports.
 # Both are produced by design, so only UNUSEDSIGNAL is waived for APB files.
 APB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL"]
+# Top Builder maps NC rows to empty named-pin connections (.port ()) by spec
+# (README: NC/constant -> .port () / .port (1'b0)). Verilator flags those as
+# PINCONNECTEMPTY; the emitted connection is intentional, so waive only it.
+TOP_VERILATOR_WAIVERS = ["-Wno-PINCONNECTEMPTY"]
 
 
 def run_cmd(cmd):
@@ -114,8 +118,9 @@ def lint_top(root, failures):
                   ["iverilog", "-g2001", "-Wall", "-tnull", "-s", scenario] +
                   lfiles, failures)
             check("top/%s verilator" % scenario,
-                  ["verilator", "--lint-only", "-Wall", "--top-module",
-                   scenario] + lfiles, failures)
+                  ["verilator", "--lint-only", "-Wall"] +
+                  TOP_VERILATOR_WAIVERS +
+                  ["--top-module", scenario] + lfiles, failures)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -128,6 +133,7 @@ def main():
     print("iverilog: " + tool_version(["iverilog", "-V"]))
     print("verilator: " + tool_version(["verilator", "--version"]))
     print("APB Verilator waivers: " + " ".join(APB_VERILATOR_WAIVERS))
+    print("Top Verilator waivers: " + " ".join(TOP_VERILATOR_WAIVERS))
     failures = []
     lint_apb(root, failures)
     lint_top(root, failures)
