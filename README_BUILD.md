@@ -157,6 +157,8 @@ cmake --build --preset linux-gcc-release
 ctest --preset linux-gcc-release --output-on-failure
 ./build/linux-gcc-release/shell/verilog_toolbox
 ./build/linux-gcc-release/tools/port_extractor/cli/port_extract
+# GUI 없이 QML 로드만 점검(창 없음, QML 경고 0줄이면 정상)
+QT_QPA_PLATFORM=offscreen ./build/linux-gcc-release/shell/verilog_toolbox
 ```
 
 - GUI 없이 CLI·테스트만: `-DTOOLBOX_BUILD_GUI=OFF`
@@ -203,8 +205,10 @@ GitHub Actions 워크플로 두 개가 저장소에 있다. 앱 토큰에 `workf
 - `SlangFrontend.cpp`, `SlangCollect*.cpp`, `SlangPortFill.cpp`, `SlangPortSource*.cpp`:
   slang v9.0 공개 API(`Driver`, `Compilation`, `PortSymbol`, `Type`, `SourceManager`).
 - `Excel*.cpp` (VPE), `TemplateWriter`/`TemplateFormats` (APB): libxlsxwriter C API와 `lxw_error`.
-- `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`, `ConnectionSheetReader`,
-  Top Builder `Workbook*.cpp`: OpenXLSX v0.3.2 `XLDocument`/`XLWorksheet`.
+- `PreviousReader.cpp`/`PreviousDetails.cpp`, `AddressMapReader`/`AddressSheetReader`,
+  `ConnectionSheetReader`, Top Builder `Workbook*.cpp`: OpenXLSX v0.3.2 `XLDocument`/
+  `XLWorksheet`. 시트는 `ws.rows()` 순차 행 읽기로 읽어 행 수 제곱에 비례하지 않으며,
+  APB 시트 10,000행·VPE 이전 Excel/Top `Ports` 20,000행을 넘으면 오류(또는 경고)로 알린다.
 - QML: `MultiEffect`(QtQuick.Effects), `qt_add_qml_module`의 `QT_RESOURCE_ALIAS`·
   `RESOURCE_PREFIX /qt/qml`, 정적 QML 플러그인 타깃(`vpe_uiplugin`, `apb_uiplugin`, `top_uiplugin`) 링크와
   `qrc:/qt/qml/<URI>/<Page>.qml` 지연 로드. 정적 QML 모듈을 플러그인 타깃 없이 backing
