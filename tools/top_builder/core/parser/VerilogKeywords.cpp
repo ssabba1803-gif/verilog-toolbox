@@ -21,7 +21,10 @@ const QSet<QString>& keywords() {
         "specify specparam strong0 strong1 supply0 supply1 table task time "
         "tran tranif0 tranif1 tri tri0 tri1 triand trior trireg unsigned "
         "use uwire vectored wait wand weak0 weak1 while wire wor xnor xor");
-    return QSet<QString>(all.split(' ', Qt::SkipEmptyParts));
+    const QStringList words = all.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    QSet<QString> result;
+    for (const QString& word : words) { result.insert(word); }
+    return result;
   }();
   return set;
 }
