@@ -38,7 +38,7 @@ void diffOne(const ModuleInfo& m, const PortInfo& p,
     out.changes.push_back({m.name, ChangeKind::DirectionChanged, p.name,
         q->direction, p.direction, ""});
   }
-  if (trimText(q->bitDepth) != bitDepthText(p)) {
+  if (!sameWidthText(q->bitDepth, bitDepthText(p))) {
     out.changes.push_back({m.name, ChangeKind::WidthChanged, p.name,
         q->bitDepth, bitDepthText(p), ""});
   }

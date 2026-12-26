@@ -7,7 +7,8 @@ namespace {
 std::string cleanCell(const std::string& s) {
   std::string out;
   for (char c : s) {
-    if (c == '\t' || c == '\n' || c == '\r') { out.push_back(' '); continue; }
+    const unsigned char u = static_cast<unsigned char>(c);
+    if (u < 0x20 || u == 0x7F) { out.push_back(' '); continue; }
     out.push_back(c);
   }
   return out;
