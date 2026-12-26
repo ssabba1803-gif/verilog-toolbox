@@ -8,6 +8,8 @@ set(VPE_CORE_SOURCES
   "exporter/ExcelChangesSheet.cpp"
   "exporter/ExcelDetailsSheet.cpp"
   "exporter/ExcelPortsSheet.cpp"
+  "exporter/ExcelPathGuard.cpp"
+  "exporter/ExcelPathGuard.h"
   "exporter/ExcelReportSheet.cpp"
   "exporter/ExcelSheetProbe.cpp"
   "exporter/ExcelSheets.h"

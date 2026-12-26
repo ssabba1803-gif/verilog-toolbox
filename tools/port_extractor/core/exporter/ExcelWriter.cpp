@@ -1,4 +1,5 @@
 #include "ExcelWriter.h"
+#include "ExcelPathGuard.h"
 
 #ifdef VPE_HAS_XLSXWRITER
 #include <algorithm>
@@ -35,10 +36,9 @@ bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
 #else
   const std::string writePath = path;
 #endif
+  if (!excelWritePathOk(path, writePath, error)) { return false; }
   lxw_workbook_options opts{};
-  // libxlsxwriter 1.2.2의 lxw_workbook_options에는 strings_to_formulas,
-  // strings_to_urls 필드가 없다. worksheet_write_string은 문자열을 수식으로
-  // 해석하지 않고 그대로 문자열 셀로 저장한다.
+  // libxlsxwriter 1.2.2: strings_to_* 옵션 없음, write_string은 수식 해석 안 함.
   lxw_workbook* wb = workbook_new_opt(writePath.c_str(), &opts);
   if (wb == nullptr) {
     error = "Excel 파일을 만들 수 없음: " + path;
@@ -81,7 +81,7 @@ bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
 namespace vpe {
 bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
                         std::string& error) {
-  (void)path;
+  if (!excelWritePathOk(path, path, error)) { return false; }
   (void)book;
   error = "libxlsxwriter가 연결되지 않았습니다";
   return false;

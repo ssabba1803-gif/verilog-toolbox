@@ -2,7 +2,7 @@
 
 RTL 설계 보조 도구를 **왼쪽 사이드바 메뉴** 하나로 묶은 통합 데스크톱 앱이다.
 C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`) 테마다.
-외부 전송·네트워크 계층 없이 **완전 오프라인**으로 동작하며 Qt Core와 Quick(+ 있으면 QuickControls2·QuickDialogs2)만 링크한다.
+외부 전송·네트워크 계층 없이 **의존성 반입 후 오프라인**으로 동작하며 Qt Core와 Quick(+ 있으면 QuickControls2·QuickDialogs2)만 링크한다.
 
 | 도구 | 화면 | 엔진(코어) | 하는 일 |
 |---|---|---|---|
@@ -81,6 +81,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - `[자동 매칭]`: `Top Net Name`과 `Top Type`이 둘 다 빈 행만 같은 Signal Name 규칙(1 output +
   input들 → `wire`, 단일 인스턴스 input/output → `input`/`output`)으로 채우고, 폭 불일치·다중
   드라이버 등 모호한 항목은 비워 둔 채 "N개 자동 연결됨, M개 수동 확인 필요"와 사유를 보여 준다.
+  모호해 비워 둔 행은 오류로 남아 `.v` 생성이 차단되므로 직접 값을 채워야 한다.
 - `[블록도 .svg]`: 외부 라이브러리 없이 밝은 카드형 연결 블록도 SVG(문서 삽입용)를 만들고 XML
   특수문자를 이스케이프한다. `[스텁 .v]`: 서브모듈 빈 껍데기 모듈(방향·폭 동일)을 폴더에 저장한다.
 - `[제약 초안]`: Top 포트 기준 주석 처리된 SDC/XDC 템플릿(`create_clock`·`set_input_delay`·
@@ -141,7 +142,8 @@ ctest --preset msvc-release --output-on-failure
 
 - 필요 환경: CMake 3.24+, Visual Studio 17 2022(x64) 또는 Linux GCC 13, Qt 6.8.0 `msvc2022_64`
   (Core 필수, GUI는 Quick + QuickControls2/QuickDialogs2).
-- 의존성은 인터넷 PC에서 받아 `third_party/`에 반입한다. **빌드 중 다운로드 없음.**
+- 의존성은 인터넷 PC에서 받아 `third_party/`에 반입한다(**의존성 반입 후 오프라인** 빌드).
+  slang 전이 의존성 fmt 11.2.0·mimalloc v2.2.3도 함께 반입해야 한다(deps/VERSIONS.md 전이 의존성 절).
   세부 절차는 [README_BUILD.md](README_BUILD.md), 버전표는 [deps/VERSIONS.md](deps/VERSIONS.md).
 - 실행 파일: `build\msvc-release\shell\Release\verilog_toolbox.exe`,
   CLI는 `build\msvc-release\tools\port_extractor\cli\Release\port_extract.exe`.

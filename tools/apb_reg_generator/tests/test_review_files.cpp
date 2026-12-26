@@ -43,8 +43,11 @@ TEST(SafeFileReplace, TempExcelPathIsAsciiFileName) {
   const QString target = dir.filePath("한글 폴더.xlsx");
   const QString path = apb::tempExcelPath(target, "template");
   const QString name = QFileInfo(path).fileName();
-  EXPECT_TRUE(name.startsWith("apbgen_template_"));
-  EXPECT_TRUE(name.endsWith(".xlsx"));
+  // POSIX는 숨김 임시파일(.apbgen_...)이라 앞 점을 떼고 이름을 확인한다.
+  const QString visible =
+      name.startsWith(QLatin1Char('.')) ? name.mid(1) : name;
+  EXPECT_TRUE(visible.startsWith("apbgen_template_"));
+  EXPECT_TRUE(visible.endsWith(".xlsx"));
   for (const QChar c : name) { EXPECT_LE(c.unicode(), 0x7F); }
 }
 

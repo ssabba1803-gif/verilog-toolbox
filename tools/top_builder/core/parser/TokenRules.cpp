@@ -27,8 +27,11 @@ bool isNcName(const QString& s) {
 }
 
 bool isConstLiteral(const QString& s) {
-  static const QRegularExpression re(
-      QStringLiteral("^(\\d+)?'[bBoOdDhH][0-9a-fA-FxXzZ_]+$"));
+  // Verilog 리터럴: 밑별 자릿수만 허용(b=01, o=0-7, d=0-9, h=0-9a-f).
+  // x/z/? 는 b/o/h만, 첫 자리 밑줄 불가(뒤쪽 밑줄은 허용).
+  static const QRegularExpression re(QStringLiteral(
+      "^(\\d+)?'(?:[bB][01xXzZ?][01xXzZ?_]*|[oO][0-7xXzZ?][0-7xXzZ?_]*|"
+      "[dD][0-9][0-9_]*|[hH][0-9a-fA-FxXzZ?][0-9a-fA-FxXzZ?_]*)$"));
   return re.match(s).hasMatch();
 }
 

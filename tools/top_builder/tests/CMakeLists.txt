@@ -2,6 +2,7 @@ set(TOP_TEST_SOURCES
   "test_util.h"
   "test_filenames.cpp"
   "test_row_rules.cpp"
+  "test_const_literal.cpp"
   "test_row_fields.cpp"
   "test_conn_rules.cpp"
   "test_conn_types.cpp"

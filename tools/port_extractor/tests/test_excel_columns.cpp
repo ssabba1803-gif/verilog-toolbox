@@ -2,10 +2,37 @@
 #include <filesystem>
 #include <string>
 #include <vector>
+#include "exporter/ExcelPathGuard.h"
 #include "exporter/ExcelWriter.h"
 
 using namespace vpe;
 namespace fs = std::filesystem;
+
+TEST(ExcelPathGuard, RejectsPathOver260Chars) {
+  std::string err;
+  const std::string over = "/out/" + std::string(251, 'a') + ".xlsx";
+  EXPECT_FALSE(excelPathLengthOk(over, err));
+  EXPECT_NE(err.find("261"), std::string::npos);
+  const std::string ok = "/out/" + std::string(250, 'a') + ".xlsx";
+  EXPECT_TRUE(excelPathLengthOk(ok, err));
+  // UTF-8 바이트가 아닌 문자(코드 포인트) 수로 센다: 한글 130자+확장자도 260 이하.
+  std::string korean = "/";
+  for (int i = 0; i < 130; ++i) { korean += "\xEA\xB0\x80"; }
+  korean += ".xlsx";
+  EXPECT_TRUE(excelPathLengthOk(korean, err));
+  ExcelBook book;
+  EXPECT_FALSE(writeExcelWorkbook("/tmp/" + over, book, err));
+  EXPECT_NE(err.find("Excel 저장 경로"), std::string::npos);
+}
+
+TEST(ExcelPathGuard, ChecksTemporaryWritePathToo) {
+  std::string err;
+  const std::string shortPath = "/out/a.xlsx";
+  const std::string longTemp = "/out/" + std::string(260, 't') + ".xlsx";
+  EXPECT_FALSE(excelWritePathOk(shortPath, longTemp, err));
+  EXPECT_NE(err.find("260"), std::string::npos);
+  EXPECT_TRUE(excelWritePathOk(shortPath, shortPath, err));
+}
 
 TEST(ExcelPortsSheet, WritesFiveColumnsWithEmptyTopFields) {
 #ifdef VPE_HAS_XLSXWRITER

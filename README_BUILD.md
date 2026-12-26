@@ -54,8 +54,11 @@ $head = [System.IO.File]::ReadAllBytes($p)[0..63]
 ## 3. 의존성 오프라인 반입 (third_party/)
 
 `deps/VERSIONS.md`의 버전·라이선스 표대로 인터넷이 되는 PC에서 받아 복사한다.
-**빌드 중 다운로드는 하지 않는다.** 루트 `CMakeLists.txt`가 `third_party/`를
+**의존성 반입 후 오프라인**으로 빌드하며, 루트 `CMakeLists.txt`가 `third_party/`를
 (`TOOLBOX_DEPS_DIR`) **딱 한 번만** 로드하므로 세 도구가 같은 사본을 공유한다.
+단, slang은 구성 단계의 FetchContent로 전이 의존성 **fmt 11.2.0·mimalloc v2.2.3**을
+내려받으므로, 완전 오프라인 PC에서는 두 소스도 미리 받아 함께 반입한다
+(`deps/VERSIONS.md`의 전이 의존성 절 참고).
 
 ```
 third_party/
