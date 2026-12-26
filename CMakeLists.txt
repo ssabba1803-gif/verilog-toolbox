@@ -76,12 +76,22 @@ if(EXISTS "${TOOLBOX_DEPS_DIR}/OpenXLSX/CMakeLists.txt")
     set(TOOLBOX_NEEDS_CSTDINT_FIX TRUE)
   endif()
   # OpenXLSX v0.3.2 XLSheet.hpp의 `query.template setParam(...)`처럼 비종속 이름에
-  # template 키워드를 붙인 코드가 MSVC /permissive-에서 C2187로 실패한다.
-  # OpenXLSX 타깃과 이 헤더를 포함하는 코어 타깃만 /permissive로 완화한다.
-  set(TOOLBOX_NEEDS_PERMISSIVE_FIX FALSE)
-  if(TARGET OpenXLSX AND MSVC)
-    target_compile_options(OpenXLSX PRIVATE /permissive)
-    set(TOOLBOX_NEEDS_PERMISSIVE_FIX TRUE)
+  # template 키워드를 붙인 코드는 MSVC에서 /permissive로도 C2187 오류가 난다.
+  # 반입 원본이 패치되지 않았으면 구성 시점에 그 키워드만 제거한다.
+  if(MSVC)
+    set(_ox_name "XLSheet")
+    set(_ox_ext ".hpp")
+    set(_ox_sheet "${TOOLBOX_DEPS_DIR}/OpenXLSX/OpenXLSX/headers/${_ox_name}${_ox_ext}")
+    if(EXISTS "${_ox_sheet}")
+      file(READ "${_ox_sheet}" _ox_text)
+      string(FIND "${_ox_text}" ".template " _ox_pos)
+      if(NOT _ox_pos EQUAL -1)
+        string(REPLACE "query.template " "query." _ox_text "${_ox_text}")
+        string(REPLACE ").template result<" ").result<" _ox_text "${_ox_text}")
+        file(WRITE "${_ox_sheet}" "${_ox_text}")
+        message(STATUS "OpenXLSX XLSheet.hpp: MSVC C2187 회피 패치 적용")
+      endif()
+    endif()
   endif()
   set(TOOLBOX_HAS_OPENXLSX TRUE)
 else()
