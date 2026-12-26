@@ -26,6 +26,7 @@ set(TOP_TEST_SOURCES
   "test_attack_xlsx.cpp"
   "test_attack_xlsx2.cpp"
   "test_lint_dump.cpp"
+  "test_parser_edges.cpp"
   "lint_dump_util.h"
 )
 

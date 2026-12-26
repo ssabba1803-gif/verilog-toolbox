@@ -44,5 +44,19 @@ void checkNetNameClashes(const QVector<NetInfo>& nets,
   }
 }
 
+// Top Net Name이 Bit Depth 폭 식의 파라미터 이름과 같으면 Top 모듈에
+// parameter와 포트·wire를 같은 이름으로 선언하게 된다.
+void checkParamNameClashes(const QVector<NetInfo>& nets,
+                           const QStringList& params,
+                           QVector<SourceError>& errors) {
+  for (const NetInfo& net : nets) {
+    if (!params.contains(net.name)) { continue; }
+    reportAtFirst(net, errors,
+        QString("Top Net Name '%1'이(가) Bit Depth 폭 식의 파라미터 이름과 "
+                "같아 선언이 충돌합니다.").arg(net.name),
+        "네트 이름이나 Bit Depth의 파라미터 이름을 다르게 바꾸세요.");
+  }
+}
+
 }  // namespace netdetail
 }  // namespace top

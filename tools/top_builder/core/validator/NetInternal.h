@@ -35,6 +35,11 @@ void checkNetNameClashes(const QVector<NetInfo>& nets,
                          const QVector<ModuleSource>& modules,
                          QVector<SourceError>& errors);
 
+// 네트 이름이 폭 식 파라미터 이름과 겹치면 오류.
+void checkParamNameClashes(const QVector<NetInfo>& nets,
+                           const QStringList& params,
+                           QVector<SourceError>& errors);
+
 // input 네트: 서브모듈 output이 물리면 오류.
 void checkInputNet(const NetInfo& net, QVector<SourceError>& errors);
 

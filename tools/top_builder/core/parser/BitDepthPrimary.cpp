@@ -1,9 +1,26 @@
 #include "parser/BitDepthExpr.h"
 #include "parser/BitDepthParser.h"
 #include "parser/VerilogKeywords.h"
+#include <climits>
 
 namespace top {
 namespace bdexpr {
+namespace {
+
+// Verilog $clog2: 1보다 작거나 같으면 0, 그 외엔 v 이상이 되는 2의 최소 지수.
+long long clog2Value(long long v) {
+  if (v <= 1) { return 0; }
+  long long p = 1;
+  long long r = 0;
+  while (p < v) {
+    if (p > LLONG_MAX / 2) { return r + 1; }
+    p <<= 1;
+    ++r;
+  }
+  return r;
+}
+
+}  // namespace
 
 Value Parser::parseGroup() {
   if (depth_ >= kMaxDepth) { return failValue(); }
@@ -32,7 +49,10 @@ Value Parser::parseIdent(const Tok& k) {
   if (!takeOp(QLatin1Char('('))) { return failValue(); }
   const Value arg = parseGroup();
   if (!arg.ok) { return failValue(); }
-  return nonConstValue();
+  if (!arg.constant) { return nonConstValue(); }
+  Value res;
+  res.v = clog2Value(arg.v);
+  return res;
 }
 
 }  // namespace bdexpr

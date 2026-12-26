@@ -26,3 +26,12 @@ TEST(ConstLiteral, BadLiteralStaysInvalidRowError) {
   EXPECT_FALSE(row.valid);
   EXPECT_TRUE(testutil::hasErrorAtRow(errors, 8, "Verilog 식별자"));
 }
+
+TEST(ConstLiteral, SignedSpecifierAndNonZeroSize) {
+  for (const char* ok : {"8'shFF", "8'Sd255", "1_6'hFF", "'sb1"}) {
+    EXPECT_TRUE(top::isConstLiteral(ok)) << ok;
+  }
+  for (const char* bad : {"0'h0", "00'h1", "08'h1", "0'b1", "0'd0"}) {
+    EXPECT_FALSE(top::isConstLiteral(bad)) << bad;
+  }
+}

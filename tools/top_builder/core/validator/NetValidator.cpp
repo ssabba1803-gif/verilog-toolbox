@@ -17,6 +17,7 @@ NetCheckOutput validateNets(const QVector<ModuleSource>& modules,
     if (net.topType == "wire") { checkWireNet(net, errors); }
   }
   checkNetNameClashes(collected.nets, modules, errors);
+  checkParamNameClashes(collected.nets, collected.params, errors);
   return out;
 }
 
