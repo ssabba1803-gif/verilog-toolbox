@@ -56,8 +56,11 @@ bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
     return false;
   }
   const int lastRow = sheetLastRow(ws, kPortsReadRowCap);
-  for (int r = 2; r <= lastRow; ++r) {
-    readOneWorkbookRow(ws, r, file.fileName, out, errors, allowBlankTop);
+  for (auto& row : ws.rows()) {
+    const int r = static_cast<int>(row.rowNumber());
+    if (r < 2) { continue; }
+    if (r > lastRow) { break; }
+    readOneWorkbookRow(row, r, file.fileName, out, errors, allowBlankTop);
   }
   return true;
 }

@@ -18,7 +18,7 @@ bool checkHeader(OpenXLSX::XLWorksheet& ws, const QString& fileName,
                  QVector<SourceError>& errors);
 
 // Excel 한 행을 읽어 검증하고 out.rows에 추가한다(빈 행은 건너뜀).
-void readOneWorkbookRow(OpenXLSX::XLWorksheet& ws, int r,
+void readOneWorkbookRow(OpenXLSX::XLRow& row, int r,
                         const QString& fileName, ModuleSource& out,
                         QVector<SourceError>& errors, bool allowBlankTop);
 

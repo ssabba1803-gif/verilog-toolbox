@@ -9,31 +9,32 @@ namespace {
 
 bool rowAllEmpty(const InputRow& row) {
   return row.direction.isEmpty() && row.bitDepth.isEmpty() &&
-      row.signal.isEmpty() && row.topNet.isEmpty() && row.topType.isEmpty();
+         row.signal.isEmpty() && row.topNet.isEmpty() && row.topType.isEmpty();
 }
 
 }  // namespace
 
-void readOneWorkbookRow(OpenXLSX::XLWorksheet& ws, int r,
-                        const QString& fileName, ModuleSource& out,
-                        QVector<SourceError>& errors, bool allowBlankTop) {
-  InputRow row;
-  row.excelRow = r;
-  row.direction = cellText(ws, r, 1).trimmed();
-  row.bitDepth = cellText(ws, r, 2).trimmed();
-  row.signal = cellText(ws, r, 3).trimmed();
-  row.topNet = cellText(ws, r, 4).trimmed();
-  row.topType = cellText(ws, r, 5).trimmed();
-  if (rowAllEmpty(row)) { return; }
-  if (allowBlankTop && row.topNet.isEmpty() && row.topType.isEmpty()) {
-    const bool ok = validateRowWithoutTop(row, fileName, errors);
-    row.valid = ok;
-    row.autoFill = ok;
-    out.rows.append(row);
+void readOneWorkbookRow(OpenXLSX::XLRow& row, int r, const QString& fileName,
+                        ModuleSource& out, QVector<SourceError>& errors,
+                        bool allowBlankTop) {
+  const QStringList cells = sheetRowTexts(row, 5);
+  InputRow input;
+  input.excelRow = r;
+  input.direction = rowTextAt(cells, 1).trimmed();
+  input.bitDepth = rowTextAt(cells, 2).trimmed();
+  input.signal = rowTextAt(cells, 3).trimmed();
+  input.topNet = rowTextAt(cells, 4).trimmed();
+  input.topType = rowTextAt(cells, 5).trimmed();
+  if (rowAllEmpty(input)) { return; }
+  if (allowBlankTop && input.topNet.isEmpty() && input.topType.isEmpty()) {
+    const bool ok = validateRowWithoutTop(input, fileName, errors);
+    input.valid = ok;
+    input.autoFill = ok;
+    out.rows.append(input);
     return;
   }
-  validateRow(row, fileName, errors);
-  out.rows.append(row);
+  validateRow(input, fileName, errors);
+  out.rows.append(input);
 }
 
 }  // namespace wbdetail

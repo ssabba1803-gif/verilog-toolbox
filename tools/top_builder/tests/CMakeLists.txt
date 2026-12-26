@@ -21,6 +21,7 @@ set(TOP_TEST_SOURCES
   "test_row_cap.cpp"
   "test_r3_edges.cpp"
   "test_r3_svg.cpp"
+  "test_stress_r4.cpp"
   "test_reader_xlsx.cpp"
   "test_save.cpp"
   "test_integration.cpp"

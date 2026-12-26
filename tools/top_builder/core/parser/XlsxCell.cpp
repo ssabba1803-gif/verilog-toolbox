@@ -5,10 +5,8 @@
 #include <sstream>
 
 namespace top {
-
-QString cellText(OpenXLSX::XLWorksheet& sheet, uint32_t row, uint16_t col) {
-  OpenXLSX::XLCellValue value =
-      sheet.cell(OpenXLSX::XLCellReference(row, col)).value();
+namespace {
+QString valueText(OpenXLSX::XLCellValue value) {
   switch (value.type()) {
     case OpenXLSX::XLValueType::Empty:
       return QString();
@@ -31,6 +29,29 @@ QString cellText(OpenXLSX::XLWorksheet& sheet, uint32_t row, uint16_t col) {
       return QString();
   }
 }
+}  // namespace
+
+QString cellText(OpenXLSX::XLWorksheet& sheet, uint32_t row, uint16_t col) {
+  return valueText(sheet.cell(OpenXLSX::XLCellReference(row, col)).value());
+}
+
+QStringList sheetRowTexts(OpenXLSX::XLRow& row, int maxCol) {
+  QStringList out;
+  if (row.cellCount() == 0 || maxCol < 1) { return out; }
+  const uint16_t last = static_cast<uint16_t>(maxCol);
+  for (auto cell : row.cells(1, last)) {
+    const uint16_t col = cell.cellReference().column();
+    if (col == 0 || col > last) { continue; }
+    while (out.size() < col) { out << QString(); }
+    out[col - 1] = valueText(cell.value());
+  }
+  return out;
+}
+
+QString rowTextAt(const QStringList& cells, int column) {
+  if (column < 1 || column > cells.size()) { return QString(); }
+  return cells.at(column - 1);
+}
 
 uint32_t sheetRowCount(OpenXLSX::XLWorksheet& sheet) {
   return sheet.rowCount();
@@ -48,6 +69,8 @@ namespace top {
 QString cellText(OpenXLSX::XLWorksheet&, uint32_t, uint16_t) {
   return QString();
 }
+QStringList sheetRowTexts(OpenXLSX::XLRow&, int) { return QStringList(); }
+QString rowTextAt(const QStringList&, int) { return QString(); }
 uint32_t sheetRowCount(OpenXLSX::XLWorksheet&) { return 0; }
 int sheetLastRow(OpenXLSX::XLWorksheet&, int) { return 0; }
 }  // namespace top
