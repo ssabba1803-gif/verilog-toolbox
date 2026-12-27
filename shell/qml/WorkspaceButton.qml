@@ -9,7 +9,7 @@ Rectangle {
   implicitWidth: label.implicitWidth + 24
   implicitHeight: 32
   radius: Theme.pill
-  color: highlight ? Theme.accent : "#18FFFFFF"
+  color: highlight ? Theme.accentStrong : "#18FFFFFF"
   border.width: highlight ? 0 : 1
   border.color: "#30FFFFFF"
 

@@ -41,7 +41,8 @@ ColumnLayout {
   function colorFor(state) {
     if (state === "error") { return Theme.danger }
     if (state === "warning") { return Theme.warn }
-    if (state === "done" || state === "progress") { return Theme.accent }
+    if (state === "done") { return Theme.success }
+    if (state === "progress") { return Theme.accent }
     return Theme.textDim
   }
   function labelFor(state) {

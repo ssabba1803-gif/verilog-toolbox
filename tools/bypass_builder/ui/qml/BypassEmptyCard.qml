@@ -6,7 +6,6 @@ GlassPanel {
   id: card
   property string statusText: ""
   property string errorText: ""
-  signal openVerilogRequested()
   signal openExcelRequested()
   signal templateRequested()
 
@@ -25,9 +24,9 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
     }
     Text {
-      text: "Verilog(.v) 파일 또는 Port Extractor 5열 Excel(.xlsx)을 열면 "
-            + "output 포트가 PREADY면 1'b1, 나머지는 0으로 채운 "
-            + "<모듈명>_bypass.v를 만듭니다. Excel 오른쪽 Bypass 칸에 "
+      text: "Excel(.xlsx) 파일을 열면 output 포트가 PREADY면 1'b1, "
+            + "나머지는 0으로 채운 <모듈명>_bypass.v를 만듭니다. "
+            + "Port Extractor 5열 Excel은 그대로 열고, 오른쪽 Bypass 칸에 "
             + "input 포트 이름(직결)이나 상수(0xFF, 8'hA5 등)를 적으면 "
             + "그 규칙대로 연결합니다."
       color: Theme.textBody
@@ -40,12 +39,8 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "Verilog(.v) 열기"
-        primary: true
-        onClicked: card.openVerilogRequested()
-      }
-      PillButton {
         text: "Excel(.xlsx) 열기"
+        primary: true
         highlight: true
         onClicked: card.openExcelRequested()
       }
@@ -55,7 +50,7 @@ GlassPanel {
       }
     }
     Text {
-      text: "또는 .v / .xlsx 파일을 이 창으로 끌어다 놓으세요."
+      text: "또는 .xlsx 파일을 이 창으로 끌어다 놓으세요."
       color: Theme.textDim
       font.pixelSize: 12
       Layout.alignment: Qt.AlignHCenter

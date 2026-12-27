@@ -23,7 +23,7 @@ Rectangle {
       spacing: 6
       Text {
         text: row.ok ? "✔" : "⛔"
-        color: row.ok ? Theme.accent : Theme.danger
+        color: row.ok ? Theme.success : Theme.danger
         font.pixelSize: 13
       }
       Text {

@@ -1,7 +1,7 @@
 # Verilog Toolbox (verilog-toolbox)
 
 RTL 설계 보조 도구를 **왼쪽 사이드바 메뉴** 하나로 묶은 통합 데스크톱 앱이다.
-C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`) 테마다.
+C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드 `#A50034`, 밝은 강조 `#E03E63`) 테마다.
 외부 전송·네트워크 계층 없이 **의존성 반입 후 오프라인**으로 동작하며 Qt Core와 Quick(+ 있으면 QuickControls2·QuickDialogs2)만 링크한다.
 
 | 도구 | 화면 | 엔진(코어) | 하는 일 |
@@ -10,7 +10,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 | **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
 | **TB 생성기** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
-| **바이패스 모듈 빌더** | `BypassPage.qml` (URI `BypassUi`) | `bypass_core` (vpe_core 재사용) | 5/6열 `Bypass` `.xlsx` 또는 `.v`에서 지정 포트 직결·`PREADY=1`·나머지 0 대체 모듈 `<모듈명>_bypass.v` 생성 |
+| **Bypass Module Builder** | `BypassPage.qml` (URI `BypassUi`) | `bypass_core` | 5/6열 `Bypass` `.xlsx`에서 지정 포트 직결·`PREADY=1`·나머지 0 대체 모듈 `<모듈명>_bypass.v` 생성 |
+| **메모리 래퍼 생성기** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -21,7 +22,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 ## 화면과 사용 흐름
 
 - 실행 파일은 하나(`verilog_toolbox`)다. 왼쪽 고정 폭 사이드바에 도구 메뉴가 나오고,
-  활성 도구는 `#BFFF4A` 포인트로 강조된다.
+  활성 도구는 LG 레드(`#A50034`)와 밝은 레드(`#E03E63`) 포인트로 강조된다.
 - 도구 화면은 처음 열 때만 지연 로드(`ToolHost.qml`의 `Loader`)되고, 한 번 연 화면은
   `visible`만 바꿔 숨겨 둔다. **다른 도구에 다녀와도 입력·미리보기·검증 상태가 그대로 남는다.**
 - 도구별 메인 화면은 `ApplicationWindow`가 아니라 `Item` 기반 페이지 컴포넌트라 창 안에
@@ -29,7 +30,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - 도구별 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
   `portExtractor`(VPE), `portDiffer`(VPE 버전 비교), `apbReg`(APB),
   `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB 생성기),
-  `bypassBuilder`(바이패스 모듈 빌더), `workspace`(작업 상태 저장·불러오기),
+  `bypassBuilder`(Bypass Module Builder), `memWrapper`(메모리 래퍼 생성기),
+  `workspace`(작업 상태 저장·불러오기),
   `toolRegistry`(도구 목록), `toolboxMeta`(버전).
 
 ### 공통 UX — 최근 파일 · 자동 다시 읽기 · 3단 오류 안내
@@ -105,13 +107,16 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   `apply_reset` · `wait_cycles` 태스크. 클럭·리셋이 없으면 내부 `tb_clk`·대기 태스크를 만든다.
 - 생성된 `.v`는 `iverilog -g2001`와 `verilator --lint-only` 린트 대상에 포함된다.
 
-### 바이패스 모듈 빌더 요약
+### Bypass Module Builder 요약
 
-- ① Excel/`.v` 열기(또는 `[템플릿 다운로드]`) → ② 규칙 미리보기(직결 / `PREADY=1` / `0` / 상수
-  색 배지와 생성문) → ③ Verilog 미리보기 → ④ `<모듈명>_bypass.v` 저장 순서를 한 화면에 보여 준다.
-- 입력: 기존 5열 Ports `.xlsx`(`Direction | Bit Depth | Signal Name | Top Net Name | Top Type`)를
-  그대로 읽고(100% 하위 호환) 선택 F열 `Bypass`를 규칙으로 쓴다. `.v`는 기존 `vpe_core` 파서로
-  읽어 오른쪽 Bypass 칸 없이 기본 규칙만 적용한다.
+- ① Excel(`.xlsx`) 열기(또는 `[템플릿 다운로드]`) → ② Verilog 미리보기 →
+  ③ `<모듈명>_bypass.v` 저장, 3단계를 한 화면에 보여 준다. 규칙은 Excel의 `Bypass`
+  칸으로 지정하고 Verilog 미리보기에 바로 반영된다.
+- 입력은 **Excel(`.xlsx`) 전용**이다(2026-12-27 사용자 요청으로 `.v` 입력 제거).
+  기존 5열 Ports `.xlsx`(`Direction | Bit Depth | Signal Name | Top Net Name | Top Type`)를
+  그대로 읽고(100% 하위 호환) 선택 F열 `Bypass`를 규칙으로 쓴다. `.v`를 열면
+  `[설정 확인]`으로 “Excel(.xlsx) 파일만 지원합니다. Port Extractor에서 5열 Excel로
+  내보낸 뒤 열어 주세요.”를 안내한다.
 - `Bypass` 규칙(output 행 기준):
   - 다른 `input` 포트 이름 → `assign <out> = <in>;` 직결. 없는 포트·`output` 참조·폭 불일치는
     `[Excel 파일 수정]` 3단 오류로 차단한다.
@@ -121,11 +126,50 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
     `{W{1'b0}}`로 0을 채운다.
   - `input` 행에 `Bypass` 값이 적혀 있으면 `[Excel 파일 수정]` 오류로 안내한다.
 - 출력은 원본과 같은 파라미터·포트 선언/순서를 유지한 순수 Verilog-2001 `<모듈명>_bypass.v`다.
-  `.v` 입력은 헤더 파라미터·포트 선언을 원문 그대로 보존하고(1995 비-ANSI 목록은 ANSI 선언으로
-  변환), Excel 입력은 Bit Depth 폭 식의 파라미터를 기본값 8로 선언한다.
-- `[템플릿 다운로드]`: 빈 6열 양식 또는 현재 연 `.v`/`.xlsx`의 포트가 채워진 6열 `Bypass`
+  Excel 입력은 Bit Depth 폭 식의 파라미터를 기본값 8로 선언한다.
+- `[템플릿 다운로드]`: 빈 6열 양식 또는 현재 연 `.xlsx`의 포트가 채워진 6열 `Bypass`
   템플릿 `.xlsx`를 저장한다. 공통 UX(`최근 파일 ▾`, `엑셀이 바뀌면 자동 다시 읽기`,
   `shared/ErrorHint.h` 3단 오류 배지)를 적용했다.
+
+### 메모리 래퍼 생성기 요약
+
+- ① Excel(`.xlsx`) 열기(또는 `[템플릿 다운로드]`) → ② 메모리 요약 카드(종류 ·
+  Depth×Width · Addr Width · IP 모듈명 · 모드 · 초기값 + Signal→Role 매핑 칩) →
+  ③ 미리보기 탭(`Verilog (.v)` / `TCL (.tcl)` / ROM이면 `COE (.coe)`·`HEX (.hex)`) →
+  ④ `[래퍼 + TCL + 초기값 저장]`을 한 화면에 보여 준다.
+- 입력 Excel은 두 시트다.
+  - `Memory Config`(`Setting | Value | Notes`): `Module Name`, `Memory Type`
+    (`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`), `Depth`(2~1,048,576), `Width`(1~1024),
+    `Addr Width`(비우거나 `auto`면 Depth에서 자동 계산, 다른 값을 적으면 불일치 오류),
+    `Init File`(ROM 전용 `.hex`/`.coe`), `IP Module Name`(기본 `blk_mem_gen`),
+    `Mode Options`(`READ_FIRST`·`WRITE_FIRST`·`NO_CHANGE`).
+  - `Ports`(`Direction | Bit Depth | Signal Name | Role/IP Port`): Signal Name이 래퍼
+    포트 이름, Role/IP Port가 Xilinx IP 포트(또는 SDRAM/DRAM 컨트롤러 인터페이스) 이름이다.
+    빈 Role은 표 순서대로 자동 매핑한다(예: SRAM_1P `clka, ena, wea, addra, dina, douta`).
+- `[템플릿 다운로드]`는 SRAM_1P 예시가 채워진 `Memory Config`·`Ports`와 5종
+  (`SRAM_1P`/`SRAM_2P`/`ROM`/`SDRAM`/`DRAM`) 예시·기본 포트 목록이 든 `Examples` 시트를
+  함께 저장한다.
+- 출력 파일:
+  1. `<모듈명>.v` — 순수 Verilog-2001. `` `ifdef FPGA_MEM `` 이면 Excel의 IP 모듈명(기본
+     `blk_mem_gen` / SDRAM·DRAM은 MIG·AXI 컨트롤러)을 포트 매핑대로 인스턴스화하고,
+     `` `else `` 이면 지정한 Verilog 포트 이름으로 동작하는 행동 모델이다.
+     `SRAM_1P`·`SRAM_2P`는 배열 + 동기 읽기/쓰기(`READ_FIRST`/`WRITE_FIRST`/`NO_CHANGE` 반영),
+     `ROM`은 `$readmemh("<모듈명>.hex", mem)`, `SDRAM`/`DRAM`은 컨트롤러 인터페이스
+     스켈레톤과 명확한 주석이다.
+  2. `create_<모듈명>_ip.tcl` — Vivado Tcl Console에서 `source` 한 줄로
+     `create_ip -name blk_mem_gen` + `set_property -dict [list CONFIG.Memory_Type … ]` +
+     `generate_target all`까지 실행되어 `.xci`가 만들어지는 스크립트다. ROM은
+     `CONFIG.Load_Init_File {true} CONFIG.Coe_File {<모듈명>.coe}`를 넣고, SDRAM/DRAM은
+     MIG/AXI 컨트롤러 구성 단계·예시 명령을 주석으로 안내한다.
+  3. ROM 초기값 `.hex` ↔ `.coe` 양방향 자동 변환 — `.hex`를 넣으면 `.coe`
+     (`memory_initialization_radix=16; memory_initialization_vector=...;`)를, `.coe`를
+     넣으면 `.hex`를 함께 만든다. `[.hex ↔ .coe 변환]` 버튼으로 파일 하나만 골라 반대
+     형식으로 바로 변환할 수도 있다.
+- 오류는 모두 `[Excel 파일 수정]` 3단(`원인:` + `해결:`)으로 차단한다: 잘못된 메모리 종류,
+  Depth/Width 범위, 빈 모듈명, Addr Width 불일치, 알 수 없는 설정/모드 옵션, 없는 IP 포트
+  매핑, 필수 Role 누락, Role 중복, 방향 불일치, 폭 불일치, ROM 초기값 개수·16진수·Width 초과.
+- 공통 UX(`최근 파일 ▾`, `엑셀이 바뀌면 자동 다시 읽기`, 3단 오류 배지)와 드래그 앤 드롭을
+  적용했다.
 
 ### Top Builder 요약
 
@@ -205,23 +249,25 @@ verilog-toolbox/
 │   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
 │   ├── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB 생성기),
 │   │                       #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
-│   └── bypass_builder/     # core/ (bypass_core: 5/6열 .xlsx·.v 파서, 규칙 검증, 생성기,
-│                           #   템플릿 저장), ui/ (bypass_backend + QML 모듈 BypassUi), tests/ (bypass_tests)
+│   ├── bypass_builder/     # core/ (bypass_core: 5/6열 .xlsx 파서, 규칙 검증, 생성기,
+│   │                       #   템플릿 저장), ui/ (bypass_backend + QML 모듈 BypassUi), tests/ (bypass_tests)
+│   └── mem_wrapper/        # core/ (mem_core: 메모리 Excel 검증, .v/.tcl 생성, .hex↔.coe 변환,
+│                           #   템플릿 저장), ui/ (mem_backend + QML 모듈 MemUi), tests/ (mem_tests)
 ├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
 └── scripts/                # verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB 생성기 | 바이패스 모듈 빌더 | 셸 |
-|---|---|---|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | — |
-| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `BypassUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `bypass_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `bypassBuilder` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `bypass_tests` | — |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB 생성기 | Bypass Module Builder | 메모리 래퍼 생성기 | 셸 |
+|---|---|---|---|---|---|---|---|
+| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | `mem_core` (`mem`) | — |
+| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | `mem_backend` | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `BypassUi` | `MemUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `bypass_uiplugin` | `mem_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `bypassBuilder` | `memWrapper` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `bypass_tests` | `mem_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -276,11 +322,12 @@ python3 scripts/verify_code_rules.py
 어디서나 돈다.
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
-  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass_tests 5개)·`windeployqt`(QML 6개 모듈)
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass/mem_tests 6개)·`windeployqt`(QML 7개 모듈)
   ·포터블 패키지(`VerilogToolbox-win64` 아티팩트).
-- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass Verilog를
-  `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스·Bypass 토글 시나리오 포함,
-  Bypass는 `<모듈명>_bypass.v`과 bypass로 대체된 `top.v`),
+- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass/Mem
+  Verilog를 `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스·Bypass 토글
+  시나리오 포함, Bypass는 `<모듈명>_bypass.v`과 bypass로 대체된 `top.v`, Mem은 5종 래퍼의
+  `` `else `` 경로와 `FPGA_MEM` + 스텁 IP 경로),
   `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
   비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, W1C·RC·비선형 Reset,
   입력 바이트 레인, 출력 포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를

@@ -24,8 +24,6 @@ set(BYPASS_QML_FILES
   "qml/BypassHeader.qml"
   "qml/BypassStepStrip.qml"
   "qml/BypassFileBar.qml"
-  "qml/BypassRuleRow.qml"
-  "qml/BypassRulePanel.qml"
   "qml/BypassPreview.qml"
   "qml/BypassEmptyCard.qml"
   "qml/BypassAppDialogs.qml"

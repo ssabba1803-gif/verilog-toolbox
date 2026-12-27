@@ -18,7 +18,7 @@ Rectangle {
     spacing: 8
     Text {
       text: row.entry ? row.entry.mark : ""
-      color: row.entry && row.entry.mark === "+" ? "#7EE787"
+      color: row.entry && row.entry.mark === "+" ? "Theme.success"
           : (row.entry && row.entry.mark === "-" ? Theme.danger
           : (row.entry && row.entry.mark === "~" ? Theme.warn : "#BC8CFF"))
       font.pixelSize: 13

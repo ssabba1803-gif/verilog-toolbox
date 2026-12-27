@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// ③ Verilog 미리보기 + ④ <모듈명>_bypass.v 저장 버튼.
+// ② Verilog 미리보기 + ③ <모듈명>_bypass.v 저장 버튼.
 GlassPanel {
   id: view
   property string codeText: ""
@@ -20,7 +20,7 @@ GlassPanel {
       Layout.fillWidth: true
       spacing: 8
       Text {
-        text: "③ 미리보기 — "
+        text: "② 미리보기 — "
               + (view.outputName.length > 0 ? view.outputName + ".v"
                                             : "<모듈명>_bypass.v")
         color: Theme.textMain
@@ -38,7 +38,7 @@ GlassPanel {
         }
       }
       PillButton {
-        text: "④ " + (view.outputName.length > 0 ? view.outputName
+        text: "③ " + (view.outputName.length > 0 ? view.outputName
                                                  : "bypass") + ".v 저장"
         primary: true
         enabled: view.codeReady

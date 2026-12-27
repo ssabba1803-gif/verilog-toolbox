@@ -33,11 +33,15 @@ REQUIRED_TARGETS = (
     "bypass_core",
     "bypass_backend",
     "bypass_tests",
+    "mem_core",
+    "mem_backend",
+    "mem_tests",
     "vpe_ui",
     "apb_ui",
     "top_ui",
     "tb_ui",
     "bypass_ui",
+    "mem_ui",
     "toolbox_shared",
     "verilog_toolbox",
 )
@@ -322,7 +326,8 @@ def include_check():
                   "tools/apb_reg_generator/ui", "tools/top_builder/core",
                   "tools/top_builder/ui", "tools/tb_generator/core",
                   "tools/tb_generator/ui", "tools/bypass_builder/core",
-                  "tools/bypass_builder/ui"],
+                  "tools/bypass_builder/ui", "tools/mem_wrapper/core",
+                  "tools/mem_wrapper/ui"],
         "vpe": ["tools/port_extractor/core", "tools/port_extractor",
                 "tools/port_extractor/ui", "tools/port_extractor/cli",
                 "shared"],
@@ -336,8 +341,9 @@ def include_check():
                "tools/port_extractor/core", "shared"],
         "bypass": ["tools/bypass_builder/core", "tools/bypass_builder",
                    "tools/bypass_builder/ui", "tools/bypass_builder/tests",
-                   "tools/port_extractor/core", "tools/top_builder/core",
-                   "shared"],
+                   "tools/top_builder/core", "shared"],
+        "mem": ["tools/mem_wrapper/core", "tools/mem_wrapper",
+                "tools/mem_wrapper/ui", "tools/mem_wrapper/tests", "shared"],
     }
     problems = []
     total = 0
@@ -349,8 +355,9 @@ def include_check():
             "apb" if r.startswith("tools/apb_reg_generator/") else (
                 "top" if r.startswith("tools/top_builder/") else (
                     "tb" if r.startswith("tools/tb_generator/") else (
-                    "bypass" if r.startswith("tools/bypass_builder/")
-                    else "shell"))))
+                    "bypass" if r.startswith("tools/bypass_builder/") else (
+                    "mem" if r.startswith("tools/mem_wrapper/")
+                    else "shell")))))
         text = open(p, encoding="utf-8").read()
         for i, line in enumerate(text.splitlines(), 1):
             m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
@@ -456,7 +463,8 @@ def context_property_check():
     if "toolRegistry" not in props:
         problems.append("toolRegistry context property missing")
     for name in ("portExtractor", "portDiffer", "apbReg", "apbDiffer",
-                 "topBuilder", "tbController", "bypassBuilder", "workspace",
+                 "topBuilder", "tbController", "bypassBuilder", "memWrapper",
+                 "workspace",
                  "toolRegistry", "toolboxMeta"):
         if name not in props:
             problems.append("QML context property missing: %s" % name)
@@ -663,16 +671,18 @@ def main():
     tb_syms = global_symbols(os.path.join(ROOT, "tools", "tb_generator"))
     bypass_syms = global_symbols(os.path.join(ROOT, "tools",
                                               "bypass_builder"))
-    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, bypass_syms]
+    mem_syms = global_symbols(os.path.join(ROOT, "tools", "mem_wrapper"))
+    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, bypass_syms, mem_syms]
     shared_syms = set()
     for a in range(len(all_syms)):
         for b in range(a + 1, len(all_syms)):
             shared_syms |= all_syms[a] & all_syms[b]
     shared_syms = sorted(shared_syms)
     print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, "
-          "tb 전역 %d개, bypass 전역 %d개, 겹침 %d건 %s" % (
+          "tb 전역 %d개, bypass 전역 %d개, mem 전역 %d개, 겹침 %d건 %s" % (
               len(vpe_syms), len(apb_syms), len(top_syms), len(tb_syms),
-              len(bypass_syms), len(shared_syms), shared_syms[:10]))
+              len(bypass_syms), len(mem_syms), len(shared_syms),
+              shared_syms[:10]))
 
     print("\n== 창(Window) 루트 QML 단일성 ==")
     win_problems = window_root_check()

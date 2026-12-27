@@ -28,7 +28,7 @@ Row {
   }
   function tone() {
     if (badge.kind === "error") { return Theme.danger }
-    if (badge.kind === "ok") { return Theme.accent }
+    if (badge.kind === "ok") { return Theme.success }
     if (badge.kind === "checking") { return Theme.textBody }
     if (badge.kind === "skipped") { return Theme.textDim }
     return Theme.warn

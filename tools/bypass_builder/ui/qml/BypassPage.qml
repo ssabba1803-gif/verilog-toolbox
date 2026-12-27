@@ -13,7 +13,6 @@ Item {
     BypassHeader {
       Layout.fillWidth: true
       recentFiles: page.ui.recentFiles || []
-      onOpenVerilogRequested: dialogs.openVerilog()
       onOpenExcelRequested: dialogs.openExcel()
       onTemplateRequested: dialogs.openTemplate()
       onRecentChosen: function (path) { bypassBuilder.openRecent(path) }
@@ -53,15 +52,8 @@ Item {
       Layout.fillHeight: true
       statusText: page.ui.statusText || ""
       errorText: page.ui.errorText || ""
-      onOpenVerilogRequested: dialogs.openVerilog()
       onOpenExcelRequested: dialogs.openExcel()
       onTemplateRequested: dialogs.openTemplate()
-    }
-    BypassRulePanel {
-      visible: page.ui.hasFile === true
-      Layout.fillWidth: true
-      ui: page.ui
-      rules: page.ui.rules || []
     }
     BypassPreview {
       visible: page.ui.hasFile === true

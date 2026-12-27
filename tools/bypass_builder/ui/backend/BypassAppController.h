@@ -30,7 +30,6 @@ class BypassAppController : public QObject {
   QString normalizePath(const QString& pathOrUrl) const;
   void loadFile(const QString& path);
   void applyResult(const bypass::BypassResult& res);
-  QVariantList rulesToVariant() const;
   QString templateSuggestedUrl() const;
   void pushUi();
 

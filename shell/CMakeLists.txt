@@ -35,8 +35,8 @@ target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
 # 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
 if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin
    OR NOT TARGET top_uiplugin OR NOT TARGET tb_uiplugin
-   OR NOT TARGET bypass_uiplugin)
-  message(FATAL_ERROR "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/bypass_uiplugin")
+   OR NOT TARGET bypass_uiplugin OR NOT TARGET mem_uiplugin)
+  message(FATAL_ERROR "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/bypass/mem_uiplugin")
 endif()
 target_link_libraries(verilog_toolbox PRIVATE
   toolbox_shared
@@ -45,6 +45,7 @@ target_link_libraries(verilog_toolbox PRIVATE
   top_uiplugin top_backend top_core
   tb_uiplugin tb_backend tb_core
   bypass_uiplugin bypass_backend bypass_core
+  mem_uiplugin mem_backend mem_core
   Qt6::Core Qt6::Quick
 )
 if(TARGET Qt6::QuickControls2)

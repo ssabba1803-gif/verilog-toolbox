@@ -14,9 +14,7 @@ void BypassAppController::loadFile(const QString& path) {
   if (autoReload_) { watcher_.watchFile(path); }
   else { watcher_.clear(); }
   bypass::BypassResult res;
-  const bool ok = QFileInfo(path).suffix().toLower() == QLatin1String("v")
-      ? bypass::buildFromVerilog(path, res)
-      : bypass::buildFromExcel(path, res);
+  const bool ok = bypass::buildFromExcel(path, res);
   if (!ok && res.design.moduleName.isEmpty()) {
     hasFile_ = false;
     last_ = bypass::BypassResult();
@@ -41,15 +39,20 @@ void BypassAppController::openFile(const QString& pathOrUrl) {
   if (path.isEmpty()) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "파일 열기", "열 파일 경로가 비어 있습니다.",
-        "[Verilog 열기] 또는 [Excel 열기]로 파일을 고르세요.");
+        "[Excel(.xlsx) 열기]로 파일을 고르세요.");
     pushUi();
     return;
   }
   const QString suffix = QFileInfo(path).suffix().toLower();
-  if (suffix != "v" && suffix != "xlsx") {
+  if (suffix != "xlsx") {
+    last_ = bypass::BypassResult();
+    codeReady_ = false;
+    hasFile_ = false;
+    fileName_ = QFileInfo(path).fileName();
+    suggestedUrl_.clear();
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
-        QFileInfo(path).fileName(), "지원하지 않는 파일 형식입니다.",
-        "Verilog(.v) 또는 Excel(.xlsx: 5열/6열 Bypass)만 열 수 있습니다.");
+        fileName_, "Excel(.xlsx) 파일만 지원합니다.",
+        "Port Extractor에서 5열 Excel로 내보낸 뒤 열어 주세요.");
     statusText_ = "파일을 읽지 못했습니다. 아래 오류 안내를 확인하세요.";
     pushUi();
     return;

@@ -16,14 +16,6 @@ TEST(LintDump, BypassFromSixColumnExcel) {
   EXPECT_TRUE(dumpDesign("fifo6_bypass", lintdesign::fifo6Design()));
 }
 
-TEST(LintDump, BypassFromVerilogWithParameters) {
-  EXPECT_TRUE(dumpDesign("fifo_v_bypass", lintdesign::fifoVDesign()));
-}
-
-TEST(LintDump, BypassFromLegacy1995Verilog) {
-  EXPECT_TRUE(dumpDesign("legacy1995_bypass", lintdesign::legacyDesign()));
-}
-
 TEST(LintDump, BypassWithParameterWidthExcel) {
   EXPECT_TRUE(dumpDesign("wparam_bypass", lintdesign::wparamDesign()));
 }

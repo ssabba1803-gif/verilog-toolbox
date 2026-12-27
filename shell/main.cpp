@@ -14,11 +14,11 @@
 #include "backend/ApbAppController.h"
 #include "backend/ApbDiffController.h"
 #include "backend/BypassAppController.h"
+#include "backend/MemAppController.h"
 #include "backend/TbAppController.h"
 #include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
 #include "backend/VpeDiffController.h"
-
 namespace {
 void enableUtf8Console() {
 #ifdef _WIN32
@@ -29,8 +29,7 @@ void enableUtf8Console() {
 // 처리한 인자면 종료 코드 0, 모르는 인자면 -1을 돌려준다.
 int handleArgs(const QString& arg) {
   if (arg == "--version" || arg == "-v") {
-    printf("%s %s\n", toolbox::kAppName, toolbox::kVersion);
-    return 0;
+    printf("%s %s\n", toolbox::kAppName, toolbox::kVersion); return 0;
   }
   if (arg == "--help" || arg == "-h") {
     printf("verilog_toolbox [-v|--version] [-h|--help]\n");
@@ -54,23 +53,23 @@ int main(int argc, char** argv) {
   TopAppController topBuilder;
   TbAppController tbController;
   BypassAppController bypassBuilder;
+  MemAppController memWrapper;
   WorkspaceController workspace(&portExtractor, &apbReg, &topBuilder);
   ToolRegistry registry;
-  registry.add("port_extractor", "Port Extractor",
-               "Verilog → Excel 포트 추출",
+  registry.add("port_extractor", "Port Extractor", "Verilog → Excel 포트 추출",
                "qrc:/qt/qml/VpeUi/PortExtractorPage.qml");
-  registry.add("apb_reg_generator", "APB Reg Generator",
-               "레지스터 맵 엑셀 → RTL 생성",
+  registry.add("apb_reg_generator", "APB Reg Generator", "레지스터 맵 엑셀 → RTL 생성",
                "qrc:/qt/qml/ApbUi/ApbRegGeneratorPage.qml");
-  registry.add("top_builder", "Top Builder",
-               "모듈 엑셀 폴더 → Top Verilog 생성",
+  registry.add("top_builder", "Top Builder", "모듈 엑셀 폴더 → Top Verilog 생성",
                "qrc:/qt/qml/TopUi/TopBuilderPage.qml");
-  registry.add("tb_generator", "TB 생성기",
-               "테스트벤치 틀 자동 생성",
+  registry.add("tb_generator", "TB 생성기", "테스트벤치 틀 자동 생성",
                "qrc:/qt/qml/TbUi/TbGeneratorPage.qml");
-  registry.add("bypass_builder", "바이패스 모듈 빌더",
+  registry.add("bypass_builder", "Bypass Module Builder",
                "지정 포트 직결 · PREADY=1 · 나머지 0 대체 모듈 생성",
                "qrc:/qt/qml/BypassUi/BypassPage.qml");
+  registry.add("mem_wrapper", "메모리 래퍼 생성기",
+               "`ifdef FPGA_MEM · Xilinx IP ↔ Verilog 래퍼 생성",
+               "qrc:/qt/qml/MemUi/MemPage.qml");
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
   engine.rootContext()->setContextProperty("portDiffer", &portDiffer);
@@ -79,6 +78,7 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
   engine.rootContext()->setContextProperty("tbController", &tbController);
   engine.rootContext()->setContextProperty("bypassBuilder", &bypassBuilder);
+  engine.rootContext()->setContextProperty("memWrapper", &memWrapper);
   engine.rootContext()->setContextProperty("workspace", &workspace);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);
   QVariantMap meta;

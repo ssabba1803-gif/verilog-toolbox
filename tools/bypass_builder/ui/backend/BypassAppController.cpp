@@ -5,8 +5,8 @@
 
 BypassAppController::BypassAppController(QObject* parent) : QObject(parent) {
   statusText_ = QStringLiteral(
-      "① .v 또는 5/6열 .xlsx 파일을 여세요. output 행의 Bypass 칸만 채우면 "
-      "대체 모듈을 만듭니다.");
+      "① Excel(.xlsx) 파일을 여세요. Port Extractor 5열 Excel 그대로, 또는 "
+      "output 행의 Bypass 칸을 채운 6열 Excel이면 대체 모듈을 만듭니다.");
   connect(&watcher_, &toolbox::FileWatchGuard::fileStable,
           this, &BypassAppController::onWatchedFileStable);
   pushUi();
@@ -43,32 +43,4 @@ QString BypassAppController::templateSuggestedUrl() const {
     if (dir.isEmpty()) { dir = QDir::homePath(); }
   }
   return QUrl::fromLocalFile(QDir(dir).filePath(base)).toString();
-}
-
-QVariantList BypassAppController::rulesToVariant() const {
-  QVariantList list;
-  for (const bypass::Rule& r : last_.rules) {
-    QVariantMap m;
-    m.insert("outName", r.outName);
-    m.insert("assignText", r.assignText);
-    m.insert("excelRow", r.excelRow);
-    QString key = "zero";
-    QString label = QStringLiteral("0");
-    if (r.kind == bypass::Rule::Direct) {
-      key = "direct";
-      label = QStringLiteral("직결");
-    }
-    if (r.kind == bypass::Rule::PreadyOne) {
-      key = "pready";
-      label = QStringLiteral("PREADY=1");
-    }
-    if (r.kind == bypass::Rule::Constant) {
-      key = "const";
-      label = QStringLiteral("상수");
-    }
-    m.insert("kindKey", key);
-    m.insert("badge", label);
-    list.append(m);
-  }
-  return list;
 }

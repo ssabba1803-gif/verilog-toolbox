@@ -16,7 +16,7 @@ void BypassAppController::saveVerilog(const QString& pathOrUrl) {
   if (!codeReady_ || last_.code.isEmpty()) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "바이패스 모듈 저장", "아직 바이패스 모듈 미리보기가 없습니다.",
-        "먼저 .v 또는 .xlsx 파일을 열어 미리보기를 만드세요.");
+        "먼저 Excel(.xlsx) 파일을 열어 미리보기를 만드세요.");
     pushUi();
     return;
   }

@@ -39,7 +39,7 @@ Item {
         spacing: 10
         Text {
           text: overlay.ui.simTitle || "시뮬레이션 결과"
-          color: overlay.ui.simPass === true ? Theme.accent
+          color: overlay.ui.simPass === true ? Theme.success
               : (overlay.ui.simMissing === true ? Theme.warn : Theme.danger)
           font.pixelSize: 18
           font.bold: true

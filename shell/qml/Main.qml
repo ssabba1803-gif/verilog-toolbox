@@ -19,7 +19,7 @@ ApplicationWindow {
     color: "#16161B"
   }
 
-  // 왼쪽 고정 사이드바 — 다크 글래스 패널, 활성 도구는 #BFFF4A 포인트.
+  // 왼쪽 고정 사이드바 — 다크 글래스 패널, 활성 도구는 LG 레드(#A50034) 포인트.
   Rectangle {
     id: sidebar
     anchors.top: parent.top
@@ -31,7 +31,7 @@ ApplicationWindow {
     border.width: 1
 
     Rectangle {
-      x: 1; y: 1; width: parent.width - 2; height: 2; color: Theme.accent
+      x: 1; y: 1; width: parent.width - 2; height: 2; color: Theme.accentStrong
     }
 
     Column {
@@ -42,7 +42,7 @@ ApplicationWindow {
         spacing: 10
         Rectangle {
           y: 5; width: 10; height: 10; radius: 5
-          color: Theme.accent
+          color: Theme.accentStrong
         }
         Text {
           text: "VERILOG TOOLBOX"

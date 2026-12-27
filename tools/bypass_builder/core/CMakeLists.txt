@@ -27,15 +27,6 @@ set(BYPASS_CORE_SOURCES
   "parser/XlsxFinalize.cpp"
   "parser/XlsxReader.h"
   "parser/XlsxReader.cpp"
-  "parser/VerilogHeader.h"
-  "parser/VerilogMask.cpp"
-  "parser/VerilogHeader.cpp"
-  "parser/VerilogHeaderLegacy.cpp"
-  "parser/VerilogReader.h"
-  "parser/VerilogReaderInternal.h"
-  "parser/VerilogReaderParts.cpp"
-  "parser/VerilogHeaderLoad.cpp"
-  "parser/VerilogReader.cpp"
   "validator/RuleResolver.h"
   "validator/RuleResolverInternal.h"
   "validator/RuleDirect.cpp"
@@ -53,7 +44,7 @@ set(BYPASS_CORE_SOURCES
 
 add_library(bypass_core STATIC ${BYPASS_CORE_SOURCES})
 target_include_directories(bypass_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(bypass_core PUBLIC Qt6::Core toolbox_shared vpe_core)
+target_link_libraries(bypass_core PUBLIC Qt6::Core toolbox_shared)
 
 if(TOOLBOX_HAS_OPENXLSX)
   target_compile_definitions(bypass_core PRIVATE BP_HAS_OPENXLSX)

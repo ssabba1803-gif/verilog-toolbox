@@ -9,7 +9,7 @@ Rectangle {
   height: body.implicitHeight + 14; radius: 8; color: "#0AFFFFFF"
 
   function badgeColor(label) {
-    if (label === "추가") { return "#7EE787" }
+    if (label === "추가") { return "Theme.success" }
     if (label === "삭제") { return Theme.danger }
     if (label === "주소 이동") { return "#79C0FF" }
     if (label === "속성 변경") { return Theme.warn }
@@ -56,7 +56,7 @@ Rectangle {
       }
       Rectangle {
         visible: row.entry ? row.entry.headerImpact === true : false
-        radius: 6; color: "#33BFFF4A"
+        radius: 6; color: "#33E03E63"
         implicitWidth: hdrText.implicitWidth + 14; implicitHeight: 22
         Text {
           id: hdrText

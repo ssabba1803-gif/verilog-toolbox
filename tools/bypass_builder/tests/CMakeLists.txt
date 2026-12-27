@@ -9,7 +9,6 @@ set(BYPASS_TEST_SOURCES
   "test_bypass_gen.cpp"
   "test_bypass_xlsx.cpp"
   "test_bypass_xlsx_bad.cpp"
-  "test_bypass_verilog.cpp"
   "test_bypass_top.cpp"
   "test_bypass_top_extra.cpp"
   "test_lint_dump.cpp"

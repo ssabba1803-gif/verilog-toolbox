@@ -9,9 +9,9 @@ Rectangle {
 
   implicitHeight: 58
   radius: 12
-  color: selected ? "#1FBFFF4A"
+  color: selected ? Theme.accentTint
                   : (hover.containsMouse ? "#12FFFFFF" : "transparent")
-  border.color: selected ? "#80BFFF4A" : "transparent"
+  border.color: selected ? "#80E03E63" : "transparent"
   border.width: 1
 
   Rectangle {
@@ -21,7 +21,7 @@ Rectangle {
     width: 3
     height: 26
     radius: 2
-    color: Theme.accent
+    color: Theme.accentStrong
   }
   Column {
     anchors.left: parent.left

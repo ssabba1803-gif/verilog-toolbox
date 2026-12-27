@@ -29,9 +29,9 @@ Rectangle {
       spacing: 8
       Rectangle {
         radius: 6
-        color: errRow.hint.indexOf("프로그램") >= 0 ? "#33FF5A5A"
+        color: errRow.hint.indexOf("프로그램") >= 0 ? "#33EF4444"
             : (errRow.hint.indexOf("PC 환경") >= 0 ? "#33FFD24A"
-            : "#33BFFF4A")
+            : "#33E03E63")
         implicitWidth: hintText.implicitWidth + 14
         implicitHeight: 22
         Text {

@@ -18,13 +18,6 @@ void BypassAppController::pushUi() {
   map.insert("suggestedUrl", suggestedUrl_);
   map.insert("templateSuggestedUrl", templateSuggestedUrl());
   map.insert("savedPath", savedPath_);
-  map.insert("rules", rulesToVariant());
-  map.insert("inputCount", last_.inputCount);
-  map.insert("outputCount", last_.outputCount);
-  map.insert("directCount", last_.directCount);
-  map.insert("preadyCount", last_.preadyCount);
-  map.insert("zeroCount", last_.zeroCount);
-  map.insert("constCount", last_.constCount);
   ui_ = map;
   emit uiChanged();
 }

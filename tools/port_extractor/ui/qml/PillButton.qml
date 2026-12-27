@@ -11,7 +11,7 @@ Rectangle {
   implicitWidth: label.implicitWidth + 40
   radius: Theme.pill
   color: !enabled ? "#18FFFFFF"
-      : (primary ? Theme.accent : "#18FFFFFF")
+      : (primary ? Theme.accentStrong : "#18FFFFFF")
   border.width: primary ? 0 : 1
   border.color: highlight ? Theme.accent : "#30FFFFFF"
   opacity: enabled ? 1.0 : 0.45

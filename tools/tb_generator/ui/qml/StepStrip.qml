@@ -23,9 +23,9 @@ RowLayout {
       property bool active: index === 0
           || (strip.hasFile && index === 1)
           || (strip.hasFile && strip.codeReady && index >= 2)
-      color: active ? "#26BFFF4A" : "#0AFFFFFF"
+      color: active ? "#26E03E63" : "#0AFFFFFF"
       border.width: 1
-      border.color: active ? "#80BFFF4A" : "#18FFFFFF"
+      border.color: active ? "#80E03E63" : "#18FFFFFF"
       Text {
         anchors.centerIn: parent
         text: modelData

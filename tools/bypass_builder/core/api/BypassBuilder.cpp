@@ -1,7 +1,6 @@
 #include "api/BypassBuilder.h"
 #include "exporter/TemplateWriter.h"
 #include "generator/VerilogGenerator.h"
-#include "parser/VerilogReader.h"
 #include "parser/XlsxReader.h"
 #include "validator/RuleResolver.h"
 
@@ -44,17 +43,6 @@ bool buildFromExcel(const QString& path, BypassResult& out) {
   Design design;
   QVector<SourceError> errors;
   if (!parseXlsxFile(path, design, errors)) {
-    out.errors = errors;
-    return false;
-  }
-  return buildFromDesign(design, out);
-}
-
-bool buildFromVerilog(const QString& path, BypassResult& out) {
-  out = BypassResult();
-  Design design;
-  QVector<SourceError> errors;
-  if (!parseVerilogFile(path, design, errors)) {
     out.errors = errors;
     return false;
   }

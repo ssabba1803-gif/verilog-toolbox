@@ -26,7 +26,7 @@ Row {
   }
   function tone() {
     if (badge.kind === "error") { return Theme.danger }
-    if (badge.kind === "ok") { return Theme.accent }
+    if (badge.kind === "ok") { return Theme.success }
     return Theme.warn
   }
 }

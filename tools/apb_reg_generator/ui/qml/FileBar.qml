@@ -29,7 +29,7 @@ GlassPanel {
       }
       Text {
         text: bar.statusText
-        color: bar.validationOk ? Theme.accent : Theme.textDim
+        color: bar.validationOk ? Theme.success : Theme.textDim
         font.pixelSize: 12
         elide: Text.ElideRight
         Layout.fillWidth: true

@@ -23,7 +23,7 @@ Rectangle {
     Text {
       text: (errRow.entry ? errRow.entry.hint : "") + " "
             + (errRow.entry ? errRow.entry.where : "")
-      color: Theme.accent
+      color: Theme.danger
       font.pixelSize: 12
       font.family: Theme.mono
       Layout.fillWidth: true

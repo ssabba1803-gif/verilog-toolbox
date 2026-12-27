@@ -22,6 +22,11 @@ TB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM",
 # Bypass modules intentionally leave unused inputs/params (only assigned
 # outputs are driven); waive just those two unused warnings.
 BYPASS_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM"]
+# Memory wrapper FPGA_MEM dumps add a stub IP module after the wrapper; only
+# stub-internal warnings (unused stub inputs, undriven stub outputs, file name)
+# are waived. The wrapper itself is linted clean in mem/ without waivers.
+MEM_FPGA_VERILATOR_WAIVERS = ["-Wno-DECLFILENAME", "-Wno-UNUSEDSIGNAL",
+                              "-Wno-UNDRIVEN"]
 
 
 def run_cmd(cmd):
@@ -170,6 +175,49 @@ def lint_bypass(root, failures):
               ["--top-module", module, path], failures)
 
 
+def first_module(path):
+    m = re.search(r"(?m)^module\s+([A-Za-z_]\w*)", open(path,
+                  encoding="utf-8").read())
+    return m.group(1) if m else None
+
+
+def lint_mem(root, failures):
+    mem_dir = os.path.join(root, "mem")
+    if not os.path.isdir(mem_dir):
+        return
+    names = sorted(n for n in os.listdir(mem_dir) if n.endswith(".v"))
+    print("\n== Memory Wrapper Generator: %d (else branch) + fpga ==" %
+          len(names))
+    for name in names:
+        path = os.path.join(mem_dir, name)
+        module = name[:-2]
+        print("\n-- %s" % path)
+        check("mem/%s iverilog" % name,
+              ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module, path],
+              failures)
+        check("mem/%s verilator" % name,
+              ["verilator", "--lint-only", "-Wall", "--top-module", module,
+               path], failures)
+    fpga_dir = os.path.join(root, "mem_fpga")
+    if not os.path.isdir(fpga_dir):
+        return
+    for name in sorted(n for n in os.listdir(fpga_dir)
+                       if n.endswith(".v")):
+        path = os.path.join(fpga_dir, name)
+        module = first_module(path)
+        if module is None:
+            failures.append("mem_fpga/%s: no module found" % name)
+            continue
+        print("\n-- %s (FPGA_MEM + stub, top=%s)" % (path, module))
+        check("mem_fpga/%s iverilog" % name,
+              ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module, path],
+              failures)
+        check("mem_fpga/%s verilator" % name,
+              ["verilator", "--lint-only", "-Wall"] +
+              MEM_FPGA_VERILATOR_WAIVERS + ["--top-module", module, path],
+              failures)
+
+
 def main():
     if len(sys.argv) != 2:
         print("usage: run_verilog_lint.py <dump-dir>")
@@ -180,11 +228,14 @@ def main():
     print("APB Verilator waivers: " + " ".join(APB_VERILATOR_WAIVERS))
     print("Top Verilator waivers: " + " ".join(TOP_VERILATOR_WAIVERS))
     print("Bypass Verilator waivers: " + " ".join(BYPASS_VERILATOR_WAIVERS))
+    print("Mem FPGA Verilator waivers: " +
+          " ".join(MEM_FPGA_VERILATOR_WAIVERS))
     failures = []
     lint_apb(root, failures)
     lint_top(root, failures)
     lint_tb(root, failures)
     lint_bypass(root, failures)
+    lint_mem(root, failures)
     print("\n== SUMMARY ==")
     if failures:
         for f in failures:

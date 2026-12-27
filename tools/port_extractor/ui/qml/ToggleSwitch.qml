@@ -8,7 +8,7 @@ Rectangle {
   width: 46
   height: 26
   radius: 13
-  color: checked ? Theme.accent : "#26FFFFFF"
+  color: checked ? Theme.accentStrong : "#26FFFFFF"
 
   Rectangle {
     width: 20
