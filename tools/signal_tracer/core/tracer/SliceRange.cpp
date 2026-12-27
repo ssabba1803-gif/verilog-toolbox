@@ -4,14 +4,17 @@
 namespace sig {
 namespace {
 
-// 숫자 하나를 읽는다. 자리가 없으면 false.
+// 숫자 하나를 읽는다. 자리가 없거나 너무 크면(999999 초과) false.
 bool readInt(const std::string& s, size_t& i, int& out) {
   size_t start = i;
+  int v = 0;
   while (i < s.size() && std::isdigit(static_cast<unsigned char>(s[i]))) {
+    if (v > 99999) { return false; }
+    v = v * 10 + (s[i] - '0');
     ++i;
   }
   if (i == start) { return false; }
-  out = std::stoi(s.substr(start, i - start));
+  out = v;
   return true;
 }
 

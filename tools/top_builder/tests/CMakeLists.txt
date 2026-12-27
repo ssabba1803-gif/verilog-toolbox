@@ -48,6 +48,7 @@ set(TOP_TEST_SOURCES
   "test_excel_guard.cpp"
   "test_excel_copy_readonly.cpp"
   "inst_util.h"
+  "test_corner_r6.cpp"
   "lint_dump_util.h"
 )
 

@@ -18,6 +18,7 @@ set(ST_TEST_SOURCES
   "test_pptx_perf.cpp"
   "test_adapter.cpp"
   "test_adapter_trace.cpp"
+  "test_corner_r6.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

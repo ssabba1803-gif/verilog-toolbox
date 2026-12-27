@@ -17,7 +17,7 @@ Flow {
         color: Theme.textBody },
       { label: "경고 " + (topBuilder.ui.warningCount || 0),
         color: Theme.warn },
-      { label: "오류 " + (topBuilder.ui.errorCount || 0),
+      { label: "차단 오류 " + (topBuilder.ui.errorCount || 0),
         color: (topBuilder.ui.errorCount || 0) > 0 ? Theme.danger
                                                    : Theme.success },
       { label: "미연결 " + (topBuilder.ui.unconnectedCount || 0),

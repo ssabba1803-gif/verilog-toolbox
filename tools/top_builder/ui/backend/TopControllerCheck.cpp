@@ -79,7 +79,7 @@ void TopAppController::rebuildForEdit() {
   for (const top::FileRowEdits& f : rowEdits_) {
     edited += static_cast<int>(f.size());
   }
-  statusText_ = QString("연결 점검을 다시 계산했습니다: 남은 오류 %1건 · "
+  statusText_ = QString("연결 점검을 다시 계산했습니다: 남은 차단 오류 %1건 · "
                         "저장 전 수정 %2행")
                     .arg(last_.errors.size()).arg(edited);
   pushUi();

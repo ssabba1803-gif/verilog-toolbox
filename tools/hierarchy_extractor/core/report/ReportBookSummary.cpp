@@ -1,5 +1,6 @@
 #include "ReportBook.h"
 #include "../scan/PathUtil.h"
+#include "DiagKorean.h"
 
 namespace hv {
 namespace {
@@ -20,8 +21,10 @@ std::string locText(const DiagnosticItem& d) {
 
 void addDiagRows(const HierarchyResult& result, SheetModel& sheet) {
   for (const DiagnosticItem& d : result.diagnostics) {
+    const QString hint = toolbox::koreanDiagCause(
+        QString::fromStdString(d.code), QString::fromStdString(d.message));
     sheet.rows.push_back({"[" + d.severity + "]", locText(d),
-                          d.code + ": " + d.message});
+        d.code + ": " + d.message + " — 쉬운 설명: " + hint.toStdString()});
   }
 }
 

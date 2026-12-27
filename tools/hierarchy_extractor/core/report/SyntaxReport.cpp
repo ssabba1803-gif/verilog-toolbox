@@ -1,6 +1,7 @@
 #include "SyntaxReport.h"
 #include <iomanip>
 #include <sstream>
+#include "DiagKorean.h"
 
 namespace hv {
 namespace {
@@ -33,6 +34,9 @@ std::string buildSyntaxReportText(const SyntaxReport& report) {
   for (const DiagnosticItem& d : report.diagnostics) {
     os << diagLine(d) << "\n";
     os << "  원인: " << d.message << "\n";
+    os << "  쉬운 설명: " << toolbox::koreanDiagCause(
+              QString::fromStdString(d.code),
+              QString::fromStdString(d.message)).toStdString() << "\n";
     os << "  해결: 해당 파일·줄을 확인해 수정하세요.\n";
   }
   os << "\n[정상(이슈 0건) 파일]\n";

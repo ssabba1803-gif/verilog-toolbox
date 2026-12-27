@@ -11,6 +11,7 @@ set(HIER_TEST_SOURCES
   "test_connect.cpp"
   "test_xlsx.cpp"
   "test_depth.cpp"
+  "test_diag_korean.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

@@ -19,15 +19,22 @@ ColumnLayout {
   }
   PreviewSummaryChips { Layout.fillWidth: true }
   Text {
+    text: "차단 오류 = 미연결 + 연결 오류(폭 불일치·구동 충돌 등) — .v 저장을 막는 건수"
+    color: Theme.textDim
+    font.pixelSize: 10
+    wrapMode: Text.WordWrap
+    Layout.fillWidth: true
+  }
+  Text {
     visible: (topBuilder.ui.errorCount || 0) === 0
-    text: "✔ 저장 전 오류 0건 — [.v 저장]으로 진행할 수 있습니다."
+    text: "✔ 저장 전 차단 오류 0건 — [.v 저장]으로 진행할 수 있습니다."
     color: Theme.success
     font.pixelSize: 12
     Layout.fillWidth: true
   }
   Text {
     visible: (topBuilder.ui.errorCount || 0) > 0
-    text: "⛔ 오류 " + (topBuilder.ui.errorCount || 0)
+    text: "⛔ 차단 오류 " + (topBuilder.ui.errorCount || 0)
           + "건 — .v 저장이 차단됩니다. 아래 3단 가이드와 [연결 점검]에서 "
           + "Top Net Name / Top Type을 바로 고치세요."
     color: Theme.danger

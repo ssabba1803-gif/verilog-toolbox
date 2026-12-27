@@ -12,7 +12,7 @@ RowLayout {
           count: topBuilder.ui.connectionAllCount || 0 },
         { key: "unconnected", label: "미연결",
           count: topBuilder.ui.unconnectedCount || 0 },
-        { key: "error", label: "오류",
+        { key: "error", label: "연결 오류",
           count: topBuilder.ui.checkErrorCount || 0 }
       ]
       delegate: PillButton {
@@ -24,7 +24,7 @@ RowLayout {
     }
     PillButton {
       visible: (topBuilder.ui.errorCount || 0) > 0
-      text: "오류 목록"
+      text: "차단 오류 목록"
       implicitHeight: 26
       onClicked: topBuilder.openErrors()
     }

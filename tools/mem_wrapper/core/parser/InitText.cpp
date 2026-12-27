@@ -53,7 +53,9 @@ bool readRadix(const QString& text, QString& cause, QString& action) {
   }
   const int eq = text.indexOf(QLatin1Char('='), at);
   QString digits;
-  for (int i = eq + 1; eq >= 0 && i < text.size(); ++i) {
+  int i = eq + 1;
+  while (eq >= 0 && i < text.size() && text.at(i).isSpace()) { ++i; }
+  for (; eq >= 0 && i < text.size(); ++i) {
     if (!text.at(i).isDigit()) { break; }
     digits += text.at(i);
   }

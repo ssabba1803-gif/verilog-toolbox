@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 연결 점검 헤더: 건수 배지 + 필터(전체/미연결/오류) + 되돌리기·저장 버튼.
+// 연결 점검 헤더: 건수 배지 + 필터(전체/미연결/연결 오류) + 되돌리기·저장.
 ColumnLayout {
   id: head
   signal saveRequested()
@@ -41,7 +41,7 @@ ColumnLayout {
       Text {
         id: errText
         anchors.centerIn: parent
-        text: "오류 " + (topBuilder.ui.checkErrorCount || 0)
+        text: "연결 오류 " + (topBuilder.ui.checkErrorCount || 0)
         color: Theme.danger
         font.pixelSize: 11
         font.bold: true

@@ -52,6 +52,9 @@ TraceResult GraphIndex::trace(const std::string& signal) const {
   res.found = found || hasAny;
   if (!res.found) {
     res.warnings.push_back("신호를 찾지 못함: " + res.signal);
+  } else if (q.slice.present && req.msb >= nw) {
+    res.warnings.push_back("요청 비트 범위가 신호 폭(" +
+                           std::to_string(nw) + "비트)을 넘습니다.");
   }
   if (res.found && res.drivers.empty() && res.topIns.empty()) {
     res.warnings.push_back("Driver 0건 — 구동원 미검출");
