@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// TB 생성기 상단: 제목 + 한 줄 설명 + 최근 파일 + 열기 버튼 2개.
+// TB Generator 상단: 제목 + 한 줄 설명 + 최근 파일 + 열기 버튼 2개.
 RowLayout {
   id: bar
   property var recentFiles: []
@@ -15,7 +15,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "TB 생성기"
+      text: "TB Generator"
       color: Theme.textMain
       font.pixelSize: 20
       font.bold: true

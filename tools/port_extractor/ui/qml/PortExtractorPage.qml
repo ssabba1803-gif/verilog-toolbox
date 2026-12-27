@@ -16,10 +16,7 @@ Item {
     spacing: 12
     VpeHeader {
       Layout.fillWidth: true
-      recentFiles: page.ui.recentFiles || []
-      onCompareRequested: portDiffer.openDiff()
       onSettingsRequested: page.settingsOpen = true
-      onRecentChosen: function (path) { portExtractor.openRecent(path) }
     }
     AutoReloadBar {
       visible: page.ui.hasInput === true
@@ -41,6 +38,11 @@ Item {
         ui: page.ui
         onFileChosen: function (path) { portExtractor.startPath(path) }
       }
+      FolderScreen {
+        anchors.fill: parent
+        visible: page.ui.screen === "folder"
+        ui: portExtractor.folder.ui
+      }
       ProgressScreen {
         anchors.fill: parent
         visible: (page.ui.screen || "drop") === "progress"
@@ -56,11 +58,6 @@ Item {
   }
 
   ModuleChoiceDialog { visible: page.ui.moduleChoiceOpen === true }
-  PortDiffDialog {
-    anchors.fill: parent
-    visible: portDiffer.ui.diffOpen === true
-    onClosed: portDiffer.closeDiff()
-  }
   SettingsDialog {
     visible: page.settingsOpen
     ui: page.ui

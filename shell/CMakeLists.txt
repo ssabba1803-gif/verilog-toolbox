@@ -1,5 +1,7 @@
 set(SHELL_QML_FILES
   "qml/Theme.qml"
+  "qml/Sidebar.qml"
+  "qml/MoveButton.qml"
   "qml/SidebarItem.qml"
   "qml/WorkspaceButton.qml"
   "qml/WorkspaceBar.qml"

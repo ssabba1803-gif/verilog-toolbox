@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 메모리 래퍼 생성기 상단: 제목 + 부제 + 최근 파일 + 열기/템플릿/변환 버튼.
+// Memory Wrapper Generator 상단: 제목 + 부제 + 최근 파일 + 열기/템플릿 버튼.
 RowLayout {
   id: bar
   property var recentFiles: []
@@ -16,7 +16,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "메모리 래퍼 생성기"
+      text: "Memory Wrapper Generator"
       color: Theme.textMain
       font.pixelSize: 20
       font.bold: true

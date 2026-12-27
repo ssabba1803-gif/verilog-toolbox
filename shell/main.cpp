@@ -18,7 +18,6 @@
 #include "backend/TbAppController.h"
 #include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
-#include "backend/VpeDiffController.h"
 namespace {
 void enableUtf8Console() {
 #ifdef _WIN32
@@ -47,7 +46,6 @@ int main(int argc, char** argv) {
   QCoreApplication::setOrganizationName(toolbox::kOrgName);
   QCoreApplication::setApplicationName("VerilogToolbox");
   VpeAppController portExtractor;
-  VpeDiffController portDiffer;
   ApbAppController apbReg;
   ApbDiffController apbDiffer(&apbReg);
   TopAppController topBuilder;
@@ -62,17 +60,16 @@ int main(int argc, char** argv) {
                "qrc:/qt/qml/ApbUi/ApbRegGeneratorPage.qml");
   registry.add("top_builder", "Top Builder", "모듈 엑셀 폴더 → Top Verilog 생성",
                "qrc:/qt/qml/TopUi/TopBuilderPage.qml");
-  registry.add("tb_generator", "TB 생성기", "테스트벤치 틀 자동 생성",
+  registry.add("tb_generator", "TB Generator", "테스트벤치 틀 자동 생성",
                "qrc:/qt/qml/TbUi/TbGeneratorPage.qml");
   registry.add("bypass_builder", "Bypass Module Builder",
                "지정 포트 직결 · PREADY=1 · 나머지 0 대체 모듈 생성",
                "qrc:/qt/qml/BypassUi/BypassPage.qml");
-  registry.add("mem_wrapper", "메모리 래퍼 생성기",
+  registry.add("mem_wrapper", "Memory Wrapper Generator",
                "`ifdef FPGA_MEM · Xilinx IP ↔ Verilog 래퍼 생성",
                "qrc:/qt/qml/MemUi/MemPage.qml");
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
-  engine.rootContext()->setContextProperty("portDiffer", &portDiffer);
   engine.rootContext()->setContextProperty("apbReg", &apbReg);
   engine.rootContext()->setContextProperty("apbDiffer", &apbDiffer);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);

@@ -17,11 +17,16 @@ GlassPanel {
     nameFilters: ["Verilog (*.v)", "모든 파일 (*)"]
     onAccepted: card.fileChosen(selectedFile)
   }
+  FolderDialog {
+    id: folderDialog
+    title: "일괄 추출할 Verilog 폴더 선택"
+    onAccepted: card.fileChosen(selectedFolder)
+  }
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 32
-    spacing: 16
+    anchors.margins: 28
+    spacing: 14
 
     Text {
       text: "Verilog Port Extractor"
@@ -31,19 +36,32 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
     }
     Text {
-      text: "Verilog(.v) 단일 파일을 여기로 끌어다 놓으면 최상위 모듈의 포트를 "
-            + "분석해 미리보기로 보여 줍니다. 필요할 때 [Excel 저장]을 누르세요"
+      text: "Verilog(.v) 파일은 최상위 모듈 포트를 미리보기로 보여 주고, "
+            + "폴더는 하위 .v/.sv 파일을 골라 5열 Ports Excel로 일괄 저장합니다."
       color: Theme.textBody
       font.pixelSize: 15
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.Wrap
       Layout.fillWidth: true
     }
-    PillButton {
-      text: "파일 선택"
-      primary: true
+    RowLayout {
       Layout.alignment: Qt.AlignHCenter
-      onClicked: dialog.open()
+      spacing: 12
+      PillButton {
+        text: "파일 선택"
+        primary: true
+        onClicked: dialog.open()
+      }
+      PillButton {
+        text: "폴더 열기"
+        onClicked: folderDialog.open()
+      }
+    }
+    Text {
+      text: "또는 파일/폴더를 창으로 끌어다 놓으세요."
+      color: Theme.textDim
+      font.pixelSize: 13
+      Layout.alignment: Qt.AlignHCenter
     }
     Text {
       text: card.statusText

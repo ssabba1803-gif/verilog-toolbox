@@ -5,11 +5,11 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include "FileWatchGuard.h"
-#include "RecentFilesStore.h"
 #include "../../core/pipeline/ExtractPipeline.h"
 #include "PreviewModel.h"
 #include "SettingsStore.h"
 
+class VpeFolderController;
 class Worker;
 
 class VpeAppController : public QObject {
@@ -17,15 +17,16 @@ class VpeAppController : public QObject {
   Q_PROPERTY(QVariantMap ui READ ui NOTIFY uiChanged)
   Q_PROPERTY(QVariantList steps READ steps NOTIFY stepsChanged)
   Q_PROPERTY(QObject* portsModel READ portsModel CONSTANT)
+  Q_PROPERTY(QObject* folder READ folder CONSTANT)
  public:
   explicit VpeAppController(QObject* parent = nullptr);
   ~VpeAppController() override;
   QVariantMap ui() const;
   QVariantList steps() const { return steps_; }
   QObject* portsModel() const;
+  QObject* folder() const;
 
   Q_INVOKABLE void startPath(const QString& path);
-  Q_INVOKABLE void openRecent(const QString& pathOrUrl);
   Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void chooseModule(const QString& name);
   Q_INVOKABLE void saveNow();
@@ -60,7 +61,7 @@ class VpeAppController : public QObject {
   void notifyReloadDone();
 
   SettingsStore settings_;
-  toolbox::RecentFilesStore recent_{QStringLiteral("port_extractor")};
+  VpeFolderController* folder_ = nullptr;
   toolbox::FileWatchGuard watcher_;
   PreviewModel* preview_ = nullptr;
   Worker* worker_ = nullptr;

@@ -6,12 +6,12 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 
 | 도구 | 화면 | 엔진(코어) | 하는 일 |
 |---|---|---|---|
-| **Port Extractor** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 |
+| **Port Extractor** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나 또는 폴더(하위 `.v`/`.sv` 일괄)에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 |
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 | **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
-| **TB 생성기** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
+| **TB Generator** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
 | **Bypass Module Builder** | `BypassPage.qml` (URI `BypassUi`) | `bypass_core` | 5/6열 `Bypass` `.xlsx`에서 지정 포트 직결·`PREADY=1`·나머지 0 대체 모듈 `<모듈명>_bypass.v` 생성 |
-| **메모리 래퍼 생성기** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
+| **Memory Wrapper Generator** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -28,15 +28,23 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 도구별 메인 화면은 `ApplicationWindow`가 아니라 `Item` 기반 페이지 컴포넌트라 창 안에
   창이 겹치지 않는다. 창(QML `ApplicationWindow`)은 셸 `shell/qml/Main.qml` 하나뿐이다.
 - 도구별 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
-  `portExtractor`(VPE), `portDiffer`(VPE 버전 비교), `apbReg`(APB),
-  `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB 생성기),
-  `bypassBuilder`(Bypass Module Builder), `memWrapper`(메모리 래퍼 생성기),
+  `portExtractor`(VPE, 폴더 일괄 화면은 `portExtractor.folder`), `apbReg`(APB),
+  `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB Generator),
+  `bypassBuilder`(Bypass Module Builder), `memWrapper`(Memory Wrapper Generator),
   `workspace`(작업 상태 저장·불러오기),
   `toolRegistry`(도구 목록), `toolboxMeta`(버전).
+- **사이드바 메뉴명은 전체 영어**다: `Port Extractor` · `APB Reg Generator` ·
+  `Top Builder` · `TB Generator` · `Bypass Module Builder` ·
+  `Memory Wrapper Generator` (부제는 쉬운 한국어 유지).
+- **사이드바 순서 변경**: 각 항목에 마우스를 올리면 오른쪽에 `↑`/`↓` 버튼이 나오고,
+  누르면 바로 위/아래 항목과 자리가 바뀐다(선택된 도구는 그대로 유지). 바뀐 순서는
+  `QSettings`(`HKCU\Software\SolSol\VerilogToolbox`, 키 `sidebar/order`)에 자동 저장돼
+  다음 실행 때 복원되며, 저장 순서에 없는 새 도구는 뒤에 붙고 모르는 ID는 무시한다.
+  순서를 바꾸면 사이드바 아래 `[↺ 사이드바 순서 초기화]`가 나타나 기본 순서로 되돌린다.
 
 ### 공통 UX — 최근 파일 · 자동 다시 읽기 · 3단 오류 안내
 
-- 사이드바 각 도구 상단의 `최근 파일 ▾`: 도구별 최대 10개를 QSettings에 저장하고 파일명은
+- 사이드바 각 도구 상단의 `최근 파일 ▾`(Port Extractor 첫 화면은 제거): 도구별 최대 10개를 QSettings에 저장하고 파일명은
   진하게, 경로는 흐리게 보여 준다. 없는 파일은 `(이동/삭제됨)`으로 표시하며 클릭하면
   목록에서 정리하고 안내한다.
 - `엑셀이 바뀌면 자동 다시 읽기`(Port Extractor는 `파일이 바뀌면 자동 다시 읽기`) 토글:
@@ -48,7 +56,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 
 ### Port Extractor 요약
 
-- 입력은 `.v` **단일 파일**만 받는다(`.sv`/`.f`/include 폴더 거부). CP949/UTF-8 통일, CRLF 정규화.
+- 입력은 `.v` **단일 파일**(드래그 앤 드롭/`[파일 선택]`) 또는 **폴더 일괄**을 받는다.
+  단일 파일 열기와 CLI는 기존대로 `.v`만 받고 `.sv`/`.f`/include는 거부한다. CP949/UTF-8 통일, CRLF 정규화.
 - Verilog-2005 전용 정책: slang v9.0은 `v1800_2017`로 파싱하고 SystemVerilog 전용 문법은
   `VerilogPreflight` 사전 검사에서 오류로 거부한다.
 - 최상위 모듈 포트만 추출한다. 후보가 여럿이면 임의로 고르지 않고 선택 팝업/`--top`을 요구한다.
@@ -62,8 +71,15 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 이전 같은 이름의 Excel이 있으면 추가/삭제/변경과 사용자가 고친 설명을 보존한다. 이전 Excel의
   `Ports`·`Details` 시트는 20,000행 상한(초과 시 경고 후 비교 없이 저장)이고, 4열 헤더가
   `Description`인 구형 시트도 읽는다.
-- `[버전 비교]`(Port Diff): 이전 `.v`와 새 `.v`의 최상위 모듈 포트를 기존 `DiffEngine`으로 비교해
-  추가(`+`)·삭제(`-`)·폭 변경(`~`)·방향 변경(`!`) 항목만 표로 보여 주고 TSV+HTML 표로 복사한다.
+- 첫 화면에는 `최근 파일 ▾`과 `버전 비교`(Port Diff)가 없다(2026-12-27 요청으로 제거).
+- **`[폴더 열기]`/폴더 드래그 일괄 추출**: 폴더를 넣으면 하위(재귀) `.v`/`.sv`를 스캔해
+  미리보기 목록을 보여 준다. 인식 파일은 LG 레드 강조 + `✔ .v/.sv 인식` 배지 + 체크박스
+  기본 ON, 비인식 파일(`.xlsx`·`.txt`·`.pdf` 등)은 흐리게 + 제외 사유와 함께 체크 불가.
+  `[일괄 Excel 저장]`은 체크한 파일마다 5열 `Ports` `.xlsx`(`<stem>_ports.xlsx`) 하나만
+  기본 출력 폴더(처음엔 선택한 폴더, `[출력 폴더 변경]`으로 지정 가능)에 저장한다
+  (같은 이름은 `_2`·`_3`). `.sv`는 일괄 추출에서만 확장자를 허용하되 내용은 기존
+  Verilog-2005 검사(preflight)를 그대로 통과해야 한다. 파싱·저장 실패 파일은 건너뛰고
+  `성공 N건 / 실패 M건` 요약과 실패 사유 3단 오류 배지(`[Verilog 코드 수정]`/`[PC 환경 확인]`)를 보여 준다.
 - CLI: `port_extract input.v [--top MODULE] [-D NAME=VALUE]...` (종료 코드 0/1/2).
 
 ### APB Reg Generator 요약
@@ -96,7 +112,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   속성 변경 · 리셋 변경 · 방향 변경`을 색+한글 배지로 보여 주고, C 헤더 매크로의
   추가/변경/삭제와 `C 헤더 영향 있음` 여부를 요약한다.
 
-### TB 생성기 요약
+### TB Generator 요약
 
 - ① `.v`(기존 `vpe_core` 파서 재사용) 또는 Port Extractor 5열 `.xlsx` 열기 →
   ② 클럭·리셋 자동 인식(이름 수정 · 액티브 레벨 토글) → ③ 미리보기 → ④ `tb_<모듈>.v` 저장
@@ -131,7 +147,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   템플릿 `.xlsx`를 저장한다. 공통 UX(`최근 파일 ▾`, `엑셀이 바뀌면 자동 다시 읽기`,
   `shared/ErrorHint.h` 3단 오류 배지)를 적용했다.
 
-### 메모리 래퍼 생성기 요약
+### Memory Wrapper Generator 요약
 
 - ① Excel(`.xlsx`) 열기(또는 `[템플릿 다운로드]`) → ② 메모리 요약 카드(종류 ·
   Depth×Width · Addr Width · IP 모듈명 · 모드 · 초기값 + Signal→Role 매핑 칩) →
@@ -238,7 +254,8 @@ verilog-toolbox/
 ├── README.md / README_BUILD.md / SECURITY.md / LICENSE
 ├── deps/VERSIONS.md        # slang v9.0, libxlsxwriter v1.2.2, OpenXLSX v0.3.2, GoogleTest v1.15.2
 ├── shell/                  # 통합 셸: main.cpp, ToolRegistry, WorkspaceController,
-│                           #   qml/(Main, SidebarItem, ToolHost, Theme, WorkspaceBar, WorkspaceButton)
+│                           #   qml/(Main, Sidebar, SidebarItem, MoveButton, ToolHost, Theme,
+│                           #        WorkspaceBar, WorkspaceButton)
 ├── shared/                 # 공통 STATIC 라이브러리(toolbox_shared): ToolboxMeta, WorkspaceState,
 │                           #   ErrorHint(3단 오류 배지), RecentFilesStore, FileWatchGuard
 ├── tools/
@@ -247,7 +264,7 @@ verilog-toolbox/
 │   ├── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests),
 │   │                       # tb/apb_bit_tb.v (비트 단위 APB4 write/read 테스트벤치)
 │   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
-│   ├── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB 생성기),
+│   ├── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB Generator),
 │   │                       #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
 │   ├── bypass_builder/     # core/ (bypass_core: 5/6열 .xlsx 파서, 규칙 검증, 생성기,
 │   │                       #   템플릿 저장), ui/ (bypass_backend + QML 모듈 BypassUi), tests/ (bypass_tests)
@@ -259,7 +276,7 @@ verilog-toolbox/
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB 생성기 | Bypass Module Builder | 메모리 래퍼 생성기 | 셸 |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB Generator | Bypass Module Builder | Memory Wrapper Generator | 셸 |
 |---|---|---|---|---|---|---|---|
 | 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | `mem_core` (`mem`) | — |
 | 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | `mem_backend` | — |

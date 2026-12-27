@@ -51,7 +51,9 @@ PreparedInputs prepareInputs(const ExtractConfig& cfg,
   }
   const std::string& input = cfg.inputFiles[0];
   const std::string ext = lowerExt(input);
-  if (ext != ".v") {
+  const bool extAllowed =
+      ext == ".v" || (ext == ".sv" && cfg.allowSvExtension);
+  if (!extAllowed) {
     addErr(p, input, "Verilog(.v) 단일 파일만 지원합니다 (확장자: " +
            (ext.empty() ? std::string("(없음)") : ext) + ")");
     return p;

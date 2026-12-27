@@ -6,16 +6,15 @@ Item {
   id: host
   clip: true
   property var tools: []
-  property int currentIndex: 0
+  property string currentId: ""
 
   Repeater {
     model: host.tools
     delegate: Item {
       id: slot
       anchors.fill: parent
-      visible: index === host.currentIndex
-      property bool everShown: index === host.currentIndex
-
+      visible: modelData.id === host.currentId
+      property bool everShown: visible
       onVisibleChanged: {
         if (visible) { slot.everShown = true }
       }

@@ -11,7 +11,20 @@ ApplicationWindow {
   title: "Verilog Toolbox"
   color: Theme.bg
   property var tools: toolRegistry.tools
-  property int currentIndex: 0
+  property string currentId: ""
+
+  function ensureCurrent() {
+    var list = toolRegistry.tools
+    for (var i = 0; i < list.length; ++i) {
+      if (list[i].id === currentId) { return }
+    }
+    currentId = list.length > 0 ? list[0].id : ""
+  }
+  Component.onCompleted: ensureCurrent()
+  Connections {
+    target: toolRegistry
+    function onToolsChanged() { win.ensureCurrent() }
+  }
 
   Rectangle { anchors.fill: parent; color: Theme.bg }
   Rectangle {
@@ -19,60 +32,15 @@ ApplicationWindow {
     color: "#16161B"
   }
 
-  // 왼쪽 고정 사이드바 — 다크 글래스 패널, 활성 도구는 LG 레드(#A50034) 포인트.
-  Rectangle {
+  Sidebar {
     id: sidebar
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     width: 248
-    color: Theme.sidebar
-    border.color: Theme.borderMid
-    border.width: 1
-
-    Rectangle {
-      x: 1; y: 1; width: parent.width - 2; height: 2; color: Theme.accentStrong
-    }
-
-    Column {
-      anchors.fill: parent
-      anchors.margins: 16
-      spacing: 10
-      Row {
-        spacing: 10
-        Rectangle {
-          y: 5; width: 10; height: 10; radius: 5
-          color: Theme.accentStrong
-        }
-        Text {
-          text: "VERILOG TOOLBOX"
-          color: Theme.textMain
-          font.pixelSize: 15
-          font.bold: true
-        }
-      }
-      Text {
-        text: "오프라인 RTL 도구 모음"
-        color: Theme.textDim
-        font.pixelSize: 11
-      }
-      Column {
-        width: parent.width
-        spacing: 8
-        Repeater {
-          model: win.tools
-          delegate: SidebarItem {
-            width: parent ? parent.width : 0
-            title: modelData.title
-            subtitle: modelData.subtitle
-            selected: index === win.currentIndex
-            onClicked: win.currentIndex = index
-          }
-        }
-      }
-      Item { width: 1; height: 8 }
-      WorkspaceBar { width: parent.width }
-    }
+    tools: win.tools
+    currentId: win.currentId
+    onToolSelected: function (id) { win.currentId = id }
   }
 
   ToolHost {
@@ -81,6 +49,6 @@ ApplicationWindow {
     anchors.left: sidebar.right
     anchors.right: parent.right
     tools: win.tools
-    currentIndex: win.currentIndex
+    currentId: win.currentId
   }
 }

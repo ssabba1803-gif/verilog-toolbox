@@ -2,9 +2,11 @@
 #include <QFileInfo>
 #include "ConfigText.h"
 #include "Worker.h"
+#include "VpeFolderController.h"
 
 VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   preview_ = new PreviewModel(this);
+  folder_ = new VpeFolderController(&settings_, this);
   resetSteps();
   definesText_ = settings_.definesText();
   paramsText_ = settings_.paramsText();
@@ -39,13 +41,14 @@ QVariantMap VpeAppController::ui() const {
   m["paramsText"] = paramsText_;
   m["hasInput"] = !inputPath_.isEmpty();
   m["inputPath"] = inputPath_;
-  m["recentFiles"] = recent_.entries();
   m["autoReload"] = autoReload_;
   m["reloadNote"] = reloadNote_;
   return m;
 }
 
 QObject* VpeAppController::portsModel() const { return preview_; }
+
+QObject* VpeAppController::folder() const { return folder_; }
 
 vpe::ExtractConfig VpeAppController::buildConfig(const QString& path) const {
   vpe::ExtractConfig cfg;

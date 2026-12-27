@@ -462,7 +462,7 @@ def context_property_check():
             problems.append("generic context property name: %s" % name)
     if "toolRegistry" not in props:
         problems.append("toolRegistry context property missing")
-    for name in ("portExtractor", "portDiffer", "apbReg", "apbDiffer",
+    for name in ("portExtractor", "apbReg", "apbDiffer",
                  "topBuilder", "tbController", "bypassBuilder", "memWrapper",
                  "workspace",
                  "toolRegistry", "toolboxMeta"):

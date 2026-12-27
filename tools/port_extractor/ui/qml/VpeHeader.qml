@@ -1,27 +1,27 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Port Extractor 상단: 제목 + 최근 파일 + 버전 비교 + 설정.
+// Port Extractor 상단: 제목 + 도구 이름 + 설정.
 RowLayout {
   id: bar
-  property var recentFiles: []
-  signal compareRequested()
   signal settingsRequested()
-  signal recentChosen(string path)
 
   z: 50
   spacing: 8
-  Text {
-    text: "Verilog → Excel"
-    color: Theme.textMain
-    font.pixelSize: 18
-    font.bold: true
-    Layout.fillWidth: true
+  ColumnLayout {
+    spacing: 1
+    Text {
+      text: "Port Extractor"
+      color: Theme.textMain
+      font.pixelSize: 18
+      font.bold: true
+    }
+    Text {
+      text: "Verilog → Excel 포트 추출"
+      color: Theme.accent
+      font.pixelSize: 11
+    }
   }
-  RecentMenu {
-    entries: bar.recentFiles
-    onChosen: function (path) { bar.recentChosen(path) }
-  }
-  PillButton { text: "버전 비교"; onClicked: bar.compareRequested() }
+  Item { Layout.fillWidth: true }
   IconButton { glyph: "⚙"; onClicked: bar.settingsRequested() }
 }

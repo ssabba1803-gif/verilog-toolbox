@@ -1,24 +1,6 @@
 #include "VpeAppController.h"
 #include <QFileInfo>
 #include <QTime>
-#include "ErrorHint.h"
-
-void VpeAppController::openRecent(const QString& pathOrUrl) {
-  const QString path = toolbox::RecentFilesStore::localPath(pathOrUrl);
-  if (!QFileInfo::exists(path)) {
-    recent_.pruneMissing();
-    errorText_ = toolbox::formatError(
-        toolbox::ErrorTarget::Environment,
-        toolbox::RecentFilesStore::displayName(path),
-        "파일이 이동되었거나 삭제되었습니다(이동/삭제됨).",
-        "없는 항목은 최근 목록에서 정리했습니다. 새 위치에서 파일을 다시 "
-        "열어 주세요.");
-    appendLog(errorText_);
-    pushUi();
-    return;
-  }
-  startPath(path);
-}
 
 void VpeAppController::setAutoReload(bool enabled) {
   autoReload_ = enabled;
