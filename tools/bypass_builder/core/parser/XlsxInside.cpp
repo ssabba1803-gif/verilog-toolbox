@@ -14,10 +14,17 @@ namespace {
 constexpr uint32_t kMaxRows = 20000;
 
 QString chooseSheet(const std::vector<std::string>& names) {
+  QString exactName;
+  QStringList prefNames;
   for (const std::string& n : names) {
-    const QString qn = QString::fromStdString(n);
-    if (qn == "Ports" || qn.startsWith("Ports_")) { return qn; }
+    const QString raw = QString::fromStdString(n);
+    const QString low = raw.trimmed().toLower();
+    if (low == "ports" && exactName.isEmpty()) { exactName = raw; }
+    if (low.startsWith("ports_")) { prefNames.append(raw); }
   }
+  if (!exactName.isEmpty()) { return exactName; }
+  prefNames.sort();
+  if (!prefNames.isEmpty()) { return prefNames.first(); }
   if (names.empty()) { return QString(); }
   return QString::fromStdString(names.front());
 }

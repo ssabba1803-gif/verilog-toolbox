@@ -12,6 +12,7 @@ set(BYPASS_TEST_SOURCES
   "test_bypass_top.cpp"
   "test_bypass_top_extra.cpp"
   "test_lint_dump.cpp"
+  "test_corner_r6b.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)
