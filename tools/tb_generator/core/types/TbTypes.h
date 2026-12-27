@@ -43,14 +43,15 @@ struct TbDesign {
 
   // 폭 식에서 파라미터 같은 식별자를 뽑아 목록에 추가한다.
   void addParametersFrom(const QString& expr) {
-    static const QRegularExpression re(
-        QStringLiteral("[A-Za-z_][A-Za-z0-9_$]*"));
-    auto it = re.globalMatch(expr);
-    while (it.hasNext()) {
-      const QString id = it.next().captured(0);
-      if (id.startsWith(QLatin1Char('$'))) { continue; }
-      if (paramIndex(id) >= 0) { continue; }
-      parameters.append(id);
+    QString id;
+    for (int i = 0; i <= expr.size(); ++i) {
+      const QChar c = i < expr.size() ? expr.at(i) : QChar();
+      const bool ok = c.isLetterOrNumber() || c == QLatin1Char('_');
+      if (ok) { id += c; continue; }
+      const bool letter = !id.isEmpty() &&
+          (id.at(0).isLetter() || id.at(0) == QLatin1Char('_'));
+      if (letter && paramIndex(id) < 0) { parameters.append(id); }
+      id.clear();
     }
   }
 };

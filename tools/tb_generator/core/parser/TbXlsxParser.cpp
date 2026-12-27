@@ -1,5 +1,6 @@
 #include "parser/TbXlsxParser.h"
 #include <QFileInfo>
+#include <cstdio>
 #include <string>
 #include <vector>
 #include "ErrorHint.h"
@@ -7,7 +8,6 @@
 #ifdef TG_HAS_OPENXLSX
 #include <OpenXLSX.hpp>
 #include <exception>
-#include <cstdio>
 #include "parser/TbXlsxInternal.h"
 
 namespace tb {
@@ -20,6 +20,29 @@ QString chooseSheet(const std::vector<std::string>& names) {
   }
   if (names.empty()) { return QString(); }
   return QString::fromStdString(names.front());
+}
+
+bool readInside(OpenXLSX::XLDocument& doc, const QString& path,
+                const QString& fileName, TbDesign& out, QString& error) {
+  auto wb = doc.workbook();
+  const QString sheetName = chooseSheet(wb.worksheetNames());
+  fprintf(stderr, "TBDBG XLS3 [%s]\n", sheetName.toUtf8().constData());
+  if (sheetName.isEmpty()) {
+    error = toolbox::formatError(
+        toolbox::ErrorTarget::ExcelFile, fileName,
+        "Excel에 시트가 없습니다.",
+        "Port Extractor로 저장한 5열 Ports .xlsx인지 확인하세요.");
+    return false;
+  }
+  auto ws = wb.worksheet(sheetName.toStdString());
+  out = TbDesign();
+  out.sourceFile = path;
+  out.fromExcel = true;
+  out.moduleName = moduleFromStem(path);
+  fprintf(stderr, "TBDBG XLS4\n");
+  const bool ok = readPorts(ws, fileName, out, error);
+  fprintf(stderr, "TBDBG XLS5 ok=%d\n", ok ? 1 : 0);
+  return ok;
 }
 
 }  // namespace
@@ -36,27 +59,10 @@ bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
   fprintf(stderr, "TBDBG XLS1\n");
   try {
     OpenXLSX::XLDocument doc;
-    doc.open(path.toStdString());
+    doc.open(path.toUtf8().toStdString());
     fprintf(stderr, "TBDBG XLS2\n");
-    auto wb = doc.workbook();
-    const QString sheetName = chooseSheet(wb.worksheetNames());
-    fprintf(stderr, "TBDBG XLS3 [%s]\n", sheetName.toUtf8().constData());
-    if (sheetName.isEmpty()) {
-      error = toolbox::formatError(
-          toolbox::ErrorTarget::ExcelFile, fileName,
-          "Excel에 시트가 없습니다.",
-          "Port Extractor로 저장한 5열 Ports .xlsx인지 확인하세요.");
-      return false;
-    }
-    auto ws = wb.worksheet(sheetName.toStdString());
-    fprintf(stderr, "TBDBG XLS4\n");
-    out = TbDesign();
-    out.sourceFile = path;
-    out.fromExcel = true;
-    out.moduleName = moduleFromStem(path);
-    fprintf(stderr, "TBDBG XLS5\n");
-    const bool ok = readPorts(ws, fileName, out, error);
-    fprintf(stderr, "TBDBG XLS6 ok=%d\n", ok ? 1 : 0);
+    const bool ok = readInside(doc, path, fileName, out, error);
+    doc.close();
     return ok;
   } catch (const std::exception& ex) {
     error = toolbox::formatError(

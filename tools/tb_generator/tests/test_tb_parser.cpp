@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <cstdio>
 #include <QString>
 #include <QStringList>
 #include "parser/TbPortDepth.h"
@@ -16,9 +17,12 @@ TEST(TbParser, ReadsVerilogFileThroughVpeCore) {
   QString err;
   ASSERT_TRUE(tb::parseVerilogFile(fixture("sample_dut.v"), d, err))
       << err.toStdString();
+  fprintf(stderr, "TBDBG T-VPE-A [%s] %d\n",
+          d.moduleName.toUtf8().constData(), d.ports.size());
   EXPECT_EQ(d.moduleName, QStringLiteral("sample_dut"));
   QStringList names;
   for (const tb::TbPort& p : d.ports) { names << p.name; }
+  fprintf(stderr, "TBDBG T-VPE-B %d\n", names.size());
   EXPECT_TRUE(names.contains("clk"));
   EXPECT_TRUE(names.contains("rst_n"));
   EXPECT_TRUE(names.contains("din"));
@@ -38,6 +42,8 @@ TEST(TbParser, ReadsFiveColumnPortsXlsx) {
   QString err;
   ASSERT_TRUE(tb::parseXlsxFile(fixture("sample_ports5.xlsx"), d, err))
       << err.toStdString();
+  fprintf(stderr, "TBDBG T-XLS-A [%s] %d\n",
+          d.moduleName.toUtf8().constData(), d.ports.size());
   EXPECT_EQ(d.moduleName, QStringLiteral("sample"));
   ASSERT_EQ(d.ports.size(), 4);
   EXPECT_EQ(d.ports.at(0).name, QStringLiteral("clk"));
