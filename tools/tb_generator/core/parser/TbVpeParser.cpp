@@ -1,14 +1,13 @@
 #include "parser/TbVpeParser.h"
 #include <QDir>
 #include <QFileInfo>
+#include <cstdio>
 #include "ErrorHint.h"
 #include "parser/SlangFrontend.h"
 #include "pipeline/ExtractPipeline.h"
 namespace tb {
 namespace {
-
 QString fromStd(const std::string& s) { return QString::fromStdString(s); }
-
 QString firstErrorText(const vpe::ExtractResult& res,
                        const QString& fileName) {
   for (const vpe::Diagnostic& d : res.diagnostics) {
@@ -27,9 +26,7 @@ QString firstErrorText(const vpe::ExtractResult& res,
       "Verilog 파일을 분석하지 못했습니다.",
       "문법 오류·SystemVerilog 전용 문법이 없는지 확인하세요.");
 }
-
 }  // namespace
-
 bool parseVerilogFile(const QString& path, TbDesign& out, QString& error) {
   const QString fileName = QFileInfo(path).fileName();
   if (!QFileInfo::exists(path)) {
@@ -39,14 +36,18 @@ bool parseVerilogFile(const QString& path, TbDesign& out, QString& error) {
         "파일 경로를 확인하고 다시 열어 주세요.");
     return false;
   }
+  fprintf(stderr, "TBDBG VPE1\n");
   vpe::ExtractConfig cfg;
   cfg.inputFiles.push_back(path.toStdString());
   cfg.outputDir = QDir::tempPath().toStdString();
   const std::string tempBase =
       (QDir::tempPath() + "/verilog_toolbox_tb").toStdString();
   vpe::SlangFrontend frontend;
+  fprintf(stderr, "TBDBG VPE2 [%s]\n", tempBase.c_str());
   const vpe::ExtractResult res =
       vpe::analyzeInputs(cfg, frontend, tempBase);
+  fprintf(stderr, "TBDBG VPE3 %s %zu\n", res.status.c_str(),
+          res.modules.size());
   if (res.needsModuleChoice || res.modules.size() > 1) {
     QStringList names;
     for (const std::string& n : res.candidateModules) {
@@ -72,19 +73,18 @@ bool parseVerilogFile(const QString& path, TbDesign& out, QString& error) {
         "테스트벤치를 만들려면 port 선언이 있는 모듈이어야 합니다.");
     return false;
   }
-  out = TbDesign();
-  out.moduleName = fromStd(mod.name);
+  out = TbDesign(); out.moduleName = fromStd(mod.name);
   out.sourceFile = path;
+  fprintf(stderr, "TBDBG VPE4 ports=%zu\n", mod.ports.size());
   for (const vpe::PortInfo& p : mod.ports) {
     TbPort port;
     port.name = fromStd(p.name);
     port.direction = fromStd(p.direction).toLower();
-    port.width = p.bitDepth;
-    port.widthKnown = p.widthKnown;
+    port.width = p.bitDepth; port.widthKnown = p.widthKnown;
     port.widthExpr = fromStd(p.widthExpr);
     if (!port.widthKnown) { out.addParametersFrom(port.widthExpr); }
     out.ports.append(port);
   }
-  return true;
+  fprintf(stderr, "TBDBG VPE5\n"); return true;
 }
 }  // namespace tb

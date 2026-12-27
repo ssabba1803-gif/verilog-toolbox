@@ -7,6 +7,7 @@
 #ifdef TG_HAS_OPENXLSX
 #include <OpenXLSX.hpp>
 #include <exception>
+#include <cstdio>
 #include "parser/TbXlsxInternal.h"
 
 namespace tb {
@@ -32,26 +33,30 @@ bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
         "파일 경로를 확인하고 다시 열어 주세요.");
     return false;
   }
+  fprintf(stderr, "TBDBG XLS1\n");
   try {
     OpenXLSX::XLDocument doc;
     doc.open(path.toStdString());
+    fprintf(stderr, "TBDBG XLS2\n");
     auto wb = doc.workbook();
     const QString sheetName = chooseSheet(wb.worksheetNames());
+    fprintf(stderr, "TBDBG XLS3 [%s]\n", sheetName.toUtf8().constData());
     if (sheetName.isEmpty()) {
       error = toolbox::formatError(
           toolbox::ErrorTarget::ExcelFile, fileName,
           "Excel에 시트가 없습니다.",
           "Port Extractor로 저장한 5열 Ports .xlsx인지 확인하세요.");
-      doc.close();
       return false;
     }
     auto ws = wb.worksheet(sheetName.toStdString());
+    fprintf(stderr, "TBDBG XLS4\n");
     out = TbDesign();
     out.sourceFile = path;
     out.fromExcel = true;
     out.moduleName = moduleFromStem(path);
+    fprintf(stderr, "TBDBG XLS5\n");
     const bool ok = readPorts(ws, fileName, out, error);
-    doc.close();
+    fprintf(stderr, "TBDBG XLS6 ok=%d\n", ok ? 1 : 0);
     return ok;
   } catch (const std::exception& ex) {
     error = toolbox::formatError(
