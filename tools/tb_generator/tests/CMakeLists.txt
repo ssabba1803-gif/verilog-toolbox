@@ -3,6 +3,9 @@ set(TB_TEST_SOURCES
   "test_tb_parser.cpp"
   "test_lint_dump.cpp"
   "lint_dump_util.h"
+  "test_corner_r6.cpp"
+  "test_corner_r6b.cpp"
+  "r6_tb_util.h"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

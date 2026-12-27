@@ -17,9 +17,8 @@ bool isResetName(const QString& lower) {
 bool autoActiveLow(const QString& lower) {
   if (lower.endsWith(QLatin1String("_n")) ||
       lower.endsWith(QLatin1String("_b"))) { return true; }
-  const bool startsRst = lower.startsWith(QLatin1String("rst")) ||
-                         lower.startsWith(QLatin1String("reset"));
-  if (lower.endsWith(QLatin1Char('n')) && startsRst) { return true; }
+  if (lower.endsWith(QLatin1String("rstn")) ||
+      lower.endsWith(QLatin1String("resetn"))) { return true; }
   return lower.startsWith(QLatin1Char('n')) &&
          (lower.contains(QLatin1String("rst")) ||
           lower.contains(QLatin1String("reset")));
