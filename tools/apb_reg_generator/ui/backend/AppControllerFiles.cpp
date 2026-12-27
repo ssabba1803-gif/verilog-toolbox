@@ -25,6 +25,16 @@ void ApbAppController::openFile(const QString& pathOrUrl) {
     pushUi();
     return;
   }
+  if (QFileInfo(path).suffix().toLower() != QLatin1String("xlsx")) {
+    statusText_ = "엑셀 파일을 열지 못했습니다.";
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Settings, QFileInfo(path).fileName(),
+        "Excel(.xlsx) 파일만 열 수 있습니다.",
+        "[파일 열기]로 Address Map .xlsx를 고르거나 [템플릿 다운로드]로 "
+        "양식을 받으세요.");
+    pushUi();
+    return;
+  }
   QString err;
   if (!apb::AddressMapReader::read(path, doc_, err)) {
     statusText_ = "엑셀 파일을 열지 못했습니다.";

@@ -1,5 +1,6 @@
 #include "builder/TopBuilder.h"
 #include "builder/InstanceExpand.h"
+#include "builder/RowEditApply.h"
 #include "generator/TopGenerator.h"
 #include "parser/FolderScan.h"
 #include "parser/TopNameRule.h"
@@ -28,7 +29,8 @@ bool regenerateTop(const BuildResult& parsed, const QString& topName,
 }
 
 BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
-                            const QMap<QString, InstanceOptions>& opts) {
+                            const QMap<QString, InstanceOptions>& opts,
+                            const RowEditMap& edits) {
   BuildResult res;
   res.folderPath = folderPath;
   const ScanResult scan = scanFolder(folderPath);
@@ -41,7 +43,9 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
     const bool ok = readModuleWorkbook(f, mod, res.errors);
     if (ok) { defs.append(mod); }
   }
+  applyRowEdits(defs, edits, res.errors);
   checkModuleSignals(defs, res.errors);
+  res.sources = defs;
   res.modules = expandModuleInstances(defs, opts, res.errors);
   res.instanceCount = static_cast<int>(res.modules.size());
   const NetCheckOutput chk = validateNets(res.modules, res.errors);

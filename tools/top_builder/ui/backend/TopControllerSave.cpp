@@ -36,6 +36,12 @@ void TopAppController::saveVerilog(const QString& pathOrUrl) {
   pushUi();
 }
 
+void TopAppController::openErrors() {
+  errorDialogOpen_ = !last_.errors.isEmpty();
+  if (!errorDialogOpen_) { statusText_ = "표시할 오류가 없습니다."; }
+  pushUi();
+}
+
 void TopAppController::closeErrors() {
   errorDialogOpen_ = false;
   pushUi();

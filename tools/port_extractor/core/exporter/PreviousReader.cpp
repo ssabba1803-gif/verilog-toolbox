@@ -57,8 +57,8 @@ bool readPreviousWorkbook(const std::string& path,
     }
     doc.close();
     return true;
-  } catch (const std::exception& e) {
-    error = std::string("이전 Excel 읽기 실패: ") + e.what();
+  } catch (const std::exception&) {
+    error = "이전 Excel 파일을 읽지 못했습니다. Excel에서 다시 저장해 주세요.";
     return false;
   }
 }

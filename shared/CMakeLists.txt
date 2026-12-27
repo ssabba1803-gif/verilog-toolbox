@@ -7,6 +7,7 @@ add_library(toolbox_shared STATIC
   "WorkspaceInstancesVariant.cpp"
   "WorkspaceGuard.h"
   "ErrorHint.h"
+  "DiagKorean.h"
   "RecentFilesStore.h"
   "RecentFilesStore.cpp"
   "FileWatchGuard.h"

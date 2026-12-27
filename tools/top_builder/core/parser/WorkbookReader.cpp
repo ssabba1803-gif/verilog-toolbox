@@ -51,10 +51,9 @@ bool readModuleWorkbook(const FoundFile& file, ModuleSource& out,
     doc.open(openPath.toUtf8().toStdString());
     ok = wbdetail::readOpenDoc(doc, file, out, errors);
     doc.close();
-  } catch (const std::exception& ex) {
+  } catch (const std::exception&) {
     wbdetail::addFileError(errors, file.fileName,
-        QString("Excel 파일을 열지 못했습니다: %1")
-            .arg(QString::fromUtf8(ex.what())),
+        "Excel 파일을 열지 못했습니다. 깨졌거나 Excel 형식이 아닐 수 있습니다.",
         "Excel에서 열어 다시 저장한 뒤 시도해 주세요.");
   } catch (...) {
     wbdetail::addFileError(errors, file.fileName,

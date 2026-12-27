@@ -54,9 +54,9 @@ bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
     const bool ok = readInside(doc, path, fileName, out, error);
     doc.close();
     return ok;
-  } catch (const std::exception& ex) {
+  } catch (const std::exception&) {
     error = toolbox::formatError(toolbox::ErrorTarget::ExcelFile, fileName,
-        QString("Excel을 열지 못했습니다: %1").arg(QString::fromUtf8(ex.what())),
+        "Excel 파일을 열지 못했습니다. 깨졌거나 Excel 형식이 아닐 수 있습니다.",
         "Excel에서 파일을 다시 저장한 뒤 열어 주세요.");
     return false;
   }
@@ -66,7 +66,9 @@ bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
 #else
 namespace tb {
 bool parseXlsxFile(const QString&, TbDesign&, QString& error) {
-  error = "OpenXLSX가 반입되지 않아 Excel을 읽을 수 없습니다.";
+  error = toolbox::formatError(toolbox::ErrorTarget::Environment, "Excel 열기",
+      "Excel을 읽는 기능이 포함되지 않은 빌드입니다.",
+      "정식 배포본으로 다시 설치하세요.");
   return false;
 }
 }  // namespace tb

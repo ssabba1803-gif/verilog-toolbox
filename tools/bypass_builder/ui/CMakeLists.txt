@@ -26,6 +26,8 @@ set(BYPASS_QML_FILES
   "qml/BypassFileBar.qml"
   "qml/BypassPreview.qml"
   "qml/BypassEmptyCard.qml"
+  "qml/BypassSummaryBar.qml"
+  "qml/BypassErrorCard.qml"
   "qml/BypassAppDialogs.qml"
   "qml/BypassPage.qml"
 )

@@ -25,6 +25,8 @@ set(MEM_QML_FILES
   "qml/MemFileBar.qml"
   "qml/MemSummaryChips.qml"
   "qml/MemSummaryCard.qml"
+  "qml/MemCheckStrip.qml"
+  "qml/MemErrorCard.qml"
   "qml/MemPreview.qml"
   "qml/MemCodeArea.qml"
   "qml/MemEmptyCard.qml"

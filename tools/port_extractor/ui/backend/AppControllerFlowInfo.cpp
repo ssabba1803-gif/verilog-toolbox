@@ -1,5 +1,6 @@
 #include "VpeAppController.h"
 #include <QFileInfo>
+#include "DiagKorean.h"
 #include "ErrorHint.h"
 
 void VpeAppController::searchPorts(const QString& text) {
@@ -16,8 +17,11 @@ QString VpeAppController::firstErrorMessage() {
     const QString fix = d.fixHint.empty()
         ? QStringLiteral(".v 파일의 해당 줄을 확인하세요")
         : QString::fromStdString(d.fixHint);
+    const QString cause = toolbox::koreanDiagCause(
+        QString::fromStdString(d.code),
+        QString::fromStdString(d.message));
     return toolbox::formatError(toolbox::ErrorTarget::VerilogCode, where,
-                                QString::fromStdString(d.message), fix);
+                                cause, fix);
   }
   return toolbox::formatError(
       toolbox::ErrorTarget::VerilogCode, QFileInfo(inputPath_).fileName(),

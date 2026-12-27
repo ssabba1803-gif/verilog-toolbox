@@ -9,7 +9,8 @@ void TopAppController::optionChanged(const QString& fileName) {
     pushUi();
     return;
   }
-  applyBuild(top::buildFromFolder(folderPath_, topName_, instOpts_));
+  applyBuild(top::buildFromFolder(folderPath_, topName_, instOpts_,
+                                  rowEdits_));
   pruneOptions();
 }
 

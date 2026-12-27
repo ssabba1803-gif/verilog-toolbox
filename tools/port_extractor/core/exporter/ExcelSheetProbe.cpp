@@ -43,8 +43,8 @@ bool readPortsSheetRow(const std::string& path, const std::string& sheetName,
     }
     doc.close();
     return true;
-  } catch (const std::exception& ex) {
-    error = std::string("Excel 읽기 실패: ") + ex.what();
+  } catch (const std::exception&) {
+    error = "Excel 파일을 읽지 못했습니다. 깨졌거나 Excel 형식이 아닙니다.";
     return false;
   }
 }
@@ -55,7 +55,7 @@ bool readPortsSheetRow(const std::string&, const std::string&,
                        unsigned int, std::vector<std::string>& out,
                        std::string& error) {
   out.clear();
-  error = "OpenXLSX가 연결되지 않았습니다";
+  error = "Excel을 읽는 기능이 포함되지 않은 빌드입니다.";
   return false;
 }
 }  // namespace vpe

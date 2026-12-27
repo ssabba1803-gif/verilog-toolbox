@@ -8,7 +8,7 @@
 #include "RecentFilesStore.h"
 #include "builder/InstanceOptions.h"
 #include "types/BuildResult.h"
-
+#include "types/RowEdit.h"
 // Top Builder(3번째 도구)의 QML 컨트롤러. 컨텍스트 이름은 topBuilder.
 class TopAppController : public QObject {
   Q_OBJECT
@@ -36,7 +36,15 @@ class TopAppController : public QObject {
   Q_INVOKABLE void saveStubs(const QString& folderUrl);
   Q_INVOKABLE void saveConstraints(const QString& pathOrUrl);
   Q_INVOKABLE void closeErrors();
+  Q_INVOKABLE void openErrors();
   Q_INVOKABLE void copyErrors();
+  Q_INVOKABLE void setCheckFilter(const QString& filter);
+  Q_INVOKABLE void setRowFields(const QString& file, int row,
+                                const QString& net, const QString& type);
+  Q_INVOKABLE void resetRowEdit(const QString& file, int row);
+  Q_INVOKABLE void discardEdits();
+  Q_INVOKABLE void saveEditedExcel();
+  Q_INVOKABLE void saveEditedExcelAs(const QString& pathOrUrl);
 
  signals:
   void uiChanged();
@@ -57,11 +65,16 @@ class TopAppController : public QObject {
   void optionChanged(const QString& fileName);
   void pruneOptions();
   void pushUi();
+  void fillCheckUi(QVariantMap& map) const;
+  void rebuildForEdit();
+  bool saveEditsFor(const QString& target, bool asCopy);
 
   top::BuildResult last_;
   toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
   toolbox::FileWatchGuard watcher_;
   QMap<QString, top::InstanceOptions> instOpts_;
+  top::RowEditMap rowEdits_;
+  QString checkFilter_ = QStringLiteral("all");
   QString folderPath_;
   QString topName_ = QStringLiteral("top");
   QString topNameError_;

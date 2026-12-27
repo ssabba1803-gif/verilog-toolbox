@@ -5,6 +5,7 @@ set(TOP_CORE_SOURCES
   "types/TopModel.h"
   "types/NetInfo.h"
   "types/BuildResult.h"
+  "types/RowEdit.h"
   "parser/VerilogKeywords.h"
   "parser/VerilogKeywords.cpp"
   "parser/TokenRules.h"
@@ -60,6 +61,8 @@ set(TOP_CORE_SOURCES
   "validator/ModuleSignalInternal.h"
   "validator/ModuleSignalChecks.cpp"
   "validator/SameModuleCheck.cpp"
+  "validator/ConnectionCheck.h"
+  "validator/ConnectionCheck.cpp"
   "validator/ClockResetLint.h"
   "validator/ClockResetNames.h"
   "validator/ClockResetInternal.h"
@@ -93,6 +96,12 @@ set(TOP_CORE_SOURCES
   "io/SafeSaveReplace.cpp"
   "io/SafeSave.h"
   "io/SafeSave.cpp"
+  "io/EditedWorkbook.h"
+  "io/EditedWorkbookInternal.h"
+  "io/EditedWorkbookCheck.cpp"
+  "io/EditedWorkbookWork.cpp"
+  "io/EditedWorkbookWrite.cpp"
+  "io/EditedWorkbook.cpp"
   "builder/TopBuilder.h"
   "builder/TopBuilder.cpp"
   "builder/InstanceOptions.h"
@@ -102,6 +111,8 @@ set(TOP_CORE_SOURCES
   "builder/InstanceRows.cpp"
   "builder/InstanceExpand.h"
   "builder/InstanceExpand.cpp"
+  "builder/RowEditApply.h"
+  "builder/RowEditApply.cpp"
 )
 
 add_library(top_core STATIC ${TOP_CORE_SOURCES})

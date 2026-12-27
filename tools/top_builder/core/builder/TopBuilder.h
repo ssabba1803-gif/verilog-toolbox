@@ -3,6 +3,7 @@
 #include <QString>
 #include "builder/InstanceOptions.h"
 #include "types/BuildResult.h"
+#include "types/RowEdit.h"
 
 namespace top {
 
@@ -11,7 +12,8 @@ namespace top {
 // opts는 파일명별 인스턴스 설정이며, 없으면 1개·자동 번호 없음(기존 동작)이다.
 BuildResult buildFromFolder(
     const QString& folderPath, const QString& topName,
-    const QMap<QString, InstanceOptions>& opts = {});
+    const QMap<QString, InstanceOptions>& opts = {},
+    const RowEditMap& edits = {});
 
 // 이미 읽어 둔 결과(modules·nets·params)로 Top 모듈명만 바꿔 다시 생성한다.
 bool regenerateTop(const BuildResult& parsed, const QString& topName,

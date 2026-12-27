@@ -55,9 +55,8 @@ GlassPanel {
     }
     StatusBadge {
       visible: card.errorText.length > 0
-      kind: "error"
-      label: card.errorText
-      Layout.alignment: Qt.AlignHCenter
+      kind: "error"; label: card.errorText
+      Layout.fillWidth: true
     }
     Text {
       text: card.statusText

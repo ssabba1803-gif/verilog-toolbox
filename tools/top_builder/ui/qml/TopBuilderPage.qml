@@ -59,20 +59,24 @@ Item {
       onSvgRequested: dialogs.saveSvg()
       onStubRequested: dialogs.saveStubs()
       onConstraintRequested: dialogs.saveConstraints()
+      onEditSaveRequested: editSaveDialog.opened = true
     }
     StatusBadge {
       visible: page.ui.hasFolder === true
                && (page.ui.errorText || "").length > 0
-      kind: "error"
-      label: page.ui.errorText || ""
+      kind: "error"; label: page.ui.errorText || ""
       Layout.fillWidth: true
     }
   }
   AppDialogs { id: dialogs }
   ErrorDialog {
-    anchors.fill: parent
-    visible: page.ui.errorDialogOpen === true
+    anchors.fill: parent; visible: page.ui.errorDialogOpen === true
     onClosed: topBuilder.closeErrors()
+  }
+  EditSaveDialog {
+    id: editSaveDialog; anchors.fill: parent
+    onSaveAsRequested: dialogs.saveEditsAs()
+    onClosed: editSaveDialog.opened = false
   }
   DropArea {
     anchors.fill: parent

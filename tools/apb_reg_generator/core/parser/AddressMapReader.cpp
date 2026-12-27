@@ -3,8 +3,7 @@
 #ifndef APB_HAS_OPENXLSX
 namespace apb {
 bool AddressMapReader::read(const QString&, MapDocument&, QString& error) {
-  error = "OpenXLSX v0.3.2가 반입되지 않아 이 빌드에서는 Excel을 열 수 "
-          "없습니다.";
+  error = "Excel을 읽는 기능이 포함되지 않은 빌드입니다.";
   return false;
 }
 }  // namespace apb
@@ -20,13 +19,12 @@ namespace apb {
 namespace {
 
 QString openErrorMessage(const QString& what) {
-  if (!what.contains(QLatin1String("Unknown string type"))) {
-    return QString("Excel 파일을 열지 못했습니다: %1").arg(what);
+  if (what.contains(QLatin1String("Unknown string type"))) {
+    return QString("Excel 파일의 문자열 저장 형식을 읽지 못했습니다. "
+                   "Excel에서 열어 다시 저장하면 읽을 수 있습니다.");
   }
-  return QString("Excel 파일을 열지 못했습니다: %1. 이 파일은 inlineStr "
-                 "형식 문자열을 씁니다. Excel에서 열어 다시 저장한 뒤 "
-                 "시도해 주세요.")
-      .arg(what);
+  return QString("Excel 파일을 열지 못했습니다. 깨졌거나 Excel 형식이 "
+                 "아닐 수 있습니다.");
 }
 
 bool readSheets(OpenXLSX::XLDocument& doc, MapDocument& out, QString& error) {

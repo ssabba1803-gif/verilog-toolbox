@@ -15,15 +15,6 @@
 namespace hv {
 namespace {
 
-std::string joinErrors(std::span<const std::string> errors) {
-  std::string out;
-  for (const std::string& e : errors) {
-    if (!out.empty()) { out += "; "; }
-    out += e;
-  }
-  return out;
-}
-
 const slang::ast::InstanceSymbol* findTop(
     const slang::ast::RootSymbol& root, const std::string& name) {
   for (const slang::ast::InstanceSymbol* t : root.topInstances) {
@@ -38,7 +29,7 @@ RunOnceResult runSlangOnce(const SlangInput& in,
                            const std::string& wantTop, bool forceTop) {
   RunOnceResult res;
   if (in.sourceFiles.empty()) {
-    res.fatalError = "no source files";
+    res.fatalError = "읽을 소스 파일이 없습니다.";
     return res;
   }
   slang::driver::Driver driver;
@@ -48,13 +39,12 @@ RunOnceResult runSlangOnce(const SlangInput& in,
       in.sourceFiles, in.includeDirs, in.defines, "");
   if (forceTop) { driver.options.topModules = {wantTop}; }
   if (!driver.parseAllSources()) {
-    res.fatalError =
-        "slang load error: " + joinErrors(driver.sourceLoader.getErrors());
+    res.fatalError = "Verilog 파일을 읽지 못했습니다. 경로와 문법을 확인하세요.";
     return res;
   }
   std::unique_ptr<slang::ast::Compilation> comp = driver.createCompilation();
   if (!comp) {
-    res.fatalError = "slang compilation creation failed";
+    res.fatalError = "Verilog 문법 분석을 시작하지 못했습니다.";
     return res;
   }
   try {
@@ -80,8 +70,8 @@ RunOnceResult runSlangOnce(const SlangInput& in,
       res.counts = std::move(trav.moduleInstanceCounts);
       collectConnections(*chosen, sm, in.rootDir, res.connect);
     }
-  } catch (const std::exception& e) {
-    res.fatalError = std::string("slang exception: ") + e.what();
+  } catch (const std::exception&) {
+    res.fatalError = "Verilog 문법 분석 중 예상치 못한 오류가 발생했습니다.";
   }
   return res;
 }

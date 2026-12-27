@@ -1,6 +1,7 @@
 #include "backend/VpeFolderController.h"
 #include <QFileInfo>
 #include <QStringList>
+#include "DiagKorean.h"
 #include "ErrorHint.h"
 
 QString VpeFolderController::failedLine(
@@ -14,8 +15,10 @@ QString VpeFolderController::failedLine(
   const QString fix = env
       ? QStringLiteral("출력 폴더 권한과 Excel 파일 잠김 여부를 확인하세요")
       : QStringLiteral("해당 파일의 문법과 최상위 모듈을 확인하세요");
-  return toolbox::formatError(target, where,
-                              QString::fromStdString(item.error), fix);
+  const QString cause = env
+      ? QString::fromStdString(item.error)
+      : toolbox::koreanDiagCause(QString(), QString::fromStdString(item.error));
+  return toolbox::formatError(target, where, cause, fix);
 }
 
 QString VpeFolderController::failedLines(

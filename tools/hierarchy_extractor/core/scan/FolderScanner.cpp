@@ -29,10 +29,13 @@ bool normalizeInputs(const std::vector<std::string>& inputs,
   for (const std::string& raw : inputs) {
     const std::string abs = normalizeAbs(fs::path(raw));
     std::error_code ec;
-    if (!fs::exists(abs, ec)) { err = "input not found: " + raw; return false; }
+    if (!fs::exists(abs, ec)) {
+      err = "입력 경로를 찾을 수 없습니다: " + raw;
+      return false;
+    }
     out.push_back(abs);
   }
-  return !out.empty() ? true : (err = "no input paths", false);
+  return !out.empty() ? true : (err = "입력 경로가 없습니다.", false);
 }
 
 }  // namespace

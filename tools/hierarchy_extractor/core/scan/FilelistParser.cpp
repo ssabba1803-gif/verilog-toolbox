@@ -26,7 +26,7 @@ bool processTokens(const std::vector<std::string>& t, size_t i,
     filelistAddDefineText(next, out);
     return processTokens(t, i + 2, base, out, err, depth);
   }
-  if (isD) { return filelistFail(err, "missing define after -D"); }
+  if (isD) { return filelistFail(err, "-D 뒤에 매크로 이름이 없습니다."); }
   if (tok.rfind("-D", 0) == 0 && tok.size() > 2) {
     filelistAddDefineText(tok.substr(2), out);
     return processTokens(t, i + 1, base, out, err, depth);
@@ -43,7 +43,7 @@ bool processTokens(const std::vector<std::string>& t, size_t i,
     const std::string child = filelistResolveFrom(base, next);
     const bool ok = cont && parseFilelistDepth(child, out, err, depth + 1);
     return ok ? processTokens(t, i + 2, base, out, err, depth)
-              : filelistFail(err, "bad nested filelist after " + tok);
+              : filelistFail(err, "하위 .f 파일을 읽지 못했습니다: " + tok);
   }
   if (tok.empty() || tok[0] == '+' || tok[0] == '-') {
     return processTokens(t, i + 1, base, out, err, depth);
@@ -54,9 +54,9 @@ bool processTokens(const std::vector<std::string>& t, size_t i,
 
 bool parseFilelistDepth(const std::string& path, FilelistData& out,
                         std::string& err, int depth) {
-  if (depth > 8) { return filelistFail(err, "filelist nesting too deep"); }
+  if (depth > 8) { return filelistFail(err, ".f 파일 중첩이 너무 깊습니다(최대 8단계)."); }
   std::ifstream in(path);
-  if (!in) { return filelistFail(err, "cannot open filelist: " + path); }
+  if (!in) { return filelistFail(err, ".f 파일을 열 수 없습니다: " + path); }
   std::string raw((std::istreambuf_iterator<char>(in)), {});
   std::istringstream ss(stripFilelistComments(raw));
   const fs::path base = fs::path(path).parent_path();

@@ -33,7 +33,7 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
     return;
   }
   errorText_.clear();
-  errorDialogOpen_ = !res.errors.isEmpty();
+  errorDialogOpen_ = false;
   if (res.ok) {
     statusText_ = QString("조립 완료: 모듈 %1개 · 인스턴스 %2개 · 포트 %3개 · "
                           "wire %4개 · 파라미터 %5개")

@@ -37,14 +37,15 @@ Item {
       reloadNote: page.ui.reloadNote || ""
       onToggled: function (v) { memWrapper.setAutoReload(v) }
     }
-    Text {
+    MemCheckStrip {
       visible: page.ui.hasFile === true
-               && (page.ui.errorText || "").length > 0
-      text: page.ui.hasFile === true ? (page.ui.errorText || "") : ""
-      color: Theme.danger
-      font.pixelSize: 12
-      wrapMode: Text.WordWrap
       Layout.fillWidth: true
+      ui: page.ui
+    }
+    MemErrorCard {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      ui: page.ui
     }
     MemEmptyCard {
       visible: page.ui.hasFile !== true

@@ -1,5 +1,6 @@
 #include "backend/HierAppController.h"
 #include <QStringList>
+#include "DiagKorean.h"
 #include "ErrorHint.h"
 #include "report/ReportBook.h"
 
@@ -56,7 +57,8 @@ QVariantList HierAppController::diagItems() const {
         QString::fromStdString(d.file) + ":" +
         QString::number(d.line) + ":" + QString::number(d.column) + " (" +
         QString::fromStdString(d.code) + ")";
-    const QString cause = QString::fromStdString(d.message);
+    const QString cause = toolbox::koreanDiagCause(
+        QString::fromStdString(d.code), QString::fromStdString(d.message));
     const QString solve = d.severity == "ERROR"
         ? QStringLiteral("해당 파일·줄의 문법을 고친 뒤 [다시 추출]을 누르세요.")
         : QStringLiteral("경고 항목을 확인하세요(추출은 계속 진행됩니다).");

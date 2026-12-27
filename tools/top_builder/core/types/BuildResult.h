@@ -16,6 +16,7 @@ struct BuildResult {
   QVector<FoundFile> files;
   QVector<SourceError> errors;
   QVector<ModuleSource> modules;
+  QVector<ModuleSource> sources;  // 편집 반영 후 파일별 원본 행(연결 점검용)
   QVector<NetInfo> nets;
   QStringList params;
   QString code;

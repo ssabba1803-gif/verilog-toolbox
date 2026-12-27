@@ -23,6 +23,7 @@ struct InputRow {
   bool isNet = false;    // 일반 네트(연결 규칙 대상)
   bool isNc = false;     // .port ()
   bool isConst = false;  // .port (상수 리터럴)
+  bool edited = false;   // 연결 점검 패널에서 아직 저장하지 않은 수정
 };
 
 // su<숫자>_<모듈명>.xlsx 파일 하나에서 읽은 모듈 정보.

@@ -1,84 +1,61 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 
+// 미리보기 패널: [Verilog 미리보기] / [저장 전 확인] 탭.
 GlassPanel {
   id: view
   property string codeText: ""
   property bool codeReady: false
+  property int tab: 0
   signal saveRequested()
   signal svgRequested()
   signal stubRequested()
   signal constraintRequested()
+  signal editSaveRequested()
   strong: true
 
   ColumnLayout {
     anchors.fill: parent
     anchors.margins: 14
     spacing: 8
-
     RowLayout {
       Layout.fillWidth: true
       spacing: 8
+      PillButton {
+        text: "Verilog 미리보기"
+        primary: view.tab === 0
+        implicitHeight: 30
+        onClicked: view.tab = 0
+      }
+      PillButton {
+        text: "저장 전 확인"
+        primary: view.tab === 1
+        implicitHeight: 30
+        onClicked: view.tab = 1
+      }
+      Item { Layout.fillWidth: true }
       Text {
-        text: "Top Verilog-2001 미리보기"
-        color: Theme.textMain
-        font.pixelSize: 15
-        font.bold: true
-        Layout.fillWidth: true
-      }
-      PillButton {
-        text: "복사"
-        enabled: view.codeReady
-        onClicked: {
-          codeEdit.selectAll()
-          codeEdit.copy()
-        }
-      }
-      PillButton {
-        text: ".v 저장"
-        primary: true
-        enabled: view.codeReady
-        onClicked: view.saveRequested()
+        text: "파일 저장 전 미리보기"
+        color: Theme.textDim
+        font.pixelSize: 11
       }
     }
-    ExportActions {
+    VerilogPreviewTab {
+      visible: view.tab === 0
       Layout.fillWidth: true
-      ready: view.codeReady
+      Layout.fillHeight: true
+      codeText: view.codeText
+      codeReady: view.codeReady
+      onSaveRequested: view.saveRequested()
       onSvgRequested: view.svgRequested()
       onStubRequested: view.stubRequested()
       onConstraintRequested: view.constraintRequested()
     }
-    Text {
-      visible: !view.codeReady
-      text: "오류 없이 조립되면 여기에 Top Verilog-2001 코드가 나타납니다."
-            + " [.v 저장]으로 파일로 저장할 수 있습니다."
-      color: Theme.textDim
-      font.pixelSize: 13
-      wrapMode: Text.WordWrap
-      Layout.fillWidth: true
-    }
-    ScrollView {
-      visible: view.codeReady
+    PreviewSummary {
+      visible: view.tab === 1
       Layout.fillWidth: true
       Layout.fillHeight: true
-      clip: true
-      TextArea {
-        id: codeEdit
-        readOnly: true
-        selectByMouse: true
-        text: view.codeText
-        color: Theme.textBody
-        selectionColor: Theme.accent
-        selectedTextColor: Theme.accentDark
-        font.family: Theme.mono
-        font.pixelSize: 12
-        wrapMode: TextEdit.NoWrap
-        background: Rectangle {
-          color: "#0AFFFFFF"
-          radius: 10
-        }
-      }
+      onEditSaveRequested: view.editSaveRequested()
     }
   }
 }

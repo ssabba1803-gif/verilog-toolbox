@@ -49,7 +49,8 @@ void TopAppController::applyInstanceSettings(const QVariantList& list) {
     pushUi();
     return;
   }
-  applyBuild(top::buildFromFolder(folderPath_, topName_, instOpts_));
+  applyBuild(top::buildFromFolder(folderPath_, topName_, instOpts_,
+                                  rowEdits_));
 }
 
 void TopAppController::pruneOptions() {

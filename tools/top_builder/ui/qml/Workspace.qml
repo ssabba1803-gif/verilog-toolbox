@@ -9,23 +9,38 @@ RowLayout {
   signal svgRequested()
   signal stubRequested()
   signal constraintRequested()
+  signal editSaveRequested()
 
   spacing: 14
-
-  FileList {
+  ColumnLayout {
     Layout.fillWidth: true
     Layout.fillHeight: true
-    Layout.preferredWidth: 460
+    Layout.preferredWidth: 450
+    spacing: 12
+    FileList {
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      Layout.preferredHeight: 250
+      Layout.minimumHeight: 190
+    }
+    ConnectionPanel {
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      Layout.preferredHeight: 360
+      Layout.minimumHeight: 150
+      onSaveRequested: space.editSaveRequested()
+    }
   }
   CodeView {
     Layout.fillWidth: true
     Layout.fillHeight: true
-    Layout.preferredWidth: 580
+    Layout.preferredWidth: 560
     codeText: space.codeText
     codeReady: space.codeReady
     onSaveRequested: space.saveRequested()
     onSvgRequested: space.svgRequested()
     onStubRequested: space.stubRequested()
     onConstraintRequested: space.constraintRequested()
+    onEditSaveRequested: space.editSaveRequested()
   }
 }

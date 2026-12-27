@@ -37,14 +37,14 @@ Item {
       reloadNote: page.ui.reloadNote || ""
       onToggled: function (v) { bypassBuilder.setAutoReload(v) }
     }
-    Text {
+    BypassSummaryBar {
       visible: page.ui.hasFile === true
-               && (page.ui.errorText || "").length > 0
-      text: page.ui.hasFile === true ? (page.ui.errorText || "") : ""
-      color: Theme.danger
-      font.pixelSize: 12
-      wrapMode: Text.WordWrap
       Layout.fillWidth: true
+    }
+    BypassErrorCard {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      ui: page.ui
     }
     BypassEmptyCard {
       visible: page.ui.hasFile !== true

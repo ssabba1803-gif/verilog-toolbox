@@ -43,6 +43,7 @@ void TopAppController::pushUi() {
   map.insert("recentFiles", recent_.entries());
   map.insert("autoReload", autoReload_);
   map.insert("reloadNote", reloadNote_);
+  fillCheckUi(map);
   map.insert("stubFolderUrl",
              folderPath_.isEmpty() ? QString()
                  : QUrl::fromLocalFile(folderPath_).toString());

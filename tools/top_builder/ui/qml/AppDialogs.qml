@@ -20,6 +20,15 @@ Item {
     if (url.length > 0) { constraintDialog.currentFile = url }
     constraintDialog.open()
   }
+  function saveEditsAs() {
+    if ((topBuilder.ui.editedFileCount || 0) > 1) {
+      saveEditsFolder.open()
+      return
+    }
+    var url = topBuilder.ui.editSaveSuggestedUrl || ""
+    if (url.length > 0) { saveEditsFile.currentFile = url }
+    saveEditsFile.open()
+  }
 
   FolderDialog {
     id: folderDialog
@@ -54,5 +63,18 @@ Item {
     defaultSuffix: "sdc"
     nameFilters: ["SDC (*.sdc)", "XDC (*.xdc)", "Tcl (*.tcl)"]
     onAccepted: topBuilder.saveConstraints(selectedFile)
+  }
+  FileDialog {
+    id: saveEditsFile
+    title: "수정 Excel 다른 이름으로 저장"
+    fileMode: FileDialog.SaveFile
+    defaultSuffix: "xlsx"
+    nameFilters: ["Excel (*.xlsx)"]
+    onAccepted: topBuilder.saveEditedExcelAs(selectedFile)
+  }
+  FolderDialog {
+    id: saveEditsFolder
+    title: "수정 Excel을 저장할 폴더 선택 (파일 이름 유지)"
+    onAccepted: topBuilder.saveEditedExcelAs(selectedFolder)
   }
 }

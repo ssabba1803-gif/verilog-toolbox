@@ -42,6 +42,11 @@ set(TOP_TEST_SOURCES
   "test_slices_coverage.cpp"
   "test_slices_ports.cpp"
   "test_multi_slices.cpp"
+  "test_row_edits.cpp"
+  "test_row_edits_apply.cpp"
+  "test_excel_save.cpp"
+  "test_excel_guard.cpp"
+  "test_excel_copy_readonly.cpp"
   "inst_util.h"
   "lint_dump_util.h"
 )
@@ -59,5 +64,10 @@ target_compile_definitions(top_tests PRIVATE
 )
 if(TOOLBOX_HAS_OPENXLSX)
   target_compile_definitions(top_tests PRIVATE TOP_HAS_OPENXLSX_TEST)
+  if(TARGET OpenXLSX)
+    target_link_libraries(top_tests PRIVATE OpenXLSX)
+  elseif(TARGET OpenXLSX::OpenXLSX)
+    target_link_libraries(top_tests PRIVATE OpenXLSX::OpenXLSX)
+  endif()
 endif()
 add_test(NAME top_tests COMMAND top_tests)

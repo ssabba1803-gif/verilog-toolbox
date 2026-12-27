@@ -7,7 +7,8 @@ Rectangle {
   property var entry: modelData
   readonly property bool ok: row.entry && row.entry.recognized === true
   readonly property int count: row.ok ? (row.entry.instanceCount || 1) : 0
-  width: ListView.view ? ListView.view.width : 0
+  width: ListView.view ? ListView.view.width - (ListView.view.contentHeight
+      > ListView.view.height ? 12 : 0) : 0
   height: row.ok ? body.implicitHeight + 20 : 42
   radius: 10
   color: "#0AFFFFFF"
@@ -19,8 +20,7 @@ Rectangle {
     anchors.margins: 10
     spacing: 6
     RowLayout {
-      Layout.fillWidth: true
-      spacing: 6
+      Layout.fillWidth: true; spacing: 6
       Text {
         text: row.ok ? "✔" : "⛔"
         color: row.ok ? Theme.success : Theme.danger

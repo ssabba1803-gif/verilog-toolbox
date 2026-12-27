@@ -2,7 +2,7 @@
 
 void VpeAppController::resetSteps() {
   steps_.clear();
-  const char* names[6] = {"파일 읽기·인코딩", "slang 파싱",
+  const char* names[6] = {"파일 읽기·인코딩", "Verilog 문법 분석",
       "최상위 모듈 선택", "포트·폭 추출", "구조 검증",
       "Excel·보고서 저장"};
   for (int i = 0; i < 6; ++i) {

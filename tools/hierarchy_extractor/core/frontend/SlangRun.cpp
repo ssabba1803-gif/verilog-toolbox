@@ -41,7 +41,7 @@ SlangOutput runSlang(const SlangInput& input) {
     return out;
   }
   if (!hasModule(out.moduleDefs, input.topModule)) {
-    out.fatalError = "top module not found: " + input.topModule;
+    out.fatalError = "최상위 모듈 '" + input.topModule + "'을(를) 찾지 못했습니다.";
     return out;
   }
   RunOnceResult forced = runSlangOnce(input, input.topModule, true);
@@ -50,7 +50,7 @@ SlangOutput runSlang(const SlangInput& input) {
     return out;
   }
   if (forced.selectedTop.empty()) {
-    out.fatalError = "cannot elaborate top: " + input.topModule;
+    out.fatalError = "최상위 모듈 '" + input.topModule + "'을(를) 펼치지 못했습니다.";
     return out;
   }
   out.selectedTop = forced.selectedTop;

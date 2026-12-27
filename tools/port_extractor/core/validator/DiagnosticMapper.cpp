@@ -28,7 +28,7 @@ Diagnostic mapSlangDiagnostic(const RawDiagnostic& raw) {
     return d;
   }
   d.severity = raw.isWarning ? Severity::Warning : Severity::Error;
-  d.fixHint = "slang 진단 원문을 확인하세요";
+  d.fixHint = "해당 줄의 문법과 이름 선언을 확인하세요";
   return d;
 }
 

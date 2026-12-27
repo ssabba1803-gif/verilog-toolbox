@@ -30,6 +30,7 @@ void TopAppController::openFolder(const QString& pathOrUrl) {
 void TopAppController::loadFolder(const QString& folderPath) {
   const bool sameFolder = (folderPath_ == folderPath);
   if (!sameFolder && !keepOptsOnNextLoad_) { instOpts_.clear(); }
+  if (!sameFolder) { rowEdits_.clear(); checkFilter_ = "all"; }
   keepOptsOnNextLoad_ = false;
   folderPath_ = folderPath;
   hasFolder_ = true;
@@ -37,7 +38,8 @@ void TopAppController::loadFolder(const QString& folderPath) {
   recent_.add(folderPath);
   if (autoReload_) { watcher_.watchFile(folderPath); }
   else { watcher_.clear(); }
-  applyBuild(top::buildFromFolder(folderPath, topName_, instOpts_));
+  applyBuild(top::buildFromFolder(folderPath, topName_, instOpts_,
+                                  rowEdits_));
   pruneOptions();
 }
 

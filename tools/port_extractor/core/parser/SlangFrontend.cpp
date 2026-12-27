@@ -45,18 +45,18 @@ FrontendResult SlangFrontend::run(const FrontendOptions& opts) {
   // 라이브러리 내부 예외로 앱이 종료되지 않게 여기서 멈춘다.
   try {
     if (!driver.parseAllSources()) {
-      res.fatalError = "slang 소스 로드 실패";
+      res.fatalError = "Verilog 소스 파일을 읽지 못했습니다.";
       return res;
     }
     auto compilation = driver.createCompilation();
     if (compilation == nullptr) {
-      res.fatalError = "slang 컴파일 생성 실패";
+      res.fatalError = "Verilog 문법 분석을 시작하지 못했습니다.";
       return res;
     }
     // 2) 모듈·포트·진단을 중립 구조체로 옮긴다.
     collectFromCompilation(*compilation, res);
-  } catch (const std::exception& e) {
-    res.fatalError = std::string("slang 처리 중 예외: ") + e.what();
+  } catch (const std::exception&) {
+    res.fatalError = "Verilog 문법 분석 중 예상치 못한 오류가 발생했습니다.";
     return res;
   }
   res.ok = res.fatalError.empty();
@@ -69,8 +69,8 @@ FrontendResult SlangFrontend::run(const FrontendOptions& opts) {
   res.slangLinked = false;
   res.parserVersion = "slang (미연결)";
   res.fatalError =
-      "slang 라이브러리가 연결되지 않았습니다. "
-      "third_party/slang 반입 후 다시 빌드하세요.";
+      "Verilog 문법 분석 엔진이 포함되지 않은 빌드입니다. "
+      "정식 배포본으로 다시 설치하세요.";
   RawDiagnostic d;
   d.code = "vpe-no-slang";
   d.message = res.fatalError;

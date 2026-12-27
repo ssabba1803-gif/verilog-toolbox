@@ -67,8 +67,7 @@ Item {
     StatusBadge {
       visible: page.ui.hasFile === true
                && (page.ui.errorText || "").length > 0
-      kind: "error"
-      label: page.ui.errorText || ""
+      kind: "error"; label: page.ui.errorText || ""
       Layout.fillWidth: true
     }
   }

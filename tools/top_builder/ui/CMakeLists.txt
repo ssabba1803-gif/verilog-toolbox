@@ -13,6 +13,15 @@ set(TOP_BACKEND_SOURCES
   "backend/TopControllerInstancesSet.cpp"
   "backend/TopControllerInstanceIo.cpp"
   "backend/TopInstanceUtil.h"
+  "backend/TopCheckUtil.h"
+  "backend/TopCheckUtil.cpp"
+  "backend/TopControllerCheck.cpp"
+  "backend/TopControllerCheckUi.cpp"
+  "backend/TopControllerExcelSave.cpp"
+  "backend/TopExcelSaveUtil.h"
+  "backend/TopExcelSaveUtil.cpp"
+  "backend/TopExcelSaveInternal.h"
+  "backend/TopExcelSaveRun.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
@@ -47,6 +56,16 @@ set(TOP_QML_FILES
   "qml/RecentMenu.qml"
   "qml/AutoReloadBar.qml"
   "qml/TopBuilderPage.qml"
+  "qml/ConnectionRow.qml"
+  "qml/ConnectionEditFields.qml"
+  "qml/ConnectionHeader.qml"
+  "qml/ConnectionFilterRow.qml"
+  "qml/ConnectionPanel.qml"
+  "qml/PreviewSummary.qml"
+  "qml/PreviewSummaryChips.qml"
+  "qml/EditExcelPreview.qml"
+  "qml/VerilogPreviewTab.qml"
+  "qml/EditSaveDialog.qml"
 )
 
 foreach(qml_file IN LISTS TOP_QML_FILES)

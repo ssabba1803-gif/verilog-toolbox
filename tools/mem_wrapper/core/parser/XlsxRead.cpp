@@ -66,10 +66,9 @@ bool readXlsxDesign(const QString& path, Design& out,
   }
   try {
     return isExcelOpenXlsx(path, file, out, errors);
-  } catch (const std::exception& ex) {
+  } catch (const std::exception&) {
     errors << excelErr(file, 0, QString(),
-        QString("Excel을 열지 못했습니다: %1")
-            .arg(QString::fromUtf8(ex.what())),
+        QString("Excel 파일을 열지 못했습니다. 깨졌거나 Excel 형식이 아닙니다."),
         "Excel에서 파일을 다시 저장한 뒤 열어 주세요.");
     return false;
   }
@@ -80,8 +79,8 @@ bool readXlsxDesign(const QString& path, Design& out,
 namespace mem {
 bool readXlsxDesign(const QString&, Design&, QVector<SourceError>& errors) {
   SourceError e;
-  e.cause = "OpenXLSX가 반입되지 않아 Excel을 읽을 수 없습니다.";
-  e.action = "OpenXLSX가 포함된 빌드를 사용하세요.";
+  e.cause = "Excel을 읽는 기능이 포함되지 않은 빌드입니다.";
+  e.action = "정식 배포본으로 다시 설치하세요.";
   e.target = toolbox::ErrorTarget::Environment;
   errors << e;
   return false;
