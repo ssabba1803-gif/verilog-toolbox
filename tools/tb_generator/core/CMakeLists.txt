@@ -2,8 +2,6 @@ set(TB_CORE_SOURCES
   "types/TbTypes.h"
   "parser/TbVpeParser.h"
   "parser/TbVpeParser.cpp"
-  "parser/TbSehProbe.h"
-  "parser/TbSehProbe.cpp"
   "parser/TbPortDepth.h"
   "parser/TbPortDepth.cpp"
   "parser/TbXlsxCells.h"

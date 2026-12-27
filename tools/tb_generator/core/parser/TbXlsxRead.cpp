@@ -1,6 +1,5 @@
 #include "parser/TbXlsxInternal.h"
 #include <QFileInfo>
-#include <cstdio>
 #include "ErrorHint.h"
 #include "parser/TbPortDepth.h"
 #include "parser/TbXlsxCells.h"
@@ -41,7 +40,6 @@ QString moduleFromStem(const QString& path) {
 
 bool readPorts(OpenXLSX::XLWorksheet& ws, const QString& fileName,
                TbDesign& out, QString& error) {
-  fprintf(stderr, "TBDBG ROW0\n");
   if (ws.rowCount() > static_cast<uint32_t>(kMaxRows)) {
     error = toolbox::formatError(
         toolbox::ErrorTarget::ExcelFile, fileName,
@@ -50,7 +48,6 @@ bool readPorts(OpenXLSX::XLWorksheet& ws, const QString& fileName,
     return false;
   }
   for (auto& row : ws.rows()) {
-    fprintf(stderr, "TBDBG ROW1\n");
     const int r = static_cast<int>(row.rowNumber());
     if (r == 1) { continue; }
     const QStringList cells = tbRowTexts(row, 3);

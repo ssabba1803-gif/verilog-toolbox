@@ -49,6 +49,10 @@ set(TOOLBOX_HAS_OPENXLSX FALSE)
 set(TOOLBOX_GTEST_TARGETS "")
 
 if(EXISTS "${TOOLBOX_DEPS_DIR}/slang/CMakeLists.txt")
+  # slang 기본값은 mimalloc 전역 operator new/delete 덮어쓰기다. Qt/OpenXLSX와
+  # 같은 실행 파일에 섞이면 Windows 에서 서로 다른 힙을 넘겨받아 해제 시
+  # 접근 위반이 나므로 표준 CRT 할당자를 쓰게 한다.
+  set(SLANG_USE_MIMALLOC OFF CACHE BOOL "" FORCE)
   add_subdirectory("${TOOLBOX_DEPS_DIR}/slang"
                    "${CMAKE_BINARY_DIR}/deps/slang" EXCLUDE_FROM_ALL)
   set(TOOLBOX_HAS_SLANG TRUE)

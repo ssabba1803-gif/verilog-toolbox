@@ -7,7 +7,6 @@
 #ifdef TG_HAS_OPENXLSX
 #include <OpenXLSX.hpp>
 #include <exception>
-#include "parser/TbSehProbe.h"
 #include "parser/TbXlsxInternal.h"
 
 namespace tb {
@@ -38,28 +37,6 @@ bool readInside(OpenXLSX::XLDocument& doc, const QString& path,
   out.moduleName = moduleFromStem(path);
   return readPorts(ws, fileName, out, error);
 }
-
-struct XlsxCall { const QString* path; TbDesign* out; QString* error;
-  bool ok = false; };
-
-void xlsxThunk(void* p) {
-  auto* c = static_cast<XlsxCall*>(p);
-  const QString& path = *c->path;
-  const QString fileName = QFileInfo(path).fileName();
-  try {
-    OpenXLSX::XLDocument doc;
-    const std::string p8 = path.toUtf8().toStdString();
-    doc.open(p8);
-    c->ok = readInside(doc, path, fileName, *c->out, *c->error);
-    doc.close();
-  } catch (const std::exception& ex) {
-    *c->error = toolbox::formatError(toolbox::ErrorTarget::ExcelFile,
-        fileName,
-        QString("Excel을 열지 못했습니다: %1").arg(QString::fromUtf8(ex.what())),
-        "Excel에서 파일을 다시 저장한 뒤 열어 주세요.");
-    c->ok = false;
-  }
-}
 }  // namespace
 
 bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
@@ -70,13 +47,21 @@ bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
         "파일 경로를 확인하고 다시 열어 주세요.");
     return false;
   }
-  XlsxCall c{&path, &out, &error, false};
-  if (!tbRunSeh(xlsxThunk, &c, "XLS")) {
-    error = "SEH XLS";
+  try {
+    OpenXLSX::XLDocument doc;
+    const std::string p8 = path.toUtf8().toStdString();
+    doc.open(p8);
+    const bool ok = readInside(doc, path, fileName, out, error);
+    doc.close();
+    return ok;
+  } catch (const std::exception& ex) {
+    error = toolbox::formatError(toolbox::ErrorTarget::ExcelFile, fileName,
+        QString("Excel을 열지 못했습니다: %1").arg(QString::fromUtf8(ex.what())),
+        "Excel에서 파일을 다시 저장한 뒤 열어 주세요.");
     return false;
   }
-  return c.ok;
 }
+
 }  // namespace tb
 #else
 namespace tb {
