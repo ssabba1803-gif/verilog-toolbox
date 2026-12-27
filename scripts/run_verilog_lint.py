@@ -144,7 +144,8 @@ def lint_tb(root, failures):
               ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module] + files,
               failures)
         check("tb/%s verilator" % name,
-              ["verilator", "--lint-only", "-Wall"] + TB_VERILATOR_WAIVERS +
+              ["verilator", "--lint-only", "--timing", "-Wall"] +
+              TB_VERILATOR_WAIVERS +
               ["--top-module", module] + files, failures)
 
 
