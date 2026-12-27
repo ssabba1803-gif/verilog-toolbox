@@ -1,5 +1,6 @@
 #include "DiagConvert.h"
 #include "../scan/PathUtil.h"
+#include "SlangPath.h"
 #include <algorithm>
 #include <set>
 #ifdef HIER_HAS_SLANG
@@ -39,8 +40,7 @@ void convertDiagnostics(slang::ast::Compilation& comp,
     if (item.code.empty()) {
       item.code = "slang:" + std::to_string(d.code.getCode());
     }
-    const std::string rawFile(sm.getFileName(d.location));
-    item.file = rawFile.empty() ? "" : makeRelative(rawFile, rootDir);
+    item.file = slangRelFile(sm, d.location, rootDir);
     item.line = static_cast<int>(sm.getLineNumber(d.location));
     item.column = static_cast<int>(sm.getColumnNumber(d.location));
     item.message = engine.formatMessage(d);

@@ -55,11 +55,11 @@ bool processTokens(const std::vector<std::string>& t, size_t i,
 bool parseFilelistDepth(const std::string& path, FilelistData& out,
                         std::string& err, int depth) {
   if (depth > 8) { return filelistFail(err, ".f 파일 중첩이 너무 깊습니다(최대 8단계)."); }
-  std::ifstream in(path);
+  std::ifstream in(pathFromUtf8(path));
   if (!in) { return filelistFail(err, ".f 파일을 열 수 없습니다: " + path); }
   std::string raw((std::istreambuf_iterator<char>(in)), {});
   std::istringstream ss(stripFilelistComments(raw));
-  const fs::path base = fs::path(path).parent_path();
+  const fs::path base = pathFromUtf8(path).parent_path();
   std::string line;
   bool ok = true;
   while (ok && std::getline(ss, line)) {

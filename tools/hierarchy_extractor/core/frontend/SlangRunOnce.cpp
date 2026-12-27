@@ -3,6 +3,7 @@
 #include "ConnectCollect.h"
 #include "DiagConvert.h"
 #include "ModuleDefs.h"
+#include "SlangPath.h"
 #include <memory>
 #include <span>
 #ifdef HIER_HAS_SLANG
@@ -32,11 +33,14 @@ RunOnceResult runSlangOnce(const SlangInput& in,
     res.fatalError = "읽을 소스 파일이 없습니다.";
     return res;
   }
+  // Windows의 비ASCII 경로라면 slang이 읽을 ASCII 임시 무대를 거친다.
+  slangstage::Stage stage = slangstage::stageForSlang(in);
+  const SlangInput& src = stage.input;
   slang::driver::Driver driver;
   driver.addStandardArgs();
   driver.languageVersion = slang::LanguageVersion::v1800_2017;
   driver.sourceLoader.addSeparateUnit(
-      in.sourceFiles, in.includeDirs, in.defines, "");
+      src.sourceFiles, src.includeDirs, src.defines, "");
   if (forceTop) { driver.options.topModules = {wantTop}; }
   if (!driver.parseAllSources()) {
     res.fatalError = "Verilog 파일을 읽지 못했습니다. 경로와 문법을 확인하세요.";

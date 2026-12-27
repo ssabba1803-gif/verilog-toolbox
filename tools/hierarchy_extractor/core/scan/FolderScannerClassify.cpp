@@ -13,10 +13,10 @@ void addUniquePath(std::vector<std::string>& v, const std::string& s) {
 }
 
 void addIncludeDirFor(ScannedFiles& out, const std::string& fileAbs) {
-  const fs::path p(fileAbs);
+  const fs::path p = pathFromUtf8(fileAbs);
   const fs::path parent =
       p.has_parent_path() ? p.parent_path() : fs::path(".");
-  addUniquePath(out.includeDirs, slashPath(parent.generic_string()));
+  addUniquePath(out.includeDirs, pathToUtf8(parent));
 }
 
 void classifyPath(const std::string& absPath, const ScanConfig& cfg,

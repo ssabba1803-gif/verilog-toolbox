@@ -15,7 +15,7 @@ void addUniqueDir(std::vector<std::string>& v, const std::string& s) {
 }  // namespace
 
 std::string filelistResolveFrom(const fs::path& base, const std::string& p) {
-  const fs::path fp(p);
+  const fs::path fp = pathFromUtf8(p);
   return fp.is_absolute() ? normalizeAbs(fp) : normalizeAbs(base / fp);
 }
 

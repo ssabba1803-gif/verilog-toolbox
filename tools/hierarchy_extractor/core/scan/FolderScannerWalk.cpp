@@ -7,11 +7,11 @@ namespace {
 
 bool isDirPath(const std::string& p) {
   std::error_code ec;
-  return fs::is_directory(p, ec);
+  return fs::is_directory(pathFromUtf8(p), ec);
 }
 
 bool hiddenDirOf(const fs::directory_entry& entry, std::error_code& ec) {
-  const std::string name = entry.path().filename().string();
+  const std::string name = pathToUtf8(entry.path().filename());
   return entry.is_directory(ec) && name.rfind(".", 0) == 0;
 }
 
@@ -21,7 +21,8 @@ void walkFolder(const std::string& absDir, const ScanConfig& cfg,
                 ScannedFiles& out) {
   std::error_code ec;
   fs::recursive_directory_iterator it(
-      fs::path(absDir), fs::directory_options::skip_permission_denied, ec);
+      pathFromUtf8(absDir), fs::directory_options::skip_permission_denied,
+      ec);
   const fs::recursive_directory_iterator end;
   while (!ec && it != end) {
     const fs::directory_entry& entry = *it;
@@ -31,7 +32,7 @@ void walkFolder(const std::string& absDir, const ScanConfig& cfg,
       continue;
     }
     if (entry.is_regular_file(ec)) {
-      classifyPath(slashPath(entry.path().generic_string()), cfg, out);
+      classifyPath(pathToUtf8(entry.path()), cfg, out);
     }
     it.increment(ec);
   }

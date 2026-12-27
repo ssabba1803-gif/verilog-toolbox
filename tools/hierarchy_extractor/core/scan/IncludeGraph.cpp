@@ -7,7 +7,7 @@ namespace hv {
 
 std::vector<std::string> findIncludeNames(const std::string& fileAbs) {
   std::vector<std::string> out;
-  std::ifstream in(fileAbs);
+  std::ifstream in(pathFromUtf8(fileAbs));
   if (!in) { return out; }
   std::string line;
   while (std::getline(in, line)) {
@@ -34,13 +34,13 @@ std::vector<std::string> findIncludeNames(const std::string& fileAbs) {
 std::string resolveIncludePath(const std::string& incName,
                                const std::string& fromFileAbs,
                                const std::vector<std::string>& includeDirs) {
-  const fs::path name(incName);
+  const fs::path name = pathFromUtf8(incName);
   if (name.is_absolute() && fs::exists(name)) { return normalizeAbs(name); }
-  const fs::path local = fs::path(fromFileAbs).parent_path() / name;
+  const fs::path local = pathFromUtf8(fromFileAbs).parent_path() / name;
   std::error_code ec;
   if (fs::exists(local, ec)) { return normalizeAbs(local); }
   for (const std::string& dir : includeDirs) {
-    const fs::path cand = fs::path(dir) / name;
+    const fs::path cand = pathFromUtf8(dir) / name;
     if (fs::exists(cand, ec)) { return normalizeAbs(cand); }
   }
   return "";

@@ -7,9 +7,9 @@ namespace hv {
 std::string buildUsedFilelist(const HierarchyResult& result) {
   std::set<std::string> dirs;
   for (const std::string& h : result.usedHeaders) {
-    const fs::path p(h);
+    const fs::path p = pathFromUtf8(h);
     const std::string dir = p.has_parent_path()
-        ? slashPath(p.parent_path().generic_string()) : ".";
+        ? pathToUtf8(p.parent_path()) : ".";
     if (dir != ".") { dirs.insert(dir); }
   }
   std::string out;

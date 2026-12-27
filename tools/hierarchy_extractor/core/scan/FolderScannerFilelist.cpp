@@ -7,20 +7,21 @@ namespace detail {
 namespace {
 
 bool hiddenDirOf(const fs::directory_entry& entry, std::error_code& ec) {
-  const std::string name = entry.path().filename().string();
+  const std::string name = pathToUtf8(entry.path().filename());
   return entry.is_directory(ec) && name.rfind(".", 0) == 0;
 }
 
 bool isDirPath(const std::string& p) {
   std::error_code ec;
-  return fs::is_directory(p, ec);
+  return fs::is_directory(pathFromUtf8(p), ec);
 }
 
 void walkHeaderOnly(const std::string& absDir, const ScanConfig& cfg,
                     ScannedFiles& out) {
   std::error_code ec;
   fs::recursive_directory_iterator it(
-      fs::path(absDir), fs::directory_options::skip_permission_denied, ec);
+      pathFromUtf8(absDir), fs::directory_options::skip_permission_denied,
+      ec);
   const fs::recursive_directory_iterator end;
   while (!ec && it != end) {
     const fs::directory_entry& entry = *it;
@@ -30,9 +31,9 @@ void walkHeaderOnly(const std::string& absDir, const ScanConfig& cfg,
       continue;
     }
     const bool header =
-        entry.is_regular_file(ec) && isHeaderExt(entry.path());
+        entry.is_regular_file(ec) && isHeaderExt(pathToUtf8(entry.path()));
     if (header) {
-      classifyPath(slashPath(entry.path().generic_string()), cfg, out);
+      classifyPath(pathToUtf8(entry.path()), cfg, out);
     }
     it.increment(ec);
   }
@@ -52,8 +53,8 @@ bool handleFilelist(const std::string& absPath, const ScanConfig& cfg,
   for (const std::string& inc : data.includeDirs) {
     addUniquePath(out.includeDirs, inc);
   }
-  const fs::path parent = fs::path(absPath).parent_path();
-  walkHeaderOnly(slashPath(parent.generic_string()), cfg, out);
+  const fs::path parent = pathFromUtf8(absPath).parent_path();
+  walkHeaderOnly(pathToUtf8(parent), cfg, out);
   for (const std::string& f : data.files) {
     if (isDirPath(f)) { walkFolder(f, cfg, out); continue; }
     classifyPath(f, cfg, out);

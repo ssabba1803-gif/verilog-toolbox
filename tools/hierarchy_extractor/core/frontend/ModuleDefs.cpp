@@ -1,5 +1,6 @@
 #include "ModuleDefs.h"
 #include "../scan/PathUtil.h"
+#include "SlangPath.h"
 #include <algorithm>
 #ifdef HIER_HAS_SLANG
 #include <slang/text/SourceManager.h>
@@ -20,8 +21,7 @@ void collectModuleDefs(const slang::ast::Compilation& comp,
     }
     ModuleDef md;
     md.name = std::string(def.name);
-    md.file = makeRelative(std::string(sm.getFileName(def.location)),
-                           rootDir);
+    md.file = slangRelFile(sm, def.location, rootDir);
     md.line = static_cast<int>(sm.getLineNumber(def.location));
     defs.push_back(md);
   }

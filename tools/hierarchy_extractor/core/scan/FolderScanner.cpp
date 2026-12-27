@@ -8,7 +8,7 @@ namespace {
 
 bool isDirPath(const std::string& p) {
   std::error_code ec;
-  return fs::is_directory(p, ec);
+  return fs::is_directory(pathFromUtf8(p), ec);
 }
 
 void sortUnique(std::vector<std::string>& v) {
@@ -21,15 +21,16 @@ std::string pickRoot(const std::vector<std::string>& absInputs) {
     if (isDirPath(p)) { return p; }
   }
   if (absInputs.empty()) { return ""; }
-  return slashPath(fs::path(absInputs[0]).parent_path().generic_string());
+  return pathToUtf8(pathFromUtf8(absInputs[0]).parent_path());
 }
 
 bool normalizeInputs(const std::vector<std::string>& inputs,
                      std::vector<std::string>& out, std::string& err) {
   for (const std::string& raw : inputs) {
-    const std::string abs = normalizeAbs(fs::path(raw));
+    const fs::path native = pathFromUtf8(raw);
+    const std::string abs = normalizeAbs(native);
     std::error_code ec;
-    if (!fs::exists(abs, ec)) {
+    if (!fs::exists(pathFromUtf8(abs), ec)) {
       err = "입력 경로를 찾을 수 없습니다: " + raw;
       return false;
     }
@@ -52,7 +53,7 @@ bool scanInputs(const ScanConfig& cfg, ScannedFiles& out,
     if (!ok) { return false; }
   }
   for (const std::string& inc : cfg.extraIncludeDirs) {
-    out.includeDirs.push_back(normalizeAbs(fs::path(inc)));
+    out.includeDirs.push_back(normalizeAbs(inc));
   }
   sortUnique(out.sources);
   sortUnique(out.headers);

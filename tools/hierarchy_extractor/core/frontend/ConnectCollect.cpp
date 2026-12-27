@@ -1,6 +1,7 @@
 #include "ConnectCollect.h"
 #include "ConnectCollector.h"
 #include "../scan/PathUtil.h"
+#include "SlangPath.h"
 #ifdef HIER_HAS_SLANG
 #include <slang/ast/symbols/ValueSymbol.h>
 #include <slang/ast/symbols/VariableSymbols.h>
@@ -25,8 +26,7 @@ void ConnCollector::handle(const ContinuousAssignSymbol& ca) {
 }
 
 std::string ConnCollector::relFile(SourceLocation loc) const {
-  const std::string raw(sm.getFileName(loc));
-  return raw.empty() ? std::string() : makeRelative(raw, rootDir);
+  return slangRelFile(sm, loc, rootDir);
 }
 
 void ConnCollector::addKey(const std::string& k) {

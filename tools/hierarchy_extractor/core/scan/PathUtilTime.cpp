@@ -24,7 +24,7 @@ void fillLocal(std::tm& tm, std::time_t t) {
 
 std::string fileMtimeText(const std::string& p) {
   std::error_code ec;
-  auto ft = fs::last_write_time(p, ec);
+  auto ft = fs::last_write_time(pathFromUtf8(p), ec);
   if (ec) { return ""; }
   std::tm tm{};
   fillLocal(tm, toTimeT(ft));

@@ -1,5 +1,6 @@
 #include "AstTraverse.h"
 #include "../scan/PathUtil.h"
+#include "SlangPath.h"
 #ifdef HIER_HAS_SLANG
 #include <algorithm>
 #include <slang/text/SourceManager.h>
@@ -16,8 +17,7 @@ std::string lastSegment(const std::string& path) {
 }
 std::string relFile(const SourceManager& sm, const SourceLocation& loc,
                     const std::string& rootDir) {
-  const std::string raw(sm.getFileName(loc));
-  return raw.empty() ? "" : makeRelative(raw, rootDir);
+  return slangRelFile(sm, loc, rootDir);
 }
 struct Collector : public ast::ASTVisitor<Collector, false, false> {
   const SourceManager& sm;

@@ -7,9 +7,9 @@ namespace hv {
 
 std::string absFromRel(const std::string& root, const std::string& rel) {
   if (rel.empty()) { return ""; }
-  const fs::path p(rel);
-  if (p.is_absolute()) { return slashPath(p.generic_string()); }
-  return normalizeAbs(fs::path(root) / p);
+  const fs::path p = pathFromUtf8(rel);
+  if (p.is_absolute()) { return pathToUtf8(p); }
+  return normalizeAbs(pathFromUtf8(root) / p);
 }
 
 void fillUsageAndUnconnected(HierarchyResult& res,
