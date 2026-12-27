@@ -1,5 +1,6 @@
 set(BYPASS_TEST_SOURCES
   "lint_dump_util.h"
+  "lint_designs.h"
   "bypass_test_util.h"
   "bypass_top_util.h"
   "test_bypass_core.cpp"
