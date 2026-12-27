@@ -9,7 +9,7 @@ QString headerComment(const QString& topName,
   QStringList sources;
   QStringList mods;
   for (const ModuleSource& m : modules) {
-    sources << m.fileName;
+    if (!sources.contains(m.fileName)) { sources << m.fileName; }
     mods << QString("%1 (%2)").arg(m.moduleName, m.instanceName);
   }
   const QString paramText = params.isEmpty() ? QString("(none)")

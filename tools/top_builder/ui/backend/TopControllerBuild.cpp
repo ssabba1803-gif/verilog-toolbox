@@ -28,13 +28,17 @@ void TopAppController::openFolder(const QString& pathOrUrl) {
 }
 
 void TopAppController::loadFolder(const QString& folderPath) {
+  const bool sameFolder = (folderPath_ == folderPath);
+  if (!sameFolder && !keepOptsOnNextLoad_) { instOpts_.clear(); }
+  keepOptsOnNextLoad_ = false;
   folderPath_ = folderPath;
   hasFolder_ = true;
   reloadNote_.clear();
   recent_.add(folderPath);
   if (autoReload_) { watcher_.watchFile(folderPath); }
   else { watcher_.clear(); }
-  applyBuild(top::buildFromFolder(folderPath, topName_));
+  applyBuild(top::buildFromFolder(folderPath, topName_, false, instOpts_));
+  pruneOptions();
 }
 
 void TopAppController::rebuild() {
@@ -47,5 +51,6 @@ void TopAppController::rebuild() {
 void TopAppController::autoMatch() {
   if (!hasFolder_) { return; }
   errorDialogOpen_ = false;
-  applyBuild(top::buildFromFolder(folderPath_, topName_, true));
+  applyBuild(top::buildFromFolder(folderPath_, topName_, true, instOpts_));
+  pruneOptions();
 }

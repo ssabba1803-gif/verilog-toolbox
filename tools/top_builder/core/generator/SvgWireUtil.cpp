@@ -19,7 +19,8 @@ bool findPin(const DiagramLayout& lay, const QVector<ModuleSource>& modules,
              const NetUse& use, Pt& out) {
   for (int i = 0; i < lay.modules.size() && i < modules.size(); ++i) {
     const ModuleSource& mod = modules.at(i);
-    if (mod.index != use.moduleIndex) { continue; }
+    const int id = mod.instanceId > 0 ? mod.instanceId : mod.index;
+    if (id != use.moduleIndex) { continue; }
     const ModuleGeom& g = lay.modules.at(i);
     for (int r = 0; r < mod.rows.size() && r < g.rowY.size(); ++r) {
       if (mod.rows.at(r).excelRow != use.excelRow) { continue; }

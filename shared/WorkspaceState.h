@@ -5,7 +5,9 @@
 #include <QJsonParseError>
 #include <QJsonValue>
 #include <QString>
+#include <QVector>
 #include "WorkspaceGuard.h"
+#include "WorkspaceInstances.h"
 
 namespace toolbox {
 
@@ -18,12 +20,14 @@ struct WorkspaceState {
   QString apbModuleName = QStringLiteral("apb_reg_map");
   bool apbSimEnabled = false;  // 시뮬레이션 검증 토글의 기본값은 OFF
   QString vpeInputPath;
+  QVector<TopInstanceEntry> topInstances;  // Top Builder 인스턴스 설정
 };
 
 inline QByteArray workspaceToJson(const WorkspaceState& s) {
   QJsonObject top;
   top.insert("folderPath", s.topFolder);
   top.insert("topName", s.topName);
+  top.insert("instances", topInstancesToJson(s.topInstances));
   QJsonObject apb;
   apb.insert("excelPath", s.apbExcelPath);
   apb.insert("moduleName", s.apbModuleName);
@@ -75,6 +79,9 @@ inline bool workspaceFromJson(const QByteArray& data, WorkspaceState& out,
                                         s.apbExcelPath, s.apbModuleName,
                                         s.vpeInputPath, error);
   if (!safe) { return false; }
+  if (!topInstancesFromJson(top.value("instances"), s.topInstances, error)) {
+    return false;
+  }
   out = s;
   return true;
 }

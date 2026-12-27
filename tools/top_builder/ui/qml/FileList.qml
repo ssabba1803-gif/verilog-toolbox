@@ -15,7 +15,7 @@ GlassPanel {
       Layout.fillWidth: true
       spacing: 8
       Text {
-        text: "감지된 파일"
+        text: "모듈 · 인스턴스"
         color: Theme.textMain
         font.pixelSize: 15
         font.bold: true
@@ -23,20 +23,29 @@ GlassPanel {
       }
       Text {
         text: (topBuilder.ui.recognizedCount || 0) + " / "
-              + (topBuilder.ui.fileCount || 0)
+              + (topBuilder.ui.fileCount || 0) + " · 인스턴스 "
+              + (topBuilder.ui.instanceTotal || 0) + "개"
         color: Theme.textDim
         font.pixelSize: 12
       }
+    }
+    Text {
+      Layout.fillWidth: true
+      text: "같은 엑셀을 [+ 복제]로 여러 인스턴스로 만들 수 있어요. "
+            + "이름은 쉼표로 구분해 직접 바꿀 수 있습니다."
+      color: Theme.textDim
+      font.pixelSize: 11
+      wrapMode: Text.WordWrap
     }
     ListView {
       id: files
       Layout.fillWidth: true
       Layout.fillHeight: true
       clip: true
-      spacing: 4
+      spacing: 6
       ScrollBar.vertical: ScrollBar {}
       model: topBuilder.ui.files
-      delegate: FileRow {}
+      delegate: ModuleRow {}
     }
     Text {
       visible: (topBuilder.ui.fileCount || 0) === 0

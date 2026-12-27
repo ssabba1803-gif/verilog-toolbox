@@ -4,6 +4,26 @@
 #include <QUrl>
 #include "ErrorHint.h"
 
+namespace {
+
+QString describeInstances(const top::InstanceOptions& opt,
+                          const QStringList& names) {
+  const int n = static_cast<int>(names.size());
+  const QString head = n <= 1
+      ? QString("×1 · 이름 %1 유지").arg(names.value(0))
+      : QString("×%1").arg(n);
+  QString num = "모든 포트 네트 이름 공유";
+  if (opt.autoNumber) {
+    num = n > 1 ? "비공통 네트 _0/_1 자동 번호"
+                : "복제 시 비공통 네트 _0/_1 자동 번호";
+  }
+  const QString clk = opt.shareClockReset ? "공통 clk·rst 공유"
+                                          : "clk·rst도 인스턴스별 번호";
+  return QString("%1 · %2 · %3").arg(head, num, clk);
+}
+
+}  // namespace
+
 QString TopAppController::suggestedSaveUrl() const {
   if (folderPath_.isEmpty()) { return QString(); }
   const QString name = topName_.isEmpty() ? QString("top.v")
@@ -24,9 +44,23 @@ QVariantList TopAppController::filesToVariant() const {
     QVariantMap m;
     m.insert("fileName", f.fileName);
     m.insert("recognized", f.recognized);
-    m.insert("note", f.recognized
-        ? QString("모듈 %1 · 인스턴스 %2").arg(f.moduleName, f.instanceName)
-        : QString("인식되지 않는 파일명 형식"));
+    if (!f.recognized) {
+      m.insert("note", QString("인식되지 않는 파일명 형식"));
+      list.append(m);
+      continue;
+    }
+    const top::InstanceOptions opt = instOpts_.value(f.fileName);
+    const QStringList names =
+        top::effectiveInstanceNames(f.index, f.moduleName, opt);
+    m.insert("moduleName", f.moduleName);
+    m.insert("instanceNames", names);
+    m.insert("instanceCount", static_cast<int>(names.size()));
+    m.insert("namesText", names.join(", "));
+    m.insert("autoNumber", opt.autoNumber);
+    m.insert("shareClockReset", opt.shareClockReset);
+    m.insert("note", QString("모듈 %1 · 인스턴스 %2개")
+                         .arg(f.moduleName).arg(names.size()));
+    m.insert("desc", describeInstances(opt, names));
     list.append(m);
   }
   return list;
@@ -39,14 +73,7 @@ QVariantList TopAppController::errorsToVariant() const {
     m.insert("where", e.whereText());
     m.insert("cause", e.cause);
     m.insert("action", e.action);
-    toolbox::ErrorTarget target = toolbox::ErrorTarget::ExcelFile;
-    if (e.cause.contains("260") || e.cause.contains("권한") ||
-        e.cause.contains("열려")) {
-      target = toolbox::ErrorTarget::Environment;
-    } else if (e.cause.contains("모듈명")) {
-      target = toolbox::ErrorTarget::Settings;
-    }
-    m.insert("hint", toolbox::errorBadge(target));
+    m.insert("hint", toolbox::errorBadge(e.target));
     list.append(m);
   }
   return list;

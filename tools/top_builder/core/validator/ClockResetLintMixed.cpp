@@ -10,7 +10,8 @@ void addLintWarning(QVector<LintWarning>& out, const ModuleSource& m,
   w.file = m.fileName;
   w.row = excelRow;
   w.signal = signal;
-  w.message = message;
+  w.message = m.instanceCount > 1
+      ? QString("[%1] %2").arg(m.instanceName, message) : message;
   w.hint = hint;
   out.append(w);
 }

@@ -15,25 +15,32 @@ Collected collectNets(const QVector<ModuleSource>& modules) {
         if (!out.params.contains(p)) { out.params.append(p); }
       }
       if (!row.isNet) { continue; }
+      const QString key = row.netBase.isEmpty() ? row.topNet : row.netBase;
       NetUse use;
-      use.moduleIndex = m.index;
+      use.moduleIndex = m.instanceId > 0 ? m.instanceId : m.index;
       use.moduleName = m.moduleName;
+      use.instanceName = m.instanceName;
       use.fileName = m.fileName;
       use.excelRow = row.excelRow;
       use.subDirection = row.direction;
       use.topType = row.topType;
       use.bitDepth = row.bitDepth;
-      const int at = indexByName.value(row.topNet, -1);
+      use.sliced = row.sliced;
+      use.sliceHi = row.sliceHi;
+      use.sliceLo = row.sliceLo;
+      const int at = indexByName.value(key, -1);
       if (at < 0) {
         NetInfo info;
-        info.name = row.topNet;
+        info.name = key;
         info.topType = row.topType;
         info.bitDepth = row.bitDepth;
+        info.sliced = row.sliced;
         info.uses.append(use);
-        indexByName.insert(row.topNet, static_cast<int>(out.nets.size()));
+        indexByName.insert(key, static_cast<int>(out.nets.size()));
         out.nets.append(info);
         continue;
       }
+      if (row.sliced) { out.nets[at].sliced = true; }
       out.nets[at].uses.append(use);
     }
   }

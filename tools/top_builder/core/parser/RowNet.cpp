@@ -1,4 +1,5 @@
 #include "parser/RowInternal.h"
+#include "parser/NetSlice.h"
 #include "parser/TokenRules.h"
 #include "parser/VerilogKeywords.h"
 
@@ -15,6 +16,21 @@ bool checkNcType(const InputRow& row, const QString& file,
                   .arg(row.topNet, row.topType),
               "Top Type을 비워 두거나 nc / const를 적으세요.");
   return false;
+}
+
+bool checkTemplate(InputRow& row, const QString& file,
+                   QVector<SourceError>& errors) {
+  const NetTemplate tpl = parseNetTemplate(row.topNet);
+  if (!tpl.ok) {
+    addRowError(errors, file, row.excelRow, "D", tpl.error, tpl.action);
+    return false;
+  }
+  row.netBase = tpl.base;
+  row.sliced = tpl.sliced;
+  row.sliceHi = tpl.hi;
+  row.sliceLo = tpl.lo;
+  row.hasIndexPlaceholder = tpl.hasIndexPlaceholder;
+  return true;
 }
 
 }  // namespace
@@ -37,14 +53,7 @@ bool checkTopSide(InputRow& row, const QString& file,
     row.isConst = true;
     return checkNcType(row, file, errors);
   }
-  if (!isVerilogIdentifier(row.topNet)) {
-    addRowError(errors, file, row.excelRow, "D",
-                QString("Top Net Name '%1'이(가) 올바른 Verilog 식별자가 "
-                        "아닙니다.").arg(row.topNet),
-                "영문/숫자/_/$만 쓰고 숫자로 시작하지 않게 적으세요. "
-                "상수 고정은 1'b0 같은 리터럴로 적으세요.");
-    return false;
-  }
+  if (!checkTemplate(row, file, errors)) { return false; }
   if (row.topType.isEmpty()) {
     addRowError(errors, file, row.excelRow, "E",
                 "Top Type이 비어 있습니다.",

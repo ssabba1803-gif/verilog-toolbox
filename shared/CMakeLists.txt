@@ -2,6 +2,9 @@
 add_library(toolbox_shared STATIC
   "ToolboxMeta.h"
   "WorkspaceState.h"
+  "WorkspaceInstances.h"
+  "WorkspaceInstances.cpp"
+  "WorkspaceInstancesVariant.cpp"
   "WorkspaceGuard.h"
   "ErrorHint.h"
   "RecentFilesStore.h"

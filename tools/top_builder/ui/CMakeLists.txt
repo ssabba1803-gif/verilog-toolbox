@@ -9,6 +9,10 @@ set(TOP_BACKEND_SOURCES
   "backend/TopControllerExports.cpp"
   "backend/TopControllerStubs.cpp"
   "backend/TopControllerRecent.cpp"
+  "backend/TopControllerInstances.cpp"
+  "backend/TopControllerInstancesSet.cpp"
+  "backend/TopControllerInstanceIo.cpp"
+  "backend/TopInstanceUtil.h"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
@@ -28,7 +32,10 @@ set(TOP_QML_FILES
   "qml/DropCard.qml"
   "qml/EmptyState.qml"
   "qml/FolderBar.qml"
-  "qml/FileRow.qml"
+  "qml/ModuleRow.qml"
+  "qml/InstChip.qml"
+  "qml/InstNameField.qml"
+  "qml/InstToggles.qml"
   "qml/FileList.qml"
   "qml/CodeView.qml"
   "qml/ExportActions.qml"

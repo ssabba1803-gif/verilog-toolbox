@@ -46,6 +46,8 @@ void WorkspaceController::saveWorkspace(const QString& pathOrUrl) {
     const QVariantMap ui = top_->ui();
     state.topFolder = ui.value("folderPath").toString();
     state.topName = ui.value("topName").toString();
+    state.topInstances = toolbox::topInstancesFromVariant(
+        top_->exportInstanceSettings());
   }
   if (apb_ != nullptr) {
     const QVariantMap ui = apb_->ui();

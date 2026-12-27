@@ -35,10 +35,11 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
   errorText_.clear();
   errorDialogOpen_ = !res.errors.isEmpty();
   if (res.ok) {
-    statusText_ = QString("조립 완료: 포트 %1개 · wire %2개 · 인스턴스 %3개 · "
-                          "파라미터 %4개")
+    statusText_ = QString("조립 완료: 모듈 %1개 · 인스턴스 %2개 · 포트 %3개 · "
+                          "wire %4개 · 파라미터 %5개")
+                      .arg(recognized).arg(res.instanceCount)
                       .arg(res.portCount).arg(res.wireCount)
-                      .arg(res.instanceCount).arg(res.params.size());
+                      .arg(res.params.size());
   } else {
     statusText_ = QString("오류 %1건 — Top Verilog 생성이 차단됩니다.")
                       .arg(res.errors.size());

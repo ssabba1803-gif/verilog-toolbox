@@ -1,5 +1,6 @@
 #include "builder/TopBuilder.h"
 #include "builder/AutoMatchApply.h"
+#include "builder/InstanceExpand.h"
 #include "generator/TopGenerator.h"
 #include "parser/FolderScan.h"
 #include "parser/TopNameRule.h"
@@ -28,25 +29,28 @@ bool regenerateTop(const BuildResult& parsed, const QString& topName,
 }
 
 BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
-                            bool autoMatch) {
+                            bool autoMatch,
+                            const QMap<QString, InstanceOptions>& opts) {
   BuildResult res;
   res.folderPath = folderPath;
   res.autoMatchRun = autoMatch;
   const ScanResult scan = scanFolder(folderPath);
   res.files = scan.files;
   res.errors = scan.errors;
+  QVector<ModuleSource> defs;
   for (const FoundFile& f : scan.files) {
     if (!f.recognized) { continue; }
     ModuleSource mod;
     const bool ok = readModuleWorkbook(f, mod, res.errors, autoMatch);
-    if (ok) { res.modules.append(mod); }
+    if (ok) { defs.append(mod); }
   }
-  if (autoMatch) { applyAutoMatchToBuild(res); }
-  checkModuleSignals(res.modules, res.errors);
+  if (autoMatch) { applyAutoMatchToModules(defs, res); }
+  checkModuleSignals(defs, res.errors);
+  res.modules = expandModuleInstances(defs, opts, res.errors);
+  res.instanceCount = static_cast<int>(res.modules.size());
   const NetCheckOutput chk = validateNets(res.modules, res.errors);
   res.nets = chk.nets;
   res.params = chk.params;
-  res.instanceCount = static_cast<int>(res.modules.size());
   for (const NetInfo& n : res.nets) {
     if (n.topType == "wire") { res.wireCount += 1; }
     if (n.topType == "input" || n.topType == "output") {
@@ -62,6 +66,7 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
     e.cause = err;
     e.action = "Top 모듈명을 영문/숫자/_/$로 쓰고 숫자로 시작하지 않게, "
         "키워드·포트·인스턴스·서브모듈 이름과 다르게 정하세요.";
+    e.target = toolbox::ErrorTarget::Settings;
     res.errors.append(e);
     return res;
   }

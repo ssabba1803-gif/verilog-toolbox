@@ -36,12 +36,14 @@ bool readModuleWorkbook(const FoundFile& file, ModuleSource& out,
     wbdetail::addFileError(errors, file.fileName, nameErr,
         "파일명을 su<숫자>_<모듈명>.xlsx 형식으로 바꾸세요"
         "(<모듈명>은 영문/숫자/_/$만, 키워드 금지).");
+    errors.last().target = toolbox::ErrorTarget::Settings;
     return false;
   }
   QString openPath, tempCopy, err;
   if (!resolveReadablePath(file.filePath, openPath, tempCopy, err)) {
     wbdetail::addFileError(errors, file.fileName, err,
         "파일을 260자 이하 경로로 옮기거나 Excel에서 다시 저장하세요.");
+    errors.last().target = toolbox::ErrorTarget::Environment;
     return false;
   }
   bool ok = false;

@@ -5,13 +5,14 @@ namespace netdetail {
 
 void addNetError(QVector<SourceError>& errors, const QString& file, int row,
                  const char* col, const QString& cause,
-                 const QString& action) {
+                 const QString& action, toolbox::ErrorTarget target) {
   SourceError e;
   e.file = file;
   e.row = row;
   e.column = QString::fromLatin1(col);
   e.cause = cause;
   e.action = action;
+  e.target = target;
   errors.append(e);
 }
 
@@ -24,10 +25,11 @@ int countSubDir(const NetInfo& net, const QString& dir) {
 }
 
 void reportAtFirst(const NetInfo& net, QVector<SourceError>& errors,
-                   const QString& cause, const QString& action) {
+                   const QString& cause, const QString& action,
+                   toolbox::ErrorTarget target) {
   if (net.uses.isEmpty()) { return; }
   const NetUse& use = net.uses.first();
-  addNetError(errors, use.fileName, use.excelRow, "D", cause, action);
+  addNetError(errors, use.fileName, use.excelRow, "D", cause, action, target);
 }
 
 }  // namespace netdetail

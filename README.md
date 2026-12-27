@@ -128,13 +128,35 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   특수문자를 이스케이프하며 제어문자(U+0000~001F, FFFE/FFFF)는 공백으로 바꾼다. `[스텁 .v]`: 서브모듈 빈 껍데기 모듈(방향·폭 동일)을 폴더에 저장한다.
 - `[제약 초안]`: Top 포트 기준 주석 처리된 SDC/XDC 템플릿(`create_clock`·`set_input_delay`·
   `set_output_delay`, 모든 수치는 `<TODO: ...>` 자리표시자)을 저장한다.
+- **다중 인스턴스 · 자동 인스턴스**: 모듈 목록의 각 행에 `×N` · `[+ 복제]` · `[−]` · 인스턴스 이름 입력칸과
+  한 줄 설명이 있다. 1개일 때는 기존 이름 `u_su<숫자>_<모듈명>`을 유지하고, 2개 이상이면 기본 이름은
+  `u_su<숫자>_<모듈명>_0`, `_1`, …(쉼표로 이름 직접 편집 가능, 빈 칸은 자동 이름)이다.
+  - `포트별 자동 번호(_0,_1)` 토글(기본 OFF): 복제 시 공통 clk·rst가 아닌 네트의 Top Net Name에
+    `_0`, `_1`, …을 붙인다. `공통 clk·rst 공유` 토글(기본 ON)이면 Signal Name이 클럭/리셋 패턴인
+    포트는 접미사 없이 모든 인스턴스가 같은 네트를 공유한다. 끄면 clk·rst도 인스턴스별로 번호가 붙는다.
+  - Top Net Name의 `{i}` 플레이스홀더(예: `data_{i}`, `bus_{i}[7:0]`)는 인스턴스 번호(0부터)로
+    치환되며 자동 번호보다 우선한다.
+  - 인스턴스 이름이 올바른 식별자가 아니거나 다른 인스턴스·Top 모듈명·Top Net Name과 겹치거나
+    인스턴스 수가 1~16을 벗어나면 `[설정 확인]` 3단 오류로 생성을 차단한다.
+- **비트 슬라이스(부분 버스 연결)**: Top Net Name에 `bus[7:0]`, `bus[15:8]`, `flags[0]` 같은 상수 정수
+  슬라이스를 쓸 수 있다(음수·역순 `bus[0:7]`·소수·변수·`{i}` 외 플레이스홀더·65,535 초과 번호는
+  `[Excel 파일 수정]` 오류). 슬라이스 폭이 포트 Bit Depth와 다르면 `포트 폭 8비트 vs 슬라이스
+  bus[3:0] 4비트 불일치`로 차단하고, 비정수 폭 식(`WIDTH`) 포트는 슬라이스와 함께 쓰지 않는다.
+  - Top 레벨 `wire`/`input`/`output` 폭은 사용처를 모두 덮도록 자동 추론한다(예: `bus[7:0]`과
+    `bus[15:8]` → `wire [15:0] bus;`, 인스턴스 연결은 `.port (bus[15:8])`).
+  - 서로 다른 output이 같은 비트를 겹쳐 구동하면 `드라이버 충돌` 오류, `wire`/`output`의 빠진
+    드라이버 비트나 `wire`/`input`의 빠진 로드 비트(한쪽만 연결된 부분 비트)도 오류로 차단한다.
+    반대로 한 output 버스 `bus[7:0]`을 여러 input의 다른 슬라이스(`bus[3:0]` · `bus[7:4]`)나
+    `output[7:0]` ↔ `input[3:0]`/`input[7:4]` 조합으로 나눠 연결하는 것은 정상 인정된다.
 - 클럭/리셋 이름 기반 참고 경고: 같은 인스턴스에 서로 다른 클럭/리셋 네트, clk/rst의 NC·상수·output
   연결을 조립을 막지 않는 경고로 표시한다(합성·정밀 CDC 검사 대체 아님).
 
 ### 작업 상태 저장·불러오기
 
-- 사이드바 하단 `[작업 저장]` / `[작업 불러오기]`: Top 폴더·Top 모듈명, APB Excel 경로·모듈명·
+- 사이드바 하단 `[작업 저장]` / `[작업 불러오기]`: Top 폴더·Top 모듈명·Top Builder 인스턴스 설정
+  (파일명별 `count` · `names` · `autoNumber` · `shareClockReset`), APB Excel 경로·모듈명·
   시뮬레이션 토글(기본 OFF), Port Extractor 최근 파일 경로를 `.json` 한 파일로 저장·복원한다.
+  `instances` 배열이 없는 예전 `.json`은 인스턴스 설정 없음(각 1개)으로 그대로 읽힌다.
   없는 경로나 깨진 JSON은 크래시 없이 명확한 안내 메시지로 처리한다. 작업 파일은 64KB 상한이며
   NUL·제어문자·양방향 제어문자(RLO 등)가 든 값은 거부한다.
 
@@ -230,7 +252,8 @@ python3 scripts/verify_code_rules.py
   MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb_tests 4개)·`windeployqt`(QML 5개 모듈)
   ·포터블 패키지(`VerilogToolbox-win64` 아티팩트).
 - `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB Verilog를
-  `iverilog`·`verilator`로 린트하고, `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
+  `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스 시나리오 포함),
+  `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
   비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, W1C·RC·비선형 Reset,
   입력 바이트 레인, 출력 포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를
   Step Summary와 `apb-bit-tb-report` 아티팩트로 남긴다.

@@ -40,7 +40,8 @@ void checkNetNameClashes(const QVector<NetInfo>& nets,
     reportAtFirst(net, errors,
         QString("Top Net Name '%1'이(가) 모듈 인스턴스 이름과 같아 선언이 "
                 "충돌합니다.").arg(net.name),
-        "네트 이름을 바꾸거나 su 번호·모듈명을 바꾸세요.");
+        "인스턴스 이름을 바꾸거나 네트 이름·su 번호·모듈명을 바꾸세요.",
+        toolbox::ErrorTarget::Settings);
   }
 }
 

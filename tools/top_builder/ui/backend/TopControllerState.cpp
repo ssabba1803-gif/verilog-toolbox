@@ -32,6 +32,8 @@ void TopAppController::pushUi() {
   map.insert("portCount", last_.portCount);
   map.insert("wireCount", last_.wireCount);
   map.insert("instanceCount", last_.instanceCount);
+  map.insert("instanceTotal", last_.instanceCount);
+  map.insert("moduleCount", recognized);
   map.insert("paramCount", static_cast<int>(last_.params.size()));
   map.insert("suggestedSaveUrl", suggestedSaveUrl());
   map.insert("warningCount", static_cast<int>(last_.warnings.size()));

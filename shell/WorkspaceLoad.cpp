@@ -48,7 +48,11 @@ void WorkspaceController::loadWorkspace(const QString& pathOrUrl) {
       !QFileInfo::exists(state.vpeInputPath)) {
     missing << "Port Extractor 파일";
   }
-  if (top_ != nullptr) { top_->setTopName(state.topName); }
+  if (top_ != nullptr) {
+    top_->applyInstanceSettings(
+        toolbox::topInstancesToVariant(state.topInstances));
+    top_->setTopName(state.topName);
+  }
   if (top_ != nullptr && !state.topFolder.isEmpty()) {
     top_->openFolder(state.topFolder);
   }

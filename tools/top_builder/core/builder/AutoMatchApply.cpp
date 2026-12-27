@@ -4,12 +4,12 @@
 
 namespace top {
 
-void applyAutoMatchToBuild(BuildResult& res) {
-  const AutoMatchSummary summary = applyAutoMatch(res.modules);
+void applyAutoMatchToModules(QVector<ModuleSource>& defs, BuildResult& res) {
+  const AutoMatchSummary summary = applyAutoMatch(defs);
   res.autoMatched = summary.matched;
   res.autoUnresolved = summary.unresolved;
   res.autoNotes = summary.notes;
-  for (ModuleSource& mod : res.modules) {
+  for (ModuleSource& mod : defs) {
     for (InputRow& row : mod.rows) {
       if (!row.autoFill) { continue; }
       row.valid = false;

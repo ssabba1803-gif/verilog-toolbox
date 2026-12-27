@@ -7,6 +7,9 @@ namespace top {
 // 10진 숫자 문자열인가(빈 문자열은 false).
 bool isAllDigits(const QString& s);
 
+// 10진 숫자만으로 된 작은 정수(0..maxVal)를 읽는다. 넘치면 false.
+bool smallIntValue(const QString& digits, int maxVal, int& out);
+
 // Top Net Name이 NC(대소문자 무시)인가.
 bool isNcName(const QString& s);
 

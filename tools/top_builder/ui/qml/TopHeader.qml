@@ -20,7 +20,7 @@ RowLayout {
     font.bold: true
   }
   Text {
-    text: "su<숫자>_<모듈명>.xlsx → Top Verilog-2001"
+    text: "su*.xlsx · 다중 인스턴스 · bus[7:0] → Top Verilog-2001"
     color: Theme.accent
     font.pixelSize: 13
   }

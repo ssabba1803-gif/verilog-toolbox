@@ -22,6 +22,15 @@ bool isAllDigits(const QString& s) {
   return true;
 }
 
+bool smallIntValue(const QString& digits, int maxVal, int& out) {
+  if (!isAllDigits(digits) || digits.size() > 10) { return false; }
+  bool ok = false;
+  const qlonglong v = digits.toLongLong(&ok);
+  if (!ok || v < 0 || v > maxVal) { return false; }
+  out = static_cast<int>(v);
+  return true;
+}
+
 bool isNcName(const QString& s) {
   return s.compare(QLatin1String("NC"), Qt::CaseInsensitive) == 0;
 }

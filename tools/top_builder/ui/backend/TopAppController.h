@@ -1,10 +1,12 @@
 #pragma once
+#include <QMap>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
 #include <QVariantMap>
 #include "FileWatchGuard.h"
 #include "RecentFilesStore.h"
+#include "builder/InstanceOptions.h"
 #include "types/BuildResult.h"
 
 // Top Builder(3번째 도구)의 QML 컨트롤러. 컨텍스트 이름은 topBuilder.
@@ -21,6 +23,14 @@ class TopAppController : public QObject {
   Q_INVOKABLE void setTopName(const QString& name);
   Q_INVOKABLE void rebuild();
   Q_INVOKABLE void autoMatch();
+  Q_INVOKABLE void duplicateInstance(const QString& fileName);
+  Q_INVOKABLE void removeInstance(const QString& fileName);
+  Q_INVOKABLE void setInstanceNames(const QString& fileName,
+                                    const QString& namesCsv);
+  Q_INVOKABLE void setNetAutoNumber(const QString& fileName, bool enabled);
+  Q_INVOKABLE void setShareClockReset(const QString& fileName, bool enabled);
+  Q_INVOKABLE QVariantList exportInstanceSettings() const;
+  Q_INVOKABLE void applyInstanceSettings(const QVariantList& list);
   Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);
   Q_INVOKABLE void saveBlockDiagram(const QString& pathOrUrl);
   Q_INVOKABLE void saveStubs(const QString& folderUrl);
@@ -44,11 +54,14 @@ class TopAppController : public QObject {
   QVariantList filesToVariant() const;
   QVariantList errorsToVariant() const;
   QVariantList warningsToVariant() const;
+  void optionChanged(const QString& fileName);
+  void pruneOptions();
   void pushUi();
 
   top::BuildResult last_;
   toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
   toolbox::FileWatchGuard watcher_;
+  QMap<QString, top::InstanceOptions> instOpts_;
   QString folderPath_;
   QString topName_ = QStringLiteral("top");
   QString topNameError_;
@@ -56,6 +69,7 @@ class TopAppController : public QObject {
   bool hasFolder_ = false;
   bool errorDialogOpen_ = false;
   bool autoReload_ = true;
+  bool keepOptsOnNextLoad_ = false;
   QString statusText_;
   QString errorText_;
   QString reloadNote_;
