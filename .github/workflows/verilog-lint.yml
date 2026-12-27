@@ -13,7 +13,7 @@ jobs:
         with: {version: '6.8.0', arch: linux_gcc_64, cache: true}
       - run: mkdir -p third_party && git clone -q --depth 1 -b v1.15.2 https://github.com/google/googletest.git third_party/googletest && git clone -q --depth 1 -b v9.0 https://github.com/MikePopoloski/slang.git third_party/slang
       - run: cmake -S . -B b -DTOOLBOX_BUILD_GUI=OFF -DTOOLBOX_BUILD_CLI=OFF -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
-      - run: sudo swapoff /swapfile_vt 2>/dev/null; sudo rm -f /swapfile_vt; sudo fallocate -l 8G /swapfile_vt && sudo chmod 600 /swapfile_vt && sudo mkswap /swapfile_vt && sudo swapon /swapfile_vt && cmake --build b --target apb_tests top_tests tb_tests bypass_tests mem_tests hier_tests st_tests --parallel 2 && ./b/tools/hierarchy_extractor/tests/hier_tests && ./b/tools/signal_tracer/tests/st_tests
+      - run: sudo swapoff /swapfile_vt 2>/dev/null || true; sudo rm -f /swapfile_vt; sudo fallocate -l 8G /swapfile_vt && sudo chmod 600 /swapfile_vt && sudo mkswap /swapfile_vt && sudo swapon /swapfile_vt && cmake --build b --target apb_tests top_tests tb_tests bypass_tests mem_tests hier_tests st_tests --parallel 2 && ./b/tools/hierarchy_extractor/tests/hier_tests && ./b/tools/signal_tracer/tests/st_tests
       - name: Dump generated Verilog
         run: |
           rm -rf lint-dump
