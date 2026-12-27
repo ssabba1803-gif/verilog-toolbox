@@ -13,12 +13,12 @@ PC에서 아래 태그로 받아 `third_party/`에 복사해 반입한다.
 | libxlsxwriter | Port Extractor · APB Reg Generator | Excel 쓰기 | **v1.2.2** (ZLIB 1.2.8+ 필요) | BSD-2-Clause | `third_party/libxlsxwriter`, target `xlsxwriter` |
 | OpenXLSX | Port Extractor · APB · Top Builder | Excel 읽기·비교 | **v0.3.2** | BSD-3-Clause | `third_party/OpenXLSX`, target `OpenXLSX::OpenXLSX` 또는 `OpenXLSX` |
 | GoogleTest | 공통(테스트) | 단위/통합 테스트 | **v1.15.2** (태그 확인됨) | BSD-3-Clause | `third_party/googletest`, target `gtest_main` |
-| Qt | 통합 셸·GUI·CLI | Core / Quick (+ QuickControls2, QuickDialogs2) | 6.5 이상 (검증 기준 **6.8.0 LTS**, `msvc2022_64`) | LGPLv3 / 상용 | 설치본, `Qt6_DIR` |
+| Qt | 통합 셸·GUI·CLI | Core / Quick (+ QuickControls2, QuickDialogs2, Svg) | 6.5 이상 (검증 기준 **6.8.0 LTS**, `msvc2022_64`) | LGPLv3 / 상용 | 설치본, `Qt6_DIR` |
 | MSVC / GCC | 전체 | 컴파일러 | MSVC 2022 (VS 17, x64) / Linux GCC 13 | — | `CMakePresets.json` |
 
 > `Qt6::Network`·원격 전송 계층은 쓰지 않는다. GUI는 `Qt6::Core` + `Qt6::Quick`이 필수이고,
 > QML import용 `Qt6::QuickControls2`(`QtQuick.Controls`)·`Qt6::QuickDialogs2`
-> (`QtQuick.Dialogs`)는 있으면 링크한다(보통 Qt 설치본에 포함).
+> (`QtQuick.Dialogs`)·Signal Tracer용 `Qt6::Svg`는 있으면 링크한다(보통 Qt 설치본에 포함).
 
 ## 도구별 CMake 컴파일 정의
 

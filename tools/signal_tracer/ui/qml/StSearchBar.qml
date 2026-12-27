@@ -1,0 +1,53 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// 신호명 검색 + 자동완성 후보 + 그래프 요약.
+GlassPanel {
+  id: bar
+  property var ui: ({})
+
+  implicitHeight: 84
+
+  ColumnLayout {
+    anchors.fill: parent
+    anchors.margins: 10
+    spacing: 5
+    StGraphInfo {
+      Layout.fillWidth: true
+      ui: bar.ui
+    }
+    RowLayout {
+      Layout.fillWidth: true
+      spacing: 8
+      TextField {
+        id: queryField
+        Layout.fillWidth: true
+        placeholderText: "신호명 검색 (비트 슬라이스 포함 예: irq_pending[3:0])"
+        text: bar.ui.query || ""
+        color: Theme.textMain
+        font.pixelSize: 13
+        onTextEdited: signalTracer.setQuery(queryField.text)
+        onAccepted: signalTracer.trace(queryField.text)
+      }
+      PillButton {
+        text: "추적"
+        primary: true
+        enabled: (queryField.text || "").trim().length > 0
+        onClicked: signalTracer.trace(queryField.text)
+      }
+    }
+    Item {
+      Layout.fillWidth: true
+      implicitHeight: 24
+      clip: true
+      Row {
+        spacing: 6
+        Repeater {
+          model: bar.ui.suggestions || []
+          delegate: StSuggestionChip { text: modelData }
+        }
+      }
+    }
+  }
+}

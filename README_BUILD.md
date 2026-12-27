@@ -2,7 +2,7 @@
 
 C++20 / CMake / Qt 6 Quick(QML) 프로젝트. Windows(MSVC 2022)와 Linux(GCC/Clang)에서 같은
 CMake로 빌드한다. 외부 전송 기능이 없어 Qt Core와 Quick(+ 있으면 QuickControls2·
-QuickDialogs2)만 사용하며 네트워크 모듈과 런타임 DLL은 필요 없다.
+QuickDialogs2·Svg)만 사용하며 네트워크 모듈과 런타임 DLL은 필요 없다.
 
 ## 1. 폴더 구조
 
@@ -80,7 +80,8 @@ third_party/
 - Qt 6.5 이상(검증 기준 6.8.0 LTS)을 설치하고 `Qt6_DIR`를 지정한다.
   LGPL 조건에 맞춰 DLL 동적 링크를 유지한다. **Core와 Quick만 사용**한다.
   QML이 `QtQuick.Controls`를 쓰므로 QuickControls2, `QtQuick.Dialogs`를 쓰므로
-  QuickDialogs2가 있으면 함께 링크한다(보통 Qt 설치본에 포함).
+  QuickDialogs2, Signal Tracer 이미지 미리보기·PNG 복사에 Svg가 있으면 함께 링크한다
+  (셋 다 보통 Qt 설치본의 필수 모듈에 포함).
 
 ## 4. Windows MSVC 2022 빌드
 

@@ -20,6 +20,10 @@ set_source_files_properties("qml/Theme.qml"
 # 단일 실행 파일: 왼쪽 사이드바(ToolboxShell) + 세 도구 화면(VpeUi/ApbUi/TopUi).
 qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
   "main.cpp"
+  "ShellArgs.h"
+  "ShellArgs.cpp"
+  "ToolSetup.h"
+  "ToolSetup.cpp"
   "ToolRegistry.h"
   "ToolRegistry.cpp"
   "WorkspaceController.h"
@@ -37,8 +41,10 @@ target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
 # 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
 if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin
    OR NOT TARGET top_uiplugin OR NOT TARGET tb_uiplugin
-   OR NOT TARGET bypass_uiplugin OR NOT TARGET mem_uiplugin)
-  message(FATAL_ERROR "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/bypass/mem_uiplugin")
+   OR NOT TARGET bypass_uiplugin OR NOT TARGET mem_uiplugin
+   OR NOT TARGET hier_uiplugin OR NOT TARGET st_uiplugin)
+  message(FATAL_ERROR
+    "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/bypass/mem/hier/st_uiplugin")
 endif()
 target_link_libraries(verilog_toolbox PRIVATE
   toolbox_shared
@@ -48,6 +54,8 @@ target_link_libraries(verilog_toolbox PRIVATE
   tb_uiplugin tb_backend tb_core
   bypass_uiplugin bypass_backend bypass_core
   mem_uiplugin mem_backend mem_core
+  hier_uiplugin hier_backend hier_core
+  st_uiplugin st_backend st_core
   Qt6::Core Qt6::Quick
 )
 if(TARGET Qt6::QuickControls2)

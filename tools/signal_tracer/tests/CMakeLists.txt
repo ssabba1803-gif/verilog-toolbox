@@ -1,0 +1,35 @@
+set(ST_TEST_SOURCES
+  "DemoGraph.h"
+  "DemoGraph.cpp"
+  "DemoEndpoints.cpp"
+  "TestUtil.h"
+  "TestGraphs.h"
+  "TestFan.h"
+  "LayoutCheck.h"
+  "PptxUtil.h"
+  "test_tracer.cpp"
+  "test_tracer_roles.cpp"
+  "test_tracer_chain.cpp"
+  "test_svg.cpp"
+  "test_svg_escape.cpp"
+  "test_layout.cpp"
+  "test_layout_more.cpp"
+  "test_pptx.cpp"
+  "test_pptx_perf.cpp"
+  "test_adapter.cpp"
+  "test_adapter_trace.cpp"
+)
+
+if(NOT TOOLBOX_GTEST_TARGETS)
+  message(WARNING "GoogleTest 없음: st_tests 빌드를 생략합니다")
+  return()
+endif()
+
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/st_out")
+add_executable(st_tests ${ST_TEST_SOURCES})
+target_link_libraries(st_tests PRIVATE st_core ${TOOLBOX_GTEST_TARGETS})
+target_compile_definitions(st_tests PRIVATE
+  ST_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/st_out"
+  ST_CASES_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+)
+add_test(NAME st_tests COMMAND st_tests)

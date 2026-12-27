@@ -2,7 +2,7 @@
 
 RTL 설계 보조 도구를 **왼쪽 사이드바 메뉴** 하나로 묶은 통합 데스크톱 앱이다.
 C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드 `#A50034`, 밝은 강조 `#E03E63`) 테마다.
-외부 전송·네트워크 계층 없이 **의존성 반입 후 오프라인**으로 동작하며 Qt Core와 Quick(+ 있으면 QuickControls2·QuickDialogs2)만 링크한다.
+외부 전송·네트워크 계층 없이 **의존성 반입 후 오프라인**으로 동작하며 Qt Core와 Quick(+ 있으면 QuickControls2·QuickDialogs2·Svg; Svg가 있으면 Signal Tracer PNG 복사 활성)만 링크한다.
 
 | 도구 | 화면 | 엔진(코어) | 하는 일 |
 |---|---|---|---|
@@ -12,6 +12,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 | **TB Generator** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
 | **Bypass Module Builder** | `BypassPage.qml` (URI `BypassUi`) | `bypass_core` | 5/6열 `Bypass` `.xlsx`에서 지정 포트 직결·`PREADY=1`·나머지 0 대체 모듈 `<모듈명>_bypass.v` 생성 |
 | **Memory Wrapper Generator** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
+| **Hierarchy Extractor** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 사용 파일 `.f`, 폴더 전체 문법 검사 `.txt` |
+| **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기 · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -31,11 +33,13 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   `portExtractor`(VPE, 폴더 일괄 화면은 `portExtractor.folder`), `apbReg`(APB),
   `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB Generator),
   `bypassBuilder`(Bypass Module Builder), `memWrapper`(Memory Wrapper Generator),
+  `hierExtractor`(Hierarchy Extractor), `signalTracer`(Signal Tracer),
   `workspace`(작업 상태 저장·불러오기),
   `toolRegistry`(도구 목록), `toolboxMeta`(버전).
 - **사이드바 메뉴명은 전체 영어**다: `Port Extractor` · `APB Reg Generator` ·
   `Top Builder` · `TB Generator` · `Bypass Module Builder` ·
-  `Memory Wrapper Generator` (부제는 쉬운 한국어 유지).
+  `Memory Wrapper Generator` · `Hierarchy Extractor` · `Signal Tracer`
+  (부제는 쉬운 한국어 유지).
 - **사이드바 순서 변경**: 각 항목에 마우스를 올리면 오른쪽에 `↑`/`↓` 버튼이 나오고,
   누르면 바로 위/아래 항목과 자리가 바뀐다(선택된 도구는 그대로 유지). 바뀐 순서는
   `QSettings`(`HKCU\Software\SolSol\VerilogToolbox`, 키 `sidebar/order`)에 자동 저장돼
@@ -187,6 +191,42 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 공통 UX(`최근 파일 ▾`, `엑셀이 바뀌면 자동 다시 읽기`, 3단 오류 배지)와 드래그 앤 드롭을
   적용했다.
 
+### Hierarchy Extractor 요약
+
+- 입력은 **RTL 폴더**(드래그 앤 드롭 또는 `[폴더 열기]`), **`.f` filelist**(`[.f 열기]`, `+incdir+`·`-D`·중첩 `-f`/`-F`·주석·따옴표 경로 지원),
+  **여러 `.v`/`.sv` 파일**(`[파일 선택]`, 다중 선택)이다. 헤더(`.vh`/`.svh`)가 있는 모든 폴더는 자동 `+incdir+`로 등록한다.
+- 엔진은 **내장 slang v9.0**(별도 verilator/iverilog 불필요)이고, 다른 모듈에서 인스턴스화되지 않은 모듈을
+  **Top 후보**로 자동 탐색한다(1개면 자동 선택, 2개 이상이면 옵션 줄의 `Top` 드롭다운에서 선택).
+- 옵션 줄: `Top` 선택 · `제외 패턴`(`tb/, sim/, *_bak.v` 등 글롭/폴더명) · `-D 매크로`(`FPGA_MEM, WIDTH=8`) · `[다시 추출]`.
+- 결과 화면: 요약 칩(`Top` · 인스턴스 · 최대 깊이 · 정의 모듈 · 오류/경고 · 미연결 파일 · 소요 ms) +
+  3단 오류 배지 패널(`[Verilog 코드 수정]` 파일:줄:열 (코드) · 원인 · 해결, 문법 오류가 있어도 읽히는 부분까지 계속 추출) +
+  미리보기 탭(`트리 보기` · `요약·점검` · `미연결 파일` · `문법 검사`).
+- 내보내기 버튼 4종:
+  1. **`[Excel 저장 (4시트)]`** — `전체 계층 표`(8열 `Depth | Full Hierarchy Path | Module Name | Instance Name | Parent | Source File | 포트 수 | 하위 수`,
+     블랙박스는 `(미정의/블랙박스)`) · `트리 보기` · `요약·점검`(모듈별 인스턴스 횟수, 미정의/미사용/중복 정의 모듈, 문법 오류·경고) ·
+     `미연결 파일`(Top에서 쓰이지 않은 `.v`/`.sv`/`.vh`/`.svh` + 포함 모듈명·추정 사유(미사용/제외됨/중복/파싱 오류)·크기·수정 시각)
+  2. **`[트리 .txt 저장]`** — 들여쓰기 계층 트리 텍스트
+  3. **`[사용 파일만 .f 저장]`** — 선택 Top 계층이 실제로 쓰는 소스만 담은 `.f` + 사용된 헤더 폴더의 `+incdir+`
+  4. **`[폴더 전체 문법 검사 → .txt]`** — **미연결 파일까지 포함한 폴더 전체 `.v`/`.sv`**를 slang으로 검사해
+     요약(검사 파일 수 · 에러 · 경고 · 소요 ms) / `[ERROR]`·`[WARN]` 상세(파일:줄:열 + 원인·해결) / 정상 파일 / 미정의·블랙박스 참고를 담은 `.txt` 저장
+- **Signal Tracer 캐시 공유**: 추출 결과(계층 노드 + 포트 연결·넷·assign 별칭 그래프)를 `hier_backend` 메모리에 유지해
+  `Signal Tracer`가 **재파싱 없이** 즉시 가져다 쓴다(`hierExtractor.cacheSerial`).
+
+### Signal Tracer 요약
+
+- ① **그래프 준비**: `Hierarchy Extractor`에서 이미 폴더를 열었다면 `[Hierarchy 캐시 사용]` 한 번(또는 탭을 열면 자동 연동)으로
+  **재파싱 0회**로 즉시 시작한다. `[폴더 열기]`로 직접 열어도 된다(내부적으로 같은 `hier_core` 사용).
+- ② **신호명 검색(비트 슬라이스 포함)**: 입력하면서 자동완성 후보 칩을 보여 주고(최대 12개), `irq_pending`, `irq_pending[3:0]`, `rst_n`처럼 검색해 추적한다.
+- ③ **실시간 4:3 미리보기**: LG 스타일(화이트 + `#A50034` 레드 + 연회색 카드) 연결도 — Driver(파랑) → 경유 wire 알약 → Load(초록)/비트 슬라이스(앰버)/Top Output(레드 점선) —
+  와 하단 요약표(`구분 | 인스턴스 / 계층 | 포트명 (슬라이스) | 파일 : 줄 | 비고`)를 화면에 바로 보여 준다.
+  경고(`Driver 0건 — 구동원 미검출`, `Driver N건 — 다중 구동 의심`, `Load 0건 — 소비처 없음`, `신호를 찾지 못함`)는 앰버 줄로 표시한다.
+- ④ **복사/저장 버튼 3종**:
+  - **`[PPT 도형 복사]`(SVG)** — `image/svg+xml` + 텍스트로 벡터 SVG를 클립보드에 복사 → PowerPoint에서 붙여넣기(Ctrl+V) 후 **`도형으로 변환`**을 누르면 개별 도형으로 편집
+  - **`[이미지 복사]`(PNG)** — 1920×1440 PNG를 클립보드에 복사(메신저·문서 붙여넣기용, QtSvg로 래스터화)
+  - **`[PPTX 저장]`** — 외부 라이브러리 없이 OpenXML ZIP을 직접 만들어 **열자마자 박스·화살표·표가 네이티브 편집 도형**인 4:3 `.pptx`(10×7.5 in) 저장
+- 연결 그래프 규칙: 포트 연결 사슬(하위 인스턴스 포트 ↔ 상위 넷)은 하나의 넷 이름으로 정규화(가장 위 계층 이름 사용),
+  `assign a = b;`는 경유 wire 별칭으로 따라가며, 통과(pass-through) 경계 포트는 Driver/Load에서 제외한다.
+
 ### Top Builder 요약
 
 - 폴더(드래그 앤 드롭 또는 [폴더 열기])의 `su<숫자>_<모듈명>.xlsx`(숫자 오름차순)만 조립한다.
@@ -268,23 +308,27 @@ verilog-toolbox/
 │   │                       #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
 │   ├── bypass_builder/     # core/ (bypass_core: 5/6열 .xlsx 파서, 규칙 검증, 생성기,
 │   │                       #   템플릿 저장), ui/ (bypass_backend + QML 모듈 BypassUi), tests/ (bypass_tests)
-│   └── mem_wrapper/        # core/ (mem_core: 메모리 Excel 검증, .v/.tcl 생성, .hex↔.coe 변환,
-│                           #   템플릿 저장), ui/ (mem_backend + QML 모듈 MemUi), tests/ (mem_tests)
+│   ├── mem_wrapper/        # core/ (mem_core: 메모리 Excel 검증, .v/.tcl 생성, .hex↔.coe 변환,
+│   │                       #   템플릿 저장), ui/ (mem_backend + QML 모듈 MemUi), tests/ (mem_tests)
+│   ├── hierarchy_extractor/ # core/ (hier_core: slang 스캔·계층·문법 검사·연결 그래프·4시트 xlsx),
+│   │                       #   ui/ (hier_backend + QML 모듈 HierUi), tests/ (hier_tests)
+│   └── signal_tracer/      # core/ (st_core: 추적기 + LG 4:3 SVG/PPTX 엔진 + hier 캐시 어댑터),
+│                           #   ui/ (st_backend + QML 모듈 StUi), tests/ (st_tests)
 ├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
 └── scripts/                # verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB Generator | Bypass Module Builder | Memory Wrapper Generator | 셸 |
-|---|---|---|---|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | `mem_core` (`mem`) | — |
-| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | `mem_backend` | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `BypassUi` | `MemUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `bypass_uiplugin` | `mem_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `bypassBuilder` | `memWrapper` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `bypass_tests` | `mem_tests` | — |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB Generator | Bypass Module Builder | Memory Wrapper Generator | Hierarchy Extractor | Signal Tracer | 셸 |
+|---|---|---|---|---|---|---|---|---|---|
+| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | `mem_core` (`mem`) | `hier_core` (`hv`) | `st_core` (`sig`) | — |
+| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | `mem_backend` | `hier_backend` | `st_backend` | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `BypassUi` | `MemUi` | `HierUi` | `StUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `bypass_uiplugin` | `mem_uiplugin` | `hier_uiplugin` | `st_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `bypassBuilder` | `memWrapper` | `hierExtractor` | `signalTracer` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | — | — | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `bypass_tests` | `mem_tests` | `hier_tests` | `st_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -339,9 +383,10 @@ python3 scripts/verify_code_rules.py
 어디서나 돈다.
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
-  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass/mem_tests 6개)·`windeployqt`(QML 7개 모듈)
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass/mem/hier/st_tests 8개)·`windeployqt`(QML 9개 모듈)
   ·포터블 패키지(`VerilogToolbox-win64` 아티팩트).
-- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass/Mem
+- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `hier_tests`·`st_tests`(slang v9.0 클론 빌드)도 빌드·실행하고,
+  `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass/Mem
   Verilog를 `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스·Bypass 토글
   시나리오 포함, Bypass는 `<모듈명>_bypass.v`과 bypass로 대체된 `top.v`, Mem은 5종 래퍼의
   `` `else `` 경로와 `FPGA_MEM` + 스텁 IP 경로),

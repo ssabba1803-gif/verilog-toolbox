@@ -36,12 +36,20 @@ REQUIRED_TARGETS = (
     "mem_core",
     "mem_backend",
     "mem_tests",
+    "hier_core",
+    "hier_backend",
+    "hier_tests",
+    "st_core",
+    "st_backend",
+    "st_tests",
     "vpe_ui",
     "apb_ui",
     "top_ui",
     "tb_ui",
     "bypass_ui",
     "mem_ui",
+    "hier_ui",
+    "st_ui",
     "toolbox_shared",
     "verilog_toolbox",
 )
@@ -240,6 +248,9 @@ def registry_url_check(blocks):
             problems.append("duplicate URI %s: %s" % (uri, dirs))
     main_cpp = os.path.join(ROOT, "shell", "main.cpp")
     text = open(main_cpp, encoding="utf-8").read() if os.path.isfile(main_cpp) else ""
+    setup_cpp = os.path.join(ROOT, "shell", "ToolSetup.cpp")
+    if os.path.isfile(setup_cpp):
+        text += "\n" + open(setup_cpp, encoding="utf-8").read()
     urls = re.findall(r'"(qrc:/qt/qml/([\w.]+)/([\w.-]+\.qml))"', text)
     if not urls:
         problems.append("no qrc tool URL registered in shell/main.cpp")
@@ -311,7 +322,7 @@ def cmake_link_check():
     allowed = declared | {d + "plugin" for d in declared} | {
         "Qt6::Core", "Qt6::Quick", "Qt6::QuickControls2", "Qt6::QuickDialogs2",
         "GTest::gtest", "GTest::gtest_main", "gtest", "gtest_main",
-        "slang", "slang::slang", "xlsxwriter", "OpenXLSX",
+        "Qt6::Svg", "Qt6::Gui", "slang", "slang::slang", "xlsxwriter", "OpenXLSX",
         "OpenXLSX::OpenXLSX", "toolbox_shared"}
     problems = ["%s: %s links unknown target %s" % (f, owner, dep)
                 for f, owner, dep in links
@@ -327,7 +338,9 @@ def include_check():
                   "tools/top_builder/ui", "tools/tb_generator/core",
                   "tools/tb_generator/ui", "tools/bypass_builder/core",
                   "tools/bypass_builder/ui", "tools/mem_wrapper/core",
-                  "tools/mem_wrapper/ui"],
+                  "tools/mem_wrapper/ui", "tools/hierarchy_extractor/core",
+                  "tools/hierarchy_extractor/ui",
+                  "tools/signal_tracer/core", "tools/signal_tracer/ui"],
         "vpe": ["tools/port_extractor/core", "tools/port_extractor",
                 "tools/port_extractor/ui", "tools/port_extractor/cli",
                 "shared"],
@@ -344,6 +357,13 @@ def include_check():
                    "tools/top_builder/core", "shared"],
         "mem": ["tools/mem_wrapper/core", "tools/mem_wrapper",
                 "tools/mem_wrapper/ui", "tools/mem_wrapper/tests", "shared"],
+        "hier": ["tools/hierarchy_extractor/core", "tools/hierarchy_extractor",
+                 "tools/hierarchy_extractor/ui",
+                 "tools/hierarchy_extractor/tests", "shared"],
+        "st": ["tools/signal_tracer/core", "tools/signal_tracer",
+               "tools/signal_tracer/ui", "tools/signal_tracer/tests",
+               "tools/hierarchy_extractor/core",
+               "tools/hierarchy_extractor/ui", "shared"],
     }
     problems = []
     total = 0
@@ -356,8 +376,10 @@ def include_check():
                 "top" if r.startswith("tools/top_builder/") else (
                     "tb" if r.startswith("tools/tb_generator/") else (
                     "bypass" if r.startswith("tools/bypass_builder/") else (
-                    "mem" if r.startswith("tools/mem_wrapper/")
-                    else "shell")))))
+                    "mem" if r.startswith("tools/mem_wrapper/") else (
+                    "hier" if r.startswith("tools/hierarchy_extractor/") else (
+                    "st" if r.startswith("tools/signal_tracer/")
+                    else "shell")))))))
         text = open(p, encoding="utf-8").read()
         for i, line in enumerate(text.splitlines(), 1):
             m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
@@ -464,7 +486,7 @@ def context_property_check():
         problems.append("toolRegistry context property missing")
     for name in ("portExtractor", "apbReg", "apbDiffer",
                  "topBuilder", "tbController", "bypassBuilder", "memWrapper",
-                 "workspace",
+                 "hierExtractor", "signalTracer", "workspace",
                  "toolRegistry", "toolboxMeta"):
         if name not in props:
             problems.append("QML context property missing: %s" % name)
@@ -672,17 +694,22 @@ def main():
     bypass_syms = global_symbols(os.path.join(ROOT, "tools",
                                               "bypass_builder"))
     mem_syms = global_symbols(os.path.join(ROOT, "tools", "mem_wrapper"))
-    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, bypass_syms, mem_syms]
+    hier_syms = global_symbols(os.path.join(ROOT, "tools",
+                                            "hierarchy_extractor"))
+    st_syms = global_symbols(os.path.join(ROOT, "tools", "signal_tracer"))
+    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, bypass_syms, mem_syms,
+                hier_syms, st_syms]
     shared_syms = set()
     for a in range(len(all_syms)):
         for b in range(a + 1, len(all_syms)):
             shared_syms |= all_syms[a] & all_syms[b]
     shared_syms = sorted(shared_syms)
     print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, "
-          "tb 전역 %d개, bypass 전역 %d개, mem 전역 %d개, 겹침 %d건 %s" % (
+          "tb 전역 %d개, bypass 전역 %d개, mem 전역 %d개, "
+          "hier 전역 %d개, st 전역 %d개, 겹침 %d건 %s" % (
               len(vpe_syms), len(apb_syms), len(top_syms), len(tb_syms),
-              len(bypass_syms), len(mem_syms), len(shared_syms),
-              shared_syms[:10]))
+              len(bypass_syms), len(mem_syms), len(hier_syms), len(st_syms),
+              len(shared_syms), shared_syms[:10]))
 
     print("\n== 창(Window) 루트 QML 단일성 ==")
     win_problems = window_root_check()

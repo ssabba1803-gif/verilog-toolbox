@@ -1,0 +1,29 @@
+set(HIER_TEST_SOURCES
+  "TestHarness.h"
+  "TestHarness.cpp"
+  "test_basic.cpp"
+  "test_gen_array.cpp"
+  "test_headers_macro.cpp"
+  "test_errors.cpp"
+  "test_unconnected.cpp"
+  "test_report.cpp"
+  "test_syntax_report.cpp"
+  "test_connect.cpp"
+  "test_xlsx.cpp"
+)
+
+if(NOT TOOLBOX_GTEST_TARGETS)
+  message(WARNING "GoogleTest 없음: hier_tests 빌드를 생략합니다")
+  return()
+endif()
+
+add_executable(hier_tests ${HIER_TEST_SOURCES})
+target_link_libraries(hier_tests PRIVATE hier_core toolbox_shared
+                      ${TOOLBOX_GTEST_TARGETS})
+target_compile_definitions(hier_tests PRIVATE
+  HIER_CASES_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+)
+if(TOOLBOX_HAS_XLSXWRITER)
+  target_compile_definitions(hier_tests PRIVATE HIER_HAS_XLSXWRITER)
+endif()
+add_test(NAME hier_tests COMMAND hier_tests)
