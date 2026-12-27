@@ -3,15 +3,31 @@
 #include <ctime>
 
 namespace hv {
+namespace {
+
+std::time_t toTimeT(fs::file_time_type ftime) {
+  using namespace std::chrono;
+  const auto sys = time_point_cast<system_clock::duration>(
+      ftime - fs::file_time_type::clock::now() + system_clock::now());
+  return system_clock::to_time_t(sys);
+}
+
+void fillLocal(std::tm& tm, std::time_t t) {
+#ifdef _WIN32
+  localtime_s(&tm, &t);
+#else
+  localtime_r(&t, &tm);
+#endif
+}
+
+}  // namespace
 
 std::string fileMtimeText(const std::string& p) {
   std::error_code ec;
   auto ft = fs::last_write_time(p, ec);
   if (ec) { return ""; }
-  auto sys = std::chrono::clock_cast<std::chrono::system_clock>(ft);
-  auto t = std::chrono::system_clock::to_time_t(sys);
   std::tm tm{};
-  localtime_r(&t, &tm);
+  fillLocal(tm, toTimeT(ft));
   char buf[32];
   if (std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &tm) == 0) {
     return "";

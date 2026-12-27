@@ -43,7 +43,7 @@ void HierAppController::saveExcel(const QString& pathOrUrl) {
   }
   QString path = normalizePath(pathOrUrl);
   if (!path.endsWith(".xlsx", Qt::CaseInsensitive)) { path += ".xlsx"; }
-  const hv::ReportBook book = hv::buildReportBook(result_);
+  const hv::ReportBook book = hv::buildReportBook(result_, depthLimit_);
   QString err;
   if (!hv::writeReportXlsx(path, book, err)) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Environment,
@@ -60,7 +60,7 @@ void HierAppController::saveExcel(const QString& pathOrUrl) {
 void HierAppController::saveTreeTxt(const QString& pathOrUrl) {
   if (!result_.ok) { return; }
   writeText(normalizePath(pathOrUrl),
-            QString::fromStdString(hv::buildTreeText(result_)),
+            QString::fromStdString(hv::buildTreeText(result_, depthLimit_)),
             QStringLiteral("트리 .txt"));
 }
 

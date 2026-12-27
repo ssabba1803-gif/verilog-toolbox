@@ -38,9 +38,16 @@ GlassPanel {
       id: exField
       Layout.fillWidth: true
       placeholderText: "예: tb/, sim/, *_bak.v"
+      placeholderTextColor: "#8A8A93"
       text: bar.ui.excludeText || ""
       color: Theme.textMain
       font.pixelSize: 12
+      background: Rectangle {
+        color: "#0AFFFFFF"
+        radius: 8
+        border.width: 1
+        border.color: "#30FFFFFF"
+      }
       onAccepted: bar.applyRequested(exField.text, defField.text)
     }
     Text {
@@ -52,9 +59,16 @@ GlassPanel {
       id: defField
       Layout.preferredWidth: 170
       placeholderText: "예: FPGA_MEM, WIDTH=8"
+      placeholderTextColor: "#8A8A93"
       text: bar.ui.definesText || ""
       color: Theme.textMain
       font.pixelSize: 12
+      background: Rectangle {
+        color: "#0AFFFFFF"
+        radius: 8
+        border.width: 1
+        border.color: "#30FFFFFF"
+      }
       onAccepted: bar.applyRequested(exField.text, defField.text)
     }
     PillButton {

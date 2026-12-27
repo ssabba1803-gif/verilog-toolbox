@@ -41,6 +41,7 @@ void HierAppController::applyResult() {
   }
   errorText_.clear();
   cacheSerial_++;
+  resetTreeState();
   if (result_.selectedTop.empty()) {
     statusText_ = QStringLiteral("Top 후보가 %1개입니다. 드롭다운에서 Top을 "
                                  "선택하세요.")

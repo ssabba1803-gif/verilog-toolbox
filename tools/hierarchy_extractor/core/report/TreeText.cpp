@@ -1,4 +1,5 @@
 #include "TreeText.h"
+#include "DepthFilter.h"
 
 namespace hv {
 
@@ -15,6 +16,20 @@ std::string treeLine(const HierarchyNode& node) {
 std::string buildTreeText(const HierarchyResult& result) {
   std::string out;
   for (const HierarchyNode& n : result.nodes) {
+    out += treeLine(n);
+    out += "\n";
+  }
+  return out;
+}
+
+std::string buildTreeText(const HierarchyResult& result, int maxDepth) {
+  if (maxDepth < 0) { return buildTreeText(result); }
+  const std::vector<HierarchyNode> nodes =
+      nodesWithinDepth(result, maxDepth);
+  std::string out = "# 표시 깊이 ≤ " + std::to_string(maxDepth) +
+      " (표시 " + std::to_string(nodes.size()) + " / 전체 " +
+      std::to_string(result.nodes.size()) + " 노드)\n";
+  for (const HierarchyNode& n : nodes) {
     out += treeLine(n);
     out += "\n";
   }

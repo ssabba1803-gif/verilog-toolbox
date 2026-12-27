@@ -37,53 +37,33 @@ GlassPanel {
     anchors.fill: parent
     anchors.margins: 12
     spacing: 8
-    RowLayout {
+    HierPreviewTabs {
       Layout.fillWidth: true
-      spacing: 8
-      Repeater {
-        model: view.tabLabels()
-        delegate: PillButton {
-          text: modelData
-          primary: view.tabIndex === index
-          onClicked: view.tabIndex = index
-        }
-      }
-      Item { Layout.fillWidth: true }
-      Text {
-        visible: view.hasSyntax
-        text: view.ui.syntaxSummary || ""
-        color: Theme.accent
-        font.pixelSize: 11
-      }
+      labels: view.tabLabels()
+      current: view.tabIndex
+      hasSyntax: view.hasSyntax
+      syntaxSummary: view.ui.syntaxSummary || ""
+      onTabChosen: function (index) { view.tabIndex = index }
+    }
+    HierTreeTab {
+      visible: view.tabIndex === 0
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      ui: view.ui
     }
     HierCodeArea {
+      visible: view.tabIndex !== 0
       Layout.fillWidth: true
       Layout.fillHeight: true
       textValue: view.currentText()
       showWhenReady: true
     }
-    RowLayout {
+    HierExportRow {
       Layout.fillWidth: true
-      spacing: 8
-      PillButton {
-        text: "Excel 저장 (4시트)"
-        primary: true
-        highlight: true
-        onClicked: view.excelRequested()
-      }
-      PillButton {
-        text: "트리 .txt 저장"
-        onClicked: view.treeRequested()
-      }
-      PillButton {
-        text: "사용 파일만 .f 저장"
-        onClicked: view.filelistRequested()
-      }
-      PillButton {
-        text: "폴더 전체 문법 검사 → .txt"
-        onClicked: view.syntaxRequested()
-      }
-      Item { Layout.fillWidth: true }
+      onExcelRequested: view.excelRequested()
+      onTreeRequested: view.treeRequested()
+      onFilelistRequested: view.filelistRequested()
+      onSyntaxRequested: view.syntaxRequested()
     }
   }
 }

@@ -5,6 +5,8 @@ set(HIER_BACKEND_SOURCES
   "backend/HierControllerOpen.cpp"
   "backend/HierControllerExtract.cpp"
   "backend/HierControllerSave.cpp"
+  "backend/HierControllerTree.cpp"
+  "backend/HierControllerTreeRows.cpp"
 )
 
 add_library(hier_backend STATIC ${HIER_BACKEND_SOURCES})
@@ -25,7 +27,11 @@ set(HIER_QML_FILES
   "qml/HierSummaryBar.qml"
   "qml/HierOptionsBar.qml"
   "qml/HierDiagPanel.qml"
+  "qml/HierPreviewTabs.qml"
+  "qml/HierExportRow.qml"
   "qml/HierPreview.qml"
+  "qml/HierTreeTab.qml"
+  "qml/HierTreeRow.qml"
   "qml/HierAppDialogs.qml"
   "qml/HierPage.qml"
 )

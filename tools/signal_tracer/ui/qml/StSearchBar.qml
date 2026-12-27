@@ -24,9 +24,16 @@ GlassPanel {
         id: queryField
         Layout.fillWidth: true
         placeholderText: "신호명 검색 (비트 슬라이스 포함 예: irq_pending[3:0])"
+        placeholderTextColor: "#8A8A93"
         text: bar.ui.query || ""
         color: Theme.textMain
         font.pixelSize: 13
+        background: Rectangle {
+          color: "#0AFFFFFF"
+          radius: 8
+          border.width: 1
+          border.color: "#30FFFFFF"
+        }
         onTextEdited: signalTracer.setQuery(queryField.text)
         onAccepted: signalTracer.trace(queryField.text)
       }

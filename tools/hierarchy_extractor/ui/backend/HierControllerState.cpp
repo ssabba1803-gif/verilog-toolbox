@@ -68,6 +68,15 @@ void HierAppController::pushUi() {
   map.insert("hasSyntax", hasSyntax_);
   map.insert("syntaxText", QString::fromStdString(syntax_.text));
   map.insert("syntaxSummary", syntaxSummary());
+  int shown = 0, matches = 0;
+  const QVariantList rows = treeRows(shown, matches);
+  map.insert("depthValue", depthLimit_);
+  map.insert("depthOptions", depthOptions());
+  map.insert("nodeCountText", QStringLiteral("표시 %1 / 전체 %2 노드")
+      .arg(shown).arg(static_cast<int>(result_.nodes.size())));
+  map.insert("searchText", search_);
+  map.insert("searchCount", matches);
+  map.insert("treeRows", rows);
   map.insert("recentFiles", recent_.entries());
   map.insert("excelUrl", suggestedUrl(".xlsx"));
   map.insert("treeUrl", suggestedUrl("_tree.txt"));

@@ -3,6 +3,8 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
+#include <set>
+#include <string>
 #include <vector>
 #include "RecentFilesStore.h"
 #include "api/FolderSyntaxCheck.h"
@@ -30,6 +32,9 @@ class HierAppController : public QObject {
   Q_INVOKABLE void selectTop(const QString& top);
   Q_INVOKABLE void applyOptions(const QString& excludes,
                                 const QString& defines);
+  Q_INVOKABLE void setDisplayDepth(int depth);
+  Q_INVOKABLE void toggleTreeNode(const QString& path);
+  Q_INVOKABLE void setTreeSearch(const QString& text);
   Q_INVOKABLE void saveExcel(const QString& pathOrUrl);
   Q_INVOKABLE void saveTreeTxt(const QString& pathOrUrl);
   Q_INVOKABLE void saveUsedF(const QString& pathOrUrl);
@@ -42,12 +47,15 @@ class HierAppController : public QObject {
   QString normalizePath(const QString& pathOrUrl) const;
   void extract();
   void applyResult();
+  void resetTreeState();
   void applyOptionsToConfig(const QString& excludes,
                             const QString& defines);
   void pushUi();
   bool writeText(const QString& path, const QString& text,
                  const QString& what);
   QVariantList diagItems() const;
+  QVariantList treeRows(int& shown, int& matches) const;
+  QStringList depthOptions() const;
   QStringList summaryLines() const;
   QStringList unconnectedRows() const;
   QString syntaxSummary() const;
@@ -58,6 +66,9 @@ class HierAppController : public QObject {
   hv::HierarchyResult result_;
   hv::SyntaxReport syntax_;
   toolbox::RecentFilesStore recent_{QStringLiteral("hierarchy_extractor")};
+  std::set<std::string> expanded_;
+  QString search_;
+  int depthLimit_ = -1;  // -1 = 전체, >= 1 = 깊이 <= N
   QString inputPath_;
   QString inputLabel_;
   QString statusText_;
