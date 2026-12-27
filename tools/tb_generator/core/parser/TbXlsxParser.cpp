@@ -59,7 +59,10 @@ bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
   fprintf(stderr, "TBDBG XLS1\n");
   try {
     OpenXLSX::XLDocument doc;
-    doc.open(path.toUtf8().toStdString());
+    fprintf(stderr, "TBDBG XLS1a\n");
+    const std::string p8 = path.toUtf8().toStdString();
+    fprintf(stderr, "TBDBG XLS1b [%s]\n", p8.c_str());
+    doc.open(p8);
     fprintf(stderr, "TBDBG XLS2\n");
     const bool ok = readInside(doc, path, fileName, out, error);
     doc.close();
