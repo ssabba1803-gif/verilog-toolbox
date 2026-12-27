@@ -17,6 +17,8 @@ set(MEM_TEST_SOURCES
   "test_mem_xlsx2.cpp"
   "test_lint_dump.cpp"
   "test_corner_r6.cpp"
+  "test_corner_r6b.cpp"
+  "test_corner_r6c.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

@@ -12,6 +12,9 @@ set(HIER_TEST_SOURCES
   "test_xlsx.cpp"
   "test_depth.cpp"
   "test_diag_korean.cpp"
+  "r6_util.h"
+  "test_corner_r6.cpp"
+  "test_corner_r6b.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)
