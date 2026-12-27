@@ -1,6 +1,5 @@
 #include "parser/TbXlsxParser.h"
 #include <QFileInfo>
-#include <cstdio>
 #include <string>
 #include <vector>
 #include "ErrorHint.h"
@@ -8,11 +7,11 @@
 #ifdef TG_HAS_OPENXLSX
 #include <OpenXLSX.hpp>
 #include <exception>
+#include "parser/TbSehProbe.h"
 #include "parser/TbXlsxInternal.h"
 
 namespace tb {
 namespace {
-
 QString chooseSheet(const std::vector<std::string>& names) {
   for (const std::string& n : names) {
     const QString qn = QString::fromStdString(n);
@@ -26,10 +25,8 @@ bool readInside(OpenXLSX::XLDocument& doc, const QString& path,
                 const QString& fileName, TbDesign& out, QString& error) {
   auto wb = doc.workbook();
   const QString sheetName = chooseSheet(wb.worksheetNames());
-  fprintf(stderr, "TBDBG XLS3 [%s]\n", sheetName.toUtf8().constData());
   if (sheetName.isEmpty()) {
-    error = toolbox::formatError(
-        toolbox::ErrorTarget::ExcelFile, fileName,
+    error = toolbox::formatError(toolbox::ErrorTarget::ExcelFile, fileName,
         "Excel에 시트가 없습니다.",
         "Port Extractor로 저장한 5열 Ports .xlsx인지 확인하세요.");
     return false;
@@ -39,43 +36,47 @@ bool readInside(OpenXLSX::XLDocument& doc, const QString& path,
   out.sourceFile = path;
   out.fromExcel = true;
   out.moduleName = moduleFromStem(path);
-  fprintf(stderr, "TBDBG XLS4\n");
-  const bool ok = readPorts(ws, fileName, out, error);
-  fprintf(stderr, "TBDBG XLS5 ok=%d\n", ok ? 1 : 0);
-  return ok;
+  return readPorts(ws, fileName, out, error);
 }
 
+struct XlsxCall { const QString* path; TbDesign* out; QString* error;
+  bool ok = false; };
+
+void xlsxThunk(void* p) {
+  auto* c = static_cast<XlsxCall*>(p);
+  const QString& path = *c->path;
+  const QString fileName = QFileInfo(path).fileName();
+  try {
+    OpenXLSX::XLDocument doc;
+    const std::string p8 = path.toUtf8().toStdString();
+    doc.open(p8);
+    c->ok = readInside(doc, path, fileName, *c->out, *c->error);
+    doc.close();
+  } catch (const std::exception& ex) {
+    *c->error = toolbox::formatError(toolbox::ErrorTarget::ExcelFile,
+        fileName,
+        QString("Excel을 열지 못했습니다: %1").arg(QString::fromUtf8(ex.what())),
+        "Excel에서 파일을 다시 저장한 뒤 열어 주세요.");
+    c->ok = false;
+  }
+}
 }  // namespace
 
 bool parseXlsxFile(const QString& path, TbDesign& out, QString& error) {
   const QString fileName = QFileInfo(path).fileName();
   if (!QFileInfo::exists(path)) {
-    error = toolbox::formatError(
-        toolbox::ErrorTarget::Environment, fileName,
+    error = toolbox::formatError(toolbox::ErrorTarget::Environment, fileName,
         "파일을 찾을 수 없습니다(이동/삭제됨).",
         "파일 경로를 확인하고 다시 열어 주세요.");
     return false;
   }
-  fprintf(stderr, "TBDBG XLS1\n");
-  try {
-    OpenXLSX::XLDocument doc;
-    fprintf(stderr, "TBDBG XLS1a\n");
-    const std::string p8 = path.toUtf8().toStdString();
-    fprintf(stderr, "TBDBG XLS1b [%s]\n", p8.c_str());
-    doc.open(p8);
-    fprintf(stderr, "TBDBG XLS2\n");
-    const bool ok = readInside(doc, path, fileName, out, error);
-    doc.close();
-    return ok;
-  } catch (const std::exception& ex) {
-    error = toolbox::formatError(
-        toolbox::ErrorTarget::ExcelFile, fileName,
-        QString("Excel을 열지 못했습니다: %1").arg(QString::fromUtf8(ex.what())),
-        "Excel에서 파일을 다시 저장한 뒤 열어 주세요.");
+  XlsxCall c{&path, &out, &error, false};
+  if (!tbRunSeh(xlsxThunk, &c, "XLS")) {
+    error = "SEH XLS";
     return false;
   }
+  return c.ok;
 }
-
 }  // namespace tb
 #else
 namespace tb {
