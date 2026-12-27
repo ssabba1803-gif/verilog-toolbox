@@ -100,7 +100,7 @@ jobs:
             --qmldir ../../../../shell/qml `
             --qmldir ../../../../tools/port_extractor/ui/qml `
             --qmldir ../../../../tools/apb_reg_generator/ui/qml `
-            --qmldir ../../../../tools/top_builder/ui/qml
+            --qmldir ../../../../tools/top_builder/ui/qml --qmldir ../../../../tools/tb_generator/ui/qml
           Pop-Location
           $stage = "dist/VerilogToolbox-win64"
           New-Item -ItemType Directory -Force $stage | Out-Null
