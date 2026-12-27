@@ -90,7 +90,7 @@ jobs:
         run: cmake --build --preset msvc-release --parallel
 
       - name: Run ctest
-        run: ctest --preset msvc-release --output-on-failure
+        run: ctest --preset msvc-release --output-on-failure; if ($LASTEXITCODE -ne 0) { Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000,1001} -MaxEvents 4 | Format-List TimeCreated,Message; exit 1 }
 
       - name: windeployqt and portable package
         run: |
