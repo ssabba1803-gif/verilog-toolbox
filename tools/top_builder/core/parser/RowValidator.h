@@ -11,9 +11,4 @@ namespace top {
 void validateRow(InputRow& row, const QString& fileName,
                  QVector<SourceError>& errors);
 
-// 자동 매칭용: Top Net Name/Top Type의 D·E열 검사만 건너뛰고
-// Direction·Bit Depth·Signal Name을 검사한다.
-bool validateRowWithoutTop(InputRow& row, const QString& fileName,
-                           QVector<SourceError>& errors);
-
 }  // namespace top

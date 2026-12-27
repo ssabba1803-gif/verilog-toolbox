@@ -16,7 +16,7 @@ top::ModuleSource manualModule(const QString& name) {
   top::ModuleSource m;
   m.index = 1;
   m.moduleName = name;
-  m.instanceName = "u_su1_x";
+  m.instanceName = "su1_x";
   m.fileName = "su1_x.xlsx";
   top::InputRow row;
   row.excelRow = 2;
@@ -53,8 +53,8 @@ TEST(SvgDiagram, ValidXmlWithWiresModulesAndPorts) {
   EXPECT_TRUE(svg.contains("<svg xmlns="));
   EXPECT_TRUE(svg.endsWith("</svg>\n"));
   EXPECT_TRUE(svg.contains("Top: top"));
-  EXPECT_TRUE(svg.contains("m1 · u_su1_m1"));
-  EXPECT_TRUE(svg.contains("m2 · u_su2_m2"));
+  EXPECT_TRUE(svg.contains("m1 · su1_m1"));
+  EXPECT_TRUE(svg.contains("m2 · su2_m2"));
   EXPECT_TRUE(svg.contains("data_in : 8"));
   EXPECT_TRUE(svg.contains("data_out : 8"));
   EXPECT_TRUE(svg.contains("flag : NC"));

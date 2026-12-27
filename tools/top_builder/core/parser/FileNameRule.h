@@ -8,7 +8,7 @@ namespace top {
 bool parseModuleFileName(const QString& fileName, int& index,
                          QString& moduleName);
 
-// 인스턴스 이름: u_su<숫자>_<모듈명>
+// 인스턴스 이름: 엑셀 파일명 stem 그대로 su<숫자>_<모듈명>
 QString instanceNameFor(int index, const QString& moduleName);
 
 }  // namespace top

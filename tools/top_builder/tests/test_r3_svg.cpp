@@ -14,7 +14,7 @@ top::ModuleSource svgModule(const QString& moduleName) {
   top::ModuleSource m;
   m.index = 1;
   m.moduleName = moduleName;
-  m.instanceName = "u_su1_m";
+  m.instanceName = "su1_m";
   m.fileName = "su1_m.xlsx";
   top::InputRow row;
   row.excelRow = 2;

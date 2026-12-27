@@ -23,7 +23,6 @@ struct InputRow {
   bool isNet = false;    // 일반 네트(연결 규칙 대상)
   bool isNc = false;     // .port ()
   bool isConst = false;  // .port (상수 리터럴)
-  bool autoFill = false;  // 자동 매칭이 채워 줄 빈 Top Net Name/Type 행
 };
 
 // su<숫자>_<모듈명>.xlsx 파일 하나에서 읽은 모듈 정보.
@@ -36,6 +35,7 @@ struct ModuleSource {
   int instanceId = 0;     // 0이면 아직 펼쳐지지 않음(수동 구성 테스트)
   int instanceIndex = 0;  // 같은 파일 안에서 몇 번째 인스턴스인가
   int instanceCount = 1;  // 같은 파일에서 만든 인스턴스 수
+  bool bypass = false;    // 켜면 top.v에서 <모듈명>_bypass로 대체
   QString fileName;
   QString filePath;
   QVector<InputRow> rows;

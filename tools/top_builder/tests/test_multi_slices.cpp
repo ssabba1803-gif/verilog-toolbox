@@ -45,8 +45,8 @@ TEST(MultiSlice, ExpandedSlicesFeedGeneratorSvgStubConstraints) {
   EXPECT_TRUE(code.contains("    .dout (out_1[7:0])\n"));
   const QString svg = top::buildBlockSvg("top", insts, chk.nets);
   EXPECT_TRUE(xmlOk(svg));
-  EXPECT_TRUE(svg.contains("u_su1_lane_0"));
-  EXPECT_TRUE(svg.contains("u_su1_lane_1"));
+  EXPECT_TRUE(svg.contains("su1_lane_0"));
+  EXPECT_TRUE(svg.contains("su1_lane_1"));
   const QMap<QString, QString> stubs =
       top::buildSubmoduleStubs(insts, chk.params);
   EXPECT_EQ(stubs.size(), 1);
@@ -69,7 +69,7 @@ TEST(MultiSlice, SlicedWireSvgDrawsBothInstances) {
   ASSERT_TRUE(errors.isEmpty()) << errors.first().toText().toStdString();
   const QString svg = top::buildBlockSvg("top", mods, chk.nets);
   EXPECT_TRUE(xmlOk(svg));
-  EXPECT_TRUE(svg.contains("splitter · u_su1_splitter"));
-  EXPECT_TRUE(svg.contains("joiner · u_su2_joiner"));
+  EXPECT_TRUE(svg.contains("splitter · su1_splitter"));
+  EXPECT_TRUE(svg.contains("joiner · su2_joiner"));
   EXPECT_TRUE(svg.contains("ports 0 · wires 1 · modules 2"));
 }

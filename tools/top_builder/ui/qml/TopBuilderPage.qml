@@ -27,7 +27,6 @@ Item {
       errorText: page.ui.errorText || ""
       onFolderRequested: dialogs.openFolder()
       onRebuildRequested: topBuilder.rebuild()
-      onAutoMatchRequested: topBuilder.autoMatch()
     }
     AutoReloadBar {
       visible: page.ui.hasFolder === true
@@ -40,7 +39,6 @@ Item {
       Layout.fillWidth: true
       warningCount: page.ui.warningCount || 0
       warnings: page.ui.warnings || []
-      notes: page.ui.autoNotes || []
     }
     EmptyState {
       visible: page.ui.hasFolder !== true

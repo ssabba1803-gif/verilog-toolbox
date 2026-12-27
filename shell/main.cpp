@@ -13,6 +13,7 @@
 #include "WorkspaceController.h"
 #include "backend/ApbAppController.h"
 #include "backend/ApbDiffController.h"
+#include "backend/BypassAppController.h"
 #include "backend/TbAppController.h"
 #include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
@@ -25,7 +26,6 @@ void enableUtf8Console() {
   SetConsoleCP(CP_UTF8);
 #endif
 }
-
 // 처리한 인자면 종료 코드 0, 모르는 인자면 -1을 돌려준다.
 int handleArgs(const QString& arg) {
   if (arg == "--version" || arg == "-v") {
@@ -39,7 +39,6 @@ int handleArgs(const QString& arg) {
   return -1;
 }
 }  // namespace
-
 int main(int argc, char** argv) {
   enableUtf8Console();
   QGuiApplication app(argc, argv);
@@ -54,6 +53,7 @@ int main(int argc, char** argv) {
   ApbDiffController apbDiffer(&apbReg);
   TopAppController topBuilder;
   TbAppController tbController;
+  BypassAppController bypassBuilder;
   WorkspaceController workspace(&portExtractor, &apbReg, &topBuilder);
   ToolRegistry registry;
   registry.add("port_extractor", "Port Extractor",
@@ -68,6 +68,9 @@ int main(int argc, char** argv) {
   registry.add("tb_generator", "TB 생성기",
                "테스트벤치 틀 자동 생성",
                "qrc:/qt/qml/TbUi/TbGeneratorPage.qml");
+  registry.add("bypass_builder", "바이패스 모듈 빌더",
+               "지정 포트 직결 · PREADY=1 · 나머지 0 대체 모듈 생성",
+               "qrc:/qt/qml/BypassUi/BypassPage.qml");
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
   engine.rootContext()->setContextProperty("portDiffer", &portDiffer);
@@ -75,6 +78,7 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("apbDiffer", &apbDiffer);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
   engine.rootContext()->setContextProperty("tbController", &tbController);
+  engine.rootContext()->setContextProperty("bypassBuilder", &bypassBuilder);
   engine.rootContext()->setContextProperty("workspace", &workspace);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);
   QVariantMap meta;

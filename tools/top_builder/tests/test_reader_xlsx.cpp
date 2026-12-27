@@ -21,10 +21,10 @@ TEST(ReaderXlsx, ReadsFiveColumnWorkbookAndBuildsTop) {
   EXPECT_EQ(res.modules.at(0).fileName, QString("su1_src.xlsx"));
   EXPECT_EQ(res.modules.at(1).fileName, QString("su2_dst.xlsx"));
   EXPECT_EQ(res.modules.at(2).fileName, QString("su10_mon.xlsx"));
-  EXPECT_EQ(res.modules.at(2).instanceName, QString("u_su10_mon"));
+  EXPECT_EQ(res.modules.at(2).instanceName, QString("su10_mon"));
   // su2가 su10보다 먼저 나와야 숫자 정렬이다.
-  const int at2 = static_cast<int>(res.code.indexOf("u_su2_dst"));
-  const int at10 = static_cast<int>(res.code.indexOf("u_su10_mon"));
+  const int at2 = static_cast<int>(res.code.indexOf("su2_dst"));
+  const int at10 = static_cast<int>(res.code.indexOf("su10_mon"));
   EXPECT_GT(at2, 0);
   EXPECT_GT(at10, at2);
   EXPECT_TRUE(res.code.contains("// Parameters used: WIDTH\n"));

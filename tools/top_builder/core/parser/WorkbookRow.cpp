@@ -15,8 +15,7 @@ bool rowAllEmpty(const InputRow& row) {
 }  // namespace
 
 void readOneWorkbookRow(OpenXLSX::XLRow& row, int r, const QString& fileName,
-                        ModuleSource& out, QVector<SourceError>& errors,
-                        bool allowBlankTop) {
+                        ModuleSource& out, QVector<SourceError>& errors) {
   const QStringList cells = sheetRowTexts(row, 5);
   InputRow input;
   input.excelRow = r;
@@ -26,13 +25,6 @@ void readOneWorkbookRow(OpenXLSX::XLRow& row, int r, const QString& fileName,
   input.topNet = rowTextAt(cells, 4).trimmed();
   input.topType = rowTextAt(cells, 5).trimmed();
   if (rowAllEmpty(input)) { return; }
-  if (allowBlankTop && input.topNet.isEmpty() && input.topType.isEmpty()) {
-    const bool ok = validateRowWithoutTop(input, fileName, errors);
-    input.valid = ok;
-    input.autoFill = ok;
-    out.rows.append(input);
-    return;
-  }
   validateRow(input, fileName, errors);
   out.rows.append(input);
 }

@@ -16,6 +16,7 @@ struct TopInstanceEntry {
   QStringList names;            // 사용자 지정 이름(빈 칸은 자동 이름)
   bool autoNumber = false;
   bool shareClockReset = true;
+  bool bypass = false;          // 켜면 <모듈명>_bypass로 인스턴스 대체
 };
 
 // 작업 파일 64KB 상한 안에서 허용하는 최대 인스턴스 수·항목 수.

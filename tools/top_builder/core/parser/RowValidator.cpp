@@ -28,12 +28,4 @@ void validateRow(InputRow& row, const QString& fileName,
   row.valid = ok;
 }
 
-bool validateRowWithoutTop(InputRow& row, const QString& fileName,
-                           QVector<SourceError>& errors) {
-  bool ok = rowdetail::checkDirection(row, fileName, errors);
-  ok = rowdetail::checkBitDepth(row, fileName, errors) && ok;
-  ok = rowdetail::checkSignal(row, fileName, errors) && ok;
-  return ok;
-}
-
 }  // namespace top

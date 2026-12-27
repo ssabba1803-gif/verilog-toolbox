@@ -57,6 +57,6 @@ TEST(Generator, SameModuleTwoInstancesGetDistinctNames) {
   const top::NetCheckOutput chk = top::validateNets(mods, errors);
   QString code, err;
   ASSERT_TRUE(top::generateTop("top", mods, chk.nets, chk.params, code, err));
-  EXPECT_TRUE(code.contains("u_su1_leaf"));
-  EXPECT_TRUE(code.contains("u_su2_leaf"));
+  EXPECT_TRUE(code.contains("su1_leaf"));
+  EXPECT_TRUE(code.contains("su2_leaf"));
 }

@@ -18,7 +18,7 @@ TEST(InstanceRules, InvalidCustomNameIsSettingsError) {
       instutil::expandOne(def, opt, errors);
   EXPECT_TRUE(instutil::hasSettingsError(errors, "올바른 Verilog 식별자"));
   ASSERT_GE(insts.size(), 2);
-  EXPECT_EQ(insts.at(0).instanceName, QString("u_su1_fifo_0"));
+  EXPECT_EQ(insts.at(0).instanceName, QString("su1_fifo_0"));
   EXPECT_EQ(insts.at(1).instanceName, QString("good"));
 }
 

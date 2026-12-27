@@ -76,6 +76,7 @@ Rectangle {
       fileName: row.entry ? row.entry.fileName : ""
       autoNumber: row.ok && row.entry.autoNumber === true
       shareClockReset: row.ok && row.entry.shareClockReset === true
+      bypass: row.ok && row.entry.bypass === true
     }
     Text {
       visible: row.ok

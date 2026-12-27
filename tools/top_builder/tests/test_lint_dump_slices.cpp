@@ -59,8 +59,8 @@ TEST(LintDump, MultiInstanceAndBitSlices) {
   ASSERT_TRUE(errors.isEmpty()) << errors.first().toText().toStdString();
   const QString code = dumpTopSlices("top_inst_slice", mods);
   ASSERT_FALSE(code.isEmpty());
-  EXPECT_TRUE(code.contains("lane u_su1_lane_0 ("));
-  EXPECT_TRUE(code.contains("lane u_su1_lane_2 ("));
+  EXPECT_TRUE(code.contains("lane su1_lane_0 ("));
+  EXPECT_TRUE(code.contains("lane su1_lane_2 ("));
   EXPECT_TRUE(code.contains("  wire [15:0] mid;"));
   EXPECT_TRUE(code.contains("  input  [15:0] in_bus,"));
   EXPECT_TRUE(code.contains("  output [15:0] out_bus"));

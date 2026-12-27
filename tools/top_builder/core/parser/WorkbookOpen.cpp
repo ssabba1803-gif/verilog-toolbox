@@ -32,8 +32,7 @@ bool checkHeader(OpenXLSX::XLWorksheet& ws, const QString& fileName,
 }
 
 bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
-                 ModuleSource& out, QVector<SourceError>& errors,
-                 bool allowBlankTop) {
+                 ModuleSource& out, QVector<SourceError>& errors) {
   auto wb = doc.workbook();
   QStringList names;
   for (const std::string& n : wb.worksheetNames()) {
@@ -60,7 +59,7 @@ bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
     const int r = static_cast<int>(row.rowNumber());
     if (r < 2) { continue; }
     if (r > lastRow) { break; }
-    readOneWorkbookRow(row, r, file.fileName, out, errors, allowBlankTop);
+    readOneWorkbookRow(row, r, file.fileName, out, errors);
   }
   return true;
 }

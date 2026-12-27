@@ -25,7 +25,7 @@ bool parseModuleFileName(const QString& fileName, int& index,
 }
 
 QString instanceNameFor(int index, const QString& moduleName) {
-  return QString("u_su%1_%2").arg(index).arg(moduleName);
+  return QString("su%1_%2").arg(index).arg(moduleName);
 }
 
 }  // namespace top

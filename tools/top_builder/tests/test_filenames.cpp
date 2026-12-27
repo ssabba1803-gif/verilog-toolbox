@@ -33,8 +33,8 @@ TEST(FileNameRule, ParsesIndexAndModule) {
 }
 
 TEST(FileNameRule, InstanceNameUsesIndexAndModule) {
-  EXPECT_EQ(top::instanceNameFor(1, "uart"), QString("u_su1_uart"));
-  EXPECT_EQ(top::instanceNameFor(10, "m"), QString("u_su10_m"));
+  EXPECT_EQ(top::instanceNameFor(1, "uart"), QString("su1_uart"));
+  EXPECT_EQ(top::instanceNameFor(10, "m"), QString("su10_m"));
 }
 
 TEST(TopNameRule, ValidatesIdentifiers) {
@@ -64,7 +64,7 @@ TEST(FolderScan, SortsByNumberAndFlagsUnrecognized) {
   EXPECT_EQ(res.files[2].fileName, QString("su10_b.xlsx"));
   EXPECT_EQ(res.files[3].fileName, QString("notes.xlsx"));
   EXPECT_TRUE(res.files[0].recognized);
-  EXPECT_EQ(res.files[2].instanceName, QString("u_su10_b"));
+  EXPECT_EQ(res.files[2].instanceName, QString("su10_b"));
   EXPECT_FALSE(res.files[3].recognized);
   EXPECT_TRUE(res.errors.isEmpty());
 }

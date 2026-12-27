@@ -54,7 +54,7 @@ TEST(LintDump, TwentyModulesHundredPortsStress) {
   QString code, err;
   ASSERT_TRUE(top::generateTop("stress20", mods, chk.nets, chk.params, code,
                                err)) << err.toStdString();
-  EXPECT_EQ(code.count(" u_su"), 20);
+  EXPECT_EQ(code.count("\n  sub_"), 20);
   EXPECT_EQ(code.count("din_00"), 21);
   EXPECT_TRUE(code.contains("wire [15:0] w_00_00;"));
   EXPECT_TRUE(lintdump::dumpTop("stress20", "stress20", mods, chk.params,

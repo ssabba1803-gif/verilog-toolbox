@@ -22,10 +22,6 @@ struct BuildResult {
   int portCount = 0;
   int wireCount = 0;
   int instanceCount = 0;
-  bool autoMatchRun = false;
-  int autoMatched = 0;
-  int autoUnresolved = 0;
-  QStringList autoNotes;
   QVector<LintWarning> warnings;
 };
 

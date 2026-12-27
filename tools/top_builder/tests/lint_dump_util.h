@@ -52,7 +52,7 @@ inline QString stubText(const top::ModuleSource& mod,
   QString out = "/* verilator lint_off UNUSEDSIGNAL */\n";
   out += "/* verilator lint_off UNDRIVEN */\n";
   out += "// lint stub (test scaffolding, not generated output)\n";
-  out += "module " + mod.moduleName +
+  out += "module " + top::gen::effectiveModuleName(mod) +
          paramListText(stubParams(mod, params)) + " (\n";
   out += ports.join(",\n") + "\n);\nendmodule\n";
   out += "/* verilator lint_on UNDRIVEN */\n";
@@ -71,7 +71,8 @@ inline bool dumpTop(const QString& scenario, const QString& topName,
   if (!QDir().mkpath(dir)) { return false; }
   if (!writeText(dir + "/" + topName + ".v", code)) { return false; }
   for (const top::ModuleSource& m : mods) {
-    if (!writeText(dir + "/" + m.moduleName + ".v",
+    const QString name = top::gen::effectiveModuleName(m);
+    if (!writeText(dir + "/" + name + ".v",
                    stubText(m, params))) { return false; }
   }
   return writeText(dir + "/params.txt", params.join("\n") + "\n");

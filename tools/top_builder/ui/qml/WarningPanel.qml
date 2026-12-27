@@ -5,9 +5,8 @@ GlassPanel {
   id: panel
   property int warningCount: 0
   property var warnings: []
-  property var notes: []
 
-  visible: panel.warningCount > 0 || panel.notes.length > 0
+  visible: panel.warningCount > 0
   implicitHeight: col.implicitHeight + 20
 
   ColumnLayout {
@@ -30,16 +29,6 @@ GlassPanel {
       delegate: Text {
         text: "• " + (modelData ? modelData.text : "")
         color: Theme.textBody
-        font.pixelSize: 11
-        wrapMode: Text.Wrap
-        Layout.fillWidth: true
-      }
-    }
-    Repeater {
-      model: panel.notes
-      delegate: Text {
-        text: "• 자동 매칭 보류: " + modelData
-        color: Theme.warn
         font.pixelSize: 11
         wrapMode: Text.Wrap
         Layout.fillWidth: true

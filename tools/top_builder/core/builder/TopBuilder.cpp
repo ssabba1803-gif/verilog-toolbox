@@ -1,5 +1,4 @@
 #include "builder/TopBuilder.h"
-#include "builder/AutoMatchApply.h"
 #include "builder/InstanceExpand.h"
 #include "generator/TopGenerator.h"
 #include "parser/FolderScan.h"
@@ -29,11 +28,9 @@ bool regenerateTop(const BuildResult& parsed, const QString& topName,
 }
 
 BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
-                            bool autoMatch,
                             const QMap<QString, InstanceOptions>& opts) {
   BuildResult res;
   res.folderPath = folderPath;
-  res.autoMatchRun = autoMatch;
   const ScanResult scan = scanFolder(folderPath);
   res.files = scan.files;
   res.errors = scan.errors;
@@ -41,10 +38,9 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
   for (const FoundFile& f : scan.files) {
     if (!f.recognized) { continue; }
     ModuleSource mod;
-    const bool ok = readModuleWorkbook(f, mod, res.errors, autoMatch);
+    const bool ok = readModuleWorkbook(f, mod, res.errors);
     if (ok) { defs.append(mod); }
   }
-  if (autoMatch) { applyAutoMatchToModules(defs, res); }
   checkModuleSignals(defs, res.errors);
   res.modules = expandModuleInstances(defs, opts, res.errors);
   res.instanceCount = static_cast<int>(res.modules.size());

@@ -10,19 +10,19 @@ using testutil::makeRow;
 
 TEST(Instances, AutoNamesKeepLegacyForSingle) {
   top::InstanceOptions opt;
-  EXPECT_EQ(top::autoInstanceName(1, "fifo", 0, 1), QString("u_su1_fifo"));
+  EXPECT_EQ(top::autoInstanceName(1, "fifo", 0, 1), QString("su1_fifo"));
   EXPECT_EQ(top::autoInstanceName(1, "fifo", 0, 2),
-            QString("u_su1_fifo_0"));
+            QString("su1_fifo_0"));
   EXPECT_EQ(top::autoInstanceName(1, "fifo", 1, 2),
-            QString("u_su1_fifo_1"));
+            QString("su1_fifo_1"));
   EXPECT_EQ(top::effectiveInstanceNames(1, "fifo", opt),
-            (QStringList{"u_su1_fifo"}));
+            (QStringList{"su1_fifo"}));
   opt.count = 2;
   EXPECT_EQ(top::effectiveInstanceNames(1, "fifo", opt),
-            (QStringList{"u_su1_fifo_0", "u_su1_fifo_1"}));
+            (QStringList{"su1_fifo_0", "su1_fifo_1"}));
   opt.names = {"left", "", "extra"};
   EXPECT_EQ(top::effectiveInstanceNames(1, "fifo", opt),
-            (QStringList{"left", "u_su1_fifo_1"}));
+            (QStringList{"left", "su1_fifo_1"}));
 }
 
 TEST(Instances, SharedClockResetFansOutToBothInstances) {
@@ -39,8 +39,8 @@ TEST(Instances, SharedClockResetFansOutToBothInstances) {
       instutil::expandOne(def, opt, errors);
   ASSERT_TRUE(errors.isEmpty()) << errors.first().toText().toStdString();
   ASSERT_EQ(insts.size(), 2);
-  EXPECT_EQ(insts.at(0).instanceName, QString("u_su1_fifo_0"));
-  EXPECT_EQ(insts.at(1).instanceName, QString("u_su1_fifo_1"));
+  EXPECT_EQ(insts.at(0).instanceName, QString("su1_fifo_0"));
+  EXPECT_EQ(insts.at(1).instanceName, QString("su1_fifo_1"));
   EXPECT_EQ(insts.at(0).instanceId, 1);
   EXPECT_EQ(insts.at(1).instanceId, 2);
   EXPECT_EQ(insts.at(1).rows.at(0).topNet, QString("clk"));
@@ -52,7 +52,7 @@ TEST(Instances, SharedClockResetFansOutToBothInstances) {
   QString code, errText;
   ASSERT_TRUE(top::generateTop("top", insts, chk.nets, chk.params, code,
                                errText)) << errText.toStdString();
-  EXPECT_TRUE(code.contains("fifo u_su1_fifo_0 ("));
-  EXPECT_TRUE(code.contains("fifo u_su1_fifo_1 ("));
+  EXPECT_TRUE(code.contains("fifo su1_fifo_0 ("));
+  EXPECT_TRUE(code.contains("fifo su1_fifo_1 ("));
   EXPECT_EQ(code.count("  input  clk,"), 1);
 }

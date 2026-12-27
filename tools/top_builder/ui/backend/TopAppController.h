@@ -22,13 +22,13 @@ class TopAppController : public QObject {
   Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void setTopName(const QString& name);
   Q_INVOKABLE void rebuild();
-  Q_INVOKABLE void autoMatch();
   Q_INVOKABLE void duplicateInstance(const QString& fileName);
   Q_INVOKABLE void removeInstance(const QString& fileName);
   Q_INVOKABLE void setInstanceNames(const QString& fileName,
                                     const QString& namesCsv);
   Q_INVOKABLE void setNetAutoNumber(const QString& fileName, bool enabled);
   Q_INVOKABLE void setShareClockReset(const QString& fileName, bool enabled);
+  Q_INVOKABLE void setBypass(const QString& fileName, bool enabled);
   Q_INVOKABLE QVariantList exportInstanceSettings() const;
   Q_INVOKABLE void applyInstanceSettings(const QVariantList& list);
   Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);

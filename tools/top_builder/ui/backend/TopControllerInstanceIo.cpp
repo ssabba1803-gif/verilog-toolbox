@@ -6,7 +6,7 @@ QVariantList TopAppController::exportInstanceSettings() const {
   for (auto it = instOpts_.constBegin(); it != instOpts_.constEnd(); ++it) {
     const top::InstanceOptions& o = it.value();
     const bool isDefault = o.count == 1 && o.names.isEmpty() &&
-        !o.autoNumber && o.shareClockReset;
+        !o.autoNumber && o.shareClockReset && !o.bypass;
     if (isDefault) { continue; }
     QVariantMap m;
     m.insert("file", it.key());
@@ -14,6 +14,7 @@ QVariantList TopAppController::exportInstanceSettings() const {
     m.insert("names", o.names);
     m.insert("autoNumber", o.autoNumber);
     m.insert("shareClockReset", o.shareClockReset);
+    m.insert("bypass", o.bypass);
     list.append(m);
   }
   return list;
@@ -40,6 +41,7 @@ void TopAppController::applyInstanceSettings(const QVariantList& list) {
     }
     o.autoNumber = m.value("autoNumber").toBool();
     o.shareClockReset = m.value("shareClockReset", true).toBool();
+    o.bypass = m.value("bypass", false).toBool();
     instOpts_.insert(file, o);
   }
   keepOptsOnNextLoad_ = true;
@@ -47,7 +49,7 @@ void TopAppController::applyInstanceSettings(const QVariantList& list) {
     pushUi();
     return;
   }
-  applyBuild(top::buildFromFolder(folderPath_, topName_, false, instOpts_));
+  applyBuild(top::buildFromFolder(folderPath_, topName_, instOpts_));
 }
 
 void TopAppController::pruneOptions() {

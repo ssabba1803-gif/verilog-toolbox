@@ -60,8 +60,8 @@ TEST(LintDump, MultipleSubmodulesWithWireNet) {
   const QString code = generateDump("top_multi_wire", mods);
   ASSERT_FALSE(code.isEmpty());
   EXPECT_TRUE(code.contains("wire [7:0] mid;"));
-  EXPECT_TRUE(code.contains("leaf_a u_su1_leaf_a ("));
-  EXPECT_TRUE(code.contains("leaf_b u_su2_leaf_b ("));
+  EXPECT_TRUE(code.contains("leaf_a su1_leaf_a ("));
+  EXPECT_TRUE(code.contains("leaf_b su2_leaf_b ("));
 }
 
 TEST(LintDump, ParameterWidthExpressions) {

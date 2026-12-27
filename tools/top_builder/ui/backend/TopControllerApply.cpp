@@ -44,11 +44,6 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
     statusText_ = QString("오류 %1건 — Top Verilog 생성이 차단됩니다.")
                       .arg(res.errors.size());
   }
-  if (res.autoMatchRun) {
-    statusText_ = QString("자동 매칭: %1개 자동 연결됨, %2개 수동 확인 필요 · ")
-                      .arg(res.autoMatched).arg(res.autoUnresolved) +
-        statusText_;
-  }
   if (res.ok && !res.warnings.isEmpty()) {
     statusText_ += QString(" · 경고 %1건").arg(res.warnings.size());
   }

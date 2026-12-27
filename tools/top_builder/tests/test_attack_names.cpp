@@ -38,7 +38,7 @@ TEST(AttackNames, ZeroPaddedIndexCollidesWithPlainIndex) {
 TEST(AttackNames, NetNameEqualsInstanceNameIsError) {
   QVector<top::SourceError> errors;
   QVector<top::InputRow> a = {
-      testutil::makeRow(2, "input", "8", "d", "u_su1_m1", "input")};
+      testutil::makeRow(2, "input", "8", "d", "su1_m1", "input")};
   const QVector<top::ModuleSource> mods = {
       testutil::makeModule(1, "m1", a, errors)};
   top::validateNets(mods, errors);
@@ -62,7 +62,7 @@ TEST(AttackNames, TopNameClashesWithNetsInstancesSubmodules) {
   QString err;
   EXPECT_FALSE(top::regenerateTop(parsed, "din", code, err));
   EXPECT_TRUE(err.contains("Top Net Name"));
-  EXPECT_FALSE(top::regenerateTop(parsed, "u_su1_fifo", code, err));
+  EXPECT_FALSE(top::regenerateTop(parsed, "su1_fifo", code, err));
   EXPECT_TRUE(err.contains("인스턴스 이름"));
   EXPECT_FALSE(top::regenerateTop(parsed, "fifo", code, err));
   EXPECT_TRUE(err.contains("서브모듈 이름"));

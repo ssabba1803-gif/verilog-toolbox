@@ -26,7 +26,7 @@ bool checkTypeAndWidth(const NetInfo& net, QVector<SourceError>& errors) {
   return problem;
 }
 
-// 네트 이름이 모듈 인스턴스 이름(u_su1_fifo 등)과 같으면 생성된 Top 모듈
+// 네트 이름이 모듈 인스턴스 이름(su1_fifo 등)과 같으면 생성된 Top 모듈
 // 안에서 wire/port와 인스턴스가 같은 이름을 두 번 선언하게 된다.
 void checkNetNameClashes(const QVector<NetInfo>& nets,
                          const QVector<ModuleSource>& modules,

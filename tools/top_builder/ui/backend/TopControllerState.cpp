@@ -38,10 +38,6 @@ void TopAppController::pushUi() {
   map.insert("suggestedSaveUrl", suggestedSaveUrl());
   map.insert("warningCount", static_cast<int>(last_.warnings.size()));
   map.insert("warnings", warningsToVariant());
-  map.insert("autoMatchRun", last_.autoMatchRun);
-  map.insert("autoMatched", last_.autoMatched);
-  map.insert("autoUnresolved", last_.autoUnresolved);
-  map.insert("autoNotes", last_.autoNotes);
   map.insert("suggestedSvgUrl", suggestedExportUrl(".svg"));
   map.insert("suggestedConstraintUrl", suggestedExportUrl(".sdc"));
   map.insert("recentFiles", recent_.entries());

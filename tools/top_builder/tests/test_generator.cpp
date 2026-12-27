@@ -30,7 +30,7 @@ TEST(Generator, BuildsFullTopModuleInOrder) {
   expected += "// Top module: top\n";
   expected += "// Parameters used: WIDTH\n";
   expected += "// Source files: su1_m1.xlsx, su2_m2.xlsx\n";
-  expected += "// Modules: m1 (u_su1_m1), m2 (u_su2_m2)\n";
+  expected += "// Modules: m1 (su1_m1), m2 (su2_m2)\n";
   expected += rule;
   expected += "module top (\n";
   expected += "  input  [7:0] data_in,\n";
@@ -39,14 +39,14 @@ TEST(Generator, BuildsFullTopModuleInOrder) {
   expected += ");\n\n";
   expected += "  wire [7:0] mid;\n";
   expected += "\n";
-  expected += "  m1 u_su1_m1 (\n";
+  expected += "  m1 su1_m1 (\n";
   expected += "    .a (data_in),\n";
   expected += "    .y (mid),\n";
   expected += "    .flag (),\n";
   expected += "    .mode (4'hF),\n";
   expected += "    .cfg (cfg_bus)\n";
   expected += "  );\n";
-  expected += "  m2 u_su2_m2 (\n";
+  expected += "  m2 su2_m2 (\n";
   expected += "    .d (mid),\n";
   expected += "    .q (data_out),\n";
   expected += "    .cfg_i (cfg_bus),\n";

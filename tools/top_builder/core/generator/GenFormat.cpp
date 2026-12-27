@@ -32,5 +32,9 @@ QString wireDecl(const QString& bitDepth, const QString& name) {
   return QString("  wire %1 %2;").arg(range, name);
 }
 
+QString effectiveModuleName(const ModuleSource& module) {
+  return module.bypass ? module.moduleName + "_bypass" : module.moduleName;
+}
+
 }  // namespace gen
 }  // namespace top

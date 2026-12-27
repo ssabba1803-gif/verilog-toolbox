@@ -10,7 +10,7 @@ using testutil::makeRow;
 TEST(InstanceRules, InstanceNameClashesWithNetAreSettings) {
   QVector<top::SourceError> err;
   const top::ModuleSource def = testutil::makeModule(1, "fifo", {
-      makeRow(2, "input", "8", "din", "u_su1_fifo_0", "input")}, err);
+      makeRow(2, "input", "8", "din", "su1_fifo_0", "input")}, err);
   ASSERT_TRUE(err.isEmpty());
   top::InstanceOptions opt;
   opt.count = 2;
@@ -43,8 +43,8 @@ TEST(InstanceRules, InstanceNameClashesWithTopName) {
   parsed.nets = chk.nets;
   parsed.params = chk.params;
   QString code, errText;
-  EXPECT_FALSE(top::regenerateTop(parsed, "u_su1_fifo_0", code, errText));
+  EXPECT_FALSE(top::regenerateTop(parsed, "su1_fifo_0", code, errText));
   EXPECT_TRUE(errText.contains("인스턴스 이름"));
-  EXPECT_FALSE(top::regenerateTop(parsed, "u_su1_fifo_1", code, errText));
+  EXPECT_FALSE(top::regenerateTop(parsed, "su1_fifo_1", code, errText));
   EXPECT_TRUE(top::regenerateTop(parsed, "soc_top", code, errText));
 }

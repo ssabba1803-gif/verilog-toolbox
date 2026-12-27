@@ -18,15 +18,15 @@ TEST(InstancesXlsx, DuplicatedModuleBuildsTwoInstances) {
   QMap<QString, top::InstanceOptions> opts;
   opts.insert("su10_mon.xlsx", opt);
   const top::BuildResult res =
-      top::buildFromFolder(fixture("basic"), "top", false, opts);
+      top::buildFromFolder(fixture("basic"), "top", opts);
   ASSERT_TRUE(res.ok) << res.errors.first().toText().toStdString();
   EXPECT_EQ(res.instanceCount, 4);
-  EXPECT_TRUE(res.code.contains("mon u_su10_mon_0 ("));
-  EXPECT_TRUE(res.code.contains("mon u_su10_mon_1 ("));
+  EXPECT_TRUE(res.code.contains("mon su10_mon_0 ("));
+  EXPECT_TRUE(res.code.contains("mon su10_mon_1 ("));
   EXPECT_EQ(res.code.count("// Source files: su1_src.xlsx, su2_dst.xlsx, "
                            "su10_mon.xlsx"), 1);
-  EXPECT_TRUE(res.code.contains("mon (u_su10_mon_0), "
-                                "mon (u_su10_mon_1)"));
+  EXPECT_TRUE(res.code.contains("mon (su10_mon_0), "
+                                "mon (su10_mon_1)"));
 #endif
 }
 
@@ -40,7 +40,7 @@ TEST(InstancesXlsx, CustomInstanceNamesFlowThrough) {
   QMap<QString, top::InstanceOptions> opts;
   opts.insert("su10_mon.xlsx", opt);
   const top::BuildResult res =
-      top::buildFromFolder(fixture("basic"), "top", false, opts);
+      top::buildFromFolder(fixture("basic"), "top", opts);
   ASSERT_TRUE(res.ok) << res.errors.first().toText().toStdString();
   EXPECT_TRUE(res.code.contains("mon mon_a ("));
   EXPECT_TRUE(res.code.contains("mon mon_b ("));
@@ -57,7 +57,7 @@ TEST(InstancesXlsx, BadInstanceNameBlocksBuildAsSettings) {
   QMap<QString, top::InstanceOptions> opts;
   opts.insert("su10_mon.xlsx", opt);
   const top::BuildResult res =
-      top::buildFromFolder(fixture("basic"), "top", false, opts);
+      top::buildFromFolder(fixture("basic"), "top", opts);
   EXPECT_FALSE(res.ok);
   EXPECT_TRUE(instutil::hasSettingsError(res.errors,
                                          "올바른 Verilog 식별자"));
@@ -78,7 +78,7 @@ TEST(InstancesXlsx, TopNameClashWithExpandedInstanceIsSettings) {
   QMap<QString, top::InstanceOptions> opts;
   opts.insert("su10_mon.xlsx", opt);
   const top::BuildResult res =
-      top::buildFromFolder(fixture("basic"), "u_su10_mon_1", false, opts);
+      top::buildFromFolder(fixture("basic"), "su10_mon_1", opts);
   EXPECT_FALSE(res.ok);
   EXPECT_TRUE(instutil::hasSettingsError(res.errors, "인스턴스 이름"));
   EXPECT_TRUE(res.errors.first().toText().contains("[설정 확인]"));

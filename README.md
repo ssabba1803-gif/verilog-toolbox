@@ -10,6 +10,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 | **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
 | **TB 생성기** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
+| **바이패스 모듈 빌더** | `BypassPage.qml` (URI `BypassUi`) | `bypass_core` (vpe_core 재사용) | 5/6열 `Bypass` `.xlsx` 또는 `.v`에서 지정 포트 직결·`PREADY=1`·나머지 0 대체 모듈 `<모듈명>_bypass.v` 생성 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -25,10 +26,11 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   `visible`만 바꿔 숨겨 둔다. **다른 도구에 다녀와도 입력·미리보기·검증 상태가 그대로 남는다.**
 - 도구별 메인 화면은 `ApplicationWindow`가 아니라 `Item` 기반 페이지 컴포넌트라 창 안에
   창이 겹치지 않는다. 창(QML `ApplicationWindow`)은 셸 `shell/qml/Main.qml` 하나뿐이다.
-- 다섯 도구(셸 포함)의 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
+- 도구별 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
   `portExtractor`(VPE), `portDiffer`(VPE 버전 비교), `apbReg`(APB),
   `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB 생성기),
-  `workspace`(작업 상태 저장·불러오기), `toolRegistry`(도구 목록), `toolboxMeta`(버전).
+  `bypassBuilder`(바이패스 모듈 빌더), `workspace`(작업 상태 저장·불러오기),
+  `toolRegistry`(도구 목록), `toolboxMeta`(버전).
 
 ### 공통 UX — 최근 파일 · 자동 다시 읽기 · 3단 오류 안내
 
@@ -103,11 +105,33 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   `apply_reset` · `wait_cycles` 태스크. 클럭·리셋이 없으면 내부 `tb_clk`·대기 태스크를 만든다.
 - 생성된 `.v`는 `iverilog -g2001`와 `verilator --lint-only` 린트 대상에 포함된다.
 
+### 바이패스 모듈 빌더 요약
+
+- ① Excel/`.v` 열기(또는 `[템플릿 다운로드]`) → ② 규칙 미리보기(직결 / `PREADY=1` / `0` / 상수
+  색 배지와 생성문) → ③ Verilog 미리보기 → ④ `<모듈명>_bypass.v` 저장 순서를 한 화면에 보여 준다.
+- 입력: 기존 5열 Ports `.xlsx`(`Direction | Bit Depth | Signal Name | Top Net Name | Top Type`)를
+  그대로 읽고(100% 하위 호환) 선택 F열 `Bypass`를 규칙으로 쓴다. `.v`는 기존 `vpe_core` 파서로
+  읽어 오른쪽 Bypass 칸 없이 기본 규칙만 적용한다.
+- `Bypass` 규칙(output 행 기준):
+  - 다른 `input` 포트 이름 → `assign <out> = <in>;` 직결. 없는 포트·`output` 참조·폭 불일치는
+    `[Excel 파일 수정]` 3단 오류로 차단한다.
+  - 상수(`0`, `1`, `42`, `0xFF`, `8'hA5`, `4'b1010` 등) → `assign <out> = <값>;`(출력 폭에 맞는
+    Verilog-2001 리터럴로 정규화, 예: `8'hFF`·`4'hA`). 형식 오류·선언 폭/값 초과는 차단한다.
+  - 빈칸 → 포트명이 `PREADY`/`pready`(대소문자 무시)면 `1'b1`, 그 외 output은 `1'b0` 또는
+    `{W{1'b0}}`로 0을 채운다.
+  - `input` 행에 `Bypass` 값이 적혀 있으면 `[Excel 파일 수정]` 오류로 안내한다.
+- 출력은 원본과 같은 파라미터·포트 선언/순서를 유지한 순수 Verilog-2001 `<모듈명>_bypass.v`다.
+  `.v` 입력은 헤더 파라미터·포트 선언을 원문 그대로 보존하고(1995 비-ANSI 목록은 ANSI 선언으로
+  변환), Excel 입력은 Bit Depth 폭 식의 파라미터를 기본값 8로 선언한다.
+- `[템플릿 다운로드]`: 빈 6열 양식 또는 현재 연 `.v`/`.xlsx`의 포트가 채워진 6열 `Bypass`
+  템플릿 `.xlsx`를 저장한다. 공통 UX(`최근 파일 ▾`, `엑셀이 바뀌면 자동 다시 읽기`,
+  `shared/ErrorHint.h` 3단 오류 배지)를 적용했다.
+
 ### Top Builder 요약
 
 - 폴더(드래그 앤 드롭 또는 [폴더 열기])의 `su<숫자>_<모듈명>.xlsx`(숫자 오름차순)만 조립한다.
-  모듈 타입 `<모듈명>`, 인스턴스명 `u_su<숫자>_<모듈명>`. 규칙에 맞지 않는 `.xlsx`는 목록에
-  빨간색 “인식되지 않는 파일명 형식”으로 표시만 하고 제외한다.
+  모듈 타입 `<모듈명>`, 기본 인스턴스명은 엑셀 파일명 stem 그대로 `su<숫자>_<모듈명>`.
+  규칙에 맞지 않는 `.xlsx`는 목록에 빨간색 “인식되지 않는 파일명 형식”으로 표시만 하고 제외한다.
 - 입력 Excel은 5열 `Direction | Bit Depth | Signal Name | Top Net Name | Top Type`.
   3열 파일(`Top Net Name / Top Type` 없음), 빈칸, `inout`, 동일 네트의 타입·폭 불일치,
   드라이버 0/2개 이상, 한쪽만 연결된 `wire`는 모두 오류 팝업(파일·행·열·원인·조치)으로 차단한다.
@@ -120,22 +144,23 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - Top 모듈명 입력(기본 `top`) → `.v` 미리보기 → `[.v 저장]`(임시 파일 안전 교체·롤백).
   260자 초과 경로와 CP949로 표현할 수 없는 임시 경로는 명확한 오류로 알린다.
   Top 모듈명이 포트/인스턴스 이름과 충돌하면 필드 아래에 이유를 표시하고 미리보기를 비운다.
-- `[자동 매칭]`: `Top Net Name`과 `Top Type`이 둘 다 빈 행만 같은 Signal Name 규칙(1 output +
-  input들 → `wire`, 단일 인스턴스 input/output → `input`/`output`)으로 채우고, 폭 불일치·다중
-  드라이버 등 모호한 항목은 비워 둔 채 "N개 자동 연결됨, M개 수동 확인 필요"와 사유를 보여 준다.
-  모호해 비워 둔 행은 오류로 남아 `.v` 생성이 차단되므로 직접 값을 채워야 한다.
+- `Top Net Name` / `Top Type`은 사용자가 엑셀에 직접 적은 값만 사용한다(자동 채우기 없음).
+  둘 다 빈 행은 `[Excel 파일 수정]` 오류로 `.v` 생성을 차단한다.
 - `[블록도 .svg]`: 외부 라이브러리 없이 밝은 카드형 연결 블록도 SVG(문서 삽입용)를 만들고 XML
   특수문자를 이스케이프하며 제어문자(U+0000~001F, FFFE/FFFF)는 공백으로 바꾼다. `[스텁 .v]`: 서브모듈 빈 껍데기 모듈(방향·폭 동일)을 폴더에 저장한다.
 - `[제약 초안]`: Top 포트 기준 주석 처리된 SDC/XDC 템플릿(`create_clock`·`set_input_delay`·
   `set_output_delay`, 모든 수치는 `<TODO: ...>` 자리표시자)을 저장한다.
 - **다중 인스턴스 · 자동 인스턴스**: 모듈 목록의 각 행에 `×N` · `[+ 복제]` · `[−]` · 인스턴스 이름 입력칸과
-  한 줄 설명이 있다. 1개일 때는 기존 이름 `u_su<숫자>_<모듈명>`을 유지하고, 2개 이상이면 기본 이름은
-  `u_su<숫자>_<모듈명>_0`, `_1`, …(쉼표로 이름 직접 편집 가능, 빈 칸은 자동 이름)이다.
+  한 줄 설명이 있다. 1개일 때 기본 이름은 엑셀 파일명 stem 그대로 `su<숫자>_<모듈명>`이고,
+  2개 이상이면 `su<숫자>_<모듈명>_0`, `_1`, …이다(쉼표로 이름 직접 편집 가능, 빈 칸은 자동 이름).
   - `포트별 자동 번호(_0,_1)` 토글(기본 OFF): 복제 시 공통 clk·rst가 아닌 네트의 Top Net Name에
     `_0`, `_1`, …을 붙인다. `공통 clk·rst 공유` 토글(기본 ON)이면 Signal Name이 클럭/리셋 패턴인
     포트는 접미사 없이 모든 인스턴스가 같은 네트를 공유한다. 끄면 clk·rst도 인스턴스별로 번호가 붙는다.
   - Top Net Name의 `{i}` 플레이스홀더(예: `data_{i}`, `bus_{i}[7:0]`)는 인스턴스 번호(0부터)로
     치환되며 자동 번호보다 우선한다.
+  - `Bypass` 토글(기본 OFF): 켜면 `top.v`에서 그 모듈(다중 인스턴스 모두)의 모듈명만
+    `<모듈명>_bypass`로 바꿔 인스턴스화하고 줄 끝에 `// bypass` 주석을 붙인다. 인스턴스 이름은
+    그대로이며, 작업 `.json`의 `instances[].bypass`로 저장된다. 블록도 `.svg`에도 `bypass`를 표시한다.
   - 인스턴스 이름이 올바른 식별자가 아니거나 다른 인스턴스·Top 모듈명·Top Net Name과 겹치거나
     인스턴스 수가 1~16을 벗어나면 `[설정 확인]` 3단 오류로 생성을 차단한다.
 - **비트 슬라이스(부분 버스 연결)**: Top Net Name에 `bus[7:0]`, `bus[15:8]`, `flags[0]` 같은 상수 정수
@@ -154,7 +179,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 ### 작업 상태 저장·불러오기
 
 - 사이드바 하단 `[작업 저장]` / `[작업 불러오기]`: Top 폴더·Top 모듈명·Top Builder 인스턴스 설정
-  (파일명별 `count` · `names` · `autoNumber` · `shareClockReset`), APB Excel 경로·모듈명·
+  (파일명별 `count` · `names` · `autoNumber` · `shareClockReset` · `bypass`), APB Excel 경로·모듈명·
   시뮬레이션 토글(기본 OFF), Port Extractor 최근 파일 경로를 `.json` 한 파일로 저장·복원한다.
   `instances` 배열이 없는 예전 `.json`은 인스턴스 설정 없음(각 1개)으로 그대로 읽힌다.
   없는 경로나 깨진 JSON은 크래시 없이 명확한 안내 메시지로 처리한다. 작업 파일은 64KB 상한이며
@@ -178,23 +203,25 @@ verilog-toolbox/
 │   ├── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests),
 │   │                       # tb/apb_bit_tb.v (비트 단위 APB4 write/read 테스트벤치)
 │   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
-│   └── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB 생성기),
-│                           #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
+│   ├── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB 생성기),
+│   │                       #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
+│   └── bypass_builder/     # core/ (bypass_core: 5/6열 .xlsx·.v 파서, 규칙 검증, 생성기,
+│                           #   템플릿 저장), ui/ (bypass_backend + QML 모듈 BypassUi), tests/ (bypass_tests)
 ├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
 └── scripts/                # verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB 생성기 | 셸 |
-|---|---|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | — |
-| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | — |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB 생성기 | 바이패스 모듈 빌더 | 셸 |
+|---|---|---|---|---|---|---|
+| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | — |
+| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `BypassUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `bypass_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `bypassBuilder` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `bypass_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -249,10 +276,11 @@ python3 scripts/verify_code_rules.py
 어디서나 돈다.
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
-  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb_tests 4개)·`windeployqt`(QML 5개 모듈)
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass_tests 5개)·`windeployqt`(QML 6개 모듈)
   ·포터블 패키지(`VerilogToolbox-win64` 아티팩트).
-- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB Verilog를
-  `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스 시나리오 포함),
+- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass Verilog를
+  `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스·Bypass 토글 시나리오 포함,
+  Bypass는 `<모듈명>_bypass.v`과 bypass로 대체된 `top.v`),
   `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
   비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, W1C·RC·비선형 Reset,
   입력 바이트 레인, 출력 포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를

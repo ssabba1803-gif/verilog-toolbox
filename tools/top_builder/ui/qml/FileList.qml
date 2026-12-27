@@ -31,8 +31,9 @@ GlassPanel {
     }
     Text {
       Layout.fillWidth: true
-      text: "같은 엑셀을 [+ 복제]로 여러 인스턴스로 만들 수 있어요. "
-            + "이름은 쉼표로 구분해 직접 바꿀 수 있습니다."
+      text: "같은 엑셀을 [+ 복제]로 여러 인스턴스로 만들 수 있고, 이름은 "
+            + "엑셀 파일명 그대로입니다(쉼표로 직접 수정 가능). Bypass를 "
+            + "켜면 모듈명이 <모듈명>_bypass로 바뀝니다."
       color: Theme.textDim
       font.pixelSize: 11
       wrapMode: Text.WordWrap
