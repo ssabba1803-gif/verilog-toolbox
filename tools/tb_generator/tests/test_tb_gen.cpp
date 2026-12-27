@@ -37,7 +37,7 @@ TEST(TbGenerator, DetectsClockResetAndBuildsSkeleton) {
   EXPECT_TRUE(c.contains("wire [7:0] dout;"));
   EXPECT_TRUE(c.contains("sample_dut dut ("));
   EXPECT_TRUE(c.contains(".clk(clk)"));
-  EXPECT_TRUE(c.contains("always #(CLK_PERIOD/2) clk = ~clk;"));
+  EXPECT_TRUE(c.contains("always #(CLK_PERIOD/2) clk <= ~clk;"));
   EXPECT_TRUE(c.contains("rst_n = 1'b0;"));
   EXPECT_TRUE(c.contains("rst_n = 1'b1;"));
   EXPECT_TRUE(c.contains("task apply_reset;"));
@@ -56,7 +56,7 @@ TEST(TbGenerator, ActiveHighResetAndNoClockFallback) {
   EXPECT_TRUE(res.code.contains("rst = 1'b1;"));
   EXPECT_TRUE(res.code.contains("rst = 1'b0;"));
   EXPECT_TRUE(res.code.contains("reg tb_clk;"));
-  EXPECT_TRUE(res.code.contains("always #(CLK_PERIOD/2) tb_clk = ~tb_clk;"));
+  EXPECT_TRUE(res.code.contains("always #(CLK_PERIOD/2) tb_clk <= ~tb_clk;"));
   EXPECT_TRUE(res.code.contains("repeat (n) @(posedge tb_clk);"));
 }
 TEST(TbGenerator, SymbolicWidthUsesParameterDefault) {

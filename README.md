@@ -98,7 +98,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   ② 클럭·리셋 자동 인식(이름 수정 · 액티브 레벨 토글) → ③ 미리보기 → ④ `tb_<모듈>.v` 저장
   순서를 한 화면에 보여 준다.
 - 순수 Verilog-2001 테스트벤치 틀: `` `timescale 1ns/1ps ``, `CLK_PERIOD`, 클럭
-  `always #(CLK_PERIOD/2) clk = ~clk;`, 리셋 액티브 로우/하이 시퀀스, `reg`/`wire` 선언,
+  `always #(CLK_PERIOD/2) clk <= ~clk;`, 리셋 액티브 로우/하이 시퀀스, `reg`/`wire` 선언,
   수식 폭 파라미터 기본값(8), DUT 인스턴스 연결, `$dumpfile`/`$dumpvars`,
   `apply_reset` · `wait_cycles` 태스크. 클럭·리셋이 없으면 내부 `tb_clk`·대기 태스크를 만든다.
 - 생성된 `.v`는 `iverilog -g2001`와 `verilator --lint-only` 린트 대상에 포함된다.

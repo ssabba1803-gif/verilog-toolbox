@@ -33,9 +33,9 @@ QString taskLines(const TbDesign& design, const Detected& d) {
   QStringList lines;
   lines << "";
   if (d.clock != nullptr) {
-    lines << QString("  always #(CLK_PERIOD/2) %1 = ~%1;").arg(clk);
+    lines << QString("  always #(CLK_PERIOD/2) %1 <= ~%1;").arg(clk);
   } else {
-    lines << "  always #(CLK_PERIOD/2) tb_clk = ~tb_clk;";
+    lines << "  always #(CLK_PERIOD/2) tb_clk <= ~tb_clk;";
   }
   lines << "";
   lines << "  task apply_reset;";
