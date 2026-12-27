@@ -37,13 +37,14 @@ TraceResult GraphIndex::trace(const std::string& signal) const {
     res.elapsedMs = steadyNowMs() - t0;
     return res;
   }
-  res.wires = collectWires(q.name);
-  int nw = netWidth(q.name);
+  const std::string key = resolveName(q.name);
+  res.wires = collectWires(key);
+  int nw = netWidth(key);
   res.netWidth = nw;
   SliceRange req = q.slice.present ? q.slice : SliceRange{true, nw - 1, 0};
   res.width = req.width();
   res.sliceText = (nw <= 1 && !q.slice.present) ? std::string() : req.text();
-  bool found = findNet(q.name) != nullptr || byNet_.count(q.name) > 0;
+  bool found = findNet(key) != nullptr || byNet_.count(key) > 0;
   for (const std::string& w : res.wires) {
     addEndpoints(w, req, res);
   }

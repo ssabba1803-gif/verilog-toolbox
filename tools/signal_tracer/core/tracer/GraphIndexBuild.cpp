@@ -20,6 +20,19 @@ GraphIndex::GraphIndex(const DesignGraph& g) : g_(g) {
   }
 }
 
+// 이스케이프 식별자는 slang 계층 경로에서 끝에 공백이 붙는다. UI가 양끝
+// 공백을 자른 이름도 찾도록 공백을 붙인 키를 한 번 더 시도한다.
+std::string GraphIndex::resolveName(const std::string& name) const {
+  const bool known = netByName_.count(name) > 0 || byNet_.count(name) > 0 ||
+                     aliasAdj_.count(name) > 0;
+  if (known || name.empty() || name.back() == ' ') { return name; }
+  const std::string spaced = name + " ";
+  const bool spacedKnown = netByName_.count(spaced) > 0 ||
+                           byNet_.count(spaced) > 0 ||
+                           aliasAdj_.count(spaced) > 0;
+  return spacedKnown ? spaced : name;
+}
+
 const NetInfo* GraphIndex::findNet(const std::string& name) const {
   auto it = netByName_.find(name);
   if (it == netByName_.end()) { return nullptr; }

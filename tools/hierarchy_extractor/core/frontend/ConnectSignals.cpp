@@ -20,7 +20,9 @@ bool ConnCollector::inModuleScope(const Symbol& sym) const {
 
 void ConnCollector::addNet(const ValueSymbol& sym, const std::string& kind) {
   if (!inModuleScope(sym)) { return; }
-  const int w = static_cast<int>(sym.getType().getBitWidth());
+  // packed은 bitWidth, unpacked 배열은 $bits(getBitstreamWidth)로 전체 비트 수.
+  const uint64_t bits = sym.getType().getBitstreamWidth();
+  const int w = bits > (1u << 20) ? (1 << 20) : static_cast<int>(bits);
   addNetRecord(sym.getHierarchicalPath(), w, kind, sym.location);
 }
 

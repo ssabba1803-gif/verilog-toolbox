@@ -39,6 +39,8 @@ set(HIER_CORE_SOURCES
   "frontend/ModuleDefs.cpp"
   "frontend/ConnectRefs.h"
   "frontend/ConnectRefs.cpp"
+  "frontend/ConnectSelect.h"
+  "frontend/ConnectSelect.cpp"
   "frontend/ConnectCollect.h"
   "frontend/ConnectCollect.cpp"
   "frontend/ConnectCollector.h"

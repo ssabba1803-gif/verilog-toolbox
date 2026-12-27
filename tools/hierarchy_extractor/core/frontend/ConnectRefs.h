@@ -10,6 +10,8 @@ namespace hv {
 struct ConnRef {
   std::string symPath;
   std::string slice;
+  int lo = -1;  // 넷 안에서의 비트 위치 (선택 전이면 -1)
+  int hi = -1;
 };
 
 // 식에서 넷 참조를 뽑는다. 변환식은 벗기고 선택·연결은 쪼갠다.

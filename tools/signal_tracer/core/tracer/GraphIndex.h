@@ -22,6 +22,7 @@ class GraphIndex {
   std::unordered_map<std::string, std::vector<size_t>> byNet_;
   std::unordered_map<std::string, std::vector<size_t>> aliasAdj_;
   std::unordered_map<std::string, size_t> netByName_;
+  std::string resolveName(const std::string& name) const;
   std::vector<std::string> collectWires(const std::string& start) const;
   void addEndpoints(const std::string& net, SliceRange req,
                     TraceResult& out) const;

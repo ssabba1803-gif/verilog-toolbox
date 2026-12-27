@@ -19,6 +19,10 @@ set(ST_TEST_SOURCES
   "test_adapter.cpp"
   "test_adapter_trace.cpp"
   "test_corner_r6.cpp"
+  "r6_fixture.h"
+  "test_corner_r6b.cpp"
+  "test_corner_r6c.cpp"
+  "test_corner_r6d.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)
