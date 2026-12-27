@@ -25,6 +25,8 @@ void MapValidator::validateUsedRow(MapDocument& doc, AddressRow& row,
                                    QVector<ValidationError>& errors) {
   validateReadOnly(row, errors);
   validateInitial(row, errors);
+  validateAccess(row, errors);
+  validateReset(row, errors);
   row.fields = BitSignalParser::parse(row.bitSignal, row.address, row.excelRow);
   for (const FieldDef& field : row.fields) {
     doc.fields.append(field);
@@ -51,6 +53,7 @@ void MapValidator::validateInitial(AddressRow& row,
   const IntStatus st = parseIntStrict(row.initialText, kMaxInitial, value);
   row.initialValid = (st == IntStatus::Ok);
   if (row.initialValid) {
+    row.initialDec = value;
     row.initial = value;
     return;
   }

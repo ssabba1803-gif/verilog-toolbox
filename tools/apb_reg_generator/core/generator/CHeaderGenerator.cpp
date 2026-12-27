@@ -23,6 +23,11 @@ QString headerComment(const QString& moduleName) {
   lines << " *   _MASK  : bit mask inside the 32-bit APB word";
   lines << " *   _INIT  : reset value shifted into the 32-bit APB word";
   lines << " *   _RO    : 1 when APB writes are ignored (O or input bits)";
+  lines << " *   _W1C   : bits cleared by writing 1 (write 1 to clear)";
+  lines << " *   _RC    : bits cleared by reading (read to clear)";
+  lines << " *   _INIT  : reset value (Reset column, or Initial Value DEC)";
+  lines << " * Access values: RW read/write, RO read-only,";
+  lines << " *   W1C write-1-to-clear, RC read-to-clear.";
   lines << " * Input signals (direction = input) are assembled big-endian";
   lines << " * across I2C byte addresses: the signal MSB byte is at the";
   lines << " * lower I2C address, so its bytes appear reversed inside the";
@@ -31,7 +36,6 @@ QString headerComment(const QString& moduleName) {
            "------- */";
   return lines.join("\n");
 }
-
 }  // namespace
 
 QString CHeaderGenerator::generate(const RtlDesign& design,

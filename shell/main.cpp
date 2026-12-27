@@ -12,6 +12,8 @@
 #include "ToolboxMeta.h"
 #include "WorkspaceController.h"
 #include "backend/ApbAppController.h"
+#include "backend/ApbDiffController.h"
+#include "backend/TbAppController.h"
 #include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
 #include "backend/VpeDiffController.h"
@@ -49,23 +51,30 @@ int main(int argc, char** argv) {
   VpeAppController portExtractor;
   VpeDiffController portDiffer;
   ApbAppController apbReg;
+  ApbDiffController apbDiffer(&apbReg);
   TopAppController topBuilder;
+  TbAppController tbController;
   WorkspaceController workspace(&portExtractor, &apbReg, &topBuilder);
   ToolRegistry registry;
   registry.add("port_extractor", "Port Extractor",
                "Verilog → Excel 포트 추출",
                "qrc:/qt/qml/VpeUi/PortExtractorPage.qml");
   registry.add("apb_reg_generator", "APB Reg Generator",
-               "Excel → APB4 RTL 생성",
+               "레지스터 맵 엑셀 → RTL 생성",
                "qrc:/qt/qml/ApbUi/ApbRegGeneratorPage.qml");
   registry.add("top_builder", "Top Builder",
-               "su*.xlsx → Top Verilog",
+               "모듈 엑셀 폴더 → Top Verilog 생성",
                "qrc:/qt/qml/TopUi/TopBuilderPage.qml");
+  registry.add("tb_generator", "TB 생성기",
+               "테스트벤치 틀 자동 생성",
+               "qrc:/qt/qml/TbUi/TbGeneratorPage.qml");
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
   engine.rootContext()->setContextProperty("portDiffer", &portDiffer);
   engine.rootContext()->setContextProperty("apbReg", &apbReg);
+  engine.rootContext()->setContextProperty("apbDiffer", &apbDiffer);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
+  engine.rootContext()->setContextProperty("tbController", &tbController);
   engine.rootContext()->setContextProperty("workspace", &workspace);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);
   QVariantMap meta;

@@ -3,6 +3,8 @@
 #include <QString>
 #include <QVariantList>
 #include <QVariantMap>
+#include "FileWatchGuard.h"
+#include "RecentFilesStore.h"
 #include "types/BuildResult.h"
 
 // Top Builder(3번째 도구)의 QML 컨트롤러. 컨텍스트 이름은 topBuilder.
@@ -14,6 +16,8 @@ class TopAppController : public QObject {
   QVariantMap ui() const { return ui_; }
 
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
+  Q_INVOKABLE void openRecent(const QString& pathOrUrl);
+  Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void setTopName(const QString& name);
   Q_INVOKABLE void rebuild();
   Q_INVOKABLE void autoMatch();
@@ -26,6 +30,9 @@ class TopAppController : public QObject {
 
  signals:
   void uiChanged();
+
+ private slots:
+  void onWatchedStable(const QString& path);
 
  private:
   QString normalizePath(const QString& pathOrUrl) const;
@@ -40,13 +47,17 @@ class TopAppController : public QObject {
   void pushUi();
 
   top::BuildResult last_;
+  toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
+  toolbox::FileWatchGuard watcher_;
   QString folderPath_;
   QString topName_ = QStringLiteral("top");
   QString topNameError_;
   QString code_;
   bool hasFolder_ = false;
   bool errorDialogOpen_ = false;
+  bool autoReload_ = true;
   QString statusText_;
   QString errorText_;
+  QString reloadNote_;
   QVariantMap ui_;
 };

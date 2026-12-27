@@ -35,10 +35,11 @@ ColumnLayout {
   }
   Text {
     visible: field.errorText.length > 0
-    text: "▲ " + field.errorText
+    text: "▲ [설정 확인] " + field.errorText
+            + "  해결: 영문/밑줄로 시작하는 모듈명을 입력하세요"
     color: Theme.danger
     font.pixelSize: 10
-    elide: Text.ElideRight
+    wrapMode: Text.WordWrap
     Layout.fillWidth: true
   }
 }

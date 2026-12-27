@@ -15,7 +15,8 @@ verilog-toolbox/
   scripts/verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
   shell/          main.cpp, ToolRegistry.h/.cpp, WorkspaceController.h/.cpp, WorkspaceLoad.cpp,
                   qml/(Main, SidebarItem, ToolHost, Theme, WorkspaceBar, WorkspaceButton)
-  shared/         ToolboxMeta.h, WorkspaceState.h (INTERFACE 타깃 toolbox_shared)
+  shared/         ToolboxMeta.h, WorkspaceState.h, ErrorHint.h, RecentFilesStore,
+                  FileWatchGuard (STATIC 라이브러리 toolbox_shared)
   tools/
     port_extractor/
       core/       (GUI를 모르는 코어 vpe_core: types, reader, parser, validator,
@@ -31,6 +32,10 @@ verilog-toolbox/
       core/       (top_core: types, parser, validator, matcher, generator, io, builder)
       ui/         backend/(top_backend: TopAppController 등), qml/ → TopUi
       tests/      top_tests (fixtures/*.xlsx 포함)
+    tb_generator/
+      core/       (tb_core: .v(vpe_core 재사용)·5열 .xlsx 파서, TB 스켈레톤 생성기)
+      ui/         backend/(tb_backend: TbAppController), qml/ → TbUi
+      tests/      tb_tests (fixtures/*.v, *.xlsx)
   third_party/    (오프라인 반입 의존성 소스 — 저장소에 포함하지 않음)
 ```
 
@@ -98,6 +103,7 @@ build\msvc-release\tools\port_extractor\cli\Release\port_extract.exe
 build\msvc-release\tools\port_extractor\tests\Release\vpe_tests.exe
 build\msvc-release\tools\apb_reg_generator\tests\Release\apb_tests.exe
 build\msvc-release\tools\top_builder\tests\Release\top_tests.exe
+build\msvc-release\tools\tb_generator\tests\Release\tb_tests.exe
 ```
 
 - 디버그 빌드: `cmake --preset msvc-debug`, `cmake --build --preset msvc-debug`
@@ -114,13 +120,14 @@ build\msvc-release\tools\top_builder\tests\Release\top_tests.exe
 cmake --preset msvc-release
 cmake --build --preset msvc-release
 
-# 2) GUI 폴더에 Qt 런타임 배치 (QML 4개 모듈 디렉터리를 모두 지정)
+# 2) GUI 폴더에 Qt 런타임 배치 (QML 5개 모듈 디렉터리를 모두 지정)
 cd build\msvc-release\shell\Release
 windeployqt.exe --release verilog_toolbox.exe `
   --qmldir ..\..\..\..\shell\qml `
   --qmldir ..\..\..\..\tools\port_extractor\ui\qml `
   --qmldir ..\..\..\..\tools\apb_reg_generator\ui\qml `
-  --qmldir ..\..\..\..\tools\top_builder\ui\qml
+  --qmldir ..\..\..\..\tools\top_builder\ui\qml `
+  --qmldir ..\..\..\..\tools\tb_generator\ui\qml
 
 # 3) CLI와 라이선스 문서를 같은 폴더에 복사
 Copy-Item ..\..\..\tools\port_extractor\cli\Release\port_extract.exe .
@@ -135,8 +142,9 @@ Copy-Item ..\..\..\..\LICENSE, ..\..\..\..\README.md, ..\..\..\..\SECURITY.md .
 - 인터넷이 끊긴 PC에서 압축을 풀고 `verilog_toolbox.exe`를 실행해 사이드바 전환과 세 도구를 확인한다.
 - 사용자 설정은 레지스트리에만 저장되며 zip에는 들어가지 않는다.
   Port Extractor 설정은 기존 그대로 `HKCU\Software\SolSol\VerilogPortExtractor`에 저장된다.
-- 정적 QML 모듈 `VpeUi`/`ApbUi`/`TopUi`는 각각의 플러그인 타깃(`vpe_uiplugin`/`apb_uiplugin`/`top_uiplugin`)을
-  `verilog_toolbox`에 링크해 qrc 리소스와 `Q_IMPORT_PLUGIN` 초기화 객체를 포함한다.
+- 정적 QML 모듈 `VpeUi`/`ApbUi`/`TopUi`/`TbUi`는 각각의 플러그인 타깃
+  (`vpe_uiplugin`/`apb_uiplugin`/`top_uiplugin`/`tb_uiplugin`)을 `verilog_toolbox`에 링크해
+  qrc 리소스와 `Q_IMPORT_PLUGIN` 초기화 객체를 포함한다.
 - CLI만 배포할 때는 `port_extract.exe`와 Qt Core DLL, MSVC 런타임을 같은 폴더에 둔다.
 
 ### 경량 배포 포인트
@@ -189,12 +197,14 @@ GitHub Actions 워크플로 두 개가 저장소에 있다. 앱 토큰에 `workf
   - `windows-build`(windows-2022): MSVC 2022 x64, Qt 6.8.0(`msvc2022_64`), `third_party/`
     캐시·반입(slang v9.0·libxlsxwriter v1.2.2·OpenXLSX v0.3.2·GoogleTest v1.15.2),
     zlib v1.3.1 정적 빌드 → `cmake --preset msvc-release` → 빌드 → `ctest --preset
-    msvc-release` → `windeployqt` → `VerilogToolbox-win64` zip 아티팩트 업로드
+    msvc-release`(4/4) → `windeployqt`(QML 5개 모듈, `tools/tb_generator/ui/qml` 포함) →
+    `VerilogToolbox-win64` zip 아티팩트 업로드
 - `verilog-lint.yml`
-  - Ubuntu GCC 13, `TOOLBOX_BUILD_GUI=OFF`로 `apb_tests`·`top_tests` 빌드 →
-    `LintDump.*`가 생성한 Verilog를 `scripts/run_verilog_lint.py`(`iverilog -g2001 -Wall`·
-    `verilator --lint-only -Wall`)로 린트 → `scripts/run_apb_bit_tb.py` 비트 단위 시뮬레이션
-    → `apb-bit-tb-report`·`verilog-lint-dump` 아티팩트 업로드
+  - Ubuntu GCC 13, `TOOLBOX_BUILD_GUI=OFF`로 `apb_tests`·`top_tests`·`tb_tests` 빌드 →
+    `LintDump.*`가 생성한 APB/Top/TB Verilog를 `scripts/run_verilog_lint.py`(`iverilog -g2001 -Wall`·
+    `verilator --lint-only -Wall`, TB는 미사용 신호 경고만 예외)로 린트 →
+    `scripts/run_apb_bit_tb.py` 비트 단위 시뮬레이션(W1C/RC/Reset 포함) →
+    `apb-bit-tb-report`·`verilog-lint-dump` 아티팩트 업로드
 
 로컬에 의존성을 반입한 PC는 같은 프리셋(`msvc-release`/`msvc-debug`,
 `linux-gcc-release`/`linux-gcc-debug`)으로 빌드·`ctest`를 실행한다.

@@ -9,6 +9,8 @@ VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   definesText_ = settings_.definesText();
   paramsText_ = settings_.paramsText();
   statusText_ = "Verilog(.v) 파일을 선택하거나 끌어다 놓으세요";
+  connect(&watcher_, &toolbox::FileWatchGuard::fileStable,
+          this, &VpeAppController::onWatchedStable);
 }
 
 VpeAppController::~VpeAppController() {
@@ -37,6 +39,9 @@ QVariantMap VpeAppController::ui() const {
   m["paramsText"] = paramsText_;
   m["hasInput"] = !inputPath_.isEmpty();
   m["inputPath"] = inputPath_;
+  m["recentFiles"] = recent_.entries();
+  m["autoReload"] = autoReload_;
+  m["reloadNote"] = reloadNote_;
   return m;
 }
 

@@ -3,46 +3,6 @@
 #include <QFileInfo>
 #include <QUrl>
 
-QString TopAppController::suggestedSaveUrl() const {
-  if (folderPath_.isEmpty()) { return QString(); }
-  const QString name = topName_.isEmpty() ? QString("top.v")
-                                          : topName_ + ".v";
-  return QUrl::fromLocalFile(QDir(folderPath_).filePath(name)).toString();
-}
-
-QString TopAppController::suggestedExportUrl(const QString& suffix) const {
-  if (folderPath_.isEmpty()) { return QString(); }
-  const QString base = topName_.isEmpty() ? QString("top") : topName_;
-  return QUrl::fromLocalFile(
-      QDir(folderPath_).filePath(base + suffix)).toString();
-}
-
-QVariantList TopAppController::filesToVariant() const {
-  QVariantList list;
-  for (const top::FoundFile& f : last_.files) {
-    QVariantMap m;
-    m.insert("fileName", f.fileName);
-    m.insert("recognized", f.recognized);
-    m.insert("note", f.recognized
-        ? QString("모듈 %1 · 인스턴스 %2").arg(f.moduleName, f.instanceName)
-        : QString("인식되지 않는 파일명 형식"));
-    list.append(m);
-  }
-  return list;
-}
-
-QVariantList TopAppController::errorsToVariant() const {
-  QVariantList list;
-  for (const top::SourceError& e : last_.errors) {
-    QVariantMap m;
-    m.insert("where", e.whereText());
-    m.insert("cause", e.cause);
-    m.insert("action", e.action);
-    list.append(m);
-  }
-  return list;
-}
-
 void TopAppController::pushUi() {
   int recognized = 0;
   for (const top::FoundFile& f : last_.files) {
@@ -82,6 +42,9 @@ void TopAppController::pushUi() {
   map.insert("autoNotes", last_.autoNotes);
   map.insert("suggestedSvgUrl", suggestedExportUrl(".svg"));
   map.insert("suggestedConstraintUrl", suggestedExportUrl(".sdc"));
+  map.insert("recentFiles", recent_.entries());
+  map.insert("autoReload", autoReload_);
+  map.insert("reloadNote", reloadNote_);
   map.insert("stubFolderUrl",
              folderPath_.isEmpty() ? QString()
                  : QUrl::fromLocalFile(folderPath_).toString());

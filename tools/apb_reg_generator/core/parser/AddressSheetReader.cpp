@@ -4,25 +4,24 @@
 #include "parser/RangeUtil.h"
 #include "parser/XlsxCellText.h"
 #include "types/AddressConstants.h"
-
 namespace apb {
 namespace {
-
-constexpr int kAddressMaxCol = 5;  // A~E열. D열(Signal)은 읽지 않는다.
+constexpr int kAddressMaxCol = 7;  // A~G열. D열(Signal)은 읽지 않는다.
 constexpr int kLastAddressRow = kFirstDataRow + kAddressRowCount - 1;
 
 bool anyContent(const QStringList& cells) {
-  for (int col : {1, 2, 3, 5}) {
+  for (int col : {1, 2, 3, 5, 6, 7}) {
     if (!rowTextAt(cells, col).trimmed().isEmpty()) { return true; }
   }
   return false;
 }
-
 void fillTemplateRow(const QStringList& cells, AddressRow& row) {
   row.addressText = rowTextAt(cells, 1);
   row.bitSignal = rowTextAt(cells, 2).trimmed();
   row.initialText = rowTextAt(cells, 3).trimmed();
   row.readOnlyText = rowTextAt(cells, 5).trimmed();
+  row.accessText = rowTextAt(cells, 6).trimmed();
+  row.resetText = rowTextAt(cells, 7).trimmed();
   row.used = !row.bitSignal.isEmpty();
 }
 

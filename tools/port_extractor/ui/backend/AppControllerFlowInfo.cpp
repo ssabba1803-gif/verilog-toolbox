@@ -1,4 +1,6 @@
 #include "VpeAppController.h"
+#include <QFileInfo>
+#include "ErrorHint.h"
 
 void VpeAppController::searchPorts(const QString& text) {
   selectedRows_.clear();
@@ -7,12 +9,20 @@ void VpeAppController::searchPorts(const QString& text) {
 
 QString VpeAppController::firstErrorMessage() {
   for (const vpe::Diagnostic& d : result_.diagnostics) {
-    if (d.severity == vpe::Severity::Error) {
-      return QString::fromStdString(d.message) + "\n" +
-             QString::fromStdString(d.fixHint);
-    }
+    if (d.severity != vpe::Severity::Error) { continue; }
+    const QString file = QFileInfo(inputPath_).fileName();
+    const QString where = d.line > 0
+        ? QString("%1:%2").arg(file).arg(d.line) : file;
+    const QString fix = d.fixHint.empty()
+        ? QStringLiteral(".v 파일의 해당 줄을 확인하세요")
+        : QString::fromStdString(d.fixHint);
+    return toolbox::formatError(toolbox::ErrorTarget::VerilogCode, where,
+                                QString::fromStdString(d.message), fix);
   }
-  return "알 수 없는 오류";
+  return toolbox::formatError(
+      toolbox::ErrorTarget::VerilogCode, QFileInfo(inputPath_).fileName(),
+      "알 수 없는 분석 오류입니다.",
+      ".v 파일 문법을 확인하거나 [오류 복사]로 내용을 전달해 주세요.");
 }
 
 void VpeAppController::openModuleChoice() {

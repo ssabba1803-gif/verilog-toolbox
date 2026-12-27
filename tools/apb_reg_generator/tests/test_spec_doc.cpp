@@ -62,9 +62,9 @@ TEST(SpecDoc, MarkdownHasPipeTableAndEscapedCells) {
   EXPECT_TRUE(md.startsWith("# my_regs"));
   EXPECT_TRUE(md.contains("| PADDR | I2C Addr | Lane | Bits | Signal |"));
   EXPECT_TRUE(md.contains("| `0x000` | 0 | 0 | [7:0] | `regA[7:0]` | "
-                          "internal (REG_regA) | X | 0x00 |"));
+                          "internal (REG_regA) | X | RW | 0x00 |"));
   EXPECT_TRUE(md.contains("| `0x000` | 2 | 2 | [7:0] | `cfgA[15:8]` | "
-                          "input | O | 0x12 |"));
+                          "input | O | RO | 0x12 |"));
   const QString escaped =
       apb::SpecDocGenerator::generateMarkdown(escapedDesign(), "m|1");
   EXPECT_TRUE(escaped.contains("m\\|1"));

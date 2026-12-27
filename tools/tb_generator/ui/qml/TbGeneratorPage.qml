@@ -1,0 +1,82 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Item {
+  id: page
+  property var ui: tbController.ui
+  Backdrop { anchors.fill: parent }
+  ColumnLayout {
+    anchors.fill: parent
+    anchors.margins: 20
+    spacing: 10
+    TbHeader {
+      Layout.fillWidth: true
+      recentFiles: page.ui.recentFiles || []
+      onOpenVerilogRequested: dialogs.openVerilog()
+      onOpenExcelRequested: dialogs.openExcel()
+      onRecentChosen: function (path) { tbController.openRecent(path) }
+    }
+    StepStrip {
+      Layout.fillWidth: true
+      hasFile: page.ui.hasFile === true
+      codeReady: page.ui.codeReady === true
+    }
+    TbFileBar {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      fileName: page.ui.fileName || ""
+      statusText: page.ui.statusText || ""
+    }
+    AutoReloadBar {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      autoReload: page.ui.autoReload === true
+      reloadNote: page.ui.reloadNote || ""
+      onToggled: function (v) { tbController.setAutoReload(v) }
+    }
+    ClockResetPanel {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      ui: page.ui
+      onClockEdited: function (v) { tbController.setClockName(v) }
+      onResetEdited: function (v) { tbController.setResetName(v) }
+      onPolarityToggled: function (v) { tbController.setResetActiveLow(v) }
+    }
+    Text {
+      visible: (page.ui.errorText || "").length > 0
+      text: page.ui.errorText || ""
+      color: Theme.danger
+      font.pixelSize: 12
+      wrapMode: Text.WordWrap
+      Layout.fillWidth: true
+    }
+    TbEmptyCard {
+      visible: page.ui.hasFile !== true
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      statusText: page.ui.statusText || ""
+      errorText: page.ui.errorText || ""
+      onOpenVerilogRequested: dialogs.openVerilog()
+      onOpenExcelRequested: dialogs.openExcel()
+    }
+    TbPreview {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      codeText: page.ui.codeText || ""
+      codeReady: page.ui.codeReady === true
+      moduleName: page.ui.moduleName || ""
+      onSaveRequested: dialogs.openSave()
+    }
+  }
+  TbAppDialogs { id: dialogs }
+  DropArea {
+    anchors.fill: parent
+    onDropped: function (drop) {
+      if (drop.hasUrls && drop.urls.length > 0) {
+        tbController.openFile(drop.urls[0])
+      }
+    }
+  }
+}

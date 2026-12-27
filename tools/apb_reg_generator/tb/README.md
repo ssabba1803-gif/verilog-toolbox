@@ -16,7 +16,7 @@ python3 scripts/run_apb_bit_tb.py lint-dump/apb
 ```
 
 - 콘솔에 모듈별 체크/PASS/FAIL/walking 비트 수 표를 출력
-  (현재 `LintDump.*`가 생성하는 APB 모듈 6개 기준 총 978 체크, 모듈별 127~191)
+  (현재 `LintDump.*`가 생성하는 APB 모듈 8개 기준 총 1244 체크, 모듈별 109~191)
 - `apb-bit-tb-report.md` 생성 (환경변수 `GITHUB_STEP_SUMMARY` 가 있으면
   같은 내용을 Step Summary에도 append)
 - 실패가 하나라도 있으면 종료 코드 1

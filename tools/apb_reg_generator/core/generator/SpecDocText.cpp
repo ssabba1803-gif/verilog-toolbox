@@ -39,6 +39,9 @@ QStringList ruleLines() {
            "I2C byte addresses (MSB byte at the lower address).";
   lines << "Read Only: O = read-only (writes ignored), X = writable, "
            "- = reserved/unmapped. Init = byte reset value.";
+  lines << "Access: RW = 읽고 쓰기, RO = 읽기 전용, "
+           "W1C = 1 쓰면 0으로 초기화, RC = 읽으면 0으로 초기화.";
+  lines << "Reset = 처음 켜졌을 때 값(Reset 열, 비우면 Initial Value DEC)";
   return lines;
 }
 

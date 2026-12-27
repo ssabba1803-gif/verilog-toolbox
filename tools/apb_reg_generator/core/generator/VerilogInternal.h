@@ -1,6 +1,7 @@
 #pragma once
 #include <QString>
 #include <QStringList>
+#include "generator/VerilogAccess.h"
 #include "types/RtlDesign.h"
 
 namespace apb::verilog {
@@ -31,23 +32,6 @@ inline QString reversedRhs(int address, int rLo, int rHi) {
 inline QString bitRef(const RtlSignal& sig, int bit) {
   if (sig.scalar()) { return sig.name; }
   return sig.name + "[" + QString::number(bit) + "]";
-}
-
-inline bool usesStorage(const RtlByte& byte) {
-  if (!byte.used) { return false; }
-  for (int k = 0; k < kByteBits; ++k) {
-    if (byte.bits[k].mapped && !byte.bits[k].isInput) { return true; }
-  }
-  return false;
-}
-
-inline int writeMask(const RtlByte& byte) {
-  int mask = 0;
-  for (int k = 0; k < kByteBits; ++k) {
-    const RtlBit& b = byte.bits[k];
-    if (b.mapped && !b.readOnly && !b.isInput) { mask |= (1 << k); }
-  }
-  return mask;
 }
 
 struct BitSource {

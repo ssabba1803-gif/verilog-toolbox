@@ -49,6 +49,10 @@ QString registerSection(const RtlDesign& design, const QString& prefix) {
     const quint32 init = storage
         ? ((static_cast<quint32>(byte.initial) & 0xFFu) << shift)
         : 0u;
+    const quint32 w1c =
+        static_cast<quint32>(verilog::w1cMask(byte)) << shift;
+    const quint32 rc =
+        static_cast<quint32>(verilog::rcMask(byte)) << shift;
     const int ro = verilog::writeMask(byte) == 0 ? 1 : 0;
     const QString base = QString("%1_BYTE_%2")
         .arg(prefix).arg(a, 3, 10, QLatin1Char('0'));
@@ -59,6 +63,8 @@ QString registerSection(const RtlDesign& design, const QString& prefix) {
     lines << defineLine(base + "_MASK", hexWord(mask));
     lines << defineLine(base + "_INIT", hexWord(init));
     lines << defineLine(base + "_RO", QString("%1u").arg(ro));
+    lines << defineLine(base + "_W1C", hexWord(w1c));
+    lines << defineLine(base + "_RC", hexWord(rc));
   }
   if (lines.size() == 1) {
     lines << "/* (no used register addresses) */";

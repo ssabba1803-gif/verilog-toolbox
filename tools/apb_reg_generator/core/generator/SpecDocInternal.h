@@ -15,6 +15,7 @@ struct SpecRow {
   QString signal;
   QString direction;
   QString readOnly;
+  QString access;
   QString init;
   bool reserved = false;
 };

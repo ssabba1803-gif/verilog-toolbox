@@ -14,7 +14,10 @@ class PreviewTableModel : public QAbstractListModel {
     BitSignalRole,
     DecRole,
     HexRole,
-    ReadOnlyRole
+    ReadOnlyRole,
+    AccessRole,
+    AccessHelpRole,
+    ResetRole
   };
 
   explicit PreviewTableModel(QObject* parent = nullptr);
@@ -31,6 +34,9 @@ class PreviewTableModel : public QAbstractListModel {
     QString dec;
     QString hex;
     QString readOnly;
+    QString access;
+    QString accessHelp;
+    QString reset;
   };
 
   QVector<Item> items_;

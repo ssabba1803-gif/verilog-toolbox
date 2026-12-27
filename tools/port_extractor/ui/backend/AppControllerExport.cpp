@@ -4,6 +4,7 @@
 #include <QUrl>
 #include "../../core/exporter/ClipboardEncoder.h"
 #include "../../core/file_guard/TimeStamp.h"
+#include "ErrorHint.h"
 #include "ClipboardCopier.h"
 
 void VpeAppController::saveNow() {
@@ -12,7 +13,11 @@ void VpeAppController::saveNow() {
   std::string err;
   bool ok = vpe::saveExtractOutputs(config_, result_, vpe::nowStamp(), err);
   if (!ok) {
-    errorText_ = QString::fromStdString(err);
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Environment,
+        QFileInfo(inputPath_).fileName(), QString::fromStdString(err),
+        "저장 폴더 권한과 파일이 Excel에서 열려 있지 않은지, 경로가 260자를 "
+        "넘지 않는지 확인하세요.");
     appendLog(errorText_);
     pushUi();
     return;

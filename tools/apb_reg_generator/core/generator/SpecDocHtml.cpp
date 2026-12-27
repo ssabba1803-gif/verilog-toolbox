@@ -28,6 +28,7 @@ QString rowHtml(const specdoc::SpecRow& r) {
       "</td><td>" + bits + "</td><td><code>" + sig + "</code></td><td>" +
       specdoc::htmlEscape(r.direction) + "</td><td>" +
       specdoc::htmlEscape(r.readOnly) + "</td><td>" +
+      specdoc::htmlEscape(r.access) + "</td><td>" +
       specdoc::htmlEscape(r.init) + "</td></tr>";
 }
 
@@ -54,7 +55,8 @@ QString SpecDocGenerator::generateHtml(const RtlDesign& design,
   out << "<h2>Registers (PADDR word byte offsets 0x000 - 0x1FC)</h2>";
   out << "<table>";
   out << "<tr><th>PADDR</th><th>I2C Addr</th><th>Lane</th><th>Bits</th>"
-         "<th>Signal</th><th>Direction</th><th>Read Only</th><th>Init</th>"
+         "<th>Signal</th><th>Direction</th><th>Read Only</th>"
+         "<th>Access</th><th>Init</th>"
          "</tr>";
   for (const specdoc::SpecRow& r : rows) { out << rowHtml(r); }
   out << "</table>";

@@ -1,6 +1,7 @@
 #include "backend/ApbAppController.h"
 #include <QClipboard>
 #include <QGuiApplication>
+#include "ErrorHint.h"
 #include "sim/SimRunner.h"
 
 void ApbAppController::setSimEnabled(bool enabled) {
@@ -31,8 +32,11 @@ void ApbAppController::runSimCheck() {
   simLog_ = res.log;
   simDialogOpen_ = true;
   if (!res.ran) {
-    statusText_ = "로컬 iverilog/vvp가 없어 시뮬레이션을 실행하지 못했습니다 "
-                  "(RTL 생성·저장은 정상).";
+    statusText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Environment, "시뮬레이션 검증",
+        "로컬 iverilog/vvp가 설치되어 있지 않습니다.",
+        "Icarus Verilog(또는 OSS CAD Suite)를 설치한 뒤 [시뮬레이션 실행]을 "
+        "다시 누르세요. RTL 생성·저장은 그대로 쓸 수 있습니다.");
   } else if (res.pass) {
     statusText_ = QString("시뮬레이션 PASS — checks %1, errors 0.")
                       .arg(res.checks);

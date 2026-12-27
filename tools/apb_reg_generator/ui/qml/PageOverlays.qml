@@ -12,4 +12,9 @@ Item {
     ui: apbReg.ui
     onClosed: apbReg.closeSimDialog()
   }
+  MapDiffDialog {
+    anchors.fill: parent
+    visible: apbDiffer.ui.diffOpen === true
+    onClosed: apbDiffer.closeDiff()
+  }
 }

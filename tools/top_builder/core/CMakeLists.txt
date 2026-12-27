@@ -93,7 +93,7 @@ set(TOP_CORE_SOURCES
 
 add_library(top_core STATIC ${TOP_CORE_SOURCES})
 target_include_directories(top_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(top_core PUBLIC Qt6::Core)
+target_link_libraries(top_core PUBLIC Qt6::Core toolbox_shared)
 
 # --- 공통 의존성 연결 (루트 CMakeLists가 third_party/를 한 번만 로드) ---
 if(TOOLBOX_HAS_OPENXLSX)

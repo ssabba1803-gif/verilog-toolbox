@@ -49,6 +49,7 @@ QString storageDecls(const RtlDesign& design) {
 }
 
 QString writeBlock(const RtlDesign& design) {
+  if (hasAdvancedAccess(design)) { return accessWriteBlock(design); }
   QStringList resetLines;
   QStringList caseLines;
   bool anyWritable = false;

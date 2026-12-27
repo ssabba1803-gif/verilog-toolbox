@@ -21,7 +21,8 @@ Rectangle {
     anchors.margins: 12
     spacing: 3
     Text {
-      text: errRow.entry ? errRow.entry.where : ""
+      text: (errRow.entry ? errRow.entry.hint : "") + " "
+            + (errRow.entry ? errRow.entry.where : "")
       color: Theme.accent
       font.pixelSize: 12
       font.family: Theme.mono
@@ -36,7 +37,7 @@ Rectangle {
       Layout.fillWidth: true
     }
     Text {
-      text: "조치: " + (errRow.entry ? errRow.entry.action : "")
+      text: "해결: " + (errRow.entry ? errRow.entry.action : "")
       color: Theme.textBody
       font.pixelSize: 12
       wrapMode: Text.WordWrap

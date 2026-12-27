@@ -1,4 +1,5 @@
 #include "backend/ErrorListModel.h"
+#include "ErrorHint.h"
 
 ErrorListModel::ErrorListModel(QObject* parent)
     : QAbstractListModel(parent) {}
@@ -17,6 +18,7 @@ QVariant ErrorListModel::data(const QModelIndex& index, int role) const {
   if (role == AddressRole) { return item.address; }
   if (role == CauseRole) { return item.cause; }
   if (role == ActionRole) { return item.action; }
+  if (role == HintRole) { return item.hint; }
   return {};
 }
 
@@ -25,7 +27,8 @@ QHash<int, QByteArray> ErrorListModel::roleNames() const {
           {CellRole, "cell"},
           {AddressRole, "address"},
           {CauseRole, "cause"},
-          {ActionRole, "action"}};
+          {ActionRole, "action"},
+          {HintRole, "hint"}};
 }
 
 void ErrorListModel::setErrors(const QVector<apb::ValidationError>& errors) {
@@ -39,6 +42,7 @@ void ErrorListModel::setErrors(const QVector<apb::ValidationError>& errors) {
                                     : QStringLiteral("-");
     item.cause = err.cause;
     item.action = err.action;
+    item.hint = toolbox::errorBadge(toolbox::targetForApbSheet(err.sheet));
     items_.append(item);
   }
   endResetModel();

@@ -12,7 +12,7 @@ struct SimModel {
 
   explicit SimModel(const RtlDesign& design);
   void applyWrite(const RtlDesign& design, int word, quint32 data, int strb);
-  quint32 expectedWord(const RtlDesign& design, int word) const;
+  quint32 expectedWord(const RtlDesign& design, int word);
 };
 
 int simWriteMask(const RtlByte& byte);

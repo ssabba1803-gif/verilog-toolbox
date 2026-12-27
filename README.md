@@ -9,6 +9,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 | **Port Extractor** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 |
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 | **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
+| **TB 생성기** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -24,9 +25,22 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
   `visible`만 바꿔 숨겨 둔다. **다른 도구에 다녀와도 입력·미리보기·검증 상태가 그대로 남는다.**
 - 도구별 메인 화면은 `ApplicationWindow`가 아니라 `Item` 기반 페이지 컴포넌트라 창 안에
   창이 겹치지 않는다. 창(QML `ApplicationWindow`)은 셸 `shell/qml/Main.qml` 하나뿐이다.
-- 세 도구의 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
-  `portExtractor`(VPE), `portDiffer`(VPE 버전 비교), `apbReg`(APB), `topBuilder`(Top Builder),
+- 다섯 도구(셸 포함)의 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
+  `portExtractor`(VPE), `portDiffer`(VPE 버전 비교), `apbReg`(APB),
+  `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB 생성기),
   `workspace`(작업 상태 저장·불러오기), `toolRegistry`(도구 목록), `toolboxMeta`(버전).
+
+### 공통 UX — 최근 파일 · 자동 다시 읽기 · 3단 오류 안내
+
+- 사이드바 각 도구 상단의 `최근 파일 ▾`: 도구별 최대 10개를 QSettings에 저장하고 파일명은
+  진하게, 경로는 흐리게 보여 준다. 없는 파일은 `(이동/삭제됨)`으로 표시하며 클릭하면
+  목록에서 정리하고 안내한다.
+- `엑셀이 바뀌면 자동 다시 읽기`(Port Extractor는 `파일이 바뀌면 자동 다시 읽기`) 토글:
+  `QFileSystemWatcher` + 디바운스 + 크기·mtime 연속 2회 동일·읽기 가능 확인(부분 쓰기 방어)
+  뒤에만 다시 읽고 방금 다시 읽은 시각을 상태 문구로 보여 준다.
+- 모든 사용자 오류는 `shared/ErrorHint.h`로 `[Verilog 코드 수정]` / `[Excel 파일 수정]` /
+  `[설정 확인]` / `[PC 환경 확인]` / `[프로그램 점검 필요]` 배지 + 위치 + 원인 +
+  `해결:` 한 줄을 붙인다. 내부 예외는 `[프로그램 점검 필요]`로 분류한다.
 
 ### Port Extractor 요약
 
@@ -68,6 +82,26 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + `#BFFF4A`
 - Excel 입력은 Windows 한글/비ASCII 경로(8.3 짧은 경로 → 임시 복사본)와 260자 제한을 명확한 오류로 처리한다.
 - 시트 읽기 한도: `Address Map`은 2~513행(주소 0~511)만 유효하며 514행 이후 내용이나 두 시트
   어느 쪽이든 10,000행 상한을 넘는 행 노드가 있으면 조용히 버리지 않고 오류로 보고한다.
+- 선택 열 `Access`(F열) · `Reset`(G열): 빈칸이면 기존 `Read Only`(O→RO, X→RW)와
+  Initial Value(DEC)를 그대로 쓴다(100% 하위 호환). `RW`(읽고 쓰기) · `RO`(읽기 전용) ·
+  `W1C`(1 쓰면 0으로 초기화) · `RC`(읽으면 0으로 초기화)를 지원한다. `Reset`은 0~255,
+  `0x00~0xFF`, `8'h00~8'hFF`를 받고 잘못된 형식·범위 초과는 오류로 막는다.
+  W1C + `input` 신호는 입력이 1일 때 하드웨어 set, 1 쓰기로 클리어한다(읽기는 저장값).
+  RTL · C 헤더(`_W1C`/`_RC`/`_INIT`) · 사양서 · 비트 TB까지 같은 규칙을 반영한다.
+- `[맵 비교]`(Register Diff): 예전/새 Address Map `.xlsx`를 비교해 `추가 · 삭제 · 주소 이동 ·
+  속성 변경 · 리셋 변경 · 방향 변경`을 색+한글 배지로 보여 주고, C 헤더 매크로의
+  추가/변경/삭제와 `C 헤더 영향 있음` 여부를 요약한다.
+
+### TB 생성기 요약
+
+- ① `.v`(기존 `vpe_core` 파서 재사용) 또는 Port Extractor 5열 `.xlsx` 열기 →
+  ② 클럭·리셋 자동 인식(이름 수정 · 액티브 레벨 토글) → ③ 미리보기 → ④ `tb_<모듈>.v` 저장
+  순서를 한 화면에 보여 준다.
+- 순수 Verilog-2001 테스트벤치 틀: `` `timescale 1ns/1ps ``, `CLK_PERIOD`, 클럭
+  `always #(CLK_PERIOD/2) clk = ~clk;`, 리셋 액티브 로우/하이 시퀀스, `reg`/`wire` 선언,
+  수식 폭 파라미터 기본값(8), DUT 인스턴스 연결, `$dumpfile`/`$dumpvars`,
+  `apply_reset` · `wait_cycles` 태스크. 클럭·리셋이 없으면 내부 `tb_clk`·대기 태스크를 만든다.
+- 생성된 `.v`는 `iverilog -g2001`와 `verilator --lint-only` 린트 대상에 포함된다.
 
 ### Top Builder 요약
 
@@ -114,28 +148,31 @@ verilog-toolbox/
 ├── deps/VERSIONS.md        # slang v9.0, libxlsxwriter v1.2.2, OpenXLSX v0.3.2, GoogleTest v1.15.2
 ├── shell/                  # 통합 셸: main.cpp, ToolRegistry, WorkspaceController,
 │                           #   qml/(Main, SidebarItem, ToolHost, Theme, WorkspaceBar, WorkspaceButton)
-├── shared/                 # 공통 헤더(ToolboxMeta.h, WorkspaceState.h) INTERFACE 타깃
+├── shared/                 # 공통 STATIC 라이브러리(toolbox_shared): ToolboxMeta, WorkspaceState,
+│                           #   ErrorHint(3단 오류 배지), RecentFilesStore, FileWatchGuard
 ├── tools/
 │   ├── port_extractor/     # core/ (vpe_core), ui/ (vpe_backend + QML 모듈 VpeUi),
 │   │                       # cli/ (vpe_cli → port_extract), tests/ (vpe_tests)
 │   ├── apb_reg_generator/  # core/ (apb_core), ui/ (apb_backend + QML 모듈 ApbUi), tests/ (apb_tests),
 │   │                       # tb/apb_bit_tb.v (비트 단위 APB4 write/read 테스트벤치)
 │   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
+│   └── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB 생성기),
+│                           #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
 ├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
 └── scripts/                # verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | 셸 |
-|---|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (네임스페이스 `vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | — |
-| 백엔드 라이브러리 | `vpe_backend` (`VpeAppController`) | `apb_backend` (`ApbAppController`) | `top_backend` (`TopAppController`) | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `topBuilder` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — (라이브러리만) | — (라이브러리만) | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | — |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB 생성기 | 셸 |
+|---|---|---|---|---|---|
+| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | — |
+| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -190,13 +227,13 @@ python3 scripts/verify_code_rules.py
 어디서나 돈다.
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
-  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top_tests)·`windeployqt`·포터블 패키지
-  (`VerilogToolbox-win64` 아티팩트).
-- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top Verilog를
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb_tests 4개)·`windeployqt`(QML 5개 모듈)
+  ·포터블 패키지(`VerilogToolbox-win64` 아티팩트).
+- `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `LintDump.*` 테스트가 생성한 APB/Top/TB Verilog를
   `iverilog`·`verilator`로 린트하고, `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
-  비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, 입력 바이트 레인, 출력
-  포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를 Step Summary와 `apb-bit-tb-report` 아티팩트로
-  남긴다.
+  비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, W1C·RC·비선형 Reset,
+  입력 바이트 레인, 출력 포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를
+  Step Summary와 `apb-bit-tb-report` 아티팩트로 남긴다.
 실행 옵션과 벡터 형식은 [tools/apb_reg_generator/tb/README.md](tools/apb_reg_generator/tb/README.md).
 
 ## 라이선스·보안

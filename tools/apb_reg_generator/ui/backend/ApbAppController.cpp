@@ -11,6 +11,8 @@ ApbAppController::ApbAppController(QObject* parent) : QObject(parent) {
   moduleError_ = apb::moduleNameError(moduleName_);
   statusText_ = QStringLiteral(
       "템플릿을 내려받아 Bit/Signal을 채운 뒤 엑셀 파일을 여세요.");
+  connect(&watcher_, &toolbox::FileWatchGuard::fileStable,
+          this, &ApbAppController::onWatchedFileStable);
   pushUi();
 }
 
@@ -68,6 +70,9 @@ void ApbAppController::pushUi() {
   map.insert("simLog", simLog_);
   map.insert("suggestedHeaderUrl", suggestedBaseUrl(".h"));
   map.insert("suggestedSpecUrl", suggestedBaseUrl(".html"));
+  map.insert("recentFiles", recent_.entries());
+  map.insert("autoReload", autoReload_);
+  map.insert("reloadNote", reloadNote_);
   ui_ = map;
   emit uiChanged();
 }

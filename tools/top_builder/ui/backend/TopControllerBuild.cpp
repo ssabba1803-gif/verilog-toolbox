@@ -1,5 +1,6 @@
 #include "backend/TopAppController.h"
 #include <QFileInfo>
+#include "ErrorHint.h"
 #include "builder/TopBuilder.h"
 #include "parser/TopNameRule.h"
 
@@ -14,7 +15,10 @@ void TopAppController::openFolder(const QString& pathOrUrl) {
   errorDialogOpen_ = false;
   const QFileInfo info(path);
   if (path.isEmpty() || !info.exists()) {
-    errorText_ = "폴더를 찾을 수 없습니다: " + path;
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Environment, info.fileName(),
+        "폴더를 찾을 수 없습니다(이동/삭제됨).",
+        "폴더 경로를 확인하고 다시 선택해 주세요.");
     pushUi();
     return;
   }
@@ -26,6 +30,10 @@ void TopAppController::openFolder(const QString& pathOrUrl) {
 void TopAppController::loadFolder(const QString& folderPath) {
   folderPath_ = folderPath;
   hasFolder_ = true;
+  reloadNote_.clear();
+  recent_.add(folderPath);
+  if (autoReload_) { watcher_.watchFile(folderPath); }
+  else { watcher_.clear(); }
   applyBuild(top::buildFromFolder(folderPath, topName_));
 }
 

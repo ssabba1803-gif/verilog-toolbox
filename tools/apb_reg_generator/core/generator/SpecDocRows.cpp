@@ -26,7 +26,7 @@ bool sameRun(const RtlBit& cur, const RtlBit& next, bool reserved) {
   if ((!next.mapped) != reserved) { return false; }
   if (reserved) { return true; }
   return next.signal == cur.signal && next.isInput == cur.isInput &&
-      next.sigBit == cur.sigBit - 1;
+      next.access == cur.access && next.sigBit == cur.sigBit - 1;
 }
 
 QString directionText(const RtlDesign& design, const RtlBit& bit) {
@@ -72,6 +72,8 @@ QVector<SpecRow> collectRows(const RtlDesign& design) {
         row.readOnly = reserved ? QStringLiteral("-")
                                 : (top.readOnly ? QStringLiteral("O")
                                                 : QStringLiteral("X"));
+        row.access = reserved ? QStringLiteral("-")
+                              : QString::fromLatin1(accessName(top.access));
         row.init = initHex(byte.initial);
         rows.append(row);
         k = lo - 1;

@@ -1,4 +1,5 @@
 #include "backend/ApbAppController.h"
+#include "ErrorHint.h"
 #include "generator/VerilogGenerator.h"
 #include "validator/IdentifierRules.h"
 #include "validator/ValidationRunner.h"
@@ -17,7 +18,9 @@ void ApbAppController::setModuleName(const QString& name) {
 
 bool ApbAppController::runValidation() {
   if (!doc_.loaded) {
-    errorText_ = "먼저 엑셀 파일을 여세요.";
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Settings, "검증 실행",
+        "먼저 엑셀 파일을 열어야 합니다.", "[파일 열기]로 .xlsx를 고르세요.");
     pushUi();
     return false;
   }

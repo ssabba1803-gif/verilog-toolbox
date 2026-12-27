@@ -27,7 +27,8 @@ TB_PATH = os.path.join(ROOT, "tools", "apb_reg_generator", "tb",
 PSTRB_PATTERNS = [0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b0011,
                   0b1100, 0b0101, 0b1010, 0b1111]
 KIND_ORDER = ["reset", "walk1", "walk0", "pstrb", "ro", "unmapped",
-              "input_pat", "input1", "input0", "output", "corner"]
+              "input_pat", "input1", "input0", "output", "w1c", "rc",
+              "corner"]
 KIND_LABEL = {
     "reset": "리셋 초기값",
     "walk1": "쓰기 비트 walking-1",
@@ -39,6 +40,8 @@ KIND_LABEL = {
     "input1": "입력 비트 walking-1",
     "input0": "입력 비트 walking-0",
     "output": "출력 포트 정합성",
+    "w1c": "W1C (1 쓰면 0)",
+    "rc": "RC (읽으면 0)",
     "corner": "코너(백투백·PSTRB0·비정렬)",
 }
 
@@ -123,6 +126,22 @@ MODULES = {
         "out_fn": None,
         "out_bits": [],
     },
+    "apb_w1c_reset": {
+        "defines": [],
+        "bytes": {0: (0, 0x0F), 1: (0xFF, 0x5A)},
+        "w1c": {0: 0xFF},
+        "in_bytes": {},
+        "out_fn": None,
+        "out_bits": [],
+    },
+    "apb_rc_reset": {
+        "defines": [],
+        "bytes": {0: (0, 0xA5)},
+        "rc": {0: 0xFF},
+        "in_bytes": {},
+        "out_fn": None,
+        "out_bits": [],
+    },
 }
 
 
@@ -170,6 +189,17 @@ class Plan:
     def model_reset(self):
         self.regs = {a: init for a, (_mask, init) in self.spec["bytes"].items()}
 
+    def addr_w1c(self, addr):
+        return self.spec.get("w1c", {}).get(addr, 0)
+
+    def addr_rc(self, addr):
+        return self.spec.get("rc", {}).get(addr, 0)
+
+    def read_mask(self, addr):
+        if self.addr_w1c(addr) or self.addr_rc(addr):
+            return 0xFF
+        return self.spec["bytes"][addr][0]
+
     def model_write(self, word, data, strb):
         # RTL은 워드 정렬 PADDR(case 9'h000 등)만 디코딩한다.
         if word % 4 != 0:
@@ -180,9 +210,11 @@ class Plan:
             addr = word + lane
             if addr not in self.spec["bytes"]:
                 continue
-            mask = self.spec["bytes"][addr][0]
+            rw = self.spec["bytes"][addr][0]
+            w1c = self.addr_w1c(addr)
             byte = (data >> (8 * lane)) & 0xFF
-            self.regs[addr] = (self.regs[addr] & ~mask) | (byte & mask)
+            kept = (self.regs[addr] & (~rw & 0xFF)) | (byte & rw)
+            self.regs[addr] = kept & (0xFF ^ (byte & w1c))
 
     def model_read(self, word):
         if word != self.word:
@@ -192,10 +224,15 @@ class Plan:
             addr = word + lane
             byte = 0
             if addr in self.spec["bytes"]:
-                byte = self.regs[addr] & self.spec["bytes"][addr][0]
+                byte = self.regs[addr] & self.read_mask(addr)
             elif addr in self.spec["in_bytes"]:
                 byte = self.spec["in_bytes"][addr](self.cfg) & 0xFF
             value |= byte << (8 * lane)
+        for lane in range(4):
+            addr = word + lane
+            rc = self.addr_rc(addr)
+            if addr in self.regs and rc:
+                self.regs[addr] &= (~rc & 0xFF)
         return value
 
     def model_port(self):
@@ -254,6 +291,26 @@ def build_plan(name, spec):
     # 1) Reset state right after PRESETn release.
     p.reset(cfg=0)
     p.read(word, "reset", "PRESETn 해제 직후 초기값")
+
+    # 1b) W1C(1 쓰면 0) / RC(읽으면 0) / Reset 값 검증.
+    if spec.get("w1c"):
+        p.reset(cfg=0)
+        p.read(word, "w1c", "W1C: 리셋 값 확인")
+        p.write(word, 0x00000000, 0xF, "w1c", "W1C: 0 쓰기는 값 유지")
+        p.read(word, "w1c", "W1C: 0 쓰기 후 값 유지")
+        p.write(word, 0xFFFFFFFF, 0xF, "w1c", "W1C: 1 쓰면 해당 비트 0")
+        p.read(word, "w1c", "W1C: 1 쓰기 후 0 확인")
+        p.reset(cfg=0)
+        p.read(word, "w1c", "W1C: 리셋 후 초기값 복귀")
+    if spec.get("rc"):
+        p.reset(cfg=0)
+        p.read(word, "rc", "RC: 리셋 값 읽기")
+        p.read(word, "rc", "RC: 두 번째 읽기는 0")
+        p.write(word, 0xFFFFFFFF, 0xF, "rc", "RC: 쓰기 무시")
+        p.read(word, "rc", "RC: 쓰기 후에도 0")
+        p.reset(cfg=0)
+        p.read(word, "rc", "RC: 리셋 후 초기값 복귀")
+        p.read(word, "rc", "RC: 다시 읽으면 0")
 
     # 2) Walking-1 / walking-0 on every writable bit.
     if wbits:
@@ -500,8 +557,8 @@ def render_report(results, apb_dir, errors, args, iverilog_ver, vvp_ver):
     lines.append("# APB Reg Generator 비트 단위 Write/Read 시뮬레이션 리포트")
     lines.append("")
     lines.append("- 실행 시각: %s" % now)
-    lines.append("- 대상 RTL: `%s` (LintDump.* 가 생성한 APB RTL 6개)"
-                 % apb_dir)
+    lines.append("- 대상 RTL: `%s` (LintDump.* 가 생성한 APB RTL %d개)"
+                 % (apb_dir, len(results)))
     lines.append("- 테스트벤치: `tools/apb_reg_generator/tb/apb_bit_tb.v`")
     lines.append("- 실행기: `scripts/run_apb_bit_tb.py`")
     lines.append("- 시뮬레이터: %s / %s" % (iverilog_ver, vvp_ver))

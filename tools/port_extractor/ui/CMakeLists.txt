@@ -7,6 +7,7 @@ set(VPE_BACKEND_SOURCES
   "backend/AppControllerFlowInfo.cpp"
   "backend/AppControllerExport.cpp"
   "backend/AppControllerOptions.cpp"
+  "backend/AppControllerRecent.cpp"
   "backend/PreviewModel.h"
   "backend/PreviewModel.cpp"
   "backend/SettingsStore.h"
@@ -26,7 +27,8 @@ set(VPE_BACKEND_SOURCES
 
 add_library(vpe_backend STATIC ${VPE_BACKEND_SOURCES})
 target_include_directories(vpe_backend PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(vpe_backend PUBLIC vpe_core Qt6::Core Qt6::Quick)
+target_link_libraries(vpe_backend PUBLIC vpe_core toolbox_shared Qt6::Core
+                      Qt6::Quick)
 
 set(VPE_QML_FILES
   "qml/Theme.qml"
@@ -52,6 +54,9 @@ set(VPE_QML_FILES
   "qml/PortDiffControls.qml"
   "qml/PortDiffTable.qml"
   "qml/DiffRow.qml"
+  "qml/RecentMenu.qml"
+  "qml/AutoReloadBar.qml"
+  "qml/VpeHeader.qml"
   "qml/PortExtractorPage.qml"
 )
 

@@ -2,6 +2,7 @@
 #include <exception>
 #include <utility>
 #include "../../core/parser/SlangFrontend.h"
+#include "ErrorHint.h"
 
 Worker::Worker(QString path, vpe::ExtractConfig config, QString tempBase,
                QObject* parent)
@@ -21,11 +22,13 @@ void Worker::run() {
   } catch (const std::exception& e) {
     result = vpe::ExtractResult{};
     result.status = "error";
-    errorText = QString("분석 중 예외: ") + QString::fromUtf8(e.what());
+    errorText = toolbox::internalError(
+        QString("분석 중"), QString::fromUtf8(e.what()));
   } catch (...) {
     result = vpe::ExtractResult{};
     result.status = "error";
-    errorText = QString("분석 중 알 수 없는 예외가 발생했습니다");
+    errorText = toolbox::internalError(
+        QString("분석 중"), QStringLiteral("알 수 없는 예외가 발생했습니다"));
   }
   exitCode = 0;
   if (result.status == "warning") { exitCode = 1; }

@@ -1,24 +1,33 @@
 #include <QClipboard>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QStringList>
 #include "backend/TopAppController.h"
+#include "ErrorHint.h"
 #include "io/SafeSave.h"
 
 void TopAppController::saveVerilog(const QString& pathOrUrl) {
   const QString path = normalizePath(pathOrUrl);
   if (path.isEmpty()) {
-    errorText_ = "저장할 .v 파일 경로가 비어 있습니다.";
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Settings, "Top Verilog 저장",
+        "저장할 .v 파일 경로가 비어 있습니다.", "저장 위치를 지정하세요.");
     pushUi();
     return;
   }
   if (!last_.ok || !topNameError_.isEmpty() || code_.isEmpty()) {
-    errorText_ = "먼저 오류 없이 .v 미리보기가 만들어져야 저장할 수 있습니다.";
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Settings, "Top Verilog 저장",
+        "오류 없이 .v 미리보기가 만들어져야 저장할 수 있습니다.",
+        "오류를 고친 뒤 [다시 조립]을 누르세요.");
     pushUi();
     return;
   }
   QString err;
   if (!top::saveTextFileSafely(path, code_, err)) {
-    errorText_ = err;
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::Environment, QFileInfo(path).fileName(), err,
+        "폴더 권한과 파일이 열려 있지 않은지 확인하세요.");
     pushUi();
     return;
   }

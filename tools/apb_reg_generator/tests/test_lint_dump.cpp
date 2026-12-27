@@ -27,6 +27,42 @@ TEST(LintDump, MixedRwRoInputAndPstrb) {
   EXPECT_TRUE(code.contains("wire [7:0] rd_002 = {cfgA[15]"));
 }
 
+namespace {
+
+apb::AddressRow accessRow(int address, const QString& bits,
+                          const QString& access, const QString& reset,
+                          const QString& dec = QStringLiteral("0")) {
+  apb::AddressRow row = testutil::makeRow(address, bits, dec, "X");
+  row.accessText = access;
+  row.resetText = reset;
+  return row;
+}
+
+}  // namespace
+
+TEST(LintDump, W1cAndNonZeroReset) {
+  apb::MapDocument doc;
+  doc.loaded = true;
+  doc.rows.append(accessRow(0, "[7:0] stat", "W1C", "0x0F"));
+  doc.rows.append(accessRow(1, "[7:0] ctrl", "RW", "0x5A"));
+  const QString code = generateDump(doc, "apb_w1c_reset");
+  EXPECT_TRUE(code.contains("r_000 <= 8'h0F;"));
+  EXPECT_TRUE(code.contains("r_001 <= 8'h5A;"));
+  EXPECT_TRUE(code.contains("APB4 access: RW/RO/W1C/RC, Reset"));
+  EXPECT_TRUE(code.contains("(8'hFF ^ (PWDATA[7:0] & 8'hFF))"));
+  EXPECT_TRUE(code.contains("if (PSTRB[1]) r_001 <= PWDATA[15:8];"));
+}
+
+TEST(LintDump, RcReadClearAndReset) {
+  apb::MapDocument doc;
+  doc.loaded = true;
+  doc.rows.append(accessRow(0, "[7:0] evt", "RC", "8'hA5"));
+  const QString code = generateDump(doc, "apb_rc_reset");
+  EXPECT_TRUE(code.contains("r_000 <= 8'hA5;"));
+  EXPECT_TRUE(code.contains("if (PSEL && PENABLE && !PWRITE)"));
+  EXPECT_TRUE(code.contains("r_000 <= r_000 & 8'h00;"));
+}
+
 TEST(LintDump, InputBigEndianTwoAddresses) {
   apb::MapDocument doc;
   doc.loaded = true;

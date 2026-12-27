@@ -15,6 +15,10 @@ APB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL"]
 # (README: NC/constant -> .port () / .port (1'b0)). Verilator flags those as
 # PINCONNECTEMPTY; the emitted connection is intentional, so waive only it.
 TOP_VERILATOR_WAIVERS = ["-Wno-PINCONNECTEMPTY"]
+# TB generator skeletons intentionally declare DUT outputs/inputs that the
+# skeleton does not drive yet; only those unused warnings are waived.
+TB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM",
+                        "-Wno-DECLFILENAME"]
 
 
 def run_cmd(cmd):
@@ -125,6 +129,25 @@ def lint_top(root, failures):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+def lint_tb(root, failures):
+    tb_root = os.path.join(root, "tb")
+    if not os.path.isdir(tb_root):
+        return
+    names = sorted(n for n in os.listdir(tb_root) if n.endswith(".v"))
+    tops = [n for n in names if n.startswith("tb_")]
+    print("\n== TB Generator testbenches: %d ==" % len(tops))
+    for name in tops:
+        module = name[:-2]
+        files = [os.path.join(tb_root, n) for n in names]
+        print("\n-- %s" % os.path.join(tb_root, name))
+        check("tb/%s iverilog" % name,
+              ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module] + files,
+              failures)
+        check("tb/%s verilator" % name,
+              ["verilator", "--lint-only", "-Wall"] + TB_VERILATOR_WAIVERS +
+              ["--top-module", module] + files, failures)
+
+
 def main():
     if len(sys.argv) != 2:
         print("usage: run_verilog_lint.py <dump-dir>")
@@ -137,6 +160,7 @@ def main():
     failures = []
     lint_apb(root, failures)
     lint_top(root, failures)
+    lint_tb(root, failures)
     print("\n== SUMMARY ==")
     if failures:
         for f in failures:

@@ -5,7 +5,7 @@ namespace apb {
 namespace sim {
 namespace {
 
-void emitResetChecks(const RtlDesign& design, const SimModel& model,
+void emitResetChecks(const RtlDesign& design, SimModel& model,
                      QString& out) {
   out += "    // 1) reset values\n";
   for (int word = 0; word < kAddressCount; word += kLanes) {

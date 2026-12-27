@@ -5,22 +5,21 @@ import QtQuick.Layouts
 Item {
   id: page
   property var ui: apbReg.ui
-
   Backdrop { anchors.fill: parent }
-
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 22
-    spacing: 14
-
+    anchors.margins: 20
+    spacing: 12
     TopBar {
       Layout.fillWidth: true
       moduleName: page.ui.moduleName || ""
       moduleError: page.ui.moduleError || ""
+      recentFiles: page.ui.recentFiles || []
       onModuleEdited: function (value) { apbReg.setModuleName(value) }
       onTemplateRequested: dialogs.openTemplate()
+      onCompareRequested: apbDiffer.openDiff()
+      onRecentChosen: function (path) { apbReg.openRecent(path) }
     }
-
     FileBar {
       visible: page.ui.hasFile === true
       Layout.fillWidth: true
@@ -31,7 +30,13 @@ Item {
       onValidateRequested: apbReg.runValidation()
       onGenerateRequested: apbReg.generateRtl()
     }
-
+    AutoReloadBar {
+      visible: page.ui.hasFile === true
+      Layout.fillWidth: true
+      autoReload: page.ui.autoReload === true
+      reloadNote: page.ui.reloadNote || ""
+      onToggled: function (v) { apbReg.setAutoReload(v) }
+    }
     SimBar {
       visible: page.ui.hasFile === true
       Layout.fillWidth: true
@@ -39,7 +44,6 @@ Item {
       onSimToggled: function (v) { apbReg.setSimEnabled(v) }
       onRunRequested: apbReg.runSimCheck()
     }
-
     EmptyState {
       visible: page.ui.hasFile !== true
       Layout.fillWidth: true
@@ -50,7 +54,6 @@ Item {
       onOpenRequested: dialogs.openExcel()
       onTemplateRequested: dialogs.openTemplate()
     }
-
     Workspace {
       visible: page.ui.hasFile === true
       Layout.fillWidth: true
@@ -61,7 +64,6 @@ Item {
       onHeaderRequested: dialogs.openHeader()
       onSpecRequested: dialogs.openSpec()
     }
-
     StatusBadge {
       visible: page.ui.hasFile === true
                && (page.ui.errorText || "").length > 0
@@ -70,10 +72,8 @@ Item {
       Layout.fillWidth: true
     }
   }
-
   AppDialogs { id: dialogs }
   PageOverlays { anchors.fill: parent }
-
   DropArea {
     anchors.fill: parent
     onDropped: function (drop) {

@@ -8,9 +8,10 @@ Rectangle {
   required property string address
   required property string cause
   required property string action
+  required property string hint
 
   width: ListView.view.width
-  height: body.implicitHeight + 24
+  height: body.implicitHeight + 22
   radius: 10
   color: "#14FFFFFF"
   border.width: 1
@@ -21,16 +22,38 @@ Rectangle {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
-    anchors.margins: 12
+    anchors.margins: 11
     spacing: 3
-    Text {
-      text: "[" + errRow.sheet + "] " + errRow.cell
-            + "  ·  I2C " + errRow.address
-      color: Theme.accent
-      font.pixelSize: 12
-      font.family: Theme.mono
+    RowLayout {
       Layout.fillWidth: true
-      wrapMode: Text.WrapAnywhere
+      spacing: 8
+      Rectangle {
+        radius: 6
+        color: errRow.hint.indexOf("프로그램") >= 0 ? "#33FF5A5A"
+            : (errRow.hint.indexOf("PC 환경") >= 0 ? "#33FFD24A"
+            : "#33BFFF4A")
+        implicitWidth: hintText.implicitWidth + 14
+        implicitHeight: 22
+        Text {
+          id: hintText
+          anchors.centerIn: parent
+          text: errRow.hint
+          color: errRow.hint.indexOf("프로그램") >= 0 ? Theme.danger
+              : (errRow.hint.indexOf("PC 환경") >= 0 ? Theme.warn
+              : Theme.accent)
+          font.pixelSize: 11
+          font.bold: true
+        }
+      }
+      Text {
+        text: "[" + errRow.sheet + "] " + errRow.cell
+              + " · I2C " + errRow.address
+        color: Theme.textDim
+        font.pixelSize: 11
+        font.family: Theme.mono
+        elide: Text.ElideRight
+        Layout.fillWidth: true
+      }
     }
     Text {
       text: "원인: " + errRow.cause
@@ -40,7 +63,7 @@ Rectangle {
       Layout.fillWidth: true
     }
     Text {
-      text: "조치: " + errRow.action
+      text: "해결: " + errRow.action
       color: Theme.textBody
       font.pixelSize: 12
       wrapMode: Text.WordWrap

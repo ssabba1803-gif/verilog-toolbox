@@ -1,6 +1,15 @@
-# 도구 간 공유 헤더 전용 INTERFACE 라이브러리 (코드 없음).
-add_library(toolbox_shared INTERFACE)
-target_include_directories(toolbox_shared INTERFACE
+# 도구 간 공유 코드: 오류 안내 헬퍼, 최근 파일 저장, 파일 변경 감시.
+add_library(toolbox_shared STATIC
+  "ToolboxMeta.h"
+  "WorkspaceState.h"
+  "WorkspaceGuard.h"
+  "ErrorHint.h"
+  "RecentFilesStore.h"
+  "RecentFilesStore.cpp"
+  "FileWatchGuard.h"
+  "FileWatchGuard.cpp"
+  "FileWatchGuardStable.cpp"
+)
+target_include_directories(toolbox_shared PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}")
-target_sources(toolbox_shared INTERFACE "ToolboxMeta.h"
-               "WorkspaceState.h" "WorkspaceGuard.h")
+target_link_libraries(toolbox_shared PUBLIC Qt6::Core)

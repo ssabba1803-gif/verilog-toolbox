@@ -5,22 +5,20 @@ import QtQuick.Layouts
 Item {
   id: page
   property var ui: topBuilder.ui
-
   Backdrop { anchors.fill: parent }
-
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 22
-    spacing: 14
-
+    anchors.margins: 20
+    spacing: 12
     TopHeader {
       Layout.fillWidth: true
       topName: page.ui.topName || ""
       topNameError: page.ui.topNameError || ""
+      recentFiles: page.ui.recentFiles || []
       onTopNameEdited: function (value) { topBuilder.setTopName(value) }
       onFolderRequested: dialogs.openFolder()
+      onRecentChosen: function (path) { topBuilder.openRecent(path) }
     }
-
     FolderBar {
       visible: page.ui.hasFolder === true
       Layout.fillWidth: true
@@ -31,14 +29,19 @@ Item {
       onRebuildRequested: topBuilder.rebuild()
       onAutoMatchRequested: topBuilder.autoMatch()
     }
-
+    AutoReloadBar {
+      visible: page.ui.hasFolder === true
+      Layout.fillWidth: true
+      autoReload: page.ui.autoReload === true
+      reloadNote: page.ui.reloadNote || ""
+      onToggled: function (v) { topBuilder.setAutoReload(v) }
+    }
     WarningPanel {
       Layout.fillWidth: true
       warningCount: page.ui.warningCount || 0
       warnings: page.ui.warnings || []
       notes: page.ui.autoNotes || []
     }
-
     EmptyState {
       visible: page.ui.hasFolder !== true
       Layout.fillWidth: true
@@ -48,7 +51,6 @@ Item {
       onFolderChosen: function (path) { topBuilder.openFolder(path) }
       onFolderRequested: dialogs.openFolder()
     }
-
     Workspace {
       visible: page.ui.hasFolder === true
       Layout.fillWidth: true
@@ -60,7 +62,6 @@ Item {
       onStubRequested: dialogs.saveStubs()
       onConstraintRequested: dialogs.saveConstraints()
     }
-
     StatusBadge {
       visible: page.ui.hasFolder === true
                && (page.ui.errorText || "").length > 0
@@ -69,15 +70,12 @@ Item {
       Layout.fillWidth: true
     }
   }
-
   AppDialogs { id: dialogs }
-
   ErrorDialog {
     anchors.fill: parent
     visible: page.ui.errorDialogOpen === true
     onClosed: topBuilder.closeErrors()
   }
-
   DropArea {
     anchors.fill: parent
     onDropped: function (drop) {

@@ -7,6 +7,8 @@ TopAppController::TopAppController(QObject* parent) : QObject(parent) {
   statusText_ = QStringLiteral(
       "폴더를 끌어다 놓거나 [폴더 열기]를 눌러 su<숫자>_<모듈명>.xlsx 파일을 "
       "찾으세요.");
+  connect(&watcher_, &toolbox::FileWatchGuard::fileStable,
+          this, &TopAppController::onWatchedStable);
   pushUi();
 }
 

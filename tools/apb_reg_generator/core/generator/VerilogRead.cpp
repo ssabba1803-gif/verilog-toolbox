@@ -12,18 +12,18 @@ QString readWordKey(int word) {
 }
 
 QString byteReadExpr(const RtlDesign& design, const RtlByte& byte) {
-  bool hasInput = false;
+  bool hasDirect = false;
   for (int k = 0; k < kByteBits; ++k) {
-    if (byte.bits[k].isInput) {
-      hasInput = true;
+    if (isDirectInputBit(byte.bits[k])) {
+      hasDirect = true;
       break;
     }
   }
-  if (!hasInput) { return storageName(byte.address); }
+  if (!hasDirect) { return storageName(byte.address); }
   QStringList parts;
   for (int k = kByteBits - 1; k >= 0; --k) {
     const RtlBit& bit = byte.bits[k];
-    if (!bit.isInput) {
+    if (!isDirectInputBit(bit)) {
       parts << storageName(byte.address) + "[" + QString::number(k) + "]";
       continue;
     }

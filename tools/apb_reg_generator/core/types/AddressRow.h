@@ -1,6 +1,7 @@
 #pragma once
 #include <QString>
 #include <QVector>
+#include "types/Access.h"
 #include "types/FieldDef.h"
 
 namespace apb {
@@ -13,11 +14,18 @@ struct AddressRow {
   QString bitSignal;         // column B raw text
   QString initialText;       // column C raw text
   QString readOnlyText;      // column E raw text (trimmed)
-  int initial = 0;           // parsed DEC value (0..255)
+  QString accessText;        // column F raw text (optional, blank = legacy)
+  QString resetText;         // column G raw text (optional, blank = DEC)
+  int initial = 0;           // effective reset value 0..255 (Reset or DEC)
+  int initialDec = 0;        // Initial Value (DEC) value
   bool used = false;         // column B is not empty
   bool addressValid = false;
   bool initialValid = false;
   bool readOnlyValid = false;
+  bool accessValid = true;
+  bool resetValid = true;
+  bool hasAccess = false;    // column F had a valid explicit value
+  Access access = Access::RW;  // resolved access (legacy -> O? RO : RW)
   QVector<FieldDef> fields;  // parsed from column B
 };
 

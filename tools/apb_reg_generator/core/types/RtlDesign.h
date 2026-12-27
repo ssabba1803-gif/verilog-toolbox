@@ -2,6 +2,7 @@
 #include <QString>
 #include <QVector>
 #include "types/AddressConstants.h"
+#include "types/Access.h"
 
 namespace apb {
 
@@ -10,8 +11,9 @@ struct RtlBit {
   bool mapped = false;
   QString signal;
   int sigBit = -1;
-  bool readOnly = false;   // Read Only == O
+  bool readOnly = false;   // Read Only == O (or RC: writes ignored)
   bool isInput = false;    // Signal Connection direction == input
+  Access access = Access::RW;
 };
 
 // One used I2C byte address (8 bits).

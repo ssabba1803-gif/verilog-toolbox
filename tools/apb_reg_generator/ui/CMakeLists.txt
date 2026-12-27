@@ -2,18 +2,26 @@ set(APB_BACKEND_SOURCES
   "backend/ApbAppController.h"
   "backend/ApbAppController.cpp"
   "backend/AppControllerFiles.cpp"
+  "backend/AppControllerSave.cpp"
+  "backend/AppControllerRecent.cpp"
   "backend/AppControllerRun.cpp"
   "backend/AppControllerExports.cpp"
+  "backend/AppControllerSpec.cpp"
   "backend/AppControllerSim.cpp"
   "backend/PreviewTableModel.h"
   "backend/PreviewTableModel.cpp"
   "backend/ErrorListModel.h"
   "backend/ErrorListModel.cpp"
+  "backend/ApbDiffController.h"
+  "backend/ApbDiffController.cpp"
+  "backend/ApbDiffRun.cpp"
+  "backend/ApbDiffCopy.cpp"
 )
 
 add_library(apb_backend STATIC ${APB_BACKEND_SOURCES})
 target_include_directories(apb_backend PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(apb_backend PUBLIC apb_core Qt6::Core Qt6::Quick)
+target_link_libraries(apb_backend PUBLIC apb_core toolbox_shared Qt6::Core
+                      Qt6::Quick)
 
 set(APB_QML_FILES
   "qml/Theme.qml"
@@ -38,6 +46,13 @@ set(APB_QML_FILES
   "qml/Workspace.qml"
   "qml/EmptyState.qml"
   "qml/AppDialogs.qml"
+  "qml/RecentMenu.qml"
+  "qml/AutoReloadBar.qml"
+  "qml/MapDiffFiles.qml"
+  "qml/MapDiffFileRow.qml"
+  "qml/MapDiffRow.qml"
+  "qml/MapDiffSummary.qml"
+  "qml/MapDiffDialog.qml"
   "qml/ApbRegGeneratorPage.qml"
 )
 

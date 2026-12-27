@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 Rectangle {
@@ -6,12 +7,16 @@ Rectangle {
   required property string address
   required property string bitSignal
   required property string dec
-  required property string hex
-  required property string readOnly
+  required property string reset
+  required property string access
+  required property string accessHelp
 
   height: Math.max(30, signalLabel.implicitHeight + 12)
   radius: 8
   color: "#0AFFFFFF"
+
+  ToolTip.visible: accessHover.containsMouse
+  ToolTip.text: row.access + " — " + row.accessHelp
 
   RowLayout {
     anchors.fill: parent
@@ -23,7 +28,7 @@ Rectangle {
       color: Theme.accent
       font.pixelSize: 12
       font.family: Theme.mono
-      Layout.preferredWidth: 40
+      Layout.preferredWidth: 36
     }
     Text {
       id: signalLabel
@@ -39,23 +44,30 @@ Rectangle {
       color: Theme.textBody
       font.pixelSize: 12
       font.family: Theme.mono
-      Layout.preferredWidth: 40
+      Layout.preferredWidth: 36
       horizontalAlignment: Text.AlignRight
     }
     Text {
-      text: row.hex
+      text: row.reset
       color: Theme.accent
       font.pixelSize: 12
       font.family: Theme.mono
-      Layout.preferredWidth: 52
+      Layout.preferredWidth: 54
     }
     Text {
-      text: row.readOnly
-      color: row.readOnly === "O" ? Theme.warn : Theme.textDim
+      text: row.access
+      color: row.access === "W1C" || row.access === "RC"
+          ? Theme.warn : Theme.textBody
       font.pixelSize: 12
       font.family: Theme.mono
-      Layout.preferredWidth: 24
+      Layout.preferredWidth: 48
       horizontalAlignment: Text.AlignHCenter
     }
+  }
+  MouseArea {
+    id: accessHover
+    anchors.fill: parent
+    hoverEnabled: true
+    acceptedButtons: Qt.NoButton
   }
 }

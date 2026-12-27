@@ -4,6 +4,8 @@
 #include <QStringList>
 #include <QVariantList>
 #include <QVariantMap>
+#include "FileWatchGuard.h"
+#include "RecentFilesStore.h"
 #include "../../core/pipeline/ExtractPipeline.h"
 #include "PreviewModel.h"
 #include "SettingsStore.h"
@@ -23,6 +25,8 @@ class VpeAppController : public QObject {
   QObject* portsModel() const;
 
   Q_INVOKABLE void startPath(const QString& path);
+  Q_INVOKABLE void openRecent(const QString& pathOrUrl);
+  Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void chooseModule(const QString& name);
   Q_INVOKABLE void saveNow();
   Q_INVOKABLE void recompute();
@@ -41,6 +45,7 @@ class VpeAppController : public QObject {
  private slots:
   void onStep(int index, const QString& state);
   void onWorkerDone();
+  void onWatchedStable(const QString& path);
 
  private:
   vpe::ExtractConfig buildConfig(const QString& path) const;
@@ -52,8 +57,11 @@ class VpeAppController : public QObject {
   void resetSteps();
   void appendLog(const QString& line);
   void setStep(int index, const QString& state);
+  void notifyReloadDone();
 
   SettingsStore settings_;
+  toolbox::RecentFilesStore recent_{QStringLiteral("port_extractor")};
+  toolbox::FileWatchGuard watcher_;
   PreviewModel* preview_ = nullptr;
   Worker* worker_ = nullptr;
   vpe::ExtractResult result_;
@@ -66,5 +74,7 @@ class VpeAppController : public QObject {
   QList<int> selectedRows_;
   QVariantList steps_;
   bool busy_ = false, canSave_ = false, moduleChoiceOpen_ = false;
+  bool autoReload_ = true, pendingReloadNote_ = false;
+  QString reloadNote_;
   int currentModule_ = 0, progressPercent_ = 0;
 };

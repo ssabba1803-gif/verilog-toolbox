@@ -46,7 +46,10 @@ RtlDesign RtlDesignBuilder::build(const MapDocument& doc,
     RtlByte& byte = design.bytes[row.address];
     byte.used = true;
     byte.initial = row.initial;
-    const bool ro = row.readOnlyText.trimmed() == QLatin1String("O");
+    const bool roText = row.readOnlyText.trimmed() == QLatin1String("O");
+    const Access acc = row.hasAccess ? row.access
+                                     : (roText ? Access::RO : Access::RW);
+    const bool ro = (acc == Access::RO || acc == Access::RC);
     for (const FieldDef& f : row.fields) {
       if (!f.valid()) { continue; }
       const QString dir =
@@ -60,6 +63,7 @@ RtlDesign RtlDesignBuilder::build(const MapDocument& doc,
         bit.sigBit = sb;
         bit.readOnly = ro;
         bit.isInput = isInput;
+        bit.access = acc;
         collectSignal(design, sigIndex, f.signal, dir, sb);
       }
     }

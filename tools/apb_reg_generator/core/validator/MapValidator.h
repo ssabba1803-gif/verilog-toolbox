@@ -21,6 +21,10 @@ class MapValidator {
                                QVector<ValidationError>& errors);
   static void validateInitial(AddressRow& row,
                               QVector<ValidationError>& errors);
+  static void validateAccess(AddressRow& row,
+                             QVector<ValidationError>& errors);
+  static void validateReset(AddressRow& row,
+                            QVector<ValidationError>& errors);
   static void validateField(const AddressRow& row, const FieldDef& field,
                             QVector<ValidationError>& errors);
 };

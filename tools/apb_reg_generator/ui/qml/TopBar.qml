@@ -5,10 +5,14 @@ RowLayout {
   id: bar
   property string moduleName: ""
   property string moduleError: ""
+  property var recentFiles: []
   signal moduleEdited(string value)
   signal templateRequested()
+  signal compareRequested()
+  signal recentChosen(string path)
 
-  spacing: 12
+  z: 50
+  spacing: 10
 
   Text {
     text: "APB Register Map"
@@ -22,8 +26,16 @@ RowLayout {
     font.pixelSize: 13
   }
   Item { Layout.fillWidth: true }
+  RecentMenu {
+    entries: bar.recentFiles
+    onChosen: function (path) { bar.recentChosen(path) }
+  }
+  PillButton {
+    text: "맵 비교"
+    onClicked: bar.compareRequested()
+  }
   ModuleField {
-    Layout.preferredWidth: 230
+    Layout.preferredWidth: 200
     Layout.alignment: Qt.AlignVCenter
     text: bar.moduleName
     errorText: bar.moduleError

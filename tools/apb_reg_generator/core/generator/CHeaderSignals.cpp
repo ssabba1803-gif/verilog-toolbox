@@ -6,13 +6,9 @@ namespace cheader {
 namespace {
 
 struct BitRef {
-  int addr = -1;
-  int k = 0;
-  bool readOnly = false;
-  bool isInput = false;
-  int initial = 0;
+  int addr = -1, k = 0, initial = 0;
+  bool readOnly = false, isInput = false, w1c = false, rc = false;
 };
-
 QMap<int, QVector<BitRef>> groupByWord(const RtlDesign& design,
                                        const QString& signal) {
   QMap<int, QVector<BitRef>> byWord;
@@ -23,23 +19,19 @@ QMap<int, QVector<BitRef>> groupByWord(const RtlDesign& design,
       const RtlBit& bit = byte.bits[k];
       if (!bit.mapped || bit.signal != signal) { continue; }
       BitRef ref;
-      ref.addr = a;
-      ref.k = k;
-      ref.readOnly = bit.readOnly;
-      ref.isInput = bit.isInput;
+      ref.addr = a; ref.k = k;
+      ref.readOnly = bit.readOnly; ref.isInput = bit.isInput;
       ref.initial = byte.initial;
+      ref.w1c = bit.access == Access::W1C; ref.rc = bit.access == Access::RC;
       byWord[wordBase(a)].append(ref);
     }
   }
   return byWord;
 }
-
 void addSegment(const QVector<BitRef>& bits, int word,
                 const QString& base, QStringList& lines) {
-  quint32 mask = 0;
-  quint32 init = 0;
-  int shift = kWordBits;
-  int ro = 1;
+  quint32 mask = 0, init = 0, w1c = 0, rc = 0;
+  int shift = kWordBits, ro = 1;
   for (const BitRef& ref : bits) {
     const int pos = byteLane(ref.addr) * kByteBits + ref.k;
     mask |= (1u << pos);
@@ -47,6 +39,8 @@ void addSegment(const QVector<BitRef>& bits, int word,
     if (!ref.isInput && ((ref.initial >> ref.k) & 1)) {
       init |= (1u << pos);
     }
+    if (ref.w1c) { w1c |= (1u << pos); }
+    if (ref.rc) { rc |= (1u << pos); }
     if (!ref.readOnly && !ref.isInput) { ro = 0; }
   }
   lines << defineLine(base + "_ADDR", hexOffset3(word) + "u");
@@ -54,8 +48,9 @@ void addSegment(const QVector<BitRef>& bits, int word,
   lines << defineLine(base + "_MASK", hexWord(mask));
   lines << defineLine(base + "_INIT", hexWord(init));
   lines << defineLine(base + "_RO", QString("%1u").arg(ro));
+  lines << defineLine(base + "_W1C", hexWord(w1c));
+  lines << defineLine(base + "_RC", hexWord(rc));
 }
-
 }  // namespace
 
 QString signalSection(const RtlDesign& design, const QString& prefix) {

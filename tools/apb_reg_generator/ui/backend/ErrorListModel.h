@@ -14,7 +14,8 @@ class ErrorListModel : public QAbstractListModel {
     CellRole,
     AddressRole,
     CauseRole,
-    ActionRole
+    ActionRole,
+    HintRole
   };
 
   explicit ErrorListModel(QObject* parent = nullptr);
@@ -31,6 +32,7 @@ class ErrorListModel : public QAbstractListModel {
     QString address;
     QString cause;
     QString action;
+    QString hint;
   };
 
   QVector<Item> items_;

@@ -5,9 +5,12 @@ RowLayout {
   id: bar
   property string topName: ""
   property string topNameError: ""
+  property var recentFiles: []
   signal topNameEdited(string value)
   signal folderRequested()
+  signal recentChosen(string path)
 
+  z: 50
   spacing: 12
 
   Text {
@@ -22,6 +25,10 @@ RowLayout {
     font.pixelSize: 13
   }
   Item { Layout.fillWidth: true }
+  RecentMenu {
+    entries: bar.recentFiles
+    onChosen: function (path) { bar.recentChosen(path) }
+  }
   ModuleField {
     Layout.preferredWidth: 230
     Layout.alignment: Qt.AlignVCenter

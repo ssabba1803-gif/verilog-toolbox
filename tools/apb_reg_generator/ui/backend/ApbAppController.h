@@ -1,7 +1,10 @@
 #pragma once
 #include <QObject>
 #include <QString>
+#include <QVariantList>
 #include <QVariantMap>
+#include "FileWatchGuard.h"
+#include "RecentFilesStore.h"
 #include "backend/ErrorListModel.h"
 #include "backend/PreviewTableModel.h"
 #include "types/MapDocument.h"
@@ -19,6 +22,8 @@ class ApbAppController : public QObject {
   QObject* errorModel() const;
 
   Q_INVOKABLE void openFile(const QString& pathOrUrl);
+  Q_INVOKABLE void openRecent(const QString& pathOrUrl);
+  Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void downloadTemplate(const QString& pathOrUrl);
   Q_INVOKABLE void setModuleName(const QString& name);
   Q_INVOKABLE bool runValidation();
@@ -38,6 +43,9 @@ class ApbAppController : public QObject {
  signals:
   void uiChanged();
 
+ private slots:
+  void onWatchedFileStable(const QString& path);
+
  private:
   QString normalizePath(const QString& pathOrUrl) const;
   QString suggestedBaseUrl(const QString& suffix) const;
@@ -45,9 +53,12 @@ class ApbAppController : public QObject {
                        const QString& what);
   void refreshPreview();
   void pushUi();
+  void reloadFromWatch();
 
   PreviewTableModel* preview_ = nullptr;
   ErrorListModel* errors_ = nullptr;
+  toolbox::RecentFilesStore recent_{QStringLiteral("apb_reg_generator")};
+  toolbox::FileWatchGuard watcher_;
   apb::MapDocument doc_;
   apb::ValidationResult lastResult_;
   QString moduleName_ = QStringLiteral("apb_reg_map");
@@ -56,6 +67,7 @@ class ApbAppController : public QObject {
   QString excelPath_;
   QString statusText_;
   QString errorText_;
+  QString reloadNote_;
   QString codeText_;
   bool validationOk_ = false;
   bool codeReady_ = false;
@@ -64,6 +76,7 @@ class ApbAppController : public QObject {
   bool simDialogOpen_ = false;
   bool simPass_ = false;
   bool simMissing_ = false;
+  bool autoReload_ = true;   // 엑셀 외부 저장 시 자동 다시 읽기 기본 ON
   QString simTitle_;
   QString simLog_;
   QVariantMap ui_;

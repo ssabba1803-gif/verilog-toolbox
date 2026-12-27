@@ -1,4 +1,6 @@
 #include "backend/TopAppController.h"
+#include <QFileInfo>
+#include "ErrorHint.h"
 #include "builder/TopBuilder.h"
 #include "parser/TopNameRule.h"
 
@@ -10,14 +12,20 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
     if (f.recognized) { recognized += 1; }
   }
   if (res.files.isEmpty()) {
-    errorText_ = "폴더에 .xlsx 파일이 없습니다.";
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::ExcelFile, QFileInfo(folderPath_).fileName(),
+        "폴더에 .xlsx 파일이 없습니다.",
+        "su<숫자>_<모듈명>.xlsx 파일이 있는 폴더를 고르세요.");
     statusText_ = "su<숫자>_<모듈명>.xlsx 파일이 있는 폴더를 고르세요.";
     errorDialogOpen_ = false;
     pushUi();
     return;
   }
   if (recognized == 0) {
-    errorText_ = "su<숫자>_<모듈명>.xlsx 형식으로 인식된 파일이 없습니다.";
+    errorText_ = toolbox::formatError(
+        toolbox::ErrorTarget::ExcelFile, QFileInfo(folderPath_).fileName(),
+        "su<숫자>_<모듈명>.xlsx 형식으로 인식된 파일이 없습니다.",
+        "파일명을 su1_모듈명.xlsx 형식으로 바꾼 뒤 [다시 조립]을 누르세요.");
     statusText_ = "파일명을 su1_모듈명.xlsx 형식으로 바꾼 뒤 [다시 조립]을 "
         "누르세요.";
     errorDialogOpen_ = false;
@@ -29,10 +37,8 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
   if (res.ok) {
     statusText_ = QString("조립 완료: 포트 %1개 · wire %2개 · 인스턴스 %3개 · "
                           "파라미터 %4개")
-                      .arg(res.portCount)
-                      .arg(res.wireCount)
-                      .arg(res.instanceCount)
-                      .arg(res.params.size());
+                      .arg(res.portCount).arg(res.wireCount)
+                      .arg(res.instanceCount).arg(res.params.size());
   } else {
     statusText_ = QString("오류 %1건 — Top Verilog 생성이 차단됩니다.")
                       .arg(res.errors.size());

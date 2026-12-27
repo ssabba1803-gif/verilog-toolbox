@@ -1,5 +1,6 @@
 set(APB_CORE_SOURCES
   "types/AddressConstants.h"
+  "types/Access.h"
   "types/FieldDef.h"
   "types/AddressRow.h"
   "types/SignalConn.h"
@@ -34,6 +35,7 @@ set(APB_CORE_SOURCES
   "validator/MapValidator.h"
   "validator/MapValidator.cpp"
   "validator/MapRowValidator.cpp"
+  "validator/MapAccessValidator.cpp"
   "validator/MapFieldValidator.cpp"
   "validator/CompletenessValidator.h"
   "validator/CompletenessValidator.cpp"
@@ -59,9 +61,12 @@ set(APB_CORE_SOURCES
   "generator/TemplateWriter.h"
   "generator/TemplateWriter.cpp"
   "generator/VerilogInternal.h"
+  "generator/VerilogAccess.h"
   "generator/VerilogParts.h"
   "generator/VerilogPorts.cpp"
   "generator/VerilogWrite.cpp"
+  "generator/VerilogAdvancedWrite.cpp"
+  "generator/VerilogAdvancedCases.cpp"
   "generator/VerilogRead.cpp"
   "generator/VerilogRegWires.cpp"
   "generator/VerilogOutputs.cpp"
@@ -89,14 +94,24 @@ set(APB_CORE_SOURCES
   "sim/SimTbSteps.cpp"
   "sim/SimTbStepsUtil.cpp"
   "sim/SimModel.cpp"
+  "sim/SimModelRead.cpp"
   "sim/SimRunner.h"
   "sim/SimTools.cpp"
   "sim/SimRun.cpp"
+  "diff/MapDiff.h"
+  "diff/MapDiffInternal.h"
+  "diff/MapDiffSnapshot.cpp"
+  "diff/MapDiffFormat.cpp"
+  "diff/MapDiffHeader.cpp"
+  "diff/MapDiffSignals.cpp"
+  "diff/MapDiffRegs.h"
+  "diff/MapDiffRegs.cpp"
+  "diff/MapDiffCompare.cpp"
 )
 
 add_library(apb_core STATIC ${APB_CORE_SOURCES})
 target_include_directories(apb_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(apb_core PUBLIC Qt6::Core)
+target_link_libraries(apb_core PUBLIC Qt6::Core toolbox_shared)
 
 # --- 공통 의존성 연결 (루트 CMakeLists가 third_party/를 한 번만 로드) ---
 if(TOOLBOX_HAS_XLSXWRITER)

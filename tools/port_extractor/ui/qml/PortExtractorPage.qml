@@ -12,26 +12,25 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 24
-    spacing: 16
-
-    RowLayout {
+    anchors.margins: 20
+    spacing: 12
+    VpeHeader {
       Layout.fillWidth: true
-      Text {
-        text: "Verilog → Excel"
-        color: Theme.textMain
-        font.pixelSize: 18
-        font.bold: true
-        Layout.fillWidth: true
-      }
-      PillButton { text: "버전 비교"; onClicked: portDiffer.openDiff() }
-      IconButton { glyph: "⚙"; onClicked: page.settingsOpen = true }
+      recentFiles: page.ui.recentFiles || []
+      onCompareRequested: portDiffer.openDiff()
+      onSettingsRequested: page.settingsOpen = true
+      onRecentChosen: function (path) { portExtractor.openRecent(path) }
     }
-
+    AutoReloadBar {
+      visible: page.ui.hasInput === true
+      Layout.fillWidth: true
+      autoReload: page.ui.autoReload === true
+      reloadNote: page.ui.reloadNote || ""
+      onToggled: function (v) { portExtractor.setAutoReload(v) }
+    }
     Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
-
       DropCard {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 720)

@@ -4,20 +4,24 @@ set(TOP_BACKEND_SOURCES
   "backend/TopControllerBuild.cpp"
   "backend/TopControllerApply.cpp"
   "backend/TopControllerState.cpp"
+  "backend/TopControllerVars.cpp"
   "backend/TopControllerSave.cpp"
   "backend/TopControllerExports.cpp"
   "backend/TopControllerStubs.cpp"
+  "backend/TopControllerRecent.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
 target_include_directories(top_backend PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(top_backend PUBLIC top_core Qt6::Core Qt6::Quick)
+target_link_libraries(top_backend PUBLIC top_core toolbox_shared Qt6::Core
+                      Qt6::Quick)
 
 set(TOP_QML_FILES
   "qml/Theme.qml"
   "qml/Backdrop.qml"
   "qml/GlassPanel.qml"
   "qml/PillButton.qml"
+  "qml/ToggleSwitch.qml"
   "qml/StatusBadge.qml"
   "qml/ModuleField.qml"
   "qml/TopHeader.qml"
@@ -33,6 +37,8 @@ set(TOP_QML_FILES
   "qml/ErrorItem.qml"
   "qml/ErrorDialog.qml"
   "qml/AppDialogs.qml"
+  "qml/RecentMenu.qml"
+  "qml/AutoReloadBar.qml"
   "qml/TopBuilderPage.qml"
 )
 

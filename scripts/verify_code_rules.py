@@ -27,9 +27,13 @@ REQUIRED_TARGETS = (
     "top_core",
     "top_backend",
     "top_tests",
+    "tb_core",
+    "tb_backend",
+    "tb_tests",
     "vpe_ui",
     "apb_ui",
     "top_ui",
+    "tb_ui",
     "toolbox_shared",
     "verilog_toolbox",
 )
@@ -312,13 +316,19 @@ def include_check():
         "shell": ["shell", "shared", "tools/port_extractor/core",
                   "tools/port_extractor/ui", "tools/apb_reg_generator/core",
                   "tools/apb_reg_generator/ui", "tools/top_builder/core",
-                  "tools/top_builder/ui"],
+                  "tools/top_builder/ui", "tools/tb_generator/core",
+                  "tools/tb_generator/ui"],
         "vpe": ["tools/port_extractor/core", "tools/port_extractor",
-                "tools/port_extractor/ui", "tools/port_extractor/cli"],
+                "tools/port_extractor/ui", "tools/port_extractor/cli",
+                "shared"],
         "apb": ["tools/apb_reg_generator/core", "tools/apb_reg_generator",
-                "tools/apb_reg_generator/ui"],
+                "tools/apb_reg_generator/ui", "shared"],
         "top": ["tools/top_builder/core", "tools/top_builder",
-                "tools/top_builder/ui", "tools/top_builder/tests"],
+                "tools/top_builder/ui", "tools/top_builder/tests",
+                "shared"],
+        "tb": ["tools/tb_generator/core", "tools/tb_generator",
+               "tools/tb_generator/ui", "tools/tb_generator/tests",
+               "tools/port_extractor/core", "shared"],
     }
     problems = []
     total = 0
@@ -328,7 +338,8 @@ def include_check():
         r = rel(p)
         key = "vpe" if r.startswith("tools/port_extractor/") else (
             "apb" if r.startswith("tools/apb_reg_generator/") else (
-                "top" if r.startswith("tools/top_builder/") else "shell"))
+                "top" if r.startswith("tools/top_builder/") else (
+                    "tb" if r.startswith("tools/tb_generator/") else "shell")))
         text = open(p, encoding="utf-8").read()
         for i, line in enumerate(text.splitlines(), 1):
             m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
@@ -433,8 +444,9 @@ def context_property_check():
             problems.append("generic context property name: %s" % name)
     if "toolRegistry" not in props:
         problems.append("toolRegistry context property missing")
-    for name in ("portExtractor", "portDiffer", "apbReg", "topBuilder",
-                 "workspace", "toolRegistry", "toolboxMeta"):
+    for name in ("portExtractor", "portDiffer", "apbReg", "apbDiffer",
+                 "topBuilder", "tbController", "workspace", "toolRegistry",
+                 "toolboxMeta"):
         if name not in props:
             problems.append("QML context property missing: %s" % name)
     for p in walk_files(suffixes=(".qml",)):
@@ -637,11 +649,15 @@ def main():
     vpe_syms = global_symbols(os.path.join(ROOT, "tools", "port_extractor"))
     apb_syms = global_symbols(os.path.join(ROOT, "tools", "apb_reg_generator"))
     top_syms = global_symbols(os.path.join(ROOT, "tools", "top_builder"))
+    tb_syms = global_symbols(os.path.join(ROOT, "tools", "tb_generator"))
     shared_syms = sorted((vpe_syms & apb_syms)
-                         | (vpe_syms & top_syms) | (apb_syms & top_syms))
-    print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, 겹침 %d건 %s" % (
-        len(vpe_syms), len(apb_syms), len(top_syms), len(shared_syms),
-        shared_syms[:10]))
+                         | (vpe_syms & top_syms) | (apb_syms & top_syms)
+                         | (vpe_syms & tb_syms) | (apb_syms & tb_syms)
+                         | (top_syms & tb_syms))
+    print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, "
+          "tb 전역 %d개, 겹침 %d건 %s" % (
+              len(vpe_syms), len(apb_syms), len(top_syms), len(tb_syms),
+              len(shared_syms), shared_syms[:10]))
 
     print("\n== 창(Window) 루트 QML 단일성 ==")
     win_problems = window_root_check()

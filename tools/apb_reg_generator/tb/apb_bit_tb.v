@@ -11,6 +11,9 @@
 //   B : back-to-back write then read with PSEL held high (no idle cycle);
 //       write PREADY/PSLVERR and read PRDATA/port/PREADY/PSLVERR checked
 // Every W/R/B vector prints one CHECK line that the Python runner scores.
+// W1C (write 1 to clear), RC (read to clear) and non-zero Reset values are
+// covered by the same W/R vectors using the expected values built in
+// scripts/run_apb_bit_tb.py (no extra opcode needed).
 //
 // Compile-time macros:
 //   TB_DUT          : DUT module name
