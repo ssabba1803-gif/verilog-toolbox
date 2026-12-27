@@ -84,13 +84,13 @@ jobs:
           cmake --build deps_build/zlib-build --config Release --target install
 
       - name: Configure (msvc-release preset)
-        run: cmake --preset msvc-release -DZLIB_ROOT="${{ github.workspace }}/deps_build/zlib-prefix" -DZLIB_USE_STATIC_LIBS=ON -DCMAKE_EXE_LINKER_FLAGS=/MAP
+        run: cmake --preset msvc-release -DZLIB_ROOT="${{ github.workspace }}/deps_build/zlib-prefix" -DZLIB_USE_STATIC_LIBS=ON
 
       - name: Build (Release)
         run: cmake --build --preset msvc-release --parallel
 
       - name: Run ctest
-        run: ctest --preset msvc-release --output-on-failure; if ($LASTEXITCODE -ne 0) { $m=(Get-ChildItem build/msvc-release -Recurse -Filter tb_tests.map | Select-Object -First 1).FullName; Select-String -Path $m -Pattern '1403071[0-9A-F]|140064BE|14033DCF|14006095|14005F96|140064CE|1400600E|14005F0A|14005725|14005873' -Context 3,2 | ForEach-Object { $_.Line }; exit 1 }
+        run: ctest --preset msvc-release --output-on-failure
 
       - name: windeployqt and portable package
         run: |
