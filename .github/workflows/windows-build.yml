@@ -90,7 +90,7 @@ jobs:
         run: cmake --build --preset msvc-release --parallel
 
       - name: Run ctest
-        run: ctest --preset msvc-release --output-on-failure; if ($LASTEXITCODE -ne 0) { & build/msvc-release/tools/tb_generator/tests/Release/tb_tests.exe $m=(Get-ChildItem build/msvc-release -Recurse -Filter tb_tests.map | Select-Object -First 1).FullName; Select-String -Path $m -Pattern '1403071[0-9A-F]|140064BE|14033DCF|14006095|14005F96|140064CE|1400600E|14005F0A|14005725|14005873' -Context 3,2 | ForEach-Object { $_.Line }; exit 1 }
+        run: ctest --preset msvc-release --output-on-failure; if ($LASTEXITCODE -ne 0) { & build/msvc-release/tools/tb_generator/tests/Release/$m=(Get-ChildItem build/msvc-release -Recurse -Filter tb_tests.map | Select-Object -First 1).FullName; Select-String -Path $m -Pattern '1403071[0-9A-F]|140064BE|14033DCF|14006095|14005F96|140064CE|1400600E|14005F0A|14005725|14005873' -Context 3,2 | ForEach-Object { $_.Line }; exit 1 }
 
       - name: windeployqt and portable package
         run: |
