@@ -11,9 +11,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator
       - uses: jurplel/install-qt-action@v4
         with: {version: '6.8.0', arch: linux_gcc_64, cache: true}
-      - run: mkdir -p third_party && git clone -q --depth 1 -b v1.15.2 https://github.com/google/googletest.git third_party/googletest
+      - run: mkdir -p third_party && git clone -q --depth 1 -b v1.15.2 https://github.com/google/googletest.git third_party/googletest && git clone -q --depth 1 -b v9.0 https://github.com/MikePopoloski/slang.git third_party/slang
       - run: cmake -S . -B b -DTOOLBOX_BUILD_GUI=OFF -DTOOLBOX_BUILD_CLI=OFF -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
-      - run: cmake --build b --target apb_tests top_tests tb_tests bypass_tests mem_tests --parallel
+      - run: cmake --build b --target apb_tests top_tests tb_tests bypass_tests mem_tests hier_tests st_tests --parallel && ./b/tools/hierarchy_extractor/tests/hier_tests && ./b/tools/signal_tracer/tests/st_tests
       - name: Dump generated Verilog
         run: |
           rm -rf lint-dump
