@@ -31,7 +31,6 @@ set(APB_CORE_SOURCES
   "parser/AddressMapReader.cpp"
   "validator/IdentifierRules.h"
   "validator/IdentifierRules.cpp"
-  "validator/VerilogKeywords.cpp"
   "validator/MapValidator.h"
   "validator/MapValidator.cpp"
   "validator/MapRowValidator.cpp"

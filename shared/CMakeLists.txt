@@ -10,7 +10,20 @@ add_library(toolbox_shared STATIC
   "FileWatchGuard.h"
   "FileWatchGuard.cpp"
   "FileWatchGuardStable.cpp"
+  "ReservedKeywords.h"
+  "XlsxCellValue.h"
 )
 target_include_directories(toolbox_shared PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(toolbox_shared PUBLIC Qt6::Core)
+if(TOOLBOX_HAS_OPENXLSX)
+  target_compile_definitions(toolbox_shared PRIVATE TOOLBOX_SHARED_HAS_OPENXLSX)
+  target_sources(toolbox_shared PRIVATE "XlsxCellValue.cpp")
+  if(TARGET OpenXLSX::OpenXLSX)
+    target_link_libraries(toolbox_shared PRIVATE OpenXLSX::OpenXLSX)
+  else()
+    target_link_libraries(toolbox_shared PRIVATE OpenXLSX)
+  endif()
+else()
+  target_sources(toolbox_shared PRIVATE "XlsxCellValueStub.cpp")
+endif()

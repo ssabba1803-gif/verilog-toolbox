@@ -3,29 +3,16 @@
 #ifdef VPE_HAS_OPENXLSX
 #include <cstdint>
 #include <exception>
-#include <sstream>
 #include <OpenXLSX.hpp>
+#include "XlsxCellValue.h"
 
 namespace vpe {
 namespace {
+// 기존 probe 표기: 부동소수 15자리, Boolean/Error는 빈 문자열.
+constexpr toolbox::XlsxCellOptions kOpt{15, false, false};
 std::string probeCellText(OpenXLSX::XLWorksheet& ws, uint32_t r,
                           uint16_t c) {
-  OpenXLSX::XLCellValue value =
-      ws.cell(OpenXLSX::XLCellReference(r, c)).value();
-  if (value.type() == OpenXLSX::XLValueType::Empty) { return ""; }
-  if (value.type() == OpenXLSX::XLValueType::String) {
-    return value.get<std::string>();
-  }
-  if (value.type() == OpenXLSX::XLValueType::Integer) {
-    return std::to_string(value.get<int64_t>());
-  }
-  if (value.type() == OpenXLSX::XLValueType::Float) {
-    std::ostringstream os;
-    os.precision(15);
-    os << value.get<double>();
-    return os.str();
-  }
-  return "";
+  return toolbox::xlsxCellStdText(ws, r, c, kOpt);
 }
 }  // namespace
 

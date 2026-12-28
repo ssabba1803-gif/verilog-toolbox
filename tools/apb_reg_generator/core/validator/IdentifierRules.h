@@ -1,10 +1,8 @@
 #pragma once
 #include <QString>
-#include <QStringList>
 
 namespace apb {
 
-const QStringList& verilogKeywords();
 bool isVerilogKeyword(const QString& word);
 bool isReservedPortName(const QString& word);
 bool isInternalRtlName(const QString& word);

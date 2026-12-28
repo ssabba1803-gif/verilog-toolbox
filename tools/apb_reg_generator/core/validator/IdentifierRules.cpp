@@ -1,10 +1,11 @@
 #include "validator/IdentifierRules.h"
+#include <QByteArray>
 #include <QStringList>
+#include "ReservedKeywords.h"
 #include "parser/RangeUtil.h"
 
 namespace apb {
 namespace {
-
 const QStringList& reservedPortNames() {
   static const QStringList kNames = {
       "PCLK",  "PRESETn", "PSEL",  "PENABLE", "PWRITE", "PADDR",
@@ -21,11 +22,12 @@ bool isDigits3(const QString& s) {
 }
 
 }  // namespace
-
 bool isVerilogKeyword(const QString& word) {
-  return verilogKeywords().contains(word);
+  const QByteArray utf8 = word.toUtf8();
+  return toolbox::isApbReservedKeyword(
+      std::string_view(utf8.constData(),
+                      static_cast<std::string_view::size_type>(utf8.size())));
 }
-
 bool isReservedPortName(const QString& word) {
   return reservedPortNames().contains(word);
 }
@@ -43,7 +45,6 @@ bool isInternalRtlName(const QString& word) {
   }
   return false;
 }
-
 QString regInternalName(const QString& signal) {
   if (signal.startsWith(QLatin1String("REG_"))) { return signal; }
   return QStringLiteral("REG_") + signal;
