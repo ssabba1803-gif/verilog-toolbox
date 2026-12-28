@@ -23,8 +23,7 @@ class VpeAppController : public QObject {
   ~VpeAppController() override;
   QVariantMap ui() const;
   QVariantList steps() const { return steps_; }
-  QObject* portsModel() const;
-  QObject* folder() const;
+  QObject* portsModel() const; QObject* folder() const;
 
   Q_INVOKABLE void startPath(const QString& path);
   Q_INVOKABLE void setAutoReload(bool enabled);
@@ -41,6 +40,8 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void chooseTopFile(const QString& path);
   Q_INVOKABLE void clearTopFile();
   Q_INVOKABLE void chooseTopInstance(int index);
+  Q_INVOKABLE void setSaveDir(const QString& path);
+  Q_INVOKABLE void resetSaveDir();
 
  signals:
   void uiChanged();
@@ -56,10 +57,9 @@ class VpeAppController : public QObject {
   void startWorker(const QString& path, const vpe::ExtractConfig& cfg);
   void applyResult();
   void openModuleChoice();
-  QString buildErrorText();
-  QString buildWarningText();
-  void pushUi();
-  void resetSteps();
+  QString buildErrorText(); QString buildWarningText();
+  void pushUi(); void resetSteps();
+  void addSaveUi(QVariantMap& m) const;
   void appendLog(const QString& line);
   void setStep(int index, const QString& state);
   void notifyReloadDone();
@@ -75,7 +75,7 @@ class VpeAppController : public QObject {
   QString screen_ = "drop", statusText_, errorText_, warningText_;
   QString warningDetails_;
   QString logText_, moduleLabel_, copyNote_;
-  QString excelPath_, folderPath_, inputPath_;
+  QString excelPath_, folderPath_, inputPath_; QString saveDir_;
   QString definesText_, paramsText_;
   QStringList candidates_, moduleNames_, logLines_;
   QList<int> selectedRows_;

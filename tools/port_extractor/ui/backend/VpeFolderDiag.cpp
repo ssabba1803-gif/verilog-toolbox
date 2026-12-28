@@ -59,18 +59,24 @@ QString withExtra(QString base, int count) {
 void VpeFolderController::applyItemStatus(
     Item& it, const vpe::BatchItemResult& r) const {
   if (!r.ok) {
+    const QString line =
+        withExtra(shortReason(r.code, r.error, r.line), r.errorCount);
     it.status = "fail";
-    it.statusText = withExtra(shortReason(r.code, r.error, r.line),
-                              r.errorCount);
+    it.statusText =
+        it.statusText.isEmpty() ? line : it.statusText + " / " + line;
     return;
   }
-  if (r.warningCount > 0) {
-    it.status = "warn";
-    it.statusText = withExtra(
+  const bool warn = r.warningCount > 0;
+  if (warn && it.status != "fail") {
+    const QString line = withExtra(
         shortReason(r.warningCode, r.warning, r.warningLine), r.warningCount);
+    it.status = "warn";
+    it.statusText =
+        it.statusText.isEmpty() ? line : it.statusText + " / " + line;
     return;
   }
-  it.status = "ok";
+  if (warn) { return; }
+  if (it.status.isEmpty()) { it.status = "ok"; }
 }
 
 void VpeFolderController::applyBatchStatuses(const vpe::BatchResult& res) {

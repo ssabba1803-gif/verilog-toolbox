@@ -24,6 +24,8 @@ struct PortInfo {
   // 선택한 Top Verilog 파일에서 찾은 인스턴스 연결(Top Builder 입력용).
   std::string topNetName;
   std::string topType;
+  // Top wire 넷에 함께 연결된 다른 인스턴스 경로(없으면 미연결).
+  std::string connectedTo;
 };
 
 inline std::string portKey(const std::string& module,

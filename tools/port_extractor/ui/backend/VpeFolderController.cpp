@@ -36,6 +36,9 @@ void VpeFolderController::clearState() {
   failedText_.clear();
   warningText_.clear();
   headerDirs_.clear();
+  topPlan_ = vpe::FolderTopPlan{};
+  topChoice_.clear();
+  topAuto_.clear();
   done_ = false;
   successCount_ = 0;
   failedCount_ = 0;
@@ -50,7 +53,9 @@ void VpeFolderController::reset() {
 
 void VpeFolderController::setItemChecked(int index, bool checked) {
   if (busy_ || index < 0 || index >= items_.size()) { return; }
-  if (!items_[index].recognized) { return; }
+  if (!items_[index].recognized || items_[index].topRole == "top") {
+    return;
+  }
   items_[index].checked = checked;
   pushUi();
 }
@@ -58,7 +63,7 @@ void VpeFolderController::setItemChecked(int index, bool checked) {
 void VpeFolderController::selectAll(bool checked) {
   if (busy_) { return; }
   for (Item& it : items_) {
-    if (it.recognized) { it.checked = checked; }
+    if (it.recognized && it.topRole != "top") { it.checked = checked; }
   }
   pushUi();
 }

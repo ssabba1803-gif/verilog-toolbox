@@ -15,6 +15,7 @@ set(VPE_BACKEND_SOURCES
   "backend/AppControllerExport.cpp"
   "backend/AppControllerOptions.cpp"
   "backend/AppControllerRecent.cpp"
+  "backend/AppControllerSaveDir.cpp"
   "backend/PreviewModel.h"
   "backend/PreviewModel.cpp"
   "backend/SettingsStore.h"
@@ -34,6 +35,8 @@ set(VPE_BACKEND_SOURCES
   "backend/VpeFolderDiag.cpp"
   "backend/VpeFolderWarn.cpp"
   "backend/VpeFolderBatch.cpp"
+  "backend/VpeFolderBatchDone.cpp"
+  "backend/VpeFolderTop.cpp"
 )
 
 add_library(vpe_backend STATIC ${VPE_BACKEND_SOURCES})
@@ -61,6 +64,7 @@ set(VPE_QML_FILES
   "qml/PortRow.qml"
   "qml/PortTable.qml"
   "qml/ResultActions.qml"
+  "qml/SaveFolderBar.qml"
   "qml/ResultScreen.qml"
   "qml/TextAreaBox.qml"
   "qml/SettingsAdvanced.qml"
@@ -68,6 +72,7 @@ set(VPE_QML_FILES
   "qml/ModuleChoiceDialog.qml"
   "qml/AutoReloadBar.qml"
   "qml/TopInstancePicker.qml"
+  "qml/FolderTopPicker.qml"
   "qml/TopLinkBar.qml"
   "qml/VpeHeader.qml"
   "qml/PortExtractorPage.qml"

@@ -7,7 +7,7 @@
 
 namespace vpe {
 namespace {
-const int kPortsColumns = 5;
+const int kPortsColumns = 6;
 
 lxw_error writeBitDepthCell(lxw_worksheet* ws, uint32_t r,
                             const std::string& text) {
@@ -25,8 +25,8 @@ lxw_error writeOptional(lxw_worksheet* ws, uint32_t r, lxw_col_t c,
 }
 
 lxw_error setPortsColumnWidths(lxw_worksheet* ws) {
-  const lxw_col_t first[kPortsColumns] = {0, 1, 2, 3, 4};
-  const double widths[kPortsColumns] = {12, 12, 32, 24, 12};
+  const lxw_col_t first[kPortsColumns] = {0, 1, 2, 3, 4, 5};
+  const double widths[kPortsColumns] = {12, 12, 32, 24, 12, 24};
   lxw_error err = LXW_NO_ERROR;
   for (int i = 0; i < kPortsColumns; ++i) {
     if (err != LXW_NO_ERROR) { return err; }
@@ -43,9 +43,10 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
   lxw_format* bold = workbook_add_format(wb);
   if (bold == nullptr) { return LXW_ERROR_MEMORY_MALLOC_FAILED; }
   format_set_bold(bold);
-  // 오른쪽 두 열(Top Net Name · Top Type)은 Top 연동 결과 또는 Top Builder 입력용.
+  // 오른쪽 세 열(Top Net Name · Top Type · Connected To)은 Top 연동 결과.
   const char* headers[kPortsColumns] = {
-      "Direction", "Bit Depth", "Signal Name", "Top Net Name", "Top Type"};
+      "Direction", "Bit Depth", "Signal Name", "Top Net Name", "Top Type",
+      "Connected To"};
   for (int c = 0; c < kPortsColumns; ++c) {
     lxw_error err = worksheet_write_string(ws, 0,
         static_cast<lxw_col_t>(c), headers[c], bold);
@@ -65,6 +66,8 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
     err = writeOptional(ws, r, 3, row.topNetName);
     if (err != LXW_NO_ERROR) { return err; }
     err = writeOptional(ws, r, 4, row.topType);
+    if (err != LXW_NO_ERROR) { return err; }
+    err = writeOptional(ws, r, 5, row.connectedTo);
     if (err != LXW_NO_ERROR) { return err; }
   }
   lxw_error err = worksheet_autofilter(ws, 0, 0,

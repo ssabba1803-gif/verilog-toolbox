@@ -21,6 +21,7 @@ void VpeFolderController::openFolder(const QString& pathOrUrl) {
   folderName_ = QFileInfo(path).fileName();
   if (folderName_.isEmpty()) { folderName_ = path; }
   applyScan(path);
+  applyTopPlan(QString());
   if (settings_ != nullptr) {
     settings_->setLastDir(QFileInfo(path).absolutePath());
   }

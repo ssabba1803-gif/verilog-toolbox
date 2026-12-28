@@ -1,5 +1,5 @@
 #include <filesystem>
-#include "../exporter/SheetNames.h"
+#include "../exporter/SaveName.h"
 #include "../file_guard/FileGuard.h"
 #include "../file_guard/FileLockChecker.h"
 #include "../file_guard/PathUtil.h"
@@ -14,7 +14,8 @@ using namespace pipeline;
 bool saveExtractOutputs(const ExtractConfig& cfg, ExtractResult& result,
                         const std::string& stamp, std::string& error) {
   const std::string dir = outDirOf(cfg, result.inputFile);
-  const std::string base = outputBaseName(result.inputFile);
+  const std::string base = cfg.outputName.empty()
+      ? saveBaseName(result) : sanitizeFileStem(cfg.outputName);
   const std::filesystem::path outputDir = pathFromUtf8(dir);
   const std::string xFinal = pathToUtf8(outputDir / (base + ".xlsx"));
   const std::string tFinal =

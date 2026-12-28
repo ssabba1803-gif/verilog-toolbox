@@ -30,13 +30,14 @@ TEST(CliHostile, ExtractsHostileFileAndReopensPreviousWorkbook) {
   std::vector<std::string> row;
   std::string err;
   ASSERT_TRUE(readPortsSheetRow(xlsx.string(), "Ports", 2, row, err)) << err;
-  ASSERT_EQ(row.size(), 5u);
+  ASSERT_EQ(row.size(), 6u);
   EXPECT_EQ(row[0], "input");
   EXPECT_EQ(row[1], "8");
   EXPECT_EQ(row[2], "module_bus");
   EXPECT_EQ(row[3], "");
   EXPECT_EQ(row[4], "");
-  // 같은 파일을 두 번 돌려 PreviousReader가 5열 결과를 읽는지 확인한다.
+  EXPECT_EQ(row[5], "");
+  // 같은 파일을 두 번 돌려 PreviousReader가 새 결과를 읽는지 확인한다.
   EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(src)), 0);
   std::string report;
   ASSERT_TRUE(readAllBytes((dir / "hostile_ports_report.txt").string(),

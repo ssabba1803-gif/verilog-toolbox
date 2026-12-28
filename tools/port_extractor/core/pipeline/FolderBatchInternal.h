@@ -1,6 +1,7 @@
 #pragma once
 #include <set>
 #include <string>
+#include <vector>
 #include "FolderBatch.h"
 
 namespace vpe {
@@ -24,6 +25,23 @@ std::string uniqueBaseName(const std::string& dir, const std::string& base,
 bool saveSingleXlsx(const ExtractConfig& cfg, ExtractResult& res,
                     const std::string& base, const std::string& stamp,
                     std::string& outPath, std::string& error);
+
+// 폴더 Top 매칭 일괄 추출(인스턴스 단위 실행).
+bool sameFolderPath(const std::string& a, const std::string& b);
+void appendTopSupport(const std::vector<std::string>& inputs,
+                      const std::string& file, const std::string& topFile,
+                      ExtractConfig& cfg);
+bool runTopInstance(const std::string& file, const FolderTopInstance& inst,
+                    const ExtractConfig& base, const BatchTopOptions& top,
+                    const std::vector<std::string>& inputs, Frontend& fe,
+                    const std::string& tempBase, const std::string& stamp,
+                    std::set<std::string>& used, BatchItemResult& item);
+bool hasTopInstanceFor(const std::vector<FolderTopInstance>& insts,
+                       const std::string& file);
+bool runDefaultFile(const std::string& file, const ExtractConfig& base,
+                    Frontend& fe, const std::string& tempBase,
+                    const std::string& stamp, std::set<std::string>& used,
+                    BatchItemResult& item);
 
 }  // namespace batch
 }  // namespace vpe

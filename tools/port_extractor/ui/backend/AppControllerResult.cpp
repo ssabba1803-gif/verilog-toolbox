@@ -21,7 +21,8 @@ void VpeAppController::applyResult() {
         QString::number(result_.modules[0].ports.size()) + "개";
   }
   excelPath_ = fromStd(result_.outputs.xlsx);
-  folderPath_ = QFileInfo(inputPath_).absolutePath();
+  folderPath_ = saveDir_.isEmpty() ? QFileInfo(inputPath_).absolutePath()
+                                   : saveDir_;
   int warns = 0;
   for (const vpe::Diagnostic& d : result_.diagnostics) {
     if (d.severity == vpe::Severity::Warning) { ++warns; }

@@ -33,6 +33,17 @@ TEST(CliOptions, TopFileOption) {
   EXPECT_EQ(r2.config.topFile, "rtl/top.v");
 }
 
+TEST(CliOptions, OutDirOrXlsxFile) {
+  CliOptionsResult r = parseCli({"p", "sub.v", "--out", "outdir"});
+  ASSERT_TRUE(r.ok);
+  EXPECT_EQ(r.config.outputDir, "outdir");
+  EXPECT_EQ(r.config.outputName, "");
+  CliOptionsResult r2 = parseCli({"p", "sub.v", "--out=out/u.xlsx"});
+  ASSERT_TRUE(r2.ok);
+  EXPECT_EQ(r2.config.outputName, "u");
+  EXPECT_NE(r2.config.outputDir.find("out"), std::string::npos);
+}
+
 TEST(CliOptions, HelpAndErrors) {
   EXPECT_TRUE(parseCli({"p", "--help"}).help);
   CliOptionsResult none = parseCli({"p"});

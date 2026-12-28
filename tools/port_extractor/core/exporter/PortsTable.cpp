@@ -40,6 +40,7 @@ std::vector<PortsRow> buildPortsRows(const ModuleInfo& m) {
     r.name = p.name;
     r.topNetName = p.topNetName;
     r.topType = p.topType;
+    r.connectedTo = p.connectedTo;
     out.push_back(r);
   }
   return out;

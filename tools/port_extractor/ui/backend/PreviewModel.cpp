@@ -8,7 +8,7 @@ int PreviewModel::rowCount(const QModelIndex& p) const {
 }
 
 int PreviewModel::columnCount(const QModelIndex& p) const {
-  return p.isValid() ? 0 : 5;
+  return p.isValid() ? 0 : 6;
 }
 
 QVariant PreviewModel::data(const QModelIndex& index, int role) const {
@@ -27,12 +27,18 @@ QVariant PreviewModel::data(const QModelIndex& index, int role) const {
   if (role == WidthKnownRole) { return p.widthKnown; }
   if (role == TopNetRole) { return QString::fromStdString(p.topNetName); }
   if (role == TopTypeRole) { return QString::fromStdString(p.topType); }
+  if (role == ConnectedToRole) {
+    return QString::fromStdString(p.connectedTo);
+  }
   if (role != Qt::DisplayRole) { return {}; }
   if (index.column() == 0) { return QString::fromStdString(p.direction); }
   if (index.column() == 1) { return depth; }
   if (index.column() == 2) { return QString::fromStdString(p.name); }
   if (index.column() == 3) { return QString::fromStdString(p.topNetName); }
   if (index.column() == 4) { return QString::fromStdString(p.topType); }
+  if (index.column() == 5) {
+    return QString::fromStdString(p.connectedTo);
+  }
   return {};
 }
 
@@ -40,7 +46,8 @@ QHash<int, QByteArray> PreviewModel::roleNames() const {
   return {{DirectionRole, "direction"}, {BitDepthRole, "bitDepth"},
           {NameRole, "name"}, {CommentRole, "comment"},
           {StatusRole, "status"}, {WidthKnownRole, "widthKnown"},
-          {TopNetRole, "topNet"}, {TopTypeRole, "topType"}};
+          {TopNetRole, "topNet"}, {TopTypeRole, "topType"},
+          {ConnectedToRole, "connectedTo"}};
 }
 
 void PreviewModel::setSearch(const QString& text) {

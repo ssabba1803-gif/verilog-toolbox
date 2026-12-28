@@ -13,3 +13,5 @@ struct CliOptionsResult {
 // args[0]는 프로그램 이름이다. Windows에서도 UTF-8 인자를 그대로 받는다.
 CliOptionsResult parseCli(const std::vector<std::string>& args);
 void printCliUsage();
+// --out 값: 폴더 또는 .xlsx 파일 경로를 설정에 반영한다.
+void applyCliOut(vpe::ExtractConfig& cfg, const std::string& path);

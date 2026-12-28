@@ -8,6 +8,8 @@ struct TopPortLink {
   std::string portName;
   std::string netName;  // Top Net Name (예: clk_sys, w_data[7:0], 1'b0)
   std::string topType;  // input | output | inout | wire | const | ""
+  // topType이 wire일 때 같은 넷에 물린 다른 인스턴스 경로(쉼표 구분).
+  std::string connectedTo;
 };
 
 // Top 파일 안에서 같은 서브 모듈의 인스턴스 하나.

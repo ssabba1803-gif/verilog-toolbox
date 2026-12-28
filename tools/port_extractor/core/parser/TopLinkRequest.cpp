@@ -33,14 +33,14 @@ TopSlangRequest buildTopRequest(const ExtractConfig& cfg,
   TopSlangRequest req;
   req.targets = targets;
   req.topText = topPrep.sources.empty() ? "" : topPrep.sources[0].text;
-  if (!topPrep.utf8Files.empty()) {
-    req.opts.utf8Files.push_back(topPrep.utf8Files[0]);
+  for (const std::string& f : topPrep.utf8Files) {
+    addUnique(req.opts.utf8Files, f);
   }
   const std::string input = cfg.inputFiles.empty() ? "" : cfg.inputFiles[0];
   const bool same = !input.empty() && pathKey(input) == pathKey(cfg.topFile);
   if (!same && !topIncludesInput(topPrep, input)) {
     for (const std::string& f : prep.utf8Files) {
-      req.opts.utf8Files.push_back(f);
+      addUnique(req.opts.utf8Files, f);
     }
   }
   for (const std::string& d : topPrep.includeDirs) {

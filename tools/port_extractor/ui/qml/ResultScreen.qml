@@ -1,14 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-
 ColumnLayout {
   id: screen
   property var ui: ({})
   property bool headerOn: true
   property int selectedCount: 0
-
   spacing: 12
-
   RowLayout {
     Layout.fillWidth: true
     spacing: 12
@@ -30,7 +27,6 @@ ColumnLayout {
       label: "오류"
     }
   }
-
   Text {
     visible: screen.ui.saved === true
     Layout.fillWidth: true
@@ -49,7 +45,10 @@ ColumnLayout {
       portExtractor.selectRows(rows)
     }
   }
-
+  SaveFolderBar {
+    Layout.fillWidth: true
+    ui: screen.ui
+  }
   ResultActions {
     Layout.fillWidth: true
     ui: screen.ui
@@ -69,7 +68,6 @@ ColumnLayout {
     color: Theme.accent
     font.pixelSize: 12
   }
-
   Text {
     Layout.fillWidth: true
     Layout.maximumHeight: 220

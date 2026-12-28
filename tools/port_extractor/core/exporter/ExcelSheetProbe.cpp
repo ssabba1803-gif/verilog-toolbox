@@ -38,7 +38,7 @@ bool readPortsSheetRow(const std::string& path, const std::string& sheetName,
     doc.open(path);
     auto wb = doc.workbook();
     auto ws = wb.worksheet(sheetName);
-    for (uint16_t c = 1; c <= 5; ++c) {
+    for (uint16_t c = 1; c <= 6; ++c) {
       out.push_back(probeCellText(ws, rowNumber, c));
     }
     doc.close();

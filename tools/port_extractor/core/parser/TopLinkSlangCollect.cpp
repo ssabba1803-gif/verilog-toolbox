@@ -3,21 +3,25 @@
 #ifdef VPE_HAS_SLANG
 #include <set>
 #include <string>
+#include <utility>
+#include <vector>
 #include <slang/ast/ASTVisitor.h>
 #include <slang/ast/symbols/BlockSymbols.h>
 #include <slang/ast/symbols/InstanceSymbols.h>
+#include "TopLinkConnect.h"
 #include "TopLinkInternal.h"
 
 namespace vpe {
 namespace topslang {
 using namespace slang;
 namespace {
-// Top 파일의 한 최상위 인스턴스 아래에서 targets의 직접 자식만 찾는다.
+// 최상위 인스턴스 아래 직계 자식만 찾는다(생성 블록 내부 포함).
 struct ChildCollector : ast::ASTVisitor<ChildCollector, false, false> {
   const ast::InstanceSymbol& root;
   std::string rootPath;
   std::set<std::string> targets;
-  std::vector<const ast::InstanceSymbol*> found;
+  std::vector<const ast::InstanceSymbol*> found;  // targets 해당
+  std::vector<const ast::InstanceSymbol*> all;    // 모든 직계 자식
 
   ChildCollector(const ast::InstanceSymbol& r,
                  const std::vector<std::string>& t)
@@ -27,6 +31,7 @@ struct ChildCollector : ast::ASTVisitor<ChildCollector, false, false> {
   void handle(const ast::InstanceSymbol& inst) {
     if (&inst == &root) { visitDefault(inst); return; }
     // 서브 모듈 내부(중첩 계층)는 Top Builder 최상위 연결이 아니다.
+    all.push_back(&inst);
     const bool hit =
         targets.count(std::string(inst.getDefinition().name)) != 0;
     if (hit) { found.push_back(&inst); }
@@ -47,10 +52,18 @@ void collectLinks(
     if (!isTopOrig(req, rf)) { continue; }
     ChildCollector col(*root, req.targets);
     col.visit(*root);
+    std::vector<topdetail::InstanceNets> nets;
+    for (const ast::InstanceSymbol* inst : col.all) {
+      topdetail::InstanceNets n;
+      topdetail::collectInstanceNets(*inst, col.rootPath, sm, n);
+      nets.push_back(std::move(n));
+    }
     for (const ast::InstanceSymbol* inst : col.found) {
       const std::string mod(inst->getDefinition().name);
-      byMod[mod].push_back(
-          topdetail::collectInstance(*inst, col.rootPath, sm));
+      TopInstanceLink link =
+          topdetail::collectInstance(*inst, col.rootPath, sm);
+      topdetail::fillConnectedTo(nets, link);
+      byMod[mod].push_back(std::move(link));
     }
   }
 }

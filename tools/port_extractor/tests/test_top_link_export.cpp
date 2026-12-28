@@ -42,7 +42,8 @@ TEST(TopLink, ExcelAndClipboardExportTopColumns) {
   ExtractResult r = analyzeInputs(cfg, fe, (dir / "tmp").string());
   ASSERT_EQ(r.status, "ok") << r.diagnostics.front().message;
   const std::string tsv = encodePortsTsv(r.modules[0], {}, true);
-  EXPECT_NE(tsv.find("Top Net Name\tTop Type"), std::string::npos);
+  EXPECT_NE(tsv.find("Top Net Name\tTop Type\tConnected To"),
+            std::string::npos);
   EXPECT_NE(tsv.find("w_data[7:0]\tinput"), std::string::npos);
   const std::string html = encodeHtmlTable(r.modules[0], {}, true);
   EXPECT_NE(html.find("Top Net Name"), std::string::npos);
@@ -53,10 +54,11 @@ TEST(TopLink, ExcelAndClipboardExportTopColumns) {
   if (!readPortsSheetRow(r.outputs.xlsx, "Ports", 3, row, err)) {
     GTEST_SKIP() << err;
   }
-  ASSERT_EQ(row.size(), 5u);
+  ASSERT_EQ(row.size(), 6u);
   EXPECT_EQ(row[0], "input");
   EXPECT_EQ(row[2], "din");
   EXPECT_EQ(row[3], "w_data[7:0]");
   EXPECT_EQ(row[4], "input");
+  EXPECT_EQ(row[5], "");
   fs::remove_all(dir);
 }

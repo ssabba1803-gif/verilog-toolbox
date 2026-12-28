@@ -27,11 +27,12 @@ std::string encodePortsTsv(const ModuleInfo& m,
                            const std::vector<int>& rowIndices,
                            bool includeHeader) {
   const auto rows = buildPortsRows(m);
-  const bool top = hasTopLinkColumns(rows);  // Top 연동 시 5열로 내보낸다.
+  const bool top = hasTopLinkColumns(rows);  // Top 연동 시 6열로 내보낸다.
   std::string out;
   if (includeHeader) {
     out += top
-        ? "Direction\tBit Depth\tSignal Name\tTop Net Name\tTop Type\n"
+        ? "Direction\tBit Depth\tSignal Name\tTop Net Name\tTop Type"
+          "\tConnected To\n"
         : "Direction\tBit Depth\tSignal Name\n";
   }
   for (size_t i = 0; i < rows.size(); ++i) {
@@ -42,7 +43,8 @@ std::string encodePortsTsv(const ModuleInfo& m,
            guardFormula(cleanCell(r.name));
     if (top) {
       out += "\t" + guardFormula(cleanCell(r.topNetName)) + "\t" +
-             guardFormula(cleanCell(r.topType));
+             guardFormula(cleanCell(r.topType)) + "\t" +
+             guardFormula(cleanCell(r.connectedTo));
     }
     out += "\n";
   }

@@ -10,6 +10,7 @@ struct PortsRow {
   std::string name;
   std::string topNetName;
   std::string topType;
+  std::string connectedTo;
 };
 
 struct DetailsRow {

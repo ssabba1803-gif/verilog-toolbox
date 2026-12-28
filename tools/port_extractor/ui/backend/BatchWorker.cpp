@@ -6,12 +6,15 @@
 
 BatchWorker::BatchWorker(std::vector<std::string> inputs,
                          vpe::ExtractConfig base, QString tempBase,
-                         QString stamp, QObject* parent)
+                         QString stamp, QObject* parent,
+                         vpe::BatchTopOptions top, bool useTop)
     : QThread(parent),
       inputs_(std::move(inputs)),
       base_(std::move(base)),
       tempBase_(std::move(tempBase)),
-      stamp_(std::move(stamp)) {}
+      stamp_(std::move(stamp)),
+      top_(std::move(top)),
+      useTop_(useTop) {}
 
 void BatchWorker::run() {
   vpe::SlangFrontend fe;
@@ -19,8 +22,13 @@ void BatchWorker::run() {
     emit this->progress(done, total, QString::fromStdString(input));
   };
   try {
-    result = vpe::extractBatch(inputs_, base_, fe, tempBase_.toStdString(),
-                               stamp_.toStdString(), progress);
+    if (useTop_) {
+      result = vpe::extractBatchWithTop(inputs_, base_, top_, fe,
+          tempBase_.toStdString(), stamp_.toStdString(), progress);
+    } else {
+      result = vpe::extractBatch(inputs_, base_, fe,
+          tempBase_.toStdString(), stamp_.toStdString(), progress);
+    }
   } catch (const std::exception& e) {
     result = vpe::BatchResult{};
     errorText = toolbox::internalError(

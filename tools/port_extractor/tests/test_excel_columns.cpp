@@ -34,7 +34,7 @@ TEST(ExcelPathGuard, ChecksTemporaryWritePathToo) {
   EXPECT_TRUE(excelWritePathOk(shortPath, shortPath, err));
 }
 
-TEST(ExcelPortsSheet, WritesFiveColumnsWithEmptyTopFields) {
+TEST(ExcelPortsSheet, WritesSixColumnsWithEmptyTopFields) {
 #ifdef VPE_HAS_XLSXWRITER
   const fs::path dir = fs::temp_directory_path() / "vpe_excel_columns_t";
   fs::remove_all(dir);
@@ -62,12 +62,13 @@ TEST(ExcelPortsSheet, WritesFiveColumnsWithEmptyTopFields) {
   if (!readPortsSheetRow(path, "Ports", 1, header, err)) {
     GTEST_SKIP() << err;
   }
-  ASSERT_EQ(header.size(), 5u);
+  ASSERT_EQ(header.size(), 6u);
   EXPECT_EQ(header[0], "Direction");
   EXPECT_EQ(header[1], "Bit Depth");
   EXPECT_EQ(header[2], "Signal Name");
   EXPECT_EQ(header[3], "Top Net Name");
   EXPECT_EQ(header[4], "Top Type");
+  EXPECT_EQ(header[5], "Connected To");
   std::vector<std::string> row2;
   ASSERT_TRUE(readPortsSheetRow(path, "Ports", 2, row2, err));
   EXPECT_EQ(row2[0], "input");
@@ -75,6 +76,7 @@ TEST(ExcelPortsSheet, WritesFiveColumnsWithEmptyTopFields) {
   EXPECT_EQ(row2[2], "clk");
   EXPECT_EQ(row2[3], "");
   EXPECT_EQ(row2[4], "");
+  EXPECT_EQ(row2[5], "");
   fs::remove_all(dir);
 #else
   GTEST_SKIP() << "libxlsxwriter가 연결되지 않은 빌드";

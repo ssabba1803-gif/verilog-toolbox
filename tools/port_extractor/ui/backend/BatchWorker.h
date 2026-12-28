@@ -10,7 +10,8 @@ class BatchWorker : public QThread {
   Q_OBJECT
  public:
   BatchWorker(std::vector<std::string> inputs, vpe::ExtractConfig base,
-              QString tempBase, QString stamp, QObject* parent = nullptr);
+              QString tempBase, QString stamp, QObject* parent = nullptr,
+              vpe::BatchTopOptions top = {}, bool useTop = false);
   vpe::BatchResult result;
   QString errorText;
 
@@ -26,4 +27,6 @@ class BatchWorker : public QThread {
   vpe::ExtractConfig base_;
   QString tempBase_;
   QString stamp_;
+  vpe::BatchTopOptions top_;
+  bool useTop_ = false;
 };

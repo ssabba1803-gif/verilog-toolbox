@@ -75,7 +75,7 @@ TEST(FolderBatch, SavesEachXlsxAndSkipsFailures) {
   std::string err;
   const std::string first = cfg.outputDir + "/svtop_ports.xlsx";
   if (readPortsSheetRow(first, "Ports", 1, row, err)) {
-    ASSERT_EQ(row.size(), 5u);
+    ASSERT_EQ(row.size(), 6u);
     EXPECT_EQ(row[0], "Direction");
   }
   EXPECT_FALSE(res.items[2].ok);

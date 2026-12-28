@@ -31,15 +31,17 @@ GlassPanel {
       spacing: 8
       Item { Layout.preferredWidth: 22; height: 1 }
       Text { text: "Direction"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 110 }
+             Layout.preferredWidth: 96 }
       Text { text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 90 }
+             Layout.preferredWidth: 76 }
       Text { text: "Signal Name"; color: Theme.textDim; font.pixelSize: 12
              Layout.fillWidth: true }
       Text { text: "Top Net Name"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 220 }
+             Layout.preferredWidth: 170 }
       Text { text: "Top Type"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 64 }
+             Layout.preferredWidth: 56 }
+      Text { text: "Connected To"; color: Theme.textDim; font.pixelSize: 12
+             Layout.preferredWidth: 140 }
       Item { Layout.preferredWidth: 22; height: 1 }
     }
     ListView {

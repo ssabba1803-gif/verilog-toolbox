@@ -10,6 +10,7 @@ VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   resetSteps();
   definesText_ = settings_.definesText();
   paramsText_ = settings_.paramsText();
+  saveDir_ = settings_.outputDir();
   statusText_ = "Verilog(.v) 파일을 선택하거나 끌어다 놓으세요";
   connect(&watcher_, &toolbox::FileWatchGuard::fileStable,
           this, &VpeAppController::onWatchedStable);
@@ -53,6 +54,7 @@ QVariantMap VpeAppController::ui() const {
   m["topInstances"] = insts;
   m["topInstanceCount"] = insts.size();
   m["topInstanceIndex"] = top_.instanceIndex(result_, currentModule_);
+  addSaveUi(m);
   return m;
 }
 
@@ -66,6 +68,7 @@ vpe::ExtractConfig VpeAppController::buildConfig(const QString& path) const {
   cfg.allowSvExtension = true;  // 단일 선택에서도 .v/.sv 모두 허용
   cfg.defines = vpe::parseDefineItems(definesText_);
   cfg.parameterOverrides = vpe::parseParamItems(paramsText_);
+  if (!saveDir_.isEmpty()) { cfg.outputDir = saveDir_.toStdString(); }
   if (!top_.path.isEmpty()) { cfg.topFile = top_.path.toStdString(); }
   for (auto it = top_.choice.constBegin(); it != top_.choice.constEnd();
        ++it) {

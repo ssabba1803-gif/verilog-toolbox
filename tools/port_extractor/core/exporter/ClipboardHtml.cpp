@@ -31,7 +31,10 @@ bool takenRow(const std::vector<int>& rowIndices, size_t i) {
 std::string headerRow(bool top) {
   std::string h = "<tr>" + headHtml("Direction") + headHtml("Bit Depth") +
                   headHtml("Signal Name");
-  if (top) { h += headHtml("Top Net Name") + headHtml("Top Type"); }
+  if (top) {
+    h += headHtml("Top Net Name") + headHtml("Top Type") +
+         headHtml("Connected To");
+  }
   return h + "</tr>";
 }
 }  // namespace
@@ -40,7 +43,7 @@ std::string encodeHtmlTable(const ModuleInfo& m,
                             const std::vector<int>& rowIndices,
                             bool includeHeader) {
   const auto rows = buildPortsRows(m);
-  const bool top = hasTopLinkColumns(rows);  // Top 연동 시 5열로 내보낸다.
+  const bool top = hasTopLinkColumns(rows);  // Top 연동 시 6열로 내보낸다.
   std::string out = "<html><head><meta charset=\"utf-8\"></head><body>";
   out += "<table border=\"1\" cellspacing=\"0\" cellpadding=\"4\" "
          "style=\"border-collapse:collapse;font-family:'Malgun Gothic',"
@@ -53,7 +56,8 @@ std::string encodeHtmlTable(const ModuleInfo& m,
     out += "<tr>" + cellHtml(r.direction, false) +
            cellHtml(r.bitDepth, numeric) + cellHtml(r.name, false);
     if (top) {
-      out += cellHtml(r.topNetName, false) + cellHtml(r.topType, false);
+      out += cellHtml(r.topNetName, false) + cellHtml(r.topType, false) +
+             cellHtml(r.connectedTo, false);
     }
     out += "</tr>";
   }

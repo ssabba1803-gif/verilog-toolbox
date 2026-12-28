@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include "ExtractPipeline.h"
+#include "FolderTop.h"
 
 namespace vpe {
 
@@ -28,6 +29,9 @@ struct BatchItemResult {
   std::string warning = "";
   std::string warningSnippet = "";
   std::string warningHint = "";
+  // 실제 저장 파일명(확장자 없음)과 Top 인스턴스 경로(기본 추출이면 빈 값).
+  std::string outputBase = "";
+  std::string instancePath = "";
 };
 
 struct BatchResult {
@@ -48,5 +52,22 @@ BatchResult extractBatch(const std::vector<std::string>& inputs,
                          const std::string& tempBase,
                          const std::string& stamp,
                          const BatchProgressFn& progress = nullptr);
+
+// 폴더 Top 매칭 일괄 추출 옵션.
+struct BatchTopOptions {
+  std::string topFile = "";
+  std::string topModule = "";
+  std::vector<FolderTopInstance> instances;  // Top 직계 자식 인스턴스
+};
+
+// Top에 인스턴스된 파일은 인스턴스별 <인스턴스명>.xlsx로(Top 연결 열 포함),
+// 인스턴스되지 않은 파일은 기존처럼 <파일명>_ports.xlsx로 추출한다.
+BatchResult extractBatchWithTop(const std::vector<std::string>& inputs,
+                                const ExtractConfig& baseConfig,
+                                const BatchTopOptions& topOpts,
+                                Frontend& frontend,
+                                const std::string& tempBase,
+                                const std::string& stamp,
+                                const BatchProgressFn& progress = nullptr);
 
 }  // namespace vpe

@@ -8,9 +8,11 @@ class SettingsStore {
   QString definesText() const;
   QString paramsText() const;
   QString lastDir() const;
+  QString outputDir() const;
   void setDefinesText(const QString& v);
   void setParamsText(const QString& v);
   void setLastDir(const QString& v);
+  void setOutputDir(const QString& v);
 
  private:
   QSettings s_;

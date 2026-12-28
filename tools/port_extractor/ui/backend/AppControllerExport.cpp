@@ -25,7 +25,8 @@ void VpeAppController::saveNow() {
   canSave_ = true;
   errorText_.clear();
   excelPath_ = QString::fromStdString(result_.outputs.xlsx);
-  folderPath_ = QFileInfo(inputPath_).absolutePath();
+  folderPath_ = saveDir_.isEmpty() ? QFileInfo(inputPath_).absolutePath()
+                                   : saveDir_;
   setStep(5, "done");
   appendLog((resave ? "다시 저장 완료: " : "저장 완료: ") + excelPath_);
   pushUi();

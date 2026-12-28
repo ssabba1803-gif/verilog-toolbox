@@ -68,10 +68,18 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 비트 폭을 계산하지 못하면 숫자를 추측하지 않고 원래 식(`datawith`, `WIDTH+OFFSET`,
   `datawith*2`, `UNKNOWN`)을 그대로 Bit Depth 열에 보존한다. 폭 식은 Verilog-2005
   연산자(`+ - * / % **` 거듭제곱, 괄호, 상수 `$clog2`)를 평가해 계산한다.
-- 미리보기 우선 UX: 3열 표(`Direction | Bit Depth | Signal Name`), `[Excel 저장]` 버튼으로만
-  `.xlsx` + `_report.txt` 저장, 클립보드는 HTML 표 + TSV로 디자인 그대로 복사(수식 주입 방지).
-  Excel의 `Ports` 시트는 오른쪽에 빈 `Top Net Name` · `Top Type` 2열을 함께 저장한다(Top Builder 입력용).
-  미리보기와 복사 표는 3열 그대로 유지한다. Excel 저장은 260자 초과 경로를 명확한 오류로 거부한다.
+- 미리보기 우선 UX: 6열 표(`Direction | Bit Depth | Signal Name | Top Net Name | Top Type | Connected To`),
+  `[Excel 저장]` 버튼으로만 `.xlsx` + `_report.txt` 저장, 클립보드는 HTML 표 + TSV로 디자인 그대로
+  복사(수식 주입 방지). Excel의 `Ports` 시트는 A~F열 6열을 저장한다(Top Builder 입력용 D·E열 유지).
+  Top 미연동이면 Top 열은 빈칸이고 클립보드 복사는 기존 3열 그대로다. Excel 저장은 260자 초과 경로를
+  명확한 오류로 거부한다.
+- **Top Verilog 연동**(`[Top 파일 선택]`): Top 변수명·방향을 `Top Net Name` · `Top Type`에 자동으로 채우고,
+  `Top Type`이 `wire`(내부 넷)이면 같은 넷(비트 슬라이스·부분 비트 포함)에 물린 다른 인스턴스 경로를
+  `Connected To`에 적는다(`u_b, u_c` 쉼표 구분, 자기 자신 제외, 없으면 `미연결`). `input`/`output`/`inout`/`const`는
+  빈칸이다. 같은 모듈이 여러 번 인스턴스되면 상단 선택기로 인스턴스를 고르고, 기본 저장 파일명은
+  `<인스턴스명>.xlsx`(금지 문자는 `_`)로 즉시 바뀐다(Top 미연동이면 기존 `<stem>_ports.xlsx`).
+- **저장 폴더 지정**: 결과 화면의 저장 막대에서 현재 저장 폴더·파일명을 보고 `[저장 폴더 변경]`으로 바꾼다
+  (`QSettings`에 기억, `[기본 폴더]`로 입력 파일 폴더 복원).
 - 이전 같은 이름의 Excel이 있으면 추가/삭제/변경과 사용자가 고친 설명을 보존한다. 이전 Excel의
   `Ports`·`Details` 시트는 20,000행 상한(초과 시 경고 후 비교 없이 저장)이고, 4열 헤더가
   `Description`인 구형 시트도 읽는다.
@@ -79,12 +87,21 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - **`[폴더 열기]`/폴더 드래그 일괄 추출**: 폴더를 넣으면 하위(재귀) `.v`/`.sv`를 스캔해
   미리보기 목록을 보여 준다. 인식 파일은 LG 레드 강조 + `✔ .v/.sv 인식` 배지 + 체크박스
   기본 ON, 비인식 파일(`.xlsx`·`.txt`·`.pdf` 등)은 흐리게 + 제외 사유와 함께 체크 불가.
-  `[일괄 Excel 저장]`은 체크한 파일마다 5열 `Ports` `.xlsx`(`<stem>_ports.xlsx`) 하나만
+  `[일괄 Excel 저장]`은 체크한 파일마다 6열 `Ports` `.xlsx`(`<stem>_ports.xlsx`) 하나만
   기본 출력 폴더(처음엔 선택한 폴더, `[출력 폴더 변경]`으로 지정 가능)에 저장한다
   (같은 이름은 `_2`·`_3`). `.sv`는 일괄 추출에서만 확장자를 허용하되 내용은 기존
   Verilog-2005 검사(preflight)를 그대로 통과해야 한다. 파싱·저장 실패 파일은 건너뛰고
   `성공 N건 / 실패 M건` 요약과 실패 사유 3단 오류 배지(`[Verilog 코드 수정]`/`[PC 환경 확인]`)를 보여 준다.
-- CLI: `port_extract input.v [--top MODULE] [-D NAME=VALUE]...` (종료 코드 0/1/2).
+- **폴더 Top 자동 매칭**: 폴더 안에 Top과 서브모듈들이 같이 있으면 폴더 전체를 해석해 미인스턴스 모듈을
+  Top 후보(하위 많은 순)로 자동 감지하고, 상단 드롭다운으로 다른 후보나 `미사용`을 고를 수 있다.
+  Top이 정해지면 Top의 직계 자식 인스턴스마다 `<인스턴스명>.xlsx`로 따로 뽑고(같은 모듈의 `u_ch0`·`u_ch1`도
+  각각), 각 Excel에 `Top Net Name` · `Top Type` · `Connected To`를 자동으로 채운다. Top 기준 파일은
+  미리보기에서 `Top 기준 파일 (제외)` 배지(체크 불가)로 빼고, Top에 인스턴스되지 않은 파일은
+  `Top 미매칭` 배지와 함께 `<파일명>_ports.xlsx`로 기본 추출한다. 미리보기 행에 매칭 배지와
+  저장될 파일명(`→ u_ch0.xlsx, u_ch1.xlsx`)을 함께 보여 준다.
+- CLI: `port_extract input.v [--top MODULE] [--top-file TOP.v] [--out DIR|FILE.xlsx] [-D NAME=VALUE]...`
+  (종료 코드 0/1/2). `--top-file`만 주면 기본 출력 파일명이 `<인스턴스명>.xlsx`로 바뀌고,
+  `--out DIR`은 저장 폴더, `--out FILE.xlsx`는 저장 파일명까지 지정한다.
 
 ### APB Reg Generator 요약
 

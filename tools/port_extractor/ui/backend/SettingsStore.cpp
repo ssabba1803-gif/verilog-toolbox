@@ -18,6 +18,10 @@ QString SettingsStore::lastDir() const {
   return s_.value("lastDir").toString();
 }
 
+QString SettingsStore::outputDir() const {
+  return s_.value("outputDir").toString();
+}
+
 void SettingsStore::setDefinesText(const QString& v) {
   s_.setValue("advanced/defines", v);
 }
@@ -27,3 +31,7 @@ void SettingsStore::setParamsText(const QString& v) {
 }
 
 void SettingsStore::setLastDir(const QString& v) { s_.setValue("lastDir", v); }
+
+void SettingsStore::setOutputDir(const QString& v) {
+  s_.setValue("outputDir", v);
+}

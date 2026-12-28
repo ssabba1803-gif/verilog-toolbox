@@ -24,6 +24,7 @@ bool tryExtractOne(const ExtractConfig& cfg, ExtractResult& res,
     return false;
   }
   item.ok = true;
+  item.outputBase = base;
   item.moduleName = res.modules[0].name;
   item.portCount = static_cast<int>(res.modules[0].ports.size());
   describeWarnings(res, item);
