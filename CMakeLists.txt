@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
 project(verilog_toolbox VERSION 1.0.0 LANGUAGES CXX)
 
+# Windows 아이콘 리소스(.rc) 컴파일 언어. 다른 OS에서는 RC 언어를 쓰지 않는다.
+if(WIN32)
+  enable_language(RC)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -123,7 +128,6 @@ add_subdirectory(tools/port_extractor)
 add_subdirectory(tools/apb_reg_generator)
 add_subdirectory(tools/top_builder)
 add_subdirectory(tools/tb_generator)
-add_subdirectory(tools/bypass_builder)
 add_subdirectory(tools/mem_wrapper)
 add_subdirectory(tools/hierarchy_extractor)
 add_subdirectory(tools/signal_tracer)

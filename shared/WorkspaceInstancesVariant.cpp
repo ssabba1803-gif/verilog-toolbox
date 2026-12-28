@@ -28,7 +28,6 @@ QVariantList topInstancesToVariant(
     m.insert("names", e.names);
     m.insert("autoNumber", e.autoNumber);
     m.insert("shareClockReset", e.shareClockReset);
-    m.insert("bypass", e.bypass);
     out.append(m);
   }
   return out;
@@ -48,7 +47,6 @@ QVector<TopInstanceEntry> topInstancesFromVariant(const QVariantList& list) {
     }
     e.autoNumber = m.value("autoNumber").toBool();
     e.shareClockReset = m.value("shareClockReset", true).toBool();
-    e.bypass = m.value("bypass", false).toBool();
     out.append(e);
   }
   return out;

@@ -30,9 +30,6 @@ REQUIRED_TARGETS = (
     "tb_core",
     "tb_backend",
     "tb_tests",
-    "bypass_core",
-    "bypass_backend",
-    "bypass_tests",
     "mem_core",
     "mem_backend",
     "mem_tests",
@@ -46,7 +43,6 @@ REQUIRED_TARGETS = (
     "apb_ui",
     "top_ui",
     "tb_ui",
-    "bypass_ui",
     "mem_ui",
     "hier_ui",
     "st_ui",
@@ -336,8 +332,7 @@ def include_check():
                   "tools/port_extractor/ui", "tools/apb_reg_generator/core",
                   "tools/apb_reg_generator/ui", "tools/top_builder/core",
                   "tools/top_builder/ui", "tools/tb_generator/core",
-                  "tools/tb_generator/ui", "tools/bypass_builder/core",
-                  "tools/bypass_builder/ui", "tools/mem_wrapper/core",
+                  "tools/tb_generator/ui", "tools/mem_wrapper/core",
                   "tools/mem_wrapper/ui", "tools/hierarchy_extractor/core",
                   "tools/hierarchy_extractor/ui",
                   "tools/signal_tracer/core", "tools/signal_tracer/ui"],
@@ -352,9 +347,6 @@ def include_check():
         "tb": ["tools/tb_generator/core", "tools/tb_generator",
                "tools/tb_generator/ui", "tools/tb_generator/tests",
                "tools/port_extractor/core", "shared"],
-        "bypass": ["tools/bypass_builder/core", "tools/bypass_builder",
-                   "tools/bypass_builder/ui", "tools/bypass_builder/tests",
-                   "tools/top_builder/core", "shared"],
         "mem": ["tools/mem_wrapper/core", "tools/mem_wrapper",
                 "tools/mem_wrapper/ui", "tools/mem_wrapper/tests", "shared"],
         "hier": ["tools/hierarchy_extractor/core", "tools/hierarchy_extractor",
@@ -375,11 +367,10 @@ def include_check():
             "apb" if r.startswith("tools/apb_reg_generator/") else (
                 "top" if r.startswith("tools/top_builder/") else (
                     "tb" if r.startswith("tools/tb_generator/") else (
-                    "bypass" if r.startswith("tools/bypass_builder/") else (
                     "mem" if r.startswith("tools/mem_wrapper/") else (
                     "hier" if r.startswith("tools/hierarchy_extractor/") else (
                     "st" if r.startswith("tools/signal_tracer/")
-                    else "shell")))))))
+                    else "shell"))))))
         text = open(p, encoding="utf-8").read()
         for i, line in enumerate(text.splitlines(), 1):
             m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
@@ -485,7 +476,7 @@ def context_property_check():
     if "toolRegistry" not in props:
         problems.append("toolRegistry context property missing")
     for name in ("portExtractor", "apbReg", "apbDiffer",
-                 "topBuilder", "tbController", "bypassBuilder", "memWrapper",
+                 "topBuilder", "tbController", "memWrapper",
                  "hierExtractor", "signalTracer", "workspace",
                  "toolRegistry", "toolboxMeta"):
         if name not in props:
@@ -691,13 +682,11 @@ def main():
     apb_syms = global_symbols(os.path.join(ROOT, "tools", "apb_reg_generator"))
     top_syms = global_symbols(os.path.join(ROOT, "tools", "top_builder"))
     tb_syms = global_symbols(os.path.join(ROOT, "tools", "tb_generator"))
-    bypass_syms = global_symbols(os.path.join(ROOT, "tools",
-                                              "bypass_builder"))
     mem_syms = global_symbols(os.path.join(ROOT, "tools", "mem_wrapper"))
     hier_syms = global_symbols(os.path.join(ROOT, "tools",
                                             "hierarchy_extractor"))
     st_syms = global_symbols(os.path.join(ROOT, "tools", "signal_tracer"))
-    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, bypass_syms, mem_syms,
+    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, mem_syms,
                 hier_syms, st_syms]
     shared_syms = set()
     for a in range(len(all_syms)):
@@ -705,10 +694,10 @@ def main():
             shared_syms |= all_syms[a] & all_syms[b]
     shared_syms = sorted(shared_syms)
     print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, "
-          "tb 전역 %d개, bypass 전역 %d개, mem 전역 %d개, "
+          "tb 전역 %d개, mem 전역 %d개, "
           "hier 전역 %d개, st 전역 %d개, 겹침 %d건 %s" % (
               len(vpe_syms), len(apb_syms), len(top_syms), len(tb_syms),
-              len(bypass_syms), len(mem_syms), len(hier_syms), len(st_syms),
+              len(mem_syms), len(hier_syms), len(st_syms),
               len(shared_syms), shared_syms[:10]))
 
     print("\n== 창(Window) 루트 QML 단일성 ==")

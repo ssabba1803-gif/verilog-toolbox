@@ -9,7 +9,6 @@ Flow {
   property string fileName: ""
   property bool autoNumber: false
   property bool shareClockReset: true
-  property bool bypass: false
 
   spacing: 6
   InstChip {
@@ -24,13 +23,6 @@ Flow {
     checked: toggles.shareClockReset
     onToggled: function (v) {
       topBuilder.setShareClockReset(toggles.fileName, v)
-    }
-  }
-  InstChip {
-    text: "Bypass"
-    checked: toggles.bypass
-    onToggled: function (v) {
-      topBuilder.setBypass(toggles.fileName, v)
     }
   }
 }

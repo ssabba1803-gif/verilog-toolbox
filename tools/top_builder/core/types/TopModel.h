@@ -36,7 +36,6 @@ struct ModuleSource {
   int instanceId = 0;     // 0이면 아직 펼쳐지지 않음(수동 구성 테스트)
   int instanceIndex = 0;  // 같은 파일 안에서 몇 번째 인스턴스인가
   int instanceCount = 1;  // 같은 파일에서 만든 인스턴스 수
-  bool bypass = false;    // 켜면 top.v에서 <모듈명>_bypass로 대체
   QString fileName;
   QString filePath;
   QVector<InputRow> rows;

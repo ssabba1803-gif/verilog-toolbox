@@ -1,5 +1,6 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QString>
@@ -11,7 +12,6 @@
 #include "WorkspaceController.h"
 #include "backend/ApbAppController.h"
 #include "backend/ApbDiffController.h"
-#include "backend/BypassAppController.h"
 #include "backend/HierAppController.h"
 #include "backend/MemAppController.h"
 #include "backend/StAppController.h"
@@ -22,6 +22,9 @@
 int main(int argc, char** argv) {
   toolbox_shell::enableUtf8Console();
   QGuiApplication app(argc, argv);
+  // 창·작업표시줄·Alt+Tab 아이콘(리소스는 shell/CMakeLists.txt의 qt_add_qml_module).
+  app.setWindowIcon(QIcon(QStringLiteral(
+      ":/qt/qml/ToolboxShell/resources/icon.png")));
   const int argCode = (argc > 1)
       ? toolbox_shell::handleArgs(QString::fromLocal8Bit(argv[1])) : -1;
   if (argCode >= 0) { return argCode; }
@@ -32,7 +35,6 @@ int main(int argc, char** argv) {
   ApbDiffController apbDiffer(&apbReg);
   TopAppController topBuilder;
   TbAppController tbController;
-  BypassAppController bypassBuilder;
   MemAppController memWrapper;
   HierAppController hierExtractor;
   StAppController signalTracer(&hierExtractor);
@@ -45,7 +47,6 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("apbDiffer", &apbDiffer);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
   engine.rootContext()->setContextProperty("tbController", &tbController);
-  engine.rootContext()->setContextProperty("bypassBuilder", &bypassBuilder);
   engine.rootContext()->setContextProperty("memWrapper", &memWrapper);
   engine.rootContext()->setContextProperty("hierExtractor", &hierExtractor);
   engine.rootContext()->setContextProperty("signalTracer", &signalTracer);

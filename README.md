@@ -10,7 +10,6 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 | **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 | **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
 | **TB Generator** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
-| **Bypass Module Builder** | `BypassPage.qml` (URI `BypassUi`) | `bypass_core` | 5/6열 `Bypass` `.xlsx`에서 지정 포트 직결·`PREADY=1`·나머지 0 대체 모듈 `<모듈명>_bypass.v` 생성 |
 | **Memory Wrapper Generator** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
 | **Hierarchy Extractor** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 사용 파일 `.f`, 폴더 전체 문법 검사 `.txt` |
 | **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기 · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
@@ -32,14 +31,17 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 도구별 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
   `portExtractor`(VPE, 폴더 일괄 화면은 `portExtractor.folder`), `apbReg`(APB),
   `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB Generator),
-  `bypassBuilder`(Bypass Module Builder), `memWrapper`(Memory Wrapper Generator),
+  `memWrapper`(Memory Wrapper Generator),
   `hierExtractor`(Hierarchy Extractor), `signalTracer`(Signal Tracer),
   `workspace`(작업 상태 저장·불러오기),
   `toolRegistry`(도구 목록), `toolboxMeta`(버전).
 - **사이드바 메뉴명은 전체 영어**다: `Port Extractor` · `APB Reg Generator` ·
-  `Top Builder` · `TB Generator` · `Bypass Module Builder` ·
+  `Top Builder` · `TB Generator` ·
   `Memory Wrapper Generator` · `Hierarchy Extractor` · `Signal Tracer`
   (부제는 쉬운 한국어 유지).
+- **커스텀 다크 타이틀바**: OS 기본 흰 타이틀바 없이(`Qt.FramelessWindowHint`) 창 맨 위에
+  블랙 바 + 흰색 최소화 `—` · 최대화/복원 `□` · 종료 `×` 벡터 버튼만 둔다(호버 시 최소화·최대화는
+  다크 그레이, 종료는 LG 레드). 빈 영역 드래그 이동, 더블클릭 최대화/복원, 가장자리 리사이즈를 지원한다.
 - **사이드바 순서 변경**: 각 항목에 마우스를 올리면 오른쪽에 `↑`/`↓` 버튼이 나오고,
   누르면 바로 위/아래 항목과 자리가 바뀐다(선택된 도구는 그대로 유지). 바뀐 순서는
   `QSettings`(`HKCU\Software\SolSol\VerilogToolbox`, 키 `sidebar/order`)에 자동 저장돼
@@ -143,32 +145,6 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   수식 폭 파라미터 기본값(8), DUT 인스턴스 연결, `$dumpfile`/`$dumpvars`,
   `apply_reset` · `wait_cycles` 태스크. 클럭·리셋이 없으면 내부 `tb_clk`·대기 태스크를 만든다.
 - 생성된 `.v`는 `iverilog -g2001`와 `verilator --lint-only` 린트 대상에 포함된다.
-
-### Bypass Module Builder 요약
-
-- ① Excel(`.xlsx`) 열기(또는 `[템플릿 다운로드]`) → ② Verilog 미리보기 →
-  ③ `<모듈명>_bypass.v` 저장, 3단계를 한 화면에 보여 준다. 규칙은 Excel의 `Bypass`
-  칸으로 지정하고 Verilog 미리보기에 바로 반영된다.
-- 입력은 **Excel(`.xlsx`) 전용**이다(2026-12-27 사용자 요청으로 `.v` 입력 제거).
-  기존 5열 Ports `.xlsx`(`Direction | Bit Depth | Signal Name | Top Net Name | Top Type`)를
-  그대로 읽고(100% 하위 호환) 선택 F열 `Bypass`를 규칙으로 쓴다. `.v`를 열면
-  `[설정 확인]`으로 “Excel(.xlsx) 파일만 지원합니다. Port Extractor에서 5열 Excel로
-  내보낸 뒤 열어 주세요.”를 안내한다.
-- `Bypass` 규칙(output 행 기준):
-  - 다른 `input` 포트 이름 → `assign <out> = <in>;` 직결. 없는 포트·`output` 참조·폭 불일치는
-    `[Excel 파일 수정]` 3단 오류로 차단한다.
-  - 상수(`0`, `1`, `42`, `0xFF`, `8'hA5`, `4'b1010` 등) → `assign <out> = <값>;`(출력 폭에 맞는
-    Verilog-2001 리터럴로 정규화, 예: `8'hFF`·`4'hA`). 형식 오류·선언 폭/값 초과는 차단한다.
-  - 빈칸 → 포트명이 `PREADY`/`pready`(대소문자 무시)면 `1'b1`, 그 외 output은 `1'b0` 또는
-    `{W{1'b0}}`로 0을 채운다.
-  - `input` 행에 `Bypass` 값이 적혀 있으면 `[Excel 파일 수정]` 오류로 안내한다.
-- 출력은 원본과 같은 파라미터·포트 선언/순서를 유지한 순수 Verilog-2001 `<모듈명>_bypass.v`다.
-  Excel 입력은 Bit Depth 폭 식의 파라미터를 기본값 8로 선언한다.
-- `[템플릿 다운로드]`: 빈 6열 양식 또는 현재 연 `.xlsx`의 포트가 채워진 6열 `Bypass`
-  템플릿 `.xlsx`를 저장한다. 공통 UX(`최근 파일 ▾`, `엑셀이 바뀌면 자동 다시 읽기`,
-  `shared/ErrorHint.h` 3단 오류 배지)를 적용했다.
-
-- **저장 전 확인 줄**: 파일 저장 전에 총 포트(입력·출력), 바이패스 규칙(직결·PREADY=1·상수·기본 0 대체), 경고·오류 건수를 요약하고, 오류는 3단 배지 카드(`원인:`·`해결:`)로 보여 준다.
 
 ### Memory Wrapper Generator 요약
 
@@ -300,9 +276,6 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
     포트는 접미사 없이 모든 인스턴스가 같은 네트를 공유한다. 끄면 clk·rst도 인스턴스별로 번호가 붙는다.
   - Top Net Name의 `{i}` 플레이스홀더(예: `data_{i}`, `bus_{i}[7:0]`)는 인스턴스 번호(0부터)로
     치환되며 자동 번호보다 우선한다.
-  - `Bypass` 토글(기본 OFF): 켜면 `top.v`에서 그 모듈(다중 인스턴스 모두)의 모듈명만
-    `<모듈명>_bypass`로 바꿔 인스턴스화하고 줄 끝에 `// bypass` 주석을 붙인다. 인스턴스 이름은
-    그대로이며, 작업 `.json`의 `instances[].bypass`로 저장된다. 블록도 `.svg`에도 `bypass`를 표시한다.
   - 인스턴스 이름이 올바른 식별자가 아니거나 다른 인스턴스·Top 모듈명·Top Net Name과 겹치거나
     인스턴스 수가 1~16을 벗어나면 `[설정 확인]` 3단 오류로 생성을 차단한다.
 - **비트 슬라이스(부분 버스 연결)**: Top Net Name에 `bus[7:0]`, `bus[15:8]`, `flags[0]` 같은 상수 정수
@@ -324,7 +297,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 ### 작업 상태 저장·불러오기
 
 - 사이드바 하단 `[작업 저장]` / `[작업 불러오기]`: Top 폴더·Top 모듈명·Top Builder 인스턴스 설정
-  (파일명별 `count` · `names` · `autoNumber` · `shareClockReset` · `bypass`), APB Excel 경로·모듈명·
+  (파일명별 `count` · `names` · `autoNumber` · `shareClockReset`), APB Excel 경로·모듈명·
   시뮬레이션 토글(기본 OFF), Port Extractor 최근 파일 경로를 `.json` 한 파일로 저장·복원한다.
   `instances` 배열이 없는 예전 `.json`은 인스턴스 설정 없음(각 1개)으로 그대로 읽힌다.
   없는 경로나 깨진 JSON은 크래시 없이 명확한 안내 메시지로 처리한다. 작업 파일은 64KB 상한이며
@@ -339,8 +312,9 @@ verilog-toolbox/
 ├── README.md / README_BUILD.md / SECURITY.md / LICENSE
 ├── deps/VERSIONS.md        # slang v9.0, libxlsxwriter v1.2.2, OpenXLSX v0.3.2, GoogleTest v1.15.2
 ├── shell/                  # 통합 셸: main.cpp, ToolRegistry, WorkspaceController,
-│                           #   qml/(Main, Sidebar, SidebarItem, MoveButton, ToolHost, Theme,
-│                           #        WorkspaceBar, WorkspaceButton)
+│                           #   qml/(Main, TitleBar, ResizeEdges, Sidebar, SidebarItem, MoveButton,
+│                           #        ToolHost, Theme, WorkspaceBar, WorkspaceButton)
+│                           #   resources/ (앱 아이콘 PNG·ICO), app.rc·launcher.rc (Windows 아이콘)
 ├── shared/                 # 공통 STATIC 라이브러리(toolbox_shared): ToolboxMeta, WorkspaceState,
 │                           #   ErrorHint(3단 오류 배지), RecentFilesStore, FileWatchGuard
 ├── tools/
@@ -351,8 +325,6 @@ verilog-toolbox/
 │   └── top_builder/        # core/ (top_core), ui/ (top_backend + QML 모듈 TopUi), tests/ (top_tests)
 │   ├── tb_generator/       # core/ (tb_core: vpe_core 재사용 .v·xlsx 파서, TB Generator),
 │   │                       #   ui/ (tb_backend + QML 모듈 TbUi), tests/ (tb_tests)
-│   ├── bypass_builder/     # core/ (bypass_core: 5/6열 .xlsx 파서, 규칙 검증, 생성기,
-│   │                       #   템플릿 저장), ui/ (bypass_backend + QML 모듈 BypassUi), tests/ (bypass_tests)
 │   ├── mem_wrapper/        # core/ (mem_core: 메모리 Excel 검증, .v/.tcl 생성, .hex↔.coe 변환,
 │   │                       #   템플릿 저장), ui/ (mem_backend + QML 모듈 MemUi), tests/ (mem_tests)
 │   ├── hierarchy_extractor/ # core/ (hier_core: slang 스캔·계층·문법 검사·연결 그래프·4시트 xlsx),
@@ -365,15 +337,15 @@ verilog-toolbox/
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB Generator | Bypass Module Builder | Memory Wrapper Generator | Hierarchy Extractor | Signal Tracer | 셸 |
-|---|---|---|---|---|---|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `bypass_core` (`bypass`) | `mem_core` (`mem`) | `hier_core` (`hv`) | `st_core` (`sig`) | — |
-| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `bypass_backend` | `mem_backend` | `hier_backend` | `st_backend` | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `BypassUi` | `MemUi` | `HierUi` | `StUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `bypass_uiplugin` | `mem_uiplugin` | `hier_uiplugin` | `st_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `bypassBuilder` | `memWrapper` | `hierExtractor` | `signalTracer` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | — | — | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `bypass_tests` | `mem_tests` | `hier_tests` | `st_tests` | — |
+| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB Generator | Memory Wrapper Generator | Hierarchy Extractor | Signal Tracer | 셸 |
+|---|---|---|---|---|---|---|---|---|
+| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `mem_core` (`mem`) | `hier_core` (`hv`) | `st_core` (`sig`) | — |
+| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `mem_backend` | `hier_backend` | `st_backend` | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `MemUi` | `HierUi` | `StUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `mem_uiplugin` | `hier_uiplugin` | `st_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `memWrapper` | `hierExtractor` | `signalTracer` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | — | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `mem_tests` | `hier_tests` | `st_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -430,13 +402,12 @@ python3 scripts/verify_code_rules.py
 어디서나 돈다.
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
-  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass/mem/hier/st_tests 8개)·`windeployqt`(QML 9개 모듈)
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/mem/hier/st_tests 7개)·`windeployqt`(QML 8개 모듈)
   ·포터블 패키지(`VerilogToolbox-win64` 아티팩트, 최상위 `verilog_toolbox.exe` 런처 + `app\` 폴더).
 - `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `hier_tests`·`st_tests`(slang v9.0 클론 빌드)도 빌드·실행하고,
-  `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass/Mem
-  Verilog를 `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스·Bypass 토글
-  시나리오 포함, Bypass는 `<모듈명>_bypass.v`과 bypass로 대체된 `top.v`, Mem은 5종 래퍼의
-  `` `else `` 경로와 `FPGA_MEM` + 스텁 IP 경로),
+  `LintDump.*` 테스트가 생성한 APB/Top/TB/Mem
+  Verilog를 `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스 시나리오 포함,
+  Mem은 5종 래퍼의 `` `else `` 경로와 `FPGA_MEM` + 스텁 IP 경로),
   `python3 scripts/run_apb_bit_tb.py lint-dump/apb`로
   비트 단위 write/read 시뮬레이션(walking-1/0, PSTRB, RO 보호, W1C·RC·비선형 Reset,
   입력 바이트 레인, 출력 포트, 백투백 write→read 코너)을 실행해 `apb-bit-tb-report.md`를

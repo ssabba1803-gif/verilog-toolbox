@@ -12,9 +12,6 @@ void registerAllTools(ToolRegistry& registry) {
                "qrc:/qt/qml/TopUi/TopBuilderPage.qml");
   registry.add("tb_generator", "TB Generator", "테스트벤치 틀 자동 생성",
                "qrc:/qt/qml/TbUi/TbGeneratorPage.qml");
-  registry.add("bypass_builder", "Bypass Module Builder",
-               "지정 포트 직결 · PREADY=1 · 나머지 0 대체 모듈 생성",
-               "qrc:/qt/qml/BypassUi/BypassPage.qml");
   registry.add("mem_wrapper", "Memory Wrapper Generator",
                "`ifdef FPGA_MEM · Xilinx IP ↔ Verilog 래퍼 생성",
                "qrc:/qt/qml/MemUi/MemPage.qml");

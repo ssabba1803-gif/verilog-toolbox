@@ -45,10 +45,6 @@ QString emitModules(const DiagramLayout& lay,
     out += svgRect(g.x, g.y, g.w, kHeaderH, "#EAF7D8", "#6E9F2E", 8);
     const QString title = mod.moduleName + " · " + mod.instanceName;
     out += svgText(g.x + 10, g.y + 19, title, "#1F2328", 12, true, "start");
-    if (mod.bypass) {
-      out += svgText(g.x + g.w - 10, g.y + 18, "bypass", "#9A6700", 10,
-                     true, "end");
-    }
     for (int r = 0; r < mod.rows.size() && r < g.rowY.size(); ++r) {
       const InputRow& row = mod.rows.at(r);
       const int cy = g.rowY.at(r);

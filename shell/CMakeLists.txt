@@ -9,6 +9,9 @@ set(SHELL_QML_FILES
   "qml/Main.qml"
   "qml/SidebarLoadBadge.qml"
   "qml/LoadToast.qml"
+  "qml/TitleBar.qml"
+  "qml/TitleBarButton.qml"
+  "qml/ResizeEdges.qml"
 )
 
 foreach(qml_file IN LISTS SHELL_QML_FILES)
@@ -37,6 +40,7 @@ qt_add_qml_module(verilog_toolbox
   VERSION 1.0
   RESOURCE_PREFIX /qt/qml
   QML_FILES ${SHELL_QML_FILES}
+  RESOURCES resources/icon.png resources/icon.ico
 )
 target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # Windows에서 더블 클릭 실행 시 콘솔(CMD) 창이 뜨지 않게 GUI 하위 시스템으로 만든다.
@@ -45,10 +49,10 @@ set_target_properties(verilog_toolbox PROPERTIES WIN32_EXECUTABLE TRUE)
 # 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
 if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin
    OR NOT TARGET top_uiplugin OR NOT TARGET tb_uiplugin
-   OR NOT TARGET bypass_uiplugin OR NOT TARGET mem_uiplugin
-   OR NOT TARGET hier_uiplugin OR NOT TARGET st_uiplugin)
+   OR NOT TARGET mem_uiplugin OR NOT TARGET hier_uiplugin
+   OR NOT TARGET st_uiplugin)
   message(FATAL_ERROR
-    "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/bypass/mem/hier/st_uiplugin")
+    "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/mem/hier/st_uiplugin")
 endif()
 target_link_libraries(verilog_toolbox PRIVATE
   toolbox_shared
@@ -56,7 +60,6 @@ target_link_libraries(verilog_toolbox PRIVATE
   apb_uiplugin apb_backend apb_core
   top_uiplugin top_backend top_core
   tb_uiplugin tb_backend tb_core
-  bypass_uiplugin bypass_backend bypass_core
   mem_uiplugin mem_backend mem_core
   hier_uiplugin hier_backend hier_core
   st_uiplugin st_backend st_core
@@ -73,7 +76,11 @@ qt_finalize_executable(verilog_toolbox)
 # Windows 포터블 zip 최상위의 초경량 GUI 런처(콘솔 창 없음).
 # 같은 폴더 app\verilog_toolbox_app.exe 를 실행만 한다. 다른 OS에서는 제외.
 if(WIN32)
-  add_executable(toolbox_launcher WIN32 "launcher_win.cpp")
+  # 실행 파일(.exe)과 런처(.exe) 둘 다 같은 아이콘 리소스를 임베드한다.
+  target_sources(verilog_toolbox PRIVATE "app.rc")
+  add_executable(toolbox_launcher WIN32 "launcher_win.cpp" "launcher.rc")
+  target_include_directories(toolbox_launcher PRIVATE
+                             "${CMAKE_CURRENT_SOURCE_DIR}")
   set_target_properties(toolbox_launcher PROPERTIES
                         WIN32_EXECUTABLE TRUE)
 endif()

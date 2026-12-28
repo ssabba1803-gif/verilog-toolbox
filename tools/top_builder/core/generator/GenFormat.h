@@ -16,9 +16,6 @@ QString portDecl(const QString& topType, const QString& bitDepth,
 
 QString wireDecl(const QString& bitDepth, const QString& name);
 
-// bypass 토글이 켜진 모듈은 <모듈명>_bypass를 인스턴스 타입으로 쓴다.
-QString effectiveModuleName(const ModuleSource& module);
-
 QString headerComment(const QString& topName,
                       const QVector<ModuleSource>& modules,
                       const QStringList& params);

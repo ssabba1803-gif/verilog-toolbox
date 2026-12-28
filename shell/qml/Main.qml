@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Window
 
 ApplicationWindow {
   id: win
@@ -10,6 +11,8 @@ ApplicationWindow {
   visible: true
   title: "Verilog Toolbox"
   color: Theme.bg
+  flags: Qt.FramelessWindowHint | Qt.Window
+  property bool isMaximized: visibility === Window.Maximized
   property var tools: toolRegistry.tools
   property string currentId: ""
 
@@ -28,9 +31,23 @@ ApplicationWindow {
 
   Rectangle { anchors.fill: parent; color: Theme.bg }
 
+  TitleBar {
+    id: titleBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    maximized: win.isMaximized
+    onMinimizeRequested: win.showMinimized()
+    onToggleMaximizeRequested: {
+      if (win.visibility === Window.Maximized) { win.showNormal() }
+      else { win.showMaximized() }
+    }
+    onCloseRequested: win.close()
+  }
+
   Sidebar {
     id: sidebar
-    anchors.top: parent.top
+    anchors.top: titleBar.bottom
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     width: 248
@@ -40,7 +57,7 @@ ApplicationWindow {
   }
 
   ToolHost {
-    anchors.top: parent.top
+    anchors.top: titleBar.bottom
     anchors.bottom: parent.bottom
     anchors.left: sidebar.right
     anchors.right: parent.right
@@ -53,5 +70,10 @@ ApplicationWindow {
     anchors.bottomMargin: 74
     currentTool: win.currentId
     onJumpRequested: function (id) { win.currentId = id }
+  }
+  ResizeEdges {
+    anchors.fill: parent
+    disabled: win.isMaximized
+    topGap: titleBar.height
   }
 }

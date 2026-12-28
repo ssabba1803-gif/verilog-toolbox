@@ -19,8 +19,7 @@ QString describeInstances(const top::InstanceOptions& opt,
   }
   const QString clk = opt.shareClockReset ? "공통 clk·rst 공유"
                                           : "clk·rst도 인스턴스별 번호";
-  const QString base = QString("%1 · %2 · %3").arg(head, num, clk);
-  return opt.bypass ? base + " · bypass(_bypass)" : base;
+  return QString("%1 · %2 · %3").arg(head, num, clk);
 }
 
 }  // namespace
@@ -59,7 +58,6 @@ QVariantList TopAppController::filesToVariant() const {
     m.insert("namesText", names.join(", "));
     m.insert("autoNumber", opt.autoNumber);
     m.insert("shareClockReset", opt.shareClockReset);
-    m.insert("bypass", opt.bypass);
     m.insert("note", QString("모듈 %1 · 인스턴스 %2개")
                          .arg(f.moduleName).arg(names.size()));
     m.insert("desc", describeInstances(opt, names));

@@ -36,8 +36,3 @@ void TopAppController::setShareClockReset(const QString& fileName,
   instctl::ensureOption(instOpts_, fileName).shareClockReset = enabled;
   optionChanged(fileName);
 }
-
-void TopAppController::setBypass(const QString& fileName, bool enabled) {
-  instctl::ensureOption(instOpts_, fileName).bypass = enabled;
-  optionChanged(fileName);
-}

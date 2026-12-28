@@ -19,9 +19,6 @@ TOP_VERILATOR_WAIVERS = ["-Wno-PINCONNECTEMPTY"]
 # skeleton does not drive yet; only those unused warnings are waived.
 TB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM",
                         "-Wno-DECLFILENAME"]
-# Bypass modules intentionally leave unused inputs/params (only assigned
-# outputs are driven); waive just those two unused warnings.
-BYPASS_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM"]
 # Memory wrapper FPGA_MEM dumps add a stub IP module after the wrapper; only
 # stub-internal warnings (unused stub inputs, undriven stub outputs, file name)
 # are waived. The wrapper itself is linted clean in mem/ without waivers.
@@ -157,24 +154,6 @@ def lint_tb(root, failures):
               ["--top-module", module] + files, failures)
 
 
-def lint_bypass(root, failures):
-    bp_dir = os.path.join(root, "bypass")
-    if not os.path.isdir(bp_dir):
-        return
-    names = sorted(n for n in os.listdir(bp_dir) if n.endswith(".v"))
-    print("\n== Bypass Module Builder generated files: %d ==" % len(names))
-    for name in names:
-        path = os.path.join(bp_dir, name)
-        module = name[:-2]
-        print("\n-- %s" % path)
-        check("bypass/%s iverilog" % name,
-              ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module, path],
-              failures)
-        check("bypass/%s verilator" % name,
-              ["verilator", "--lint-only", "-Wall"] + BYPASS_VERILATOR_WAIVERS +
-              ["--top-module", module, path], failures)
-
-
 def first_module(path):
     m = re.search(r"(?m)^module\s+([A-Za-z_]\w*)", open(path,
                   encoding="utf-8").read())
@@ -227,14 +206,12 @@ def main():
     print("verilator: " + tool_version(["verilator", "--version"]))
     print("APB Verilator waivers: " + " ".join(APB_VERILATOR_WAIVERS))
     print("Top Verilator waivers: " + " ".join(TOP_VERILATOR_WAIVERS))
-    print("Bypass Verilator waivers: " + " ".join(BYPASS_VERILATOR_WAIVERS))
     print("Mem FPGA Verilator waivers: " +
           " ".join(MEM_FPGA_VERILATOR_WAIVERS))
     failures = []
     lint_apb(root, failures)
     lint_top(root, failures)
     lint_tb(root, failures)
-    lint_bypass(root, failures)
     lint_mem(root, failures)
     print("\n== SUMMARY ==")
     if failures:

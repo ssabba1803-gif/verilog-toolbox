@@ -28,7 +28,6 @@ class TopAppController : public QObject {
                                     const QString& namesCsv);
   Q_INVOKABLE void setNetAutoNumber(const QString& fileName, bool enabled);
   Q_INVOKABLE void setShareClockReset(const QString& fileName, bool enabled);
-  Q_INVOKABLE void setBypass(const QString& fileName, bool enabled);
   Q_INVOKABLE QVariantList exportInstanceSettings() const;
   Q_INVOKABLE void applyInstanceSettings(const QVariantList& list);
   Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);

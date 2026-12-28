@@ -67,7 +67,6 @@ desktop.ini
 # --- 산출물 / 로컬 ---
 *.zip
 *_ports.xlsx
-!tools/bypass_builder/tests/fixtures/fifo_ports.xlsx
 *_ports_report.txt
 *_backup_*.xlsx
 *_checked*.xlsx

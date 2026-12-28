@@ -3,6 +3,7 @@ import QtQuick
 
 QtObject {
   readonly property color bg: "#0B0B0D"
+  readonly property color titleBar: "#0E0F12"
   readonly property color panel: "#14FFFFFF"
   readonly property color panelStrong: "#26FFFFFF"
   readonly property color sidebar: "#0FFFFFFF"

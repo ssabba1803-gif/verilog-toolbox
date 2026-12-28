@@ -47,7 +47,7 @@ TEST(SliceCornerR6, SingleBitSelfRangeIrq3131) {
   top::validateNets({drv, bad}, badErr);
   EXPECT_TRUE(testutil::hasErrorContaining(badErr, "불일치"));
 }
-TEST(TopCornerR6, MultiInstanceBypassInlineEditSaveRepeat) {
+TEST(TopCornerR6, MultiInstanceInlineEditSaveRepeat) {
 #ifndef TOP_HAS_OPENXLSX_TEST
   GTEST_SKIP() << "OpenXLSX가 연결되지 않은 빌드";
 #else
@@ -57,7 +57,7 @@ TEST(TopCornerR6, MultiInstanceBypassInlineEditSaveRepeat) {
   const QString src = QString::fromUtf8(TOP_FIXTURE_DIR) +
                       "/check/su1_edit.xlsx";
   ASSERT_TRUE(QFile::copy(src, dir + "/su1_edit.xlsx"));
-  top::InstanceOptions opt{.count = 2, .autoNumber = true, .bypass = true};
+  top::InstanceOptions opt{.count = 2, .autoNumber = true};
   QMap<QString, top::InstanceOptions> opts;
   opts.insert("su1_edit.xlsx", opt);
   top::RowEditMap edits;
@@ -67,8 +67,8 @@ TEST(TopCornerR6, MultiInstanceBypassInlineEditSaveRepeat) {
   edits.insert("su1_edit.xlsx", rows);
   const top::BuildResult r1 = top::buildFromFolder(dir, "top", opts, edits);
   ASSERT_TRUE(r1.ok) << r1.errors.first().toText().toStdString();
-  EXPECT_TRUE(r1.code.contains("edit_bypass su1_edit_0"));
-  EXPECT_TRUE(r1.code.contains("edit_bypass su1_edit_1"));
+  EXPECT_TRUE(r1.code.contains("edit su1_edit_0"));
+  EXPECT_TRUE(r1.code.contains("edit su1_edit_1"));
   QString bak, err;
   ASSERT_TRUE(top::saveEditedWorkbook(dir + "/su1_edit.xlsx",
               dir + "/su1_edit.xlsx", rows, true, bak, err))

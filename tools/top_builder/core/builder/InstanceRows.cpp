@@ -49,7 +49,6 @@ void buildSlot(const ModuleSource& def, int slot, int count,
   out.instanceId = id;
   out.instanceIndex = slot;
   out.instanceCount = count;
-  out.bypass = opt.bypass;
   for (InputRow& row : out.rows) {
     rewriteNetRow(row, slot, count, opt, name, def.fileName, errors);
   }

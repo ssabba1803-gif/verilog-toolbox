@@ -1,0 +1,2 @@
+// Portable launcher verilog_toolbox.exe icon resource (Windows only)
+IDI_ICON1 ICON "resources/icon.ico"

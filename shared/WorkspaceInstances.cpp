@@ -27,7 +27,6 @@ QJsonArray topInstancesToJson(const QVector<TopInstanceEntry>& entries) {
     o.insert("names", names);
     o.insert("autoNumber", e.autoNumber);
     o.insert("shareClockReset", e.shareClockReset);
-    o.insert("bypass", e.bypass);
     arr.append(o);
   }
   return arr;
@@ -62,7 +61,6 @@ bool topInstancesFromJson(const QJsonValue& value,
     }
     e.autoNumber = o.value("autoNumber").toBool(false);
     e.shareClockReset = o.value("shareClockReset").toBool(true);
-    e.bypass = o.value("bypass").toBool(false);
     out.append(e);
   }
   return true;
