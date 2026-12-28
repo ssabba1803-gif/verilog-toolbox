@@ -44,11 +44,11 @@ if(MSVC AND VT_MSVC_SCCACHE)
   if(SCCACHE_EXECUTABLE)
     file(CREATE_LINK "${SCCACHE_EXECUTABLE}" "${CMAKE_BINARY_DIR}/cl.exe"
          SYMBOLIC COPY_ON_ERROR)
+    # TrackFileAccess/UseMultiToolTask는 넣지 않는다: MSBuild 커스텀 빌드의
+    # VCEnd 배치 오류(MSB8066)를 일으킬 수 있어 sccache에 필요 없다.
     list(APPEND CMAKE_VS_GLOBALS
       "CLToolExe=cl.exe"
-      "CLToolPath=${CMAKE_BINARY_DIR}"
-      "TrackFileAccess=false"
-      "UseMultiToolTask=true")
+      "CLToolPath=${CMAKE_BINARY_DIR}")
   endif()
 endif()
 
