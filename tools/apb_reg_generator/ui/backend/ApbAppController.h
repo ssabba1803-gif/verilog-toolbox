@@ -35,8 +35,6 @@ class ApbAppController : public QObject {
   Q_INVOKABLE void runSimCheck();
   Q_INVOKABLE void closeSimDialog();
   Q_INVOKABLE void copySimLog();
-  Q_INVOKABLE void loadWorkspace(const QString& excelPath,
-                                 const QString& moduleName, bool simEnabled);
   Q_INVOKABLE void closeErrors();
   Q_INVOKABLE void copyErrors();
 

@@ -1,7 +1,7 @@
 import QtQuick
+import QtQuick.Window
 
 // 왼쪽 고정 사이드바 — 다크 글래스 패널, 활성 도구는 LG 레드(#A50034) 포인트.
-// 도구 순서는 항목에 마우스를 올리면 나오는 ↑/↓ 버튼으로 바꾸며 자동 저장된다.
 Rectangle {
   id: sidebar
   property var tools: []
@@ -15,31 +15,32 @@ Rectangle {
   border.color: Theme.borderMid
   border.width: 1
   Rectangle {
-    x: 1; y: 1; width: parent.width - 2; height: 2
-    color: Theme.accentStrong
+    x: 1; y: 1; width: parent.width - 2; height: 2; color: Theme.accentStrong
+  }
+  // 맨 위 빈 띠: 누른 채 움직이면 창 이동, 더블클릭이면 최대화/복원.
+  MouseArea {
+    id: dragArea
+    anchors.left: parent.left; anchors.right: parent.right
+    anchors.top: parent.top; height: 14
+    property bool moving: false
+    onPressed: dragArea.moving = false
+    onPositionChanged: function (mouse) {
+      if (pressed && !dragArea.moving) {
+        dragArea.moving = true
+        Window.window.startSystemMove()
+      }
+    }
+    onDoubleClicked: {
+      var w = Window.window
+      if (w.visibility === Window.Maximized) { w.showNormal() }
+      else { w.showMaximized() }
+    }
   }
   Column {
     anchors.fill: parent
-    anchors.margins: 16
-    spacing: 10
-    Row {
-      spacing: 10
-      Rectangle {
-        y: 5; width: 10; height: 10; radius: 5
-        color: Theme.accentStrong
-      }
-      Text {
-        text: "VERILOG TOOLBOX"
-        color: Theme.textMain
-        font.pixelSize: 15
-        font.bold: true
-      }
-    }
-    Text {
-      text: "오프라인 RTL 도구 모음"
-      color: Theme.textDim
-      font.pixelSize: 11
-    }
+    anchors.topMargin: 16; anchors.bottomMargin: 16
+    anchors.leftMargin: 16; anchors.rightMargin: 16
+    spacing: 8
     Column {
       width: parent.width
       spacing: 8
@@ -59,6 +60,7 @@ Rectangle {
         }
       }
     }
+    Item { width: 1; height: 2 }
     Item {
       width: parent.width
       height: 26
@@ -84,7 +86,5 @@ Rectangle {
         onClicked: toolRegistry.resetOrder()
       }
     }
-    Item { width: 1; height: 2 }
-    WorkspaceBar { width: parent.width }
   }
 }

@@ -15,7 +15,10 @@ ApplicationWindow {
   property bool isMaximized: visibility === Window.Maximized
   property var tools: toolRegistry.tools
   property string currentId: ""
-
+  function toggleMaximize() {
+    if (win.visibility === Window.Maximized) { win.showNormal() }
+    else { win.showMaximized() }
+  }
   function ensureCurrent() {
     var list = toolRegistry.tools
     for (var i = 0; i < list.length; ++i) {
@@ -28,52 +31,60 @@ ApplicationWindow {
     target: toolRegistry
     function onToolsChanged() { win.ensureCurrent() }
   }
-
   Rectangle { anchors.fill: parent; color: Theme.bg }
-
-  TitleBar {
-    id: titleBar
-    anchors.top: parent.top
-    anchors.left: parent.left
-    anchors.right: parent.right
-    maximized: win.isMaximized
-    onMinimizeRequested: win.showMinimized()
-    onToggleMaximizeRequested: {
-      if (win.visibility === Window.Maximized) { win.showNormal() }
-      else { win.showMaximized() }
-    }
-    onCloseRequested: win.close()
-  }
-
   Sidebar {
     id: sidebar
-    anchors.top: titleBar.bottom
-    anchors.bottom: parent.bottom
+    anchors.top: parent.top; anchors.bottom: parent.bottom
     anchors.left: parent.left
     width: 248
     tools: win.tools
     currentId: win.currentId
     onToolSelected: function (id) { win.currentId = id }
   }
-
   ToolHost {
-    anchors.top: titleBar.bottom
-    anchors.bottom: parent.bottom
+    anchors.top: parent.top; anchors.bottom: parent.bottom
     anchors.left: sidebar.right
     anchors.right: parent.right
     tools: win.tools
     currentId: win.currentId
   }
+  // 도구 헤더 위 여백(맨 위 16px)만 덮는 투명 이동 띠.
+  MouseArea {
+    id: topDrag
+    anchors.left: sidebar.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    height: 16
+    z: 100
+    property bool moving: false
+    onPressed: topDrag.moving = false
+    onPositionChanged: function (mouse) {
+      if (pressed && !topDrag.moving) {
+        topDrag.moving = true
+        Window.window.startSystemMove()
+      }
+    }
+    onDoubleClicked: win.toggleMaximize()
+  }
+  WindowControls {
+    anchors.top: parent.top
+    anchors.right: parent.right
+    z: 500
+    maximized: win.isMaximized
+    onMinimizeRequested: win.showMinimized()
+    onToggleMaximizeRequested: win.toggleMaximize()
+    onCloseRequested: win.close()
+  }
   LoadToast {
     anchors.horizontalCenter: parent.horizontalCenter
-    anchors.bottom: parent.bottom
-    anchors.bottomMargin: 74
+    anchors.bottom: parent.bottom; anchors.bottomMargin: 20
     currentTool: win.currentId
     onJumpRequested: function (id) { win.currentId = id }
   }
   ResizeEdges {
     anchors.fill: parent
+    z: 600
     disabled: win.isMaximized
-    topGap: titleBar.height
+    topGap: 0
   }
 }

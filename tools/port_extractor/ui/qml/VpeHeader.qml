@@ -23,5 +23,5 @@ RowLayout {
     }
   }
   Item { Layout.fillWidth: true }
-  IconButton { glyph: "⚙"; onClicked: bar.settingsRequested() }
+  PillButton { text: "설정"; onClicked: bar.settingsRequested() }
 }

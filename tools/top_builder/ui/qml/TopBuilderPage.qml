@@ -12,6 +12,7 @@ Item {
     spacing: 12
     TopHeader {
       Layout.fillWidth: true
+      Layout.rightMargin: 140
       topName: page.ui.topName || ""
       topNameError: page.ui.topNameError || ""
       recentFiles: page.ui.recentFiles || []

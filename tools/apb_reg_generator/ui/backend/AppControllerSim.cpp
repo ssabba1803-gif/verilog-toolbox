@@ -59,12 +59,3 @@ void ApbAppController::copySimLog() {
   pushUi();
 }
 
-void ApbAppController::loadWorkspace(const QString& excelPath,
-                                     const QString& moduleName,
-                                     bool simEnabled) {
-  simEnabled_ = simEnabled;
-  simDialogOpen_ = false;
-  if (!moduleName.trimmed().isEmpty()) { setModuleName(moduleName); }
-  if (!excelPath.trimmed().isEmpty()) { openFile(excelPath); }
-  pushUi();
-}

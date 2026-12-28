@@ -477,7 +477,7 @@ def context_property_check():
         problems.append("toolRegistry context property missing")
     for name in ("portExtractor", "apbReg", "apbDiffer",
                  "topBuilder", "tbController", "memWrapper",
-                 "hierExtractor", "signalTracer", "workspace",
+                 "hierExtractor", "signalTracer",
                  "toolRegistry", "toolboxMeta"):
         if name not in props:
             problems.append("QML context property missing: %s" % name)

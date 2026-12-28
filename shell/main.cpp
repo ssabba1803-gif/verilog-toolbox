@@ -9,7 +9,6 @@
 #include "ToolRegistry.h"
 #include "ToolSetup.h"
 #include "ToolboxMeta.h"
-#include "WorkspaceController.h"
 #include "backend/ApbAppController.h"
 #include "backend/ApbDiffController.h"
 #include "backend/HierAppController.h"
@@ -38,7 +37,6 @@ int main(int argc, char** argv) {
   MemAppController memWrapper;
   HierAppController hierExtractor;
   StAppController signalTracer(&hierExtractor);
-  WorkspaceController workspace(&portExtractor, &apbReg, &topBuilder);
   ToolRegistry registry;
   registerAllTools(registry);
   QQmlApplicationEngine engine;
@@ -50,7 +48,6 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("memWrapper", &memWrapper);
   engine.rootContext()->setContextProperty("hierExtractor", &hierExtractor);
   engine.rootContext()->setContextProperty("signalTracer", &signalTracer);
-  engine.rootContext()->setContextProperty("workspace", &workspace);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);
   QVariantMap meta;
   meta.insert("version", QString::fromLatin1(toolbox::kVersion));

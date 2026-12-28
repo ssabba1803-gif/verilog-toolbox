@@ -3,13 +3,11 @@ set(SHELL_QML_FILES
   "qml/Sidebar.qml"
   "qml/MoveButton.qml"
   "qml/SidebarItem.qml"
-  "qml/WorkspaceButton.qml"
-  "qml/WorkspaceBar.qml"
+  "qml/WindowControls.qml"
   "qml/ToolHost.qml"
   "qml/Main.qml"
   "qml/SidebarLoadBadge.qml"
   "qml/LoadToast.qml"
-  "qml/TitleBar.qml"
   "qml/TitleBarButton.qml"
   "qml/ResizeEdges.qml"
 )
@@ -31,9 +29,6 @@ set(SHELL_APP_SOURCES
   "ToolSetup.cpp"
   "ToolRegistry.h"
   "ToolRegistry.cpp"
-  "WorkspaceController.h"
-  "WorkspaceController.cpp"
-  "WorkspaceLoad.cpp"
 )
 if(WIN32)
   # .exe 아이콘 리소스는 qt_finalize_executable 전에 소스로 넣는다.

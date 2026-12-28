@@ -294,15 +294,6 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - **연결 점검 · 인라인 수정 · `[수정 Excel 저장]`**: 미연결(빈 `Top Net Name`)과 잘못 연결된 행(폭 불일치·드라이버 충돌·타입 오류 등)만 모아 보여 주는 `연결 점검` 패널(`전체`/`미연결`/`연결 오류` 필터, `차단 오류 목록` 버튼)에서 `Top Net Name`/`Top Type`을 고치고 Enter·포커스 아웃·`[적용]`을 누르면 즉시 다시 조립해 미리보기와 건수를 갱신한다. 수정은 저장 전 편집으로만 유지되며 `[수정 Excel 저장]`으로 해당 `su*.xlsx` 원본에 반영한다(같은 폴더에 `.bak` 자동 백업, 다른 행·시트·헤더 보존, 다른 이름/폴더 저장 옵션, 읽기 전용·260자 경로 가드).
 - **`저장 전 확인` 탭**: `[Verilog 미리보기]` 옆 탭에서 포트·wire·파라미터·인스턴스·경고·차단 오류·미연결 요약(차단 오류 = 미연결 + 연결 오류), 3단 오류 해결 가이드, 수정될 Excel 행(원래 값 → 수정 값) 미리보기를 파일 저장 없이 확인한다.
 
-### 작업 상태 저장·불러오기
-
-- 사이드바 하단 `[작업 저장]` / `[작업 불러오기]`: Top 폴더·Top 모듈명·Top Builder 인스턴스 설정
-  (파일명별 `count` · `names` · `autoNumber` · `shareClockReset`), APB Excel 경로·모듈명·
-  시뮬레이션 토글(기본 OFF), Port Extractor 최근 파일 경로를 `.json` 한 파일로 저장·복원한다.
-  `instances` 배열이 없는 예전 `.json`은 인스턴스 설정 없음(각 1개)으로 그대로 읽힌다.
-  없는 경로나 깨진 JSON은 크래시 없이 명확한 안내 메시지로 처리한다. 작업 파일은 64KB 상한이며
-  NUL·제어문자·양방향 제어문자(RLO 등)가 든 값은 거부한다.
-
 ## 저장소 구조
 
 ```
@@ -311,11 +302,11 @@ verilog-toolbox/
 ├── CMakePresets.json       # msvc-release/debug, linux-gcc-release/debug
 ├── README.md / README_BUILD.md / SECURITY.md / LICENSE
 ├── deps/VERSIONS.md        # slang v9.0, libxlsxwriter v1.2.2, OpenXLSX v0.3.2, GoogleTest v1.15.2
-├── shell/                  # 통합 셸: main.cpp, ToolRegistry, WorkspaceController,
-│                           #   qml/(Main, TitleBar, ResizeEdges, Sidebar, SidebarItem, MoveButton,
-│                           #        ToolHost, Theme, WorkspaceBar, WorkspaceButton)
+├── shell/                  # 통합 셸: main.cpp, ToolRegistry,
+│                           #   qml/(Main, WindowControls, ResizeEdges, Sidebar, SidebarItem,
+│                           #        MoveButton, ToolHost, Theme, TitleBarButton)
 │                           #   resources/ (앱 아이콘 PNG·ICO), app.rc·launcher.rc (Windows 아이콘)
-├── shared/                 # 공통 STATIC 라이브러리(toolbox_shared): ToolboxMeta, WorkspaceState,
+├── shared/                 # 공통 STATIC 라이브러리(toolbox_shared): ToolboxMeta,
 │                           #   ErrorHint(3단 오류 배지), RecentFilesStore, FileWatchGuard
 ├── tools/
 │   ├── port_extractor/     # core/ (vpe_core), ui/ (vpe_backend + QML 모듈 VpeUi),

@@ -29,9 +29,11 @@ void TopAppController::openFolder(const QString& pathOrUrl) {
 
 void TopAppController::loadFolder(const QString& folderPath) {
   const bool sameFolder = (folderPath_ == folderPath);
-  if (!sameFolder && !keepOptsOnNextLoad_) { instOpts_.clear(); }
-  if (!sameFolder) { rowEdits_.clear(); checkFilter_ = "all"; }
-  keepOptsOnNextLoad_ = false;
+  if (!sameFolder) {
+    instOpts_.clear();
+    rowEdits_.clear();
+    checkFilter_ = "all";
+  }
   folderPath_ = folderPath;
   hasFolder_ = true;
   reloadNote_.clear();

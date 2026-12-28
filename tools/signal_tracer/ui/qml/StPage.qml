@@ -19,6 +19,7 @@ Item {
     spacing: 8
     StHeader {
       Layout.fillWidth: true
+      Layout.rightMargin: 140
       ui: page.ui
       onCacheRequested: signalTracer.useHierarchyCache()
       onFolderRequested: dialogs.openFolder()

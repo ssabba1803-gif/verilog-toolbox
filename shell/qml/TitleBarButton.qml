@@ -7,8 +7,8 @@ Rectangle {
   property string kind: "min"
   property bool maximized: false
   signal clicked()
-  width: 46
-  height: 36
+  width: 44
+  height: 32
   color: mouse.containsMouse
          ? (btn.kind === "close" ? Theme.accent : "#26FFFFFF")
          : "transparent"

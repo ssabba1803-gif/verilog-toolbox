@@ -28,8 +28,6 @@ class TopAppController : public QObject {
                                     const QString& namesCsv);
   Q_INVOKABLE void setNetAutoNumber(const QString& fileName, bool enabled);
   Q_INVOKABLE void setShareClockReset(const QString& fileName, bool enabled);
-  Q_INVOKABLE QVariantList exportInstanceSettings() const;
-  Q_INVOKABLE void applyInstanceSettings(const QVariantList& list);
   Q_INVOKABLE void saveVerilog(const QString& pathOrUrl);
   Q_INVOKABLE void saveBlockDiagram(const QString& pathOrUrl);
   Q_INVOKABLE void saveStubs(const QString& folderUrl);
@@ -81,7 +79,6 @@ class TopAppController : public QObject {
   bool hasFolder_ = false;
   bool errorDialogOpen_ = false;
   bool autoReload_ = true;
-  bool keepOptsOnNextLoad_ = false;
   QString statusText_;
   QString errorText_;
   QString reloadNote_;

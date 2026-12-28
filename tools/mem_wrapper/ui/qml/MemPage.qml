@@ -8,7 +8,7 @@ Item {
     anchors.fill: parent; anchors.margins: 20
     spacing: 10
     MemHeader {
-      Layout.fillWidth: true
+      Layout.fillWidth: true; Layout.rightMargin: 140
       recentFiles: page.ui.recentFiles || []
       onOpenExcelRequested: dialogs.openExcel()
       onTemplateRequested: dialogs.openTemplate()

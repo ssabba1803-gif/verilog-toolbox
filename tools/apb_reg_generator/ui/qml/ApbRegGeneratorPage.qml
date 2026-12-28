@@ -12,6 +12,7 @@ Item {
     spacing: 12
     TopBar {
       Layout.fillWidth: true
+      Layout.rightMargin: 140
       moduleName: page.ui.moduleName || ""
       moduleError: page.ui.moduleError || ""
       recentFiles: page.ui.recentFiles || []

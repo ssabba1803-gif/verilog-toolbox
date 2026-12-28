@@ -12,6 +12,7 @@ Item {
     spacing: 8
     HierHeader {
       Layout.fillWidth: true
+      Layout.rightMargin: 140
       recentFiles: page.ui.recentFiles || []
       onFolderRequested: dialogs.openFolder()
       onFilelistRequested: dialogs.openFilelist()

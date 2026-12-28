@@ -13,9 +13,9 @@ verilog-toolbox/
   docs/ADD_NEW_TOOL.md, docs/*.pdf
   deps/VERSIONS.md
   scripts/verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
-  shell/          main.cpp, ToolRegistry.h/.cpp, WorkspaceController.h/.cpp, WorkspaceLoad.cpp,
-                  qml/(Main, SidebarItem, ToolHost, Theme, WorkspaceBar, WorkspaceButton)
-  shared/         ToolboxMeta.h, WorkspaceState.h, ErrorHint.h, RecentFilesStore,
+  shell/          main.cpp, ToolRegistry.h/.cpp,
+                  qml/(Main, WindowControls, SidebarItem, ToolHost, Theme, TitleBarButton)
+  shared/         ToolboxMeta.h, ErrorHint.h, RecentFilesStore,
                   FileWatchGuard (STATIC 라이브러리 toolbox_shared)
   tools/
     port_extractor/

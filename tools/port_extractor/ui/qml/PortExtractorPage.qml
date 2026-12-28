@@ -16,6 +16,7 @@ Item {
     spacing: 12
     VpeHeader {
       Layout.fillWidth: true
+      Layout.rightMargin: 140
       onSettingsRequested: page.settingsOpen = true
     }
     AutoReloadBar {

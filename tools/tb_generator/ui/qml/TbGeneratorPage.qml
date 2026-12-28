@@ -12,6 +12,7 @@ Item {
     spacing: 10
     TbHeader {
       Layout.fillWidth: true
+      Layout.rightMargin: 140
       recentFiles: page.ui.recentFiles || []
       onOpenVerilogRequested: dialogs.openVerilog()
       onOpenExcelRequested: dialogs.openExcel()
