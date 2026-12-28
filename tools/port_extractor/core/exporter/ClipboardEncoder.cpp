@@ -13,26 +13,38 @@ std::string cleanCell(const std::string& s) {
   }
   return out;
 }
+
+bool takenRow(const std::vector<int>& rowIndices, size_t i) {
+  if (rowIndices.empty()) { return true; }
+  for (int idx : rowIndices) {
+    if (idx >= 0 && static_cast<size_t>(idx) == i) { return true; }
+  }
+  return false;
+}
 }  // namespace
 
 std::string encodePortsTsv(const ModuleInfo& m,
                            const std::vector<int>& rowIndices,
                            bool includeHeader) {
+  const auto rows = buildPortsRows(m);
+  const bool top = hasTopLinkColumns(rows);  // Top 연동 시 5열로 내보낸다.
   std::string out;
   if (includeHeader) {
-    out += "Direction\tBit Depth\tSignal Name\n";
+    out += top
+        ? "Direction\tBit Depth\tSignal Name\tTop Net Name\tTop Type\n"
+        : "Direction\tBit Depth\tSignal Name\n";
   }
-  auto rows = buildPortsRows(m);
   for (size_t i = 0; i < rows.size(); ++i) {
-    bool take = rowIndices.empty();
-    for (int idx : rowIndices) {
-      if (idx >= 0 && static_cast<size_t>(idx) == i) { take = true; }
-    }
-    if (!take) { continue; }
+    if (!takenRow(rowIndices, i)) { continue; }
     const PortsRow& r = rows[i];
     out += guardFormula(cleanCell(r.direction)) + "\t" +
            guardFormula(cleanCell(r.bitDepth)) + "\t" +
-           guardFormula(cleanCell(r.name)) + "\n";
+           guardFormula(cleanCell(r.name));
+    if (top) {
+      out += "\t" + guardFormula(cleanCell(r.topNetName)) + "\t" +
+             guardFormula(cleanCell(r.topType));
+    }
+    out += "\n";
   }
   return out;
 }

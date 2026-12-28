@@ -44,6 +44,15 @@ QVariantMap VpeAppController::ui() const {
   m["inputPath"] = inputPath_;
   m["autoReload"] = autoReload_;
   m["reloadNote"] = reloadNote_;
+  m["topPath"] = top_.path;
+  m["topName"] = top_.path.isEmpty() ? QString()
+                                     : QFileInfo(top_.path).fileName();
+  m["topStatus"] = top_.status;
+  m["topStatusWarn"] = top_.warn;
+  const QVariantList insts = top_.instanceList(result_, currentModule_);
+  m["topInstances"] = insts;
+  m["topInstanceCount"] = insts.size();
+  m["topInstanceIndex"] = top_.instanceIndex(result_, currentModule_);
   return m;
 }
 
@@ -57,6 +66,11 @@ vpe::ExtractConfig VpeAppController::buildConfig(const QString& path) const {
   cfg.allowSvExtension = true;  // 단일 선택에서도 .v/.sv 모두 허용
   cfg.defines = vpe::parseDefineItems(definesText_);
   cfg.parameterOverrides = vpe::parseParamItems(paramsText_);
+  if (!top_.path.isEmpty()) { cfg.topFile = top_.path.toStdString(); }
+  for (auto it = top_.choice.constBegin(); it != top_.choice.constEnd();
+       ++it) {
+    cfg.topInstanceChoice[it.key().toStdString()] = it.value().toStdString();
+  }
   return cfg;
 }
 

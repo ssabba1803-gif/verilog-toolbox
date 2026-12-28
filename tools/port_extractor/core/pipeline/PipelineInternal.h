@@ -37,6 +37,8 @@ std::vector<std::string> keepModuleNames(const ExtractConfig& cfg,
                                          const FrontendResult& fr);
 void extractSelectedPorts(const ExtractConfig& cfg, const PreparedInputs& prep,
                  FrontendResult& fr, ExtractResult& res);
+void applyTopIntegration(const ExtractConfig& cfg, const PreparedInputs& prep,
+                         ExtractResult& res, const std::string& tempRoot);
 void validateAndDiff(const ExtractConfig& cfg,
                      const PreparedInputs& prep, ExtractResult& res);
 std::string outDirOf(const ExtractConfig& cfg, const std::string& input);

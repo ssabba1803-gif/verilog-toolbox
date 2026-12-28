@@ -8,7 +8,7 @@
 #include "../../core/pipeline/ExtractPipeline.h"
 #include "PreviewModel.h"
 #include "SettingsStore.h"
-
+#include "VpeTopLinkUi.h"
 class VpeFolderController;
 class Worker;
 
@@ -38,6 +38,9 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void copyRows(bool includeHeader);
   Q_INVOKABLE void openPath(const QString& kind);
   Q_INVOKABLE void setOption(const QString& key, const QVariant& value);
+  Q_INVOKABLE void chooseTopFile(const QString& path);
+  Q_INVOKABLE void clearTopFile();
+  Q_INVOKABLE void chooseTopInstance(int index);
 
  signals:
   void uiChanged();
@@ -60,6 +63,7 @@ class VpeAppController : public QObject {
   void appendLog(const QString& line);
   void setStep(int index, const QString& state);
   void notifyReloadDone();
+  void refreshTopUi();
 
   SettingsStore settings_;
   VpeFolderController* folder_ = nullptr;
@@ -80,4 +84,5 @@ class VpeAppController : public QObject {
   bool autoReload_ = true, pendingReloadNote_ = false;
   QString reloadNote_;
   int currentModule_ = 0, progressPercent_ = 0;
+  VpeTopLinkUi top_;
 };

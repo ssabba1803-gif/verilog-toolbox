@@ -6,6 +6,7 @@
 #include "Diagnostic.h"
 #include "ExtractConfig.h"
 #include "ModuleInfo.h"
+#include "TopLinkTypes.h"
 
 namespace vpe {
 struct OutputPaths {
@@ -33,5 +34,7 @@ struct ExtractResult {
   std::string previousReadError;
   bool saved = false;
   int moduleCountFound = 0;
+  // Top 파일 연동 결과(모듈별 인스턴스 연결 목록).
+  std::vector<ModuleTopLink> topLinks;
 };
 }  // namespace vpe

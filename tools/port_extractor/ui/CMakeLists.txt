@@ -1,6 +1,10 @@
 set(VPE_BACKEND_SOURCES
   "backend/VpeAppController.h"
   "backend/VpeAppController.cpp"
+  "backend/VpeTopLinkUi.h"
+  "backend/VpeTopLinkUi.cpp"
+  "backend/AppControllerTop.cpp"
+  "backend/AppControllerTopSwitch.cpp"
   "backend/AppControllerSteps.cpp"
   "backend/AppControllerRun.cpp"
   "backend/AppControllerFlow.cpp"
@@ -63,6 +67,8 @@ set(VPE_QML_FILES
   "qml/SettingsDialog.qml"
   "qml/ModuleChoiceDialog.qml"
   "qml/AutoReloadBar.qml"
+  "qml/TopInstancePicker.qml"
+  "qml/TopLinkBar.qml"
   "qml/VpeHeader.qml"
   "qml/PortExtractorPage.qml"
 )

@@ -25,6 +25,16 @@ Item {
       reloadNote: page.ui.reloadNote || ""
       onToggled: function (v) { portExtractor.setAutoReload(v) }
     }
+    TopLinkBar {
+      visible: page.ui.hasInput === true
+      Layout.fillWidth: true
+      ui: page.ui
+      onTopFileChosen: function (path) { portExtractor.chooseTopFile(path) }
+      onTopCleared: portExtractor.clearTopFile()
+      onInstanceChosen: function (index) {
+        portExtractor.chooseTopInstance(index)
+      }
+    }
     Item {
       Layout.fillWidth: true
       Layout.fillHeight: true

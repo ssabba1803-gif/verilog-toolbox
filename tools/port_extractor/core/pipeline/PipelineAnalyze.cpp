@@ -3,7 +3,6 @@
 #include "../validator/StructureValidator.h"
 #include "ExtractPipeline.h"
 #include "PipelineInternal.h"
-
 namespace vpe {
 using namespace pipeline;
 namespace {
@@ -11,7 +10,6 @@ void notify(const ProgressFn& fn, int step, const char* state) {
   if (!fn) { return; }
   fn(step, state);
 }
-
 void endEarly(const PreparedInputs& prep, ExtractResult& res, int step,
               bool error, const ProgressFn& progress) {
   enrichDiagnostics(prep, res);
@@ -20,7 +18,6 @@ void endEarly(const PreparedInputs& prep, ExtractResult& res, int step,
   finishStatus(res);
 }
 }  // namespace
-
 ExtractResult analyzeInputs(const ExtractConfig& cfg, Frontend& frontend,
                             const std::string& tempBase,
                             const ProgressFn& progress) {
@@ -75,6 +72,7 @@ ExtractResult analyzeInputs(const ExtractConfig& cfg, Frontend& frontend,
   // 3) 최상위 모듈 선택 → 포트 추출 → 검증 → 이전 결과 비교
   notify(progress, 2, "progress");
   extractSelectedPorts(cfg, prep, fr, res);
+  applyTopIntegration(cfg, prep, res, tempBase);
   enrichDiagnostics(prep, res);
   cleanupPrepared(prep);
   finishStatus(res);

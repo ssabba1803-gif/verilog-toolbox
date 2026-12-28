@@ -38,9 +38,18 @@ std::vector<PortsRow> buildPortsRows(const ModuleInfo& m) {
     r.direction = p.direction;
     r.bitDepth = bitDepthText(p);
     r.name = p.name;
+    r.topNetName = p.topNetName;
+    r.topType = p.topType;
     out.push_back(r);
   }
   return out;
+}
+
+bool hasTopLinkColumns(const std::vector<PortsRow>& rows) {
+  for (const PortsRow& r : rows) {
+    if (!r.topNetName.empty() || !r.topType.empty()) { return true; }
+  }
+  return false;
 }
 
 std::vector<DetailsRow> buildDetailsRows(

@@ -10,6 +10,8 @@ Rectangle {
   required property string comment
   required property string status
   required property bool widthKnown
+  required property string topNet
+  required property string topType
   property bool selected: false
   signal toggled()
 
@@ -53,11 +55,19 @@ Rectangle {
     Text {
       text: row.bitDepth; font.pixelSize: 13
       color: row.widthKnown ? Theme.textMain : Theme.warn
-      Layout.preferredWidth: 96
+      Layout.preferredWidth: 90
     }
     Text {
       text: row.name; color: Theme.textMain; font.pixelSize: 13
       Layout.fillWidth: true; elide: Text.ElideRight
+    }
+    Text {
+      text: row.topNet; color: Theme.textMain; font.pixelSize: 13
+      Layout.preferredWidth: 220; elide: Text.ElideRight
+    }
+    Text {
+      text: row.topType; color: Theme.textBody; font.pixelSize: 13
+      Layout.preferredWidth: 64; elide: Text.ElideRight
     }
     Text {
       text: row.status.length > 0 ? "▲" : ""

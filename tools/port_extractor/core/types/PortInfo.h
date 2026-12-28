@@ -21,6 +21,9 @@ struct PortInfo {
   std::string comment;
   std::string sourceFile;
   int sourceLine = 0;
+  // 선택한 Top Verilog 파일에서 찾은 인스턴스 연결(Top Builder 입력용).
+  std::string topNetName;
+  std::string topType;
 };
 
 inline std::string portKey(const std::string& module,

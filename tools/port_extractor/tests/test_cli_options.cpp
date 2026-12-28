@@ -24,6 +24,15 @@ TEST(CliOptions, TopEqualsAndFlagDefine) {
   EXPECT_EQ(r.config.defines.at("WIDE"), "1");
 }
 
+TEST(CliOptions, TopFileOption) {
+  CliOptionsResult r = parseCli({"p", "sub.v", "--top-file", "top.v"});
+  ASSERT_TRUE(r.ok);
+  EXPECT_EQ(r.config.topFile, "top.v");
+  CliOptionsResult r2 = parseCli({"p", "sub.v", "--top-file=rtl/top.v"});
+  ASSERT_TRUE(r2.ok);
+  EXPECT_EQ(r2.config.topFile, "rtl/top.v");
+}
+
 TEST(CliOptions, HelpAndErrors) {
   EXPECT_TRUE(parseCli({"p", "--help"}).help);
   CliOptionsResult none = parseCli({"p"});

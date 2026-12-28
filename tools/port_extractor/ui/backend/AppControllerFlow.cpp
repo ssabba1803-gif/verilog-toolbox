@@ -37,6 +37,7 @@ void VpeAppController::reset() {
   warningDetails_.clear();
   moduleLabel_.clear(); moduleNames_.clear();
   moduleChoiceOpen_ = false;
+  top_.reset();
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;

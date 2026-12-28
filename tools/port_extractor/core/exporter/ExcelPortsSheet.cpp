@@ -18,6 +18,12 @@ lxw_error writeBitDepthCell(lxw_worksheet* ws, uint32_t r,
   return worksheet_write_string(ws, r, 1, text.c_str(), nullptr);
 }
 
+lxw_error writeOptional(lxw_worksheet* ws, uint32_t r, lxw_col_t c,
+                        const std::string& text) {
+  if (text.empty()) { return LXW_NO_ERROR; }
+  return worksheet_write_string(ws, r, c, text.c_str(), nullptr);
+}
+
 lxw_error setPortsColumnWidths(lxw_worksheet* ws) {
   const lxw_col_t first[kPortsColumns] = {0, 1, 2, 3, 4};
   const double widths[kPortsColumns] = {12, 12, 32, 24, 12};
@@ -37,7 +43,7 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
   lxw_format* bold = workbook_add_format(wb);
   if (bold == nullptr) { return LXW_ERROR_MEMORY_MALLOC_FAILED; }
   format_set_bold(bold);
-  // 오른쪽 두 열(Top Net Name · Top Type)은 Top Builder 입력용 빈 열이다.
+  // 오른쪽 두 열(Top Net Name · Top Type)은 Top 연동 결과 또는 Top Builder 입력용.
   const char* headers[kPortsColumns] = {
       "Direction", "Bit Depth", "Signal Name", "Top Net Name", "Top Type"};
   for (int c = 0; c < kPortsColumns; ++c) {
@@ -55,6 +61,10 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
     err = writeBitDepthCell(ws, r, row.bitDepth);
     if (err != LXW_NO_ERROR) { return err; }
     err = worksheet_write_string(ws, r, 2, row.name.c_str(), nullptr);
+    if (err != LXW_NO_ERROR) { return err; }
+    err = writeOptional(ws, r, 3, row.topNetName);
+    if (err != LXW_NO_ERROR) { return err; }
+    err = writeOptional(ws, r, 4, row.topType);
     if (err != LXW_NO_ERROR) { return err; }
   }
   lxw_error err = worksheet_autofilter(ws, 0, 0,

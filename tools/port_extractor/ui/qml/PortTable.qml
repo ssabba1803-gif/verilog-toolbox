@@ -5,7 +5,6 @@ GlassPanel {
   id: table
   property var selectedRows: []
   signal selectionChanged(var rows)
-
   strong: true
 
   // 검색·모듈 전환으로 모델이 바뀌면 행 번호가 달라지므로 선택을 비운다.
@@ -31,18 +30,16 @@ GlassPanel {
       Layout.fillWidth: true
       spacing: 8
       Item { Layout.preferredWidth: 22; height: 1 }
-      Text {
-        text: "Direction"; color: Theme.textDim; font.pixelSize: 12
-        Layout.preferredWidth: 110
-      }
-      Text {
-        text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 12
-        Layout.preferredWidth: 96
-      }
-      Text {
-        text: "Signal Name"; color: Theme.textDim; font.pixelSize: 12
-        Layout.fillWidth: true
-      }
+      Text { text: "Direction"; color: Theme.textDim; font.pixelSize: 12
+             Layout.preferredWidth: 110 }
+      Text { text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 12
+             Layout.preferredWidth: 90 }
+      Text { text: "Signal Name"; color: Theme.textDim; font.pixelSize: 12
+             Layout.fillWidth: true }
+      Text { text: "Top Net Name"; color: Theme.textDim; font.pixelSize: 12
+             Layout.preferredWidth: 220 }
+      Text { text: "Top Type"; color: Theme.textDim; font.pixelSize: 12
+             Layout.preferredWidth: 64 }
       Item { Layout.preferredWidth: 22; height: 1 }
     }
     ListView {

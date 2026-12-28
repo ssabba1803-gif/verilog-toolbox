@@ -19,8 +19,10 @@ bool startsWith(const std::string& s, const char* p) {
 
 void printCliUsage() {
   std::printf(
-      "사용법: port_extract input.v [--top NAME] [-D NAME=VAL]...\n"
-      "  단일 Verilog(.v) 파일만 지원합니다.\n"
+      "사용법: port_extract input.v [--top NAME] [--top-file TOP.v]\n"
+      "        [-D NAME=VAL]...\n"
+      "  단일 Verilog(.v) 파일만 지원합니다. --top-file로 Top 코드를 주면\n"
+      "  Top Net Name · Top Type도 채웁니다.\n"
       "  종료 코드: 0 성공, 1 경고 있는 성공, 2 오류\n");
 }
 
@@ -35,6 +37,14 @@ CliOptionsResult parseCli(const std::vector<std::string>& args) {
     }
     if (startsWith(a, "--top=")) {
       res.config.topModules.push_back(a.substr(6));
+      continue;
+    }
+    if (a == "--top-file" && i + 1 < args.size()) {
+      res.config.topFile = args[++i];
+      continue;
+    }
+    if (startsWith(a, "--top-file=")) {
+      res.config.topFile = a.substr(11);
       continue;
     }
     if (a == "-D" && i + 1 < args.size()) {

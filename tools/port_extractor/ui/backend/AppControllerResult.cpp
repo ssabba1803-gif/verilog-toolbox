@@ -31,6 +31,7 @@ void VpeAppController::applyResult() {
   warningDetails_ = warns > 0 ? buildWarningText() : QString();
   errorText_.clear();
   statusText_ = result_.status == "ok" ? "완료" : "경고 있음";
+  refreshTopUi();
 }
 
 void VpeAppController::showModule(int index) {
@@ -44,5 +45,6 @@ void VpeAppController::showModule(int index) {
   preview_->setPorts(m.ports);
   moduleLabel_ = fromStd(m.name) + " · 포트 " +
       QString::number(m.ports.size()) + "개";
+  refreshTopUi();
   pushUi();
 }

@@ -37,6 +37,12 @@ inline QString koreanDiagCause(const QString& code, const QString& message) {
     return "임시 작업 폴더·ASCII 경로 문제입니다.";
   }
   if (c == QLatin1String("vpe-select")) { return "최상위 모듈을 정하지 못했습니다."; }
+  if (c == QLatin1String("vpe-top-instance")) {
+    return "Top 파일에서 이 모듈의 인스턴스를 찾지 못했습니다.";
+  }
+  if (c == QLatin1String("vpe-top-parse")) {
+    return "Top 파일 문법을 해석하지 못했습니다.";
+  }
   const QString ko = koreanDiagCauseKo(hay);
   if (!ko.isEmpty()) { return ko; }
   if (hay.contains("undeclared") || hay.contains("not declared") ||
