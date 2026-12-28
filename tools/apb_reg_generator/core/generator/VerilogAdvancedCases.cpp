@@ -5,7 +5,7 @@
 namespace apb::verilog {
 namespace {
 
-QString wordKey(int word) {
+QString advWordKey(int word) {
   const QString digits =
       QString("%1").arg(word, 3, 16, QLatin1Char('0')).toUpper();
   return QString("9'h") + digits;
@@ -41,7 +41,7 @@ QString advancedWriteCases(const RtlDesign& design) {
                   .arg(lane).arg(advancedWriteStatement(byte, lane));
     }
     if (body.isEmpty()) { continue; }
-    lines << QString("        %1: begin").arg(wordKey(word));
+    lines << QString("        %1: begin").arg(advWordKey(word));
     lines << body;
     lines << "        end";
   }
@@ -62,7 +62,7 @@ QString advancedReadCases(const RtlDesign& design) {
                   .arg(storageName(addr), hex8((~rc) & 0xFF));
     }
     if (body.isEmpty()) { continue; }
-    lines << QString("        %1: begin").arg(wordKey(word));
+    lines << QString("        %1: begin").arg(advWordKey(word));
     lines << body;
     lines << "        end";
   }

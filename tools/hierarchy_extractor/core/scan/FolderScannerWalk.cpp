@@ -5,12 +5,12 @@ namespace hv {
 namespace detail {
 namespace {
 
-bool isDirPath(const std::string& p) {
+bool walkIsDirPath(const std::string& p) {
   std::error_code ec;
   return fs::is_directory(pathFromUtf8(p), ec);
 }
 
-bool hiddenDirOf(const fs::directory_entry& entry, std::error_code& ec) {
+bool walkHiddenDirOf(const fs::directory_entry& entry, std::error_code& ec) {
   const std::string name = pathToUtf8(entry.path().filename());
   return entry.is_directory(ec) && name.rfind(".", 0) == 0;
 }
@@ -30,7 +30,7 @@ void walkFolder(const std::string& absDir, const ScanConfig& cfg,
       out.cancelled = true;
       return;
     }
-    if (hiddenDirOf(entry, ec)) {
+    if (walkHiddenDirOf(entry, ec)) {
       it.disable_recursion_pending();
       it.increment(ec);
       continue;
@@ -45,7 +45,7 @@ void walkFolder(const std::string& absDir, const ScanConfig& cfg,
 
 bool handleInput(const std::string& absPath, const ScanConfig& cfg,
                  ScannedFiles& out, std::string& err, ScanState& state) {
-  if (isDirPath(absPath)) {
+  if (walkIsDirPath(absPath)) {
     walkFolder(absPath, cfg, out, state);
     return true;
   }

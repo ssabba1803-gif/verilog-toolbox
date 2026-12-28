@@ -5,7 +5,7 @@
 
 namespace top {
 namespace {
-const int kMaxPathChars = 260;
+const int kSaveMaxPathChars = 260;
 }  // namespace
 
 bool saveTextFileSafely(const QString& finalPath, const QString& content,
@@ -15,7 +15,7 @@ bool saveTextFileSafely(const QString& finalPath, const QString& content,
     error = "저장할 파일 경로가 비어 있습니다.";
     return false;
   }
-  if (finalPath.length() > kMaxPathChars) {
+  if (finalPath.length() > kSaveMaxPathChars) {
     error = QString("저장 경로가 %1자로 260자를 넘습니다. Windows 경로 길이 "
                     "제한 때문에 저장할 수 없습니다.")
                 .arg(finalPath.length());

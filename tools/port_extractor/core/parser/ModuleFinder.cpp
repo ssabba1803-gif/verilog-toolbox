@@ -3,12 +3,12 @@
 
 namespace vpe {
 namespace {
-bool identStart(char c) {
+bool finderIdentStart(char c) {
   unsigned char u = static_cast<unsigned char>(c);
   return std::isalpha(u) || c == '_';
 }
 
-bool identPart(char c) {
+bool finderIdentPart(char c) {
   unsigned char u = static_cast<unsigned char>(c);
   return std::isalnum(u) || c == '_' || c == '$';
 }
@@ -32,22 +32,22 @@ std::vector<ModuleDecl> findModuleDeclarations(
   size_t i = 0;
   const std::string& text = sanitizedText;
   while (i < text.size()) {
-    if (!identStart(text[i])) { ++i; continue; }
+    if (!finderIdentStart(text[i])) { ++i; continue; }
     size_t kwStart = i;
-    while (i < text.size() && identPart(text[i])) { ++i; }
+    while (i < text.size() && finderIdentPart(text[i])) { ++i; }
     std::string word = text.substr(kwStart, i - kwStart);
     if (word != "module" && word != "macromodule") { continue; }
     size_t j = i;
-    while (j < text.size() && !identStart(text[j])) { ++j; }
+    while (j < text.size() && !finderIdentStart(text[j])) { ++j; }
     size_t nameStart = j;
-    while (j < text.size() && identPart(text[j])) { ++j; }
+    while (j < text.size() && finderIdentPart(text[j])) { ++j; }
     std::string name = text.substr(nameStart, j - nameStart);
     if (name.empty() || isSkipWord(name)) {
       // `module automatic foo` 형태: 이름을 다시 읽는다.
       size_t k = j;
-      while (k < text.size() && !identStart(text[k])) { ++k; }
+      while (k < text.size() && !finderIdentStart(text[k])) { ++k; }
       size_t ns = k;
-      while (k < text.size() && identPart(text[k])) { ++k; }
+      while (k < text.size() && finderIdentPart(text[k])) { ++k; }
       name = text.substr(ns, k - ns);
       j = k;
     }

@@ -32,6 +32,9 @@ set(TOOLBOX_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
 option(TOOLBOX_BUILD_TESTS "Build GoogleTest suites" ON)
 option(TOOLBOX_BUILD_GUI "Build the Qt Quick toolbox shell" ON)
 option(TOOLBOX_BUILD_CLI "Build the port_extract CLI" ON)
+# 프로젝트 자체 타깃에만 적용한다(third_party/ 제외). 로컬 기본값은 OFF.
+option(VT_UNITY_BUILD "Enable CMake unity build for project targets" OFF)
+option(VT_WARNINGS_AS_ERRORS "Treat warnings as errors in project targets" OFF)
 
 # Qt Core만 항상 필요. GUI는 Quick, QML import용 선택 모듈(Controls/Dialogs).
 # 네트워크/원격 전송 모듈은 링크하지 않는다.
@@ -39,6 +42,9 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core)
 if(TOOLBOX_BUILD_GUI)
   find_package(Qt6 6.5 REQUIRED COMPONENTS Quick)
   find_package(Qt6 6.5 QUIET COMPONENTS Svg QuickControls2 QuickDialogs2)
+endif()
+if(TOOLBOX_BUILD_TESTS)
+  find_package(Qt6 6.5 QUIET COMPONENTS Test)
 endif()
 
 if(MSVC)
@@ -102,6 +108,10 @@ if(EXISTS "${TOOLBOX_DEPS_DIR}/OpenXLSX/CMakeLists.txt")
       endif()
     endif()
   endif()
+  # OpenXLSX 헤더의 MSVC 전용 #pragma warning 경고를 시스템 헤더로 덮는다.
+  if(TARGET OpenXLSX)
+    set_target_properties(OpenXLSX PROPERTIES SYSTEM TRUE)
+  endif()
   set(TOOLBOX_HAS_OPENXLSX TRUE)
 else()
   message(STATUS "OpenXLSX 미반입: Excel 읽기 스텁으로 빌드")
@@ -123,6 +133,15 @@ if(TOOLBOX_BUILD_TESTS)
   enable_testing()
 endif()
 
+# 프로젝트 타깃이 shared/ 헤더를 직접 include할 수 있게 한다(third_party 제외).
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/shared")
+
+# --- Unity 빌드는 third_party/ 다음에 켠다. 의존성 타깃에는 적용하지 않는다 ---
+if(VT_UNITY_BUILD)
+  set(CMAKE_UNITY_BUILD ON)
+  set(CMAKE_UNITY_BUILD_BATCH_SIZE 8)
+endif()
+
 add_subdirectory(shared)
 add_subdirectory(tools/port_extractor)
 add_subdirectory(tools/apb_reg_generator)
@@ -133,4 +152,41 @@ add_subdirectory(tools/hierarchy_extractor)
 add_subdirectory(tools/signal_tracer)
 if(TOOLBOX_BUILD_GUI)
   add_subdirectory(shell)
+endif()
+
+# 테스트 실행 파일은 파일별 익명 헬퍼 이름이 겹칠 수 있어 Unity로 묶지 않는다.
+if(VT_UNITY_BUILD)
+  set(_vt_no_unity_tests apb_tests top_tests tb_tests mem_tests hier_tests
+    st_tests vpe_tests qt_backend_tests)
+  foreach(t IN LISTS _vt_no_unity_tests)
+    if(TARGET ${t})
+      set_target_properties(${t} PROPERTIES UNITY_BUILD FALSE)
+    endif()
+  endforeach()
+endif()
+
+# --- 경고를 오류로: 프로젝트 소유 타깃에만 적용한다(third_party/ 금지) ---
+if(VT_WARNINGS_AS_ERRORS)
+  set(_vt_werror_targets
+    toolbox_shared
+    vpe_core vpe_cli vpe_tests vpe_backend
+    apb_core apb_backend apb_tests
+    top_core top_backend top_tests
+    tb_core tb_backend tb_tests
+    mem_core mem_backend mem_tests
+    hier_core hier_backend hier_tests
+    st_core st_backend st_tests
+    qt_backend_tests
+    verilog_toolbox toolbox_launcher
+  )
+  foreach(t IN LISTS _vt_werror_targets)
+    if(TARGET ${t})
+      if(MSVC)
+        target_compile_options(${t} PRIVATE /WX /external:anglebrackets
+                               /external:W0)
+      else()
+        target_compile_options(${t} PRIVATE -Werror)
+      endif()
+    endif()
+  endforeach()
 endif()

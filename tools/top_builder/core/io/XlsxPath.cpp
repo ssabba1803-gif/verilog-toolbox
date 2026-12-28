@@ -11,7 +11,7 @@ namespace top {
 namespace {
 const int kMaxPathChars = 260;
 
-QString uniqueCopyName() {
+[[maybe_unused]] QString uniqueCopyName() {
   const qint64 ms = QDateTime::currentMSecsSinceEpoch();
   const quint32 rnd = QRandomGenerator::global()->generate();
   return QString("top_builder_%1_%2_%3.xlsx")
