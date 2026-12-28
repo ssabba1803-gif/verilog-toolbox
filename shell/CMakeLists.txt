@@ -41,6 +41,13 @@ qt_add_qml_module(verilog_toolbox
   RESOURCE_PREFIX /qt/qml
   QML_FILES ${SHELL_QML_FILES}
   RESOURCES resources/icon.png resources/icon.ico
+    resources/icons/port_ext_off.svg resources/icons/port_ext_on.svg
+    resources/icons/top_gen_off.svg resources/icons/top_gen_on.svg
+    resources/icons/tb_gen_off.svg resources/icons/tb_gen_on.svg
+    resources/icons/apb_reg_off.svg resources/icons/apb_reg_on.svg
+    resources/icons/mem_wrap_off.svg resources/icons/mem_wrap_on.svg
+    resources/icons/hier_tree_off.svg resources/icons/hier_tree_on.svg
+    resources/icons/signal_trace_off.svg resources/icons/signal_trace_on.svg
 )
 target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # Windows에서 더블 클릭 실행 시 콘솔(CMD) 창이 뜨지 않게 GUI 하위 시스템으로 만든다.

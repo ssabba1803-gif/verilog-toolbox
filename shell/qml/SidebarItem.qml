@@ -4,6 +4,7 @@ Rectangle {
   id: item
   property string title: ""
   property string subtitle: ""
+  property string iconSource: ""
   property bool selected: false
   property bool canMoveUp: false
   property bool canMoveDown: false
@@ -12,48 +13,44 @@ Rectangle {
   signal moveUp()
   signal moveDown()
 
-  implicitHeight: 58
-  radius: 12
+  implicitHeight: 46; radius: 11
   color: selected ? Theme.accentTint
                   : (hover.hovered ? "#12FFFFFF" : "transparent")
-  border.color: selected ? "#80E03E63" : "transparent"
-  border.width: 1
+  border.color: selected ? "#80E03E63" : "transparent"; border.width: 1
 
   HoverHandler { id: hover }
 
   Rectangle {
     visible: item.selected
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    width: 3
-    height: 26
-    radius: 2
-    color: Theme.accentStrong
+    anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+    width: 3; height: 24; radius: 2; color: Theme.accentStrong
   }
-  Column {
+  Image {
+    id: icon
     anchors.left: parent.left
-    anchors.leftMargin: 16
-    anchors.right: parent.right
-    anchors.rightMargin: (hover.hovered || item.load.active) ? 66 : 10
+    anchors.leftMargin: 14
     anchors.verticalCenter: parent.verticalCenter
-    spacing: 3
-    Text {
-      text: item.title
-      width: parent.width
-      elide: Text.ElideRight
-      fontSizeMode: Text.HorizontalFit
-      minimumPixelSize: 10
-      color: item.selected ? Theme.accent : Theme.textMain
-      font.pixelSize: 14
-      font.bold: true
-    }
-    Text {
-      text: item.subtitle
-      width: parent.width
-      elide: Text.ElideRight
-      color: Theme.textDim
-      font.pixelSize: 11
-    }
+    width: 18
+    height: 18
+    source: item.iconSource
+    sourceSize.width: 36
+    sourceSize.height: 36
+    smooth: true
+    fillMode: Image.PreserveAspectFit
+  }
+  Text {
+    anchors.left: icon.right
+    anchors.leftMargin: 10
+    anchors.right: parent.right
+    anchors.rightMargin: (hover.hovered || item.load.active) ? 66 : 12
+    anchors.verticalCenter: parent.verticalCenter
+    text: item.title
+    elide: Text.ElideRight
+    fontSizeMode: Text.HorizontalFit
+    minimumPixelSize: 10
+    color: item.selected ? Theme.accent : Theme.textMain
+    font.pixelSize: 15
+    font.bold: true
   }
   MouseArea {
     anchors.fill: parent

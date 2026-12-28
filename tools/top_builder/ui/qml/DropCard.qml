@@ -16,7 +16,7 @@ GlassPanel {
     spacing: 14
 
     Text {
-      text: "Top Builder"
+      text: "Top Gen"
       color: Theme.textMain
       font.pixelSize: 30
       font.bold: true

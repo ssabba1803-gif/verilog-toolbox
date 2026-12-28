@@ -15,7 +15,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "TB Generator"
+      text: "TB Gen"
       color: Theme.textMain
       font.pixelSize: 20
       font.bold: true

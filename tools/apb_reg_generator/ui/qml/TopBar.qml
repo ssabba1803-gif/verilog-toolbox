@@ -15,7 +15,7 @@ RowLayout {
   spacing: 10
 
   Text {
-    text: "APB Register Map"
+    text: "APB Reg Gen"
     color: Theme.textMain
     font.pixelSize: 20
     font.bold: true

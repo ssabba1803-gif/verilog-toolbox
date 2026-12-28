@@ -14,7 +14,7 @@ RowLayout {
   spacing: 12
 
   Text {
-    text: "Top Builder"
+    text: "Top Gen"
     color: Theme.textMain
     font.pixelSize: 20
     font.bold: true

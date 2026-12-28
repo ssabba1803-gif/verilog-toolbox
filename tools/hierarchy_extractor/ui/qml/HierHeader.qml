@@ -16,7 +16,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "Hierarchy Extractor"
+      text: "Hier Tree"
       color: Theme.textMain
       font.pixelSize: 20
       font.bold: true

@@ -4,6 +4,7 @@
 #include <QTemporaryDir>
 #include <QVariant>
 #include "../../../shell/ToolRegistry.h"
+#include "../../../shell/ToolSetup.h"
 
 namespace {
 void addAll(ToolRegistry& reg) {

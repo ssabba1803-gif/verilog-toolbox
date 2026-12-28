@@ -16,7 +16,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "Memory Wrapper Generator"
+      text: "Mem Wra Gen"
       color: Theme.textMain
       font.pixelSize: 20
       font.bold: true

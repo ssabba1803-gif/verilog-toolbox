@@ -11,7 +11,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "Port Extractor"
+      text: "Port Ext"
       color: Theme.textMain
       font.pixelSize: 18
       font.bold: true
