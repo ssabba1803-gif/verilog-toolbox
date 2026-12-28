@@ -204,8 +204,8 @@ if(VT_WARNINGS_AS_ERRORS)
         target_compile_options(${t} PRIVATE -Werror)
       endif()
       if(MSVC AND t STREQUAL "verilog_toolbox")
-        # qmlcachegen이 만든 Sidebar_qml.cpp의 C4459만 막는다(생성 코드).
-        target_compile_options(${t} PRIVATE /wd4459)
+        # qmlcachegen 생성 코드(C4459)와 그 안에서 만난 Qt 헤더의 C4702만 막는다.
+        target_compile_options(${t} PRIVATE /wd4459 /wd4702)
       endif()
     endif()
   endforeach()
