@@ -13,7 +13,7 @@ TEST(RealWorld, KoreanFolderPathOnWindows) {
   writeFile(dir / L"inc" / L"defs.vh", "`define BUS_W 24\n");
   const std::string top = writeFile(dir / L"top.v",
       "`include \"defs.vh\"\n"
-      "module top (input wire [BUS_W-1:0] bus, output logic y);\n"
+      "module top (input wire [`BUS_W-1:0] bus, output logic y);\n"
       "endmodule\n");
   ExtractResult r = runOne(top, base / L"tmp");
   ASSERT_EQ(r.status, "ok") << r.diagnostics.front().message;
