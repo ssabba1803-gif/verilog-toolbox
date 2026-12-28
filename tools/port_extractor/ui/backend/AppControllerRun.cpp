@@ -43,6 +43,7 @@ void VpeAppController::onWorkerDone() {
     warningText_.clear();
     warningDetails_ = buildWarningText();
     preview_->setPorts({});
+    block_.clear();
     moduleLabel_.clear();
     canSave_ = false;
     statusText_ = "오류";

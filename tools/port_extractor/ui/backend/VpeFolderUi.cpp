@@ -60,6 +60,8 @@ void VpeFolderController::pushUi() {
   m["warningText"] = warningText_;
   m["successCount"] = successCount_;
   m["failedCount"] = failedCount_;
+  m["selectedIndex"] = pv_.selectedIndex;
+  m["preview"] = pv_.preview;
   ui_ = m;
   emit uiChanged();
 }

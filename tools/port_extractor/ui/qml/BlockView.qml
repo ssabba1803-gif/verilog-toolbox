@@ -1,0 +1,67 @@
+import QtQuick
+import QtQuick.Controls
+
+// 4:3 블록도 SVG 미리보기: Ctrl+휠 50~300% 확대·축소, 확대 시 드래그/스크롤.
+Rectangle {
+  id: viewport
+  property string source: ""
+  property real zoom: 1.0
+
+  radius: 10
+  color: "#0AFFFFFF"
+  border.width: 1
+  border.color: "#22FFFFFF"
+  clip: true
+
+  onSourceChanged: viewport.zoom = 1.0
+
+  function setZoom(z) {
+    var nz = Math.max(0.5, Math.min(3.0, z))
+    viewport.zoom = Math.round(nz * 100) / 100
+  }
+  function zoomBy(step) { setZoom(viewport.zoom + step) }
+  function resetZoom() { setZoom(1.0) }
+
+  Flickable {
+    id: flick
+    anchors.fill: parent
+    anchors.margins: 6
+    contentWidth: Math.max(width, width * viewport.zoom)
+    contentHeight: Math.max(height, height * viewport.zoom)
+    interactive: viewport.zoom > 1.0
+    boundsBehavior: Flickable.StopAtBounds
+    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+    ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+    Image {
+      id: blockImg
+      readonly property real fitW: Math.min(flick.width,
+                                           flick.height * 4 / 3)
+      width: fitW * viewport.zoom
+      height: width * 3 / 4
+      x: Math.max(0, (flick.width - width) / 2)
+      y: Math.max(0, (flick.height - height) / 2)
+      source: viewport.source
+      asynchronous: false
+      cache: false
+    }
+    WheelHandler {
+      acceptedModifiers: Qt.ControlModifier
+      onWheel: function (event) {
+        var d = event.angleDelta.y
+        if (d === 0) { return }
+        viewport.zoomBy(d > 0 ? 0.1 : -0.1)
+        event.accepted = true
+      }
+    }
+  }
+  Text {
+    anchors.centerIn: parent
+    width: parent.width - 48
+    horizontalAlignment: Text.AlignHCenter
+    visible: viewport.source.length === 0
+    text: "포트를 추출하거나 파일을 선택하면 여기에 4:3 블록도가 표시됩니다."
+    color: "#667085"
+    font.pixelSize: 13
+    wrapMode: Text.Wrap
+  }
+}

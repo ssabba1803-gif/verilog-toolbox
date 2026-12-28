@@ -33,6 +33,7 @@ void VpeAppController::applyResult() {
   errorText_.clear();
   statusText_ = result_.status == "ok" ? "완료" : "경고 있음";
   refreshTopUi();
+  updateBlock();
 }
 
 void VpeAppController::showModule(int index) {
@@ -47,5 +48,6 @@ void VpeAppController::showModule(int index) {
   moduleLabel_ = fromStd(m.name) + " · 포트 " +
       QString::number(m.ports.size()) + "개";
   refreshTopUi();
+  updateBlock();
   pushUi();
 }

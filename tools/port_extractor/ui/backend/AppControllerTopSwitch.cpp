@@ -38,5 +38,6 @@ void VpeAppController::chooseTopInstance(int index) {
     appendLog("Top 인스턴스 선택: " + path);
   }
   refreshTopUi();
+  updateBlock();
   pushUi();
 }

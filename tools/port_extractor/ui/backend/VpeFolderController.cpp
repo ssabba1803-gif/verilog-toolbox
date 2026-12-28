@@ -43,6 +43,7 @@ void VpeFolderController::clearState() {
   successCount_ = 0;
   failedCount_ = 0;
   batchTotal_ = 0;
+  pv_.reset();
 }
 
 void VpeFolderController::reset() {

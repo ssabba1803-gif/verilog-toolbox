@@ -55,6 +55,10 @@ QVariantMap VpeAppController::ui() const {
   m["topInstanceCount"] = insts.size();
   m["topInstanceIndex"] = top_.instanceIndex(result_, currentModule_);
   addSaveUi(m);
+  const QVariantMap b = block_.ui();
+  for (auto it = b.cbegin(); it != b.cend(); ++it) {
+    m.insert(it.key(), it.value());
+  }
   return m;
 }
 

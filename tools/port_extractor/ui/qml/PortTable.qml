@@ -18,7 +18,7 @@ GlassPanel {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 14
+    anchors.margins: 12
     spacing: 8
 
     SearchField {
@@ -28,21 +28,21 @@ GlassPanel {
     }
     RowLayout {
       Layout.fillWidth: true
-      spacing: 8
-      Item { Layout.preferredWidth: 22; height: 1 }
-      Text { text: "Direction"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 96 }
-      Text { text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 76 }
-      Text { text: "Signal Name"; color: Theme.textDim; font.pixelSize: 12
-             Layout.fillWidth: true }
-      Text { text: "Top Net Name"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 170 }
-      Text { text: "Top Type"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 56 }
-      Text { text: "Connected To"; color: Theme.textDim; font.pixelSize: 12
-             Layout.preferredWidth: 140 }
-      Item { Layout.preferredWidth: 22; height: 1 }
+      spacing: 6
+      Item { Layout.preferredWidth: 18; height: 1 }
+      Text { text: "Direction"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.preferredWidth: 60 }
+      Text { text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.preferredWidth: 52 }
+      Text { text: "Signal Name"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.fillWidth: true }
+      Text { text: "Top Net Name"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.preferredWidth: 88 }
+      Text { text: "Top Type"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.preferredWidth: 52 }
+      Text { text: "Connected To"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.preferredWidth: 82 }
+      Item { Layout.preferredWidth: 16; height: 1 }
     }
     ListView {
       id: list

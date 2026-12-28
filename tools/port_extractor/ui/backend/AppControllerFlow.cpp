@@ -32,6 +32,7 @@ void VpeAppController::reset() {
   inputPath_.clear();
   result_ = vpe::ExtractResult{};
   preview_->setPorts({});
+  block_.clear();
   errorText_.clear();
   warningText_.clear();
   warningDetails_.clear();

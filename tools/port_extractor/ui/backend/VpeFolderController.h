@@ -7,6 +7,7 @@
 #include <vector>
 #include "pipeline/FolderBatch.h"
 #include "pipeline/FolderTop.h"
+#include "VpeFolderPreview.h"
 
 class BatchWorker;
 class SettingsStore;
@@ -28,6 +29,8 @@ class VpeFolderController : public QObject {
   Q_INVOKABLE void saveBatch();
   Q_INVOKABLE void reset();
   Q_INVOKABLE void setTopChoice(const QString& module);
+  Q_INVOKABLE void selectEntry(int index);
+  Q_INVOKABLE void copyBlockSvg();
 
  signals:
   void uiChanged();
@@ -58,6 +61,8 @@ class VpeFolderController : public QObject {
   void applyItemStatus(Item& it, const vpe::BatchItemResult& r) const;
   void applyBatchStatuses(const vpe::BatchResult& res);
   void applyTopPlan(const QString& wantTop);
+  QVariantMap buildPreview(const Item& it);
+  void refreshPreviewSelection();
 
   SettingsStore* settings_ = nullptr;
   QList<Item> items_;
@@ -69,5 +74,6 @@ class VpeFolderController : public QObject {
   bool busy_ = false, done_ = false;
   int successCount_ = 0, failedCount_ = 0, batchTotal_ = 0;
   BatchWorker* worker_ = nullptr;
+  VpeFolderPreviewState pv_;
   QVariantMap ui_;
 };

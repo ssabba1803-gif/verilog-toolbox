@@ -16,6 +16,7 @@ FolderTopPlan analyzeFolderTop(const std::vector<std::string>& inputs,
   plan.error = raw.error;
   plan.moduleFile = raw.moduleFile;
   if (!raw.ok) { return plan; }
+  buildFolderModulePorts(raw, baseCfg, plan);
   for (const FolderTopRoot& r : raw.roots) {
     FolderTopCandidate c;
     c.moduleName = r.moduleName;

@@ -74,6 +74,11 @@ FolderTopRaw scanFolderRoots(const std::vector<std::string>& inputs,
       }
       out.roots.push_back(std::move(r));
     }
+    try {
+      collectFolderModules(*comp, sm, set, out.modules);
+    } catch (const std::exception&) {
+      out.modules.clear();
+    }
     out.ok = true;
   } catch (const std::exception&) {
     out.error = "폴더 Verilog 분석 중 예상치 못한 오류가 발생했습니다.";

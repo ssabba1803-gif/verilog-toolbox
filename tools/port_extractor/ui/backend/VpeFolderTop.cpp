@@ -67,6 +67,7 @@ void VpeFolderController::applyTopPlan(const QString& wantTop) {
     it.outputNames =
         QFileInfo(it.name).completeBaseName() + "_ports.xlsx";
   }
+  refreshPreviewSelection();
 }
 
 void VpeFolderController::setTopChoice(const QString& module) {

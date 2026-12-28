@@ -4,4 +4,5 @@
 class ClipboardCopier {
  public:
   static void copyRichText(const QString& text, const QString& html);
+  static void copySvg(const QString& svg);
 };

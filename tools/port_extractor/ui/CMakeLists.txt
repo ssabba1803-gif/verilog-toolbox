@@ -22,6 +22,13 @@ set(VPE_BACKEND_SOURCES
   "backend/SettingsStore.cpp"
   "backend/ClipboardCopier.h"
   "backend/ClipboardCopier.cpp"
+  "backend/VpeBlockPreview.h"
+  "backend/VpeBlockPreview.cpp"
+  "backend/AppControllerBlock.cpp"
+  "backend/VpeFolderPreview.h"
+  "backend/VpeFolderPreview.cpp"
+  "backend/VpeFolderPreviewPick.cpp"
+  "backend/VpeFolderPreviewUi.cpp"
   "backend/ConfigText.h"
   "backend/ConfigText.cpp"
   "backend/Worker.h"
@@ -76,6 +83,12 @@ set(VPE_QML_FILES
   "qml/TopLinkBar.qml"
   "qml/VpeHeader.qml"
   "qml/PortExtractorPage.qml"
+  "qml/BlockView.qml"
+  "qml/VpeZoomChip.qml"
+  "qml/BlockPortTable.qml"
+  "qml/BlockTabChip.qml"
+  "qml/BlockPanelHeader.qml"
+  "qml/BlockDiagramPanel.qml"
 )
 
 foreach(qml_file IN LISTS VPE_QML_FILES)

@@ -37,7 +37,7 @@ Rectangle {
   RowLayout {
     anchors.fill: parent
     anchors.leftMargin: 4
-    spacing: 8
+    spacing: 6
     Rectangle {
       width: 18
       height: 18
@@ -50,35 +50,35 @@ Rectangle {
       }
     }
     Text {
-      text: row.direction; color: Theme.textBody; font.pixelSize: 13
-      Layout.preferredWidth: 96; elide: Text.ElideRight
+      text: row.direction; color: Theme.textBody; font.pixelSize: 12
+      Layout.preferredWidth: 60; elide: Text.ElideRight
     }
     Text {
-      text: row.bitDepth; font.pixelSize: 13
+      text: row.bitDepth; font.pixelSize: 12
       color: row.widthKnown ? Theme.textMain : Theme.warn
-      Layout.preferredWidth: 76
+      Layout.preferredWidth: 52; elide: Text.ElideRight
     }
     Text {
-      text: row.name; color: Theme.textMain; font.pixelSize: 13
+      text: row.name; color: Theme.textMain; font.pixelSize: 12
       Layout.fillWidth: true; elide: Text.ElideRight
     }
     Text {
-      text: row.topNet; color: Theme.textMain; font.pixelSize: 13
-      Layout.preferredWidth: 170; elide: Text.ElideRight
+      text: row.topNet; color: Theme.textMain; font.pixelSize: 12
+      Layout.preferredWidth: 88; elide: Text.ElideRight
     }
     Text {
-      text: row.topType; color: Theme.textBody; font.pixelSize: 13
-      Layout.preferredWidth: 56; elide: Text.ElideRight
+      text: row.topType; color: Theme.textBody; font.pixelSize: 12
+      Layout.preferredWidth: 52; elide: Text.ElideRight
     }
     Text {
-      text: row.connectedTo; color: Theme.accent; font.pixelSize: 13
-      Layout.preferredWidth: 140; elide: Text.ElideRight
+      text: row.connectedTo; color: Theme.accent; font.pixelSize: 12
+      Layout.preferredWidth: 82; elide: Text.ElideRight
     }
     Text {
       text: row.status.length > 0 ? "▲" : ""
       color: Theme.warn
-      font.pixelSize: 13
-      Layout.preferredWidth: 22
+      font.pixelSize: 12
+      Layout.preferredWidth: 16
     }
   }
 }

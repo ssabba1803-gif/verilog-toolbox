@@ -8,6 +8,7 @@
 #include "../../core/pipeline/ExtractPipeline.h"
 #include "PreviewModel.h"
 #include "SettingsStore.h"
+#include "VpeBlockPreview.h"
 #include "VpeTopLinkUi.h"
 class VpeFolderController;
 class Worker;
@@ -24,7 +25,6 @@ class VpeAppController : public QObject {
   QVariantMap ui() const;
   QVariantList steps() const { return steps_; }
   QObject* portsModel() const; QObject* folder() const;
-
   Q_INVOKABLE void startPath(const QString& path);
   Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void chooseModule(const QString& name);
@@ -35,6 +35,7 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void searchPorts(const QString& text);
   Q_INVOKABLE void selectRows(const QVariantList& rows);
   Q_INVOKABLE void copyRows(bool includeHeader);
+  Q_INVOKABLE void copyBlockSvg();
   Q_INVOKABLE void openPath(const QString& kind);
   Q_INVOKABLE void setOption(const QString& key, const QVariant& value);
   Q_INVOKABLE void chooseTopFile(const QString& path);
@@ -42,20 +43,18 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void chooseTopInstance(int index);
   Q_INVOKABLE void setSaveDir(const QString& path);
   Q_INVOKABLE void resetSaveDir();
-
  signals:
   void uiChanged();
   void stepsChanged();
-
  private slots:
   void onStep(int index, const QString& state);
   void onWorkerDone();
   void onWatchedStable(const QString& path);
-
  private:
   vpe::ExtractConfig buildConfig(const QString& path) const;
   void startWorker(const QString& path, const vpe::ExtractConfig& cfg);
   void applyResult();
+  void updateBlock();
   void openModuleChoice();
   QString buildErrorText(); QString buildWarningText();
   void pushUi(); void resetSteps();
@@ -64,7 +63,6 @@ class VpeAppController : public QObject {
   void setStep(int index, const QString& state);
   void notifyReloadDone();
   void refreshTopUi();
-
   SettingsStore settings_;
   VpeFolderController* folder_ = nullptr;
   toolbox::FileWatchGuard watcher_;
@@ -85,4 +83,5 @@ class VpeAppController : public QObject {
   QString reloadNote_;
   int currentModule_ = 0, progressPercent_ = 0;
   VpeTopLinkUi top_;
+  VpeBlockPreview block_;
 };

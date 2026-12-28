@@ -2,6 +2,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "../types/PortInfo.h"
 #include "types/ExtractConfig.h"
 
 namespace vpe {
@@ -20,6 +21,14 @@ struct FolderTopCandidate {
   int childCount = 0;  // Top으로 볼 때 직계 자식 인스턴스 수
 };
 
+// 폴더 스캔의 같은 slang 해석 결과에서 뽑은 모듈 하나의 포트 목록.
+struct FolderModulePorts {
+  std::string file;        // 모듈 정의 원본 파일 경로
+  std::string moduleName;
+  bool topLevel = false;   // 파일 안에서 인스턴스되지 않은 최상위 모듈
+  std::vector<PortInfo> ports;
+};
+
 // 폴더 안 모듈·인스턴스 해석 결과.
 struct FolderTopPlan {
   bool ok = false;
@@ -29,6 +38,7 @@ struct FolderTopPlan {
   std::vector<FolderTopCandidate> candidates;  // 하위 많은 순
   std::vector<FolderTopInstance> instances;    // 직계 자식 인스턴스
   std::map<std::string, std::string> moduleFile;  // 모듈명 -> 파일
+  std::vector<FolderModulePorts> modulePorts;     // 파일별 블록도 재료
 };
 
 // 폴더의 .v/.sv 파일을 한 번에 해석해 Top 후보와(wantTop이 비면 자동
