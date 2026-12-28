@@ -55,14 +55,14 @@ bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
     err = writePortsSheet(wb, names[i], book.modules[i]);
     if (err != LXW_NO_ERROR) { break; }
   }
+  if (err == LXW_NO_ERROR) { err = writeConcatSheet(wb, book); }
   if (err == LXW_NO_ERROR) { err = writeDetailsSheet(wb, book); }
   if (err == LXW_NO_ERROR) { err = writeReportSheet(wb, book); }
   if (err == LXW_NO_ERROR) { err = writeChangesSheet(wb, book); }
   lxw_error closeErr = workbook_close(wb);
   if (err != LXW_NO_ERROR || closeErr != LXW_NO_ERROR) {
     int code = static_cast<int>(err != LXW_NO_ERROR ? err : closeErr);
-    error = "Excel 셀 저장 실패(코드 " + std::to_string(code) +
-            "): " + path;
+    error = "Excel 셀 저장 실패(코드 " + std::to_string(code) + "): " + path;
 #ifdef _WIN32
     removeFile(writePath);
 #endif

@@ -64,7 +64,7 @@ void checkBitCoverage(const NetInfo& net, const QVector<char>& drv,
     checkOutputBits(net, missingDrv, errors);
     return;
   }
-  if (net.topType == "wire") {
+  if (isWireNetType(net.topType)) {
     checkWireBits(net, missingDrv, missingLoad, errors);
   }
 }

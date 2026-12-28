@@ -1,5 +1,7 @@
 #pragma once
 #include <string>
+#include <vector>
+#include "TopLinkTypes.h"
 #include "WidthState.h"
 
 namespace vpe {
@@ -24,8 +26,12 @@ struct PortInfo {
   // 선택한 Top Verilog 파일에서 찾은 인스턴스 연결(Top Builder 입력용).
   std::string topNetName;
   std::string topType;
-  // Top wire 넷에 함께 연결된 다른 인스턴스 경로(없으면 미연결).
+  // Top wire/reg 넷에 연결된 인스턴스·Top 로직 표시(없으면 미연결).
   std::string connectedTo;
+  // Top 로직 연결 점검 문장(노란색 표시 대상).
+  std::string checkNote;
+  // Top Type이 concat일 때의 연접 분해 항목.
+  std::vector<TopConcatItem> concatItems;
 };
 
 inline std::string portKey(const std::string& module,

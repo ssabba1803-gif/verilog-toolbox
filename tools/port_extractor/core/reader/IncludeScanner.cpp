@@ -3,7 +3,7 @@
 
 namespace vpe {
 namespace {
-bool identChar(char c) {
+bool identCharInc(char c) {
   return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
 }
 
@@ -68,7 +68,7 @@ std::vector<IncludeRef> scanIncludes(const std::string& text) {
     const size_t tick = i;
     ++i;
     const size_t st = i;
-    while (i < text.size() && identChar(text[i])) { ++i; }
+    while (i < text.size() && identCharInc(text[i])) { ++i; }
     if (text.compare(st, i - st, "include") != 0) { continue; }
     IncludeRef ref;
     if (!readInclude(text, i, ref)) { continue; }

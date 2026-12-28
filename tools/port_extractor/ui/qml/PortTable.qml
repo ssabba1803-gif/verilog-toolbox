@@ -42,6 +42,8 @@ GlassPanel {
              elide: Text.ElideRight; Layout.preferredWidth: 52 }
       Text { text: "Connected To"; color: Theme.textDim; font.pixelSize: 11
              elide: Text.ElideRight; Layout.preferredWidth: 82 }
+      Text { text: "점검"; color: Theme.textDim; font.pixelSize: 11
+             elide: Text.ElideRight; Layout.preferredWidth: 190 }
       Item { Layout.preferredWidth: 16; height: 1 }
     }
     ListView {

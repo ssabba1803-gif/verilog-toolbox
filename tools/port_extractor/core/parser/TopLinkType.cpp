@@ -48,9 +48,8 @@ std::string topTypeForSymbol(const Symbol* sym) {
     if (!dir.empty()) { return dir; }
     break;
   }
-  if (sym->kind == SymbolKind::Net || sym->kind == SymbolKind::Variable) {
-    return "wire";
-  }
+  if (sym->kind == SymbolKind::Net) { return "wire"; }
+  if (sym->kind == SymbolKind::Variable) { return "reg"; }
   return "";
 }
 

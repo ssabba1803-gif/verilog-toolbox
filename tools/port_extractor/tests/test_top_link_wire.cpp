@@ -17,11 +17,11 @@ TEST(TopLinkWire, OneToOneNamesPeerInstance) {
   EXPECT_EQ(portOf(r, "y")->topNetName, "mid");
   EXPECT_EQ(portOf(r, "y")->topType, "wire");
   EXPECT_EQ(portOf(r, "y")->connectedTo, "u_ctrl");
-  EXPECT_EQ(portOf(r, "a")->connectedTo, "");
+  EXPECT_EQ(portOf(r, "a")->connectedTo, "Top 포트");
   ExtractResult r2 = runTop(leaf, top, dir, {{"leaf", "u_ctrl"}});
   ASSERT_EQ(r2.status, "ok");
   EXPECT_EQ(portOf(r2, "a")->connectedTo, "u_dma");
-  EXPECT_EQ(portOf(r2, "y")->connectedTo, "");
+  EXPECT_EQ(portOf(r2, "y")->connectedTo, "Top 포트");
   fs::remove_all(dir);
 }
 

@@ -38,13 +38,13 @@ std::string portLabel(const PortInfo& p) {
 
 std::string pillText(const PortInfo& p) {
   if (p.topNetName.empty()) { return ""; }
-  if (p.topType == "wire") {
+  if (p.topType == "wire" || p.topType == "reg") {
     return p.connectedTo.empty() ? std::string("Top Net") : p.connectedTo;
   }
   if (p.topType == "input") { return "Top In"; }
   if (p.topType == "output") { return "Top Out"; }
   if (p.topType == "inout") { return "Top Inout"; }
-  if (p.topType == "const") { return p.topNetName; }
+  if (p.topType == "concat" || p.topType == "const") { return p.topNetName; }
   return "Top Net";
 }
 

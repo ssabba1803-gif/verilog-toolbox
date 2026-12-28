@@ -37,10 +37,10 @@ TEST(TopLinkWire, NonWirePortsLeaveConnectedToBlank) {
   ExtractResult r = runTop(sub, top, dir);
   ASSERT_EQ(r.status, "ok") << r.diagnostics.front().message;
   EXPECT_EQ(portOf(r, "clk")->topType, "input");
-  EXPECT_EQ(portOf(r, "clk")->connectedTo, "");
-  EXPECT_EQ(portOf(r, "din")->connectedTo, "");
+  EXPECT_EQ(portOf(r, "clk")->connectedTo, "Top 포트");
+  EXPECT_EQ(portOf(r, "din")->connectedTo, "Top 포트");
   EXPECT_EQ(portOf(r, "pad")->topType, "inout");
-  EXPECT_EQ(portOf(r, "pad")->connectedTo, "");
+  EXPECT_EQ(portOf(r, "pad")->connectedTo, "Top 포트");
   EXPECT_EQ(portOf(r, "en")->topType, "const");
   EXPECT_EQ(portOf(r, "en")->connectedTo, "");
   EXPECT_EQ(portOf(r, "spare")->connectedTo, "");

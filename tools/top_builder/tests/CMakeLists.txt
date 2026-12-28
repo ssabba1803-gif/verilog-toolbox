@@ -27,6 +27,7 @@ set(TOP_TEST_SOURCES
   "test_attack_xlsx2.cpp"
   "test_lint_dump.cpp"
   "test_lint_dump_slices.cpp"
+  "test_lint_dump_concat.cpp"
   "test_parser_edges.cpp"
   "test_instances.cpp"
   "test_instances_number.cpp"
@@ -47,6 +48,13 @@ set(TOP_TEST_SOURCES
   "test_corner_r6.cpp"
   "test_corner_r6b.cpp"
   "test_corner_r6c.cpp"
+  "test_concat_build.cpp"
+  "test_concat_build2.cpp"
+  "test_concat_build3.cpp"
+  "test_concat_build4.cpp"
+  "concat_build_util.h"
+  "test_concat_roundtrip.cpp"
+  "xlsx_make_util.h"
   "lint_dump_util.h"
 )
 

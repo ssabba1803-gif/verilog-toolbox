@@ -1,4 +1,5 @@
 #pragma once
+#include <QHash>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -20,7 +21,8 @@ QString headerComment(const QString& topName,
                       const QVector<ModuleSource>& modules,
                       const QStringList& params);
 
-QString instanceBlock(const ModuleSource& module);
+QString instanceBlock(const ModuleSource& module,
+                      const QHash<QString, QString>& catWires);
 
 }  // namespace gen
 }  // namespace top

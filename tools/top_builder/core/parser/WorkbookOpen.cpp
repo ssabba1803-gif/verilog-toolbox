@@ -46,6 +46,7 @@ bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
   }
   auto ws = wb.worksheet(sheetName.toUtf8().toStdString());
   if (!checkHeader(ws, file.fileName, errors)) { return false; }
+  out.hasCheckColumn = cellText(ws, 1, 7).trimmed() == QStringLiteral("점검");
   const uint32_t rows = sheetRowCount(ws);
   if (rows > static_cast<uint32_t>(kPortsReadRowCap)) {
     addFileError(errors, file.fileName,
@@ -59,8 +60,10 @@ bool readOpenDoc(OpenXLSX::XLDocument& doc, const FoundFile& file,
     const int r = static_cast<int>(row.rowNumber());
     if (r < 2) { continue; }
     if (r > lastRow) { break; }
-    readOneWorkbookRow(row, r, file.fileName, out, errors);
+    readOneWorkbookRow(row, r, file.fileName, out.hasCheckColumn, out,
+                       errors);
   }
+  readConcatSheet(doc, file.fileName, out, errors);
   return true;
 }
 

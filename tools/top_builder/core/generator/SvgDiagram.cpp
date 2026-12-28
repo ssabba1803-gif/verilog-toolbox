@@ -6,7 +6,7 @@ namespace {
 int countTopWires(const QVector<NetInfo>& nets) {
   int count = 0;
   for (const NetInfo& net : nets) {
-    if (net.topType == "wire") { ++count; }
+    if (isWireNetType(net.topType)) { ++count; }
   }
   return count;
 }

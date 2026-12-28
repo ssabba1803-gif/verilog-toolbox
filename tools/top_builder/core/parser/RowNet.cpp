@@ -53,23 +53,28 @@ bool checkTopSide(InputRow& row, const QString& file,
     row.isConst = true;
     return checkNcType(row, file, errors);
   }
+  if (row.topType == "concat") {
+    row.isConcat = true;
+    return true;
+  }
   if (!checkTemplate(row, file, errors)) { return false; }
   if (row.topType.isEmpty()) {
     addRowError(errors, file, row.excelRow, "E",
                 "Top Type이 비어 있습니다.",
-                "input/output/wire 중 하나를 적으세요"
+                "input/output/wire/reg/concat 중 하나를 적으세요"
                 "(NC·상수는 비워 둬도 됩니다).");
     return false;
   }
-  if (row.topType == "input" || row.topType == "output" ||
-      row.topType == "wire") {
+  const bool ok = row.topType == "input" || row.topType == "output" ||
+                  row.topType == "wire" || row.topType == "reg";
+  if (ok) {
     row.isNet = true;
     return true;
   }
   addRowError(errors, file, row.excelRow, "E",
               QString("Top Type '%1'은(는) 지원하지 않습니다.")
                   .arg(row.topType),
-              "input/output/wire 중 하나만 쓸 수 있습니다.");
+              "input/output/wire/reg/concat 중 하나만 쓸 수 있습니다.");
   return false;
 }
 

@@ -8,7 +8,7 @@ int PreviewModel::rowCount(const QModelIndex& p) const {
 }
 
 int PreviewModel::columnCount(const QModelIndex& p) const {
-  return p.isValid() ? 0 : 6;
+  return p.isValid() ? 0 : 7;
 }
 
 QVariant PreviewModel::data(const QModelIndex& index, int role) const {
@@ -30,6 +30,9 @@ QVariant PreviewModel::data(const QModelIndex& index, int role) const {
   if (role == ConnectedToRole) {
     return QString::fromStdString(p.connectedTo);
   }
+  if (role == CheckNoteRole) {
+    return QString::fromStdString(p.checkNote);
+  }
   if (role != Qt::DisplayRole) { return {}; }
   if (index.column() == 0) { return QString::fromStdString(p.direction); }
   if (index.column() == 1) { return depth; }
@@ -39,6 +42,9 @@ QVariant PreviewModel::data(const QModelIndex& index, int role) const {
   if (index.column() == 5) {
     return QString::fromStdString(p.connectedTo);
   }
+  if (index.column() == 6) {
+    return QString::fromStdString(p.checkNote);
+  }
   return {};
 }
 
@@ -47,7 +53,7 @@ QHash<int, QByteArray> PreviewModel::roleNames() const {
           {NameRole, "name"}, {CommentRole, "comment"},
           {StatusRole, "status"}, {WidthKnownRole, "widthKnown"},
           {TopNetRole, "topNet"}, {TopTypeRole, "topType"},
-          {ConnectedToRole, "connectedTo"}};
+          {ConnectedToRole, "connectedTo"}, {CheckNoteRole, "checkNote"}};
 }
 
 void PreviewModel::setSearch(const QString& text) {

@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "../types/TopLinkTypes.h"
+#include "TopLinkConcat.h"
 
 #ifdef VPE_HAS_SLANG
 #include <slang/ast/Expression.h>

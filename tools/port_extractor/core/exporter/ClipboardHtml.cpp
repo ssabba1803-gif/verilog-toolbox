@@ -33,7 +33,7 @@ std::string headerRow(bool top) {
                   headHtml("Signal Name");
   if (top) {
     h += headHtml("Top Net Name") + headHtml("Top Type") +
-         headHtml("Connected To");
+         headHtml("Connected To") + headHtml("점검");
   }
   return h + "</tr>";
 }
@@ -57,7 +57,7 @@ std::string encodeHtmlTable(const ModuleInfo& m,
            cellHtml(r.bitDepth, numeric) + cellHtml(r.name, false);
     if (top) {
       out += cellHtml(r.topNetName, false) + cellHtml(r.topType, false) +
-             cellHtml(r.connectedTo, false);
+             cellHtml(r.connectedTo, false) + cellHtml(r.checkNote, false);
     }
     out += "</tr>";
   }

@@ -59,6 +59,6 @@ TEST(TopLink, ExcelAndClipboardExportTopColumns) {
   EXPECT_EQ(row[2], "din");
   EXPECT_EQ(row[3], "w_data[7:0]");
   EXPECT_EQ(row[4], "input");
-  EXPECT_EQ(row[5], "");
+  EXPECT_EQ(row[5], "Top 포트");
   fs::remove_all(dir);
 }

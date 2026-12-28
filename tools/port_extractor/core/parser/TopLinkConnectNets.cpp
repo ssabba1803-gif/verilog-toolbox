@@ -12,6 +12,12 @@ using namespace slang;
 using namespace slang::ast;
 
 namespace {
+std::string dirOf(ArgumentDirection d) {
+  if (d == ArgumentDirection::Out) { return "output"; }
+  if (d == ArgumentDirection::In) { return "input"; }
+  return "inout";
+}
+
 std::string relPath(const std::string& full, const std::string& root) {
   const std::string prefix = root + ".";
   if (full.size() > prefix.size() &&
@@ -32,6 +38,7 @@ void collectInstanceNets(const InstanceSymbol& inst,
     const PortSymbol& port = ps->as<PortSymbol>();
     PortNets pn;
     pn.portName = std::string(port.name);
+    pn.direction = dirOf(port.direction);
     const PortConnection* pc = inst.getPortConnection(port);
     const Expression* e = pc != nullptr ? pc->getExpression() : nullptr;
     if (e != nullptr) { collectConnRefs(*e, pn.refs); }

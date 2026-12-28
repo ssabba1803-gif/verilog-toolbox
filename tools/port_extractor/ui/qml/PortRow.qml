@@ -13,12 +13,14 @@ Rectangle {
   required property string topNet
   required property string topType
   required property string connectedTo
+  required property string checkNote
   property bool selected: false
   signal toggled()
 
   height: 34
   radius: 8
-  color: selected ? "#22FFFFFF" : "#0AFFFFFF"
+  color: selected ? "#22FFFFFF"
+      : (row.checkNote.length > 0 ? "#33FFD54F" : "#0AFFFFFF")
 
   MouseArea {
     id: hover
@@ -73,6 +75,10 @@ Rectangle {
     Text {
       text: row.connectedTo; color: Theme.accent; font.pixelSize: 12
       Layout.preferredWidth: 82; elide: Text.ElideRight
+    }
+    Text {
+      text: row.checkNote; color: Theme.warn; font.pixelSize: 11
+      Layout.preferredWidth: 190; elide: Text.ElideRight
     }
     Text {
       text: row.status.length > 0 ? "▲" : ""

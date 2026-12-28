@@ -5,7 +5,7 @@
 
 namespace vpe {
 namespace {
-void addUnique(std::vector<std::string>& v, const std::string& s) {
+void addUniqueReq(std::vector<std::string>& v, const std::string& s) {
   if (s.empty()) { return; }
   const std::string key = pathKey(s);
   for (const std::string& x : v) {
@@ -34,20 +34,20 @@ TopSlangRequest buildTopRequest(const ExtractConfig& cfg,
   req.targets = targets;
   req.topText = topPrep.sources.empty() ? "" : topPrep.sources[0].text;
   for (const std::string& f : topPrep.utf8Files) {
-    addUnique(req.opts.utf8Files, f);
+    addUniqueReq(req.opts.utf8Files, f);
   }
   const std::string input = cfg.inputFiles.empty() ? "" : cfg.inputFiles[0];
   const bool same = !input.empty() && pathKey(input) == pathKey(cfg.topFile);
   if (!same && !topIncludesInput(topPrep, input)) {
     for (const std::string& f : prep.utf8Files) {
-      addUnique(req.opts.utf8Files, f);
+      addUniqueReq(req.opts.utf8Files, f);
     }
   }
   for (const std::string& d : topPrep.includeDirs) {
-    addUnique(req.opts.includeDirs, d);
+    addUniqueReq(req.opts.includeDirs, d);
   }
   for (const std::string& d : prep.includeDirs) {
-    addUnique(req.opts.includeDirs, d);
+    addUniqueReq(req.opts.includeDirs, d);
   }
   req.opts.defines = cfg.defines;
   for (const auto& kv : prep.utf8ToOriginal) {

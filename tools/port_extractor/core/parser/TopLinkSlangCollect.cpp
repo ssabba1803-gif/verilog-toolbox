@@ -10,6 +10,8 @@
 #include <slang/ast/symbols/InstanceSymbols.h>
 #include "TopLinkConnect.h"
 #include "TopLinkInternal.h"
+#include "TopLinkLogic.h"
+#include "TopLinkLogicInternal.h"
 
 namespace vpe {
 namespace topslang {
@@ -45,7 +47,8 @@ struct ChildCollector : ast::ASTVisitor<ChildCollector, false, false> {
 void collectLinks(
     ast::Compilation& comp, const SourceManager& sm,
     const TopSlangRequest& req,
-    std::map<std::string, std::vector<TopInstanceLink>>& byMod) {
+    std::map<std::string, std::vector<TopInstanceLink>>& byMod,
+    TopSlangOutcome& out) {
   for (const ast::InstanceSymbol* root : comp.getRoot().topInstances) {
     const std::string rf =
         mapFile(req, std::string(sm.getFileName(root->location)));
@@ -58,13 +61,17 @@ void collectLinks(
       topdetail::collectInstanceNets(*inst, col.rootPath, sm, n);
       nets.push_back(std::move(n));
     }
+    const topconcat::DeclMap decls = topconcat::collectTopDecls(root->body);
+    const toplogic::Db db = toplogic::collectLogic(*root, sm, req);
     for (const ast::InstanceSymbol* inst : col.found) {
       const std::string mod(inst->getDefinition().name);
       TopInstanceLink link =
           topdetail::collectInstance(*inst, col.rootPath, sm);
-      topdetail::fillConnectedTo(nets, link);
+      applyConcatPorts(link, *inst, decls, req, out);
+      topdetail::fillConnectedTo(nets, link, &db);
       byMod[mod].push_back(std::move(link));
     }
+    toplogic::addLogicWarnings(db, nets, out);
   }
 }
 }  // namespace topslang
