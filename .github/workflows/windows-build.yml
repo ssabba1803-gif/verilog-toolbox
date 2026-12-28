@@ -103,10 +103,18 @@ jobs:
             --qmldir ../../../../tools/top_builder/ui/qml --qmldir ../../../../tools/tb_generator/ui/qml --qmldir ../../../../tools/bypass_builder/ui/qml --qmldir ../../../../tools/mem_wrapper/ui/qml --qmldir ../../../../tools/hierarchy_extractor/ui/qml --qmldir ../../../../tools/signal_tracer/ui/qml
           Pop-Location
           $stage = "dist/VerilogToolbox-win64"
-          New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item "$shellDir/*" $stage -Recurse -Force
-          Copy-Item "build/msvc-release/tools/port_extractor/cli/Release/port_extract.exe" $stage
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          New-Item -ItemType Directory -Force "$stage/app" | Out-Null
+          Copy-Item "$shellDir/*" "$stage/app" -Recurse -Force
+          Move-Item "$stage/app/verilog_toolbox.exe" "$stage/app/verilog_toolbox_app.exe" -Force
+          Copy-Item "$shellDir/toolbox_launcher.exe" "$stage/verilog_toolbox.exe" -Force
+          Copy-Item "build/msvc-release/tools/port_extractor/cli/Release/port_extract.exe" "$stage/app"
           Copy-Item LICENSE, README.md, SECURITY.md $stage
+          try {
+            Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile "$stage/app/vc_redist.x64.exe" -UseBasicParsing
+          } catch {
+            Write-Warning "vc_redist.x64.exe download skipped: $_"
+          }
           Compress-Archive -Path "$stage/*" -DestinationPath "VerilogToolbox-win64.zip" -Force
 
       - name: Upload portable zip
