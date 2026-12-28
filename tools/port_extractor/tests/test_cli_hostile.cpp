@@ -46,7 +46,7 @@ TEST(CliHostile, ExtractsHostileFileAndReopensPreviousWorkbook) {
   fs::remove_all(dir);
 }
 
-TEST(CliHostile, RejectsIncludeAndSvExtensionWithNonZeroExit) {
+TEST(CliHostile, IncludeWarnsAndSvExtensionIsRejected) {
   const fs::path cli = cliutil::findCli();
   ASSERT_FALSE(cli.empty()) << "port_extract 실행 파일을 찾지 못함";
   const fs::path dir = fs::temp_directory_path() / "vpe_cli_hostile_bad";
@@ -55,13 +55,14 @@ TEST(CliHostile, RejectsIncludeAndSvExtensionWithNonZeroExit) {
   const fs::path inc = dir / "inc.v";
   writeAllBytes(inc.string(),
       "`include \"x.v\"\nmodule inc (input a);\nendmodule\n");
-  EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(inc)), 2);
-  EXPECT_FALSE(fs::exists(dir / "inc_ports.xlsx"));
+  // 누락된 include는 경고로 남기고 포트는 계속 추출한다.
+  EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(inc)), 1);
+  EXPECT_TRUE(fs::exists(dir / "inc_ports.xlsx"));
   const fs::path sv = dir / "top.sv";
   writeAllBytes(sv.string(), "module top (input a);\nendmodule\n");
   EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(sv)), 2);
   EXPECT_FALSE(fs::exists(dir / "top_ports.xlsx"));
-  // preflight를 통과해 slang까지 간 뒤 구문 오류로 끝나는 입력.
+  // slang까지 간 뒤 구문 오류로 끝나는 입력.
   const fs::path syn = dir / "syn.v";
   writeAllBytes(syn.string(), "module syn (input a;\nendmodule\n");
   EXPECT_EQ(cliutil::runCli(cli, cliutil::quoted(syn)), 2);

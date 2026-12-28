@@ -6,20 +6,6 @@
 
 namespace vpe {
 namespace batch {
-void describeError(const ExtractResult& res, BatchItemResult& item) {
-  for (const Diagnostic& d : res.diagnostics) {
-    if (d.severity != Severity::Error) { continue; }
-    item.error = d.message;
-    item.hint = d.fixHint;
-    item.line = d.line;
-    item.kind = "code";
-    return;
-  }
-  item.error = "원인을 알 수 없는 분석 오류입니다.";
-  item.hint = "파일 문법과 최상위 모듈을 확인하세요.";
-  item.kind = "code";
-}
-
 bool tryExtractOne(const ExtractConfig& cfg, ExtractResult& res,
                    const std::string& stamp, std::set<std::string>& used,
                    BatchItemResult& item) {
@@ -40,6 +26,7 @@ bool tryExtractOne(const ExtractConfig& cfg, ExtractResult& res,
   item.ok = true;
   item.moduleName = res.modules[0].name;
   item.portCount = static_cast<int>(res.modules[0].ports.size());
+  describeWarnings(res, item);
   return true;
 }
 }  // namespace batch
@@ -62,7 +49,7 @@ BatchResult extractBatch(const std::vector<std::string>& inputs,
     item.input = input;
     ExtractConfig cfg = baseConfig;
     cfg.inputFiles = {input};
-    cfg.allowSvExtension = true;  // 폴더 일괄은 .sv도 Verilog-2005로 검사
+    cfg.allowSvExtension = true;  // 폴더 일괄은 .sv도 Verilog 소스로 검사
     ExtractResult res = analyzeInputs(cfg, frontend, tempBase, nullptr);
     if (batch::tryExtractOne(cfg, res, stamp, used, item)) {
       ++out.success;

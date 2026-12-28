@@ -71,6 +71,15 @@ Rectangle {
       elide: Text.ElideRight
       Layout.maximumWidth: 200
     }
+    Text {
+      text: row.entry.statusText || ""
+      color: row.entry.status === "fail" ? Theme.danger
+           : (row.entry.status === "warn" ? Theme.warn : Theme.textDim)
+      font.pixelSize: 11
+      elide: Text.ElideRight
+      horizontalAlignment: Text.AlignRight
+      Layout.maximumWidth: 280
+    }
   }
   MouseArea {
     anchors.fill: parent

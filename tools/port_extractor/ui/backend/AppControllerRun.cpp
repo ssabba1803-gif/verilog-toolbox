@@ -39,7 +39,12 @@ void VpeAppController::onWorkerDone() {
   }
   if (result_.status == "error") {
     screen_ = "result";
-    errorText_ = errorText_.isEmpty() ? firstErrorMessage() : errorText_;
+    errorText_ = errorText_.isEmpty() ? buildErrorText() : errorText_;
+    warningText_.clear();
+    warningDetails_ = buildWarningText();
+    preview_->setPorts({});
+    moduleLabel_.clear();
+    canSave_ = false;
     statusText_ = "오류";
     pendingReloadNote_ = false;
     pushUi();

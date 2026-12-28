@@ -27,8 +27,9 @@ void VpeAppController::applyResult() {
     if (d.severity == vpe::Severity::Warning) { ++warns; }
   }
   warningText_ = warns > 0
-      ? QString("경고 %1건 — 미리보기를 확인하고 필요하면 [Excel 저장]")
-            .arg(warns) : "";
+      ? QString("경고 %1건").arg(warns) : "";
+  warningDetails_ = warns > 0 ? buildWarningText() : QString();
+  errorText_.clear();
   statusText_ = result_.status == "ok" ? "완료" : "경고 있음";
 }
 

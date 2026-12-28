@@ -12,5 +12,7 @@ struct ExtractConfig {
   std::string outputDir;
   // 폴더 일괄 추출에서만 true: .sv 확장자도 Verilog-2005 검사로 추출한다.
   bool allowSvExtension = false;
+  // 폴더 일괄 추출에서 폴더 안 .vh/.svh가 있는 폴더들을 자동 include 경로로 넘긴다.
+  std::vector<std::string> extraIncludeDirs;
 };
 }  // namespace vpe

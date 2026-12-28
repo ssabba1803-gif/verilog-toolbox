@@ -27,12 +27,18 @@ set(VPE_TEST_SOURCES
   "test_folder_scan.cpp"
   "test_folder_batch.cpp"
   "test_sidebar_order.cpp"
+  "test_realworld_include.cpp"
+  "test_realworld_missing.cpp"
+  "test_realworld_syntax.cpp"
+  "test_realworld_winpath.cpp"
+  "test_folder_batch_detail.cpp"
   "cli_run_util.h"
   "../cli/CliOptions.cpp"
   "../../../shell/ToolRegistry.h"
   "../../../shell/ToolRegistry.cpp"
   "fixture_util.h"
   "fake_frontend.h"
+  "realworld_util.h"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

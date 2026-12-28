@@ -1,5 +1,18 @@
 {
-  "module": "",
-  "severity": "error",
-  "ports": []
+  "module": "inc_reject",
+  "severity": "warning",
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 1,
+      "status": "ok"
+    }
+  ]
 }

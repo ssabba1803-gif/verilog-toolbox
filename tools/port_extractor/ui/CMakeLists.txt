@@ -7,6 +7,7 @@ set(VPE_BACKEND_SOURCES
   "backend/AppControllerFlowPath.cpp"
   "backend/AppControllerResult.cpp"
   "backend/AppControllerFlowInfo.cpp"
+  "backend/AppControllerDiag.cpp"
   "backend/AppControllerExport.cpp"
   "backend/AppControllerOptions.cpp"
   "backend/AppControllerRecent.cpp"
@@ -26,6 +27,8 @@ set(VPE_BACKEND_SOURCES
   "backend/VpeFolderController.cpp"
   "backend/VpeFolderScan.cpp"
   "backend/VpeFolderUi.cpp"
+  "backend/VpeFolderDiag.cpp"
+  "backend/VpeFolderWarn.cpp"
   "backend/VpeFolderBatch.cpp"
 )
 

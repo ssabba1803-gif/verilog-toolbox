@@ -40,4 +40,12 @@ ColumnLayout {
     font.pixelSize: 12
     wrapMode: Text.Wrap
   }
+  Text {
+    visible: (status.ui.warningText || "").length > 0
+    Layout.fillWidth: true
+    text: status.ui.warningText || ""
+    color: Theme.warn
+    font.pixelSize: 12
+    wrapMode: Text.Wrap
+  }
 }

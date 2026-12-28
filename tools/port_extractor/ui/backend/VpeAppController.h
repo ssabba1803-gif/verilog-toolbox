@@ -53,7 +53,8 @@ class VpeAppController : public QObject {
   void startWorker(const QString& path, const vpe::ExtractConfig& cfg);
   void applyResult();
   void openModuleChoice();
-  QString firstErrorMessage();
+  QString buildErrorText();
+  QString buildWarningText();
   void pushUi();
   void resetSteps();
   void appendLog(const QString& line);
@@ -68,6 +69,7 @@ class VpeAppController : public QObject {
   vpe::ExtractResult result_;
   vpe::ExtractConfig config_;
   QString screen_ = "drop", statusText_, errorText_, warningText_;
+  QString warningDetails_;
   QString logText_, moduleLabel_, copyNote_;
   QString excelPath_, folderPath_, inputPath_;
   QString definesText_, paramsText_;

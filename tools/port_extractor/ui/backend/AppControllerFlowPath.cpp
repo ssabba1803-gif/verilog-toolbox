@@ -47,6 +47,7 @@ void VpeAppController::startPath(const QString& path) {
   screen_ = "progress";
   errorText_.clear();
   warningText_.clear();
+  warningDetails_.clear();
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;

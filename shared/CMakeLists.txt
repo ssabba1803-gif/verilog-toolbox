@@ -8,6 +8,8 @@ add_library(toolbox_shared STATIC
   "WorkspaceGuard.h"
   "ErrorHint.h"
   "DiagKorean.h"
+  "DiagKoreanKo.h"
+  "DiagFormat.h"
   "RecentFilesStore.h"
   "RecentFilesStore.cpp"
   "FileWatchGuard.h"

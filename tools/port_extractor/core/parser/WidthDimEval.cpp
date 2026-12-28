@@ -46,9 +46,9 @@ bool dimSize(bool hasColon, long long msb, long long lsb, long long& out) {
 bool addOneDim(Part& part, const RangeDim& d,
                const std::map<std::string, long long>& vars,
                WidthResult& fail) {
-  ExprResult m = evaluateExpr(d.msb, vars);
+  ExprResult m = evaluateExpr(stripMacroTick(d.msb), vars);
   ExprResult l;
-  if (d.hasColon) { l = evaluateExpr(d.lsb, vars); }
+  if (d.hasColon) { l = evaluateExpr(stripMacroTick(d.lsb), vars); }
   std::string why;
   const WidthState st = mergedState(d.hasColon, m, l, why);
   if (st == WidthState::Invalid) {

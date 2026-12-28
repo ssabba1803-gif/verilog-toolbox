@@ -14,7 +14,7 @@ GlassPanel {
   FileDialog {
     id: dialog
     title: "Verilog 파일 선택"
-    nameFilters: ["Verilog (*.v)", "모든 파일 (*)"]
+    nameFilters: ["Verilog (*.v *.sv)", "모든 파일 (*)"]
     onAccepted: card.fileChosen(selectedFile)
   }
   FolderDialog {
@@ -36,8 +36,9 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
     }
     Text {
-      text: "Verilog(.v) 파일은 최상위 모듈 포트를 미리보기로 보여 주고, "
-            + "폴더는 하위 .v/.sv 파일을 골라 5열 Ports Excel로 일괄 저장합니다."
+      text: "Verilog(.v/.sv) 파일은 최상위 모듈 포트를 미리보기로 보여 주고, "
+            + "폴더는 하위 .v/.sv 파일을 골라 5열 Ports Excel로 일괄 저장합니다. "
+            + "`include 헤더(.vh/.svh)는 같은 폴더·inc/에서 자동으로 찾습니다."
       color: Theme.textBody
       font.pixelSize: 15
       horizontalAlignment: Text.AlignHCenter

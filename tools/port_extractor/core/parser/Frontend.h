@@ -16,6 +16,7 @@ struct RawDiagnostic {
 
 struct FrontendOptions {
   std::vector<std::string> utf8Files;
+  std::vector<std::string> includeDirs;
   std::map<std::string, std::string> defines;
 };
 

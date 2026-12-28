@@ -1,5 +1,4 @@
 #include "backend/VpeFolderController.h"
-#include <QDesktopServices>
 #include <QUrl>
 #include "ConfigText.h"
 #include "SettingsStore.h"
@@ -17,6 +16,9 @@ VpeFolderController::~VpeFolderController() {
 
 vpe::ExtractConfig VpeFolderController::baseConfig() const {
   vpe::ExtractConfig cfg;
+  for (const QString& d : headerDirs_) {
+    cfg.extraIncludeDirs.push_back(d.toStdString());
+  }
   if (settings_ == nullptr) { return cfg; }
   cfg.defines = vpe::parseDefineItems(settings_->definesText());
   cfg.parameterOverrides = vpe::parseParamItems(settings_->paramsText());
@@ -32,6 +34,8 @@ void VpeFolderController::clearState() {
   progressText_.clear();
   summaryText_.clear();
   failedText_.clear();
+  warningText_.clear();
+  headerDirs_.clear();
   done_ = false;
   successCount_ = 0;
   failedCount_ = 0;
@@ -65,9 +69,4 @@ void VpeFolderController::setOutputDir(const QString& pathOrUrl) {
   if (path.isEmpty()) { return; }
   outputDir_ = path;
   pushUi();
-}
-
-void VpeFolderController::openOutputFolder() {
-  if (outputDir_.isEmpty()) { return; }
-  QDesktopServices::openUrl(QUrl::fromLocalFile(outputDir_));
 }

@@ -14,8 +14,13 @@ void VpeFolderController::saveBatch() {
   done_ = false;
   summaryText_.clear();
   failedText_.clear();
+  warningText_.clear();
   successCount_ = 0;
   failedCount_ = 0;
+  for (Item& it : items_) {
+    it.status.clear();
+    it.statusText.clear();
+  }
   if (files.empty()) {
     progressText_ = "선택한 파일이 없습니다. 체크박스로 파일을 고르세요.";
     pushUi();
@@ -69,6 +74,8 @@ void VpeFolderController::onBatchDone() {
     summaryText_ = QString("성공 %1건 / 실패 %2건")
                        .arg(res.success).arg(res.failed);
     failedText_ = failedLines(res);
+    warningText_ = warningLines(res);
+    applyBatchStatuses(res);
     progressText_ = QString("완료 · 출력 폴더: %1").arg(outputDir_);
   } else {
     failedCount_ = batchTotal_;

@@ -1,5 +1,18 @@
 {
-  "module": "",
-  "severity": "error",
-  "ports": []
+  "module": "sv_ext",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 1,
+      "status": "ok"
+    }
+  ]
 }

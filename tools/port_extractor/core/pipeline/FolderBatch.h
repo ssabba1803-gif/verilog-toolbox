@@ -17,6 +17,17 @@ struct BatchItemResult {
   std::string hint = "";
   std::string kind = "code";  // code(Verilog) | env(저장/환경)
   int line = 0;
+  int column = 0;
+  std::string code = "";
+  std::string snippet = "";
+  int errorCount = 0;
+  // 성공했지만 경고가 남은 경우(예: 누락된 `include) 첫 경고 재료.
+  int warningCount = 0;
+  int warningLine = 0;
+  std::string warningCode = "";
+  std::string warning = "";
+  std::string warningSnippet = "";
+  std::string warningHint = "";
 };
 
 struct BatchResult {

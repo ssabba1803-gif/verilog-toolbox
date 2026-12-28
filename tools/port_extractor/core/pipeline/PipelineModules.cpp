@@ -24,27 +24,31 @@ void extractSelectedPorts(const ExtractConfig& cfg, const PreparedInputs& prep,
     res.needsModuleChoice = true;
     res.candidateModules = sel.candidates;
     addError(res, "선택", res.inputFile, sel.error,
-             "--top으로 명시하거나 선택 창에서 모듈을 고르세요");
+             "--top으로 명시하거나 선택 창에서 모듈을 고르세요", "vpe-select");
     return;
   }
   if (sel.noCandidate) {
     addError(res, "선택", res.inputFile, sel.error,
-             "모듈 인스턴스 관계(순환 등)를 확인하세요");
+             "모듈 인스턴스 관계(순환 등)를 확인하세요", "vpe-select");
     return;
   }
   for (const std::string& miss : sel.missingRequested) {
     addError(res, "선택", res.inputFile,
-             "지정한 모듈을 찾지 못함: " + miss, "--top 이름을 확인하세요");
+             "지정한 모듈을 찾지 못함: " + miss, "--top 이름을 확인하세요",
+             "vpe-select");
   }
   if (hasErrors(res)) { return; }
   if (sel.selected.empty()) {
-    addError(res, "선택", res.inputFile, "모듈을 찾지 못했습니다");
+    addError(res, "선택", res.inputFile, "모듈을 찾지 못했습니다",
+             "module 이름과 파일을 확인하세요", "vpe-select");
     return;
   }
   res.selectionReasons = sel.reasons;
   // 3) 선택한 모듈만 포트 추출(하위 모듈 포트는 섞지 않는다)
   res.modules.clear();
   static const std::string noText;
+  const std::map<std::string, long long> dints =
+      mergedDefineInts(prep.defines, prep.autoDefines);
   for (size_t i = 0; i < sel.selected.size(); ++i) {
     const RawModule* raw = nullptr;
     for (const RawModule& rm : fr.modules) {
@@ -56,7 +60,7 @@ void extractSelectedPorts(const ExtractConfig& cfg, const PreparedInputs& prep,
     const std::string* text = findSourceText(prep, copy.sourceFile);
     res.modules.push_back(extractModulePorts(copy,
         text != nullptr ? *text : noText,
-        cfg.parameterOverrides, defineInts(prep.defines), sel.reasons[i]));
+        cfg.parameterOverrides, dints, sel.reasons[i]));
   }
   // 4) 구조 검증과 이전 결과 비교
   validateAndDiff(cfg, prep, res);

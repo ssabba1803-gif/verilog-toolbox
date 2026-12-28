@@ -23,24 +23,14 @@ const std::string* findSourceText(const PreparedInputs& prep,
                                   const std::string& origPath) {
   const std::string key = pathKey(origPath);
   for (const SourceText& st : prep.sources) {
-    if (st.path == origPath || pathKey(st.path) == key) {
-      return &st.text;
-    }
+    if (st.path == origPath || pathKey(st.path) == key) { return &st.text; }
+  }
+  const auto exact = prep.sourceByOrig.find(origPath);
+  if (exact != prep.sourceByOrig.end()) { return &exact->second; }
+  for (const auto& kv : prep.sourceByOrig) {
+    if (pathKey(kv.first) == key) { return &kv.second; }
   }
   return nullptr;
-}
-
-std::map<std::string, long long> defineInts(
-    const std::map<std::string, std::string>& defines) {
-  std::map<std::string, long long> out;
-  for (const auto& kv : defines) {
-    try {
-      size_t used = 0;
-      long long v = std::stoll(kv.second, &used, 0);
-      if (used == kv.second.size()) { out[kv.first] = v; }
-    } catch (...) {}
-  }
-  return out;
 }
 
 std::vector<std::string> collectUsedDefines(
@@ -59,9 +49,10 @@ std::vector<std::string> collectUsedDefines(
 
 void addError(ExtractResult& res, const std::string& stage,
               const std::string& file, const std::string& msg,
-              const std::string& hint) {
-  res.diagnostics.push_back(
-      makeDiag(Severity::Error, stage, file, 0, 0, msg, hint));
+              const std::string& hint, const std::string& code) {
+  Diagnostic d = makeDiag(Severity::Error, stage, file, 0, 0, msg, hint);
+  d.code = code;
+  res.diagnostics.push_back(d);
 }
 
 bool hasErrors(const ExtractResult& res) {

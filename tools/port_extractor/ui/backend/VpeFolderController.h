@@ -2,7 +2,9 @@
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QVariantMap>
+#include <vector>
 #include "pipeline/FolderBatch.h"
 
 class BatchWorker;
@@ -23,7 +25,6 @@ class VpeFolderController : public QObject {
   Q_INVOKABLE void selectAll(bool checked);
   Q_INVOKABLE void setOutputDir(const QString& pathOrUrl);
   Q_INVOKABLE void saveBatch();
-  Q_INVOKABLE void openOutputFolder();
   Q_INVOKABLE void reset();
 
  signals:
@@ -36,19 +37,27 @@ class VpeFolderController : public QObject {
  private:
   struct Item {
     QString path, relPath, name, ext, reason;
+    QString status, statusText;  // ok | warn | fail (일괄 저장 후 표시)
     bool recognized = false, checked = false;
   };
   vpe::ExtractConfig baseConfig() const;
   void clearState();
   void pushUi();
   void applyScan(const QString& folder);
+  QString shortReason(const std::string& code, const std::string& msg,
+                      int line) const;
   QString failedLine(const vpe::BatchItemResult& item) const;
+  QString warningLine(const vpe::BatchItemResult& item) const;
   QString failedLines(const vpe::BatchResult& res) const;
+  QString warningLines(const vpe::BatchResult& res) const;
+  void applyItemStatus(Item& it, const vpe::BatchItemResult& r) const;
+  void applyBatchStatuses(const vpe::BatchResult& res);
 
   SettingsStore* settings_ = nullptr;
   QList<Item> items_;
   QString folder_, folderName_, outputDir_, errorText_;
-  QString progressText_, summaryText_, failedText_;
+  QString progressText_, summaryText_, failedText_, warningText_;
+  QStringList headerDirs_;
   bool busy_ = false, done_ = false;
   int successCount_ = 0, failedCount_ = 0, batchTotal_ = 0;
   BatchWorker* worker_ = nullptr;

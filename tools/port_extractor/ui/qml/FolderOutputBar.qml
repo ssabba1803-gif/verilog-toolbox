@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 일괄 추출 출력 폴더 표시 + 폴더 변경/열기 + [일괄 Excel 저장].
+// 일괄 추출 출력 폴더 표시 + 폴더 변경 + [일괄 Excel 저장] + [새로 선택].
 GlassPanel {
   id: bar
   property var ui: ({})
@@ -33,10 +33,6 @@ GlassPanel {
     PillButton {
       text: "출력 폴더 변경"
       onClicked: bar.changeDirRequested()
-    }
-    PillButton {
-      text: "폴더 열기"
-      onClicked: portExtractor.folder.openOutputFolder()
     }
     PillButton {
       text: "일괄 Excel 저장"

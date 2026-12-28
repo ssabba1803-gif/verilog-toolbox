@@ -11,10 +11,12 @@ namespace vpe {
 #ifdef VPE_HAS_SLANG
 namespace {
 void applyOptions(const FrontendOptions& opts, slang::driver::Driver& d) {
-  // 1) UTF-8로 통일한 단일 소스와 사용자가 명시한 define만 넘긴다.
-  //    include 폴더·다른 파일 연결은 단일 파일 정책상 사용하지 않는다.
+  // 1) UTF-8로 통일한 소스, 자동으로 찾은 `include 폴더, 사용자 define만 넘긴다.
   for (const std::string& f : opts.utf8Files) {
     d.sourceLoader.addFiles(f);
+  }
+  for (const std::string& dir : opts.includeDirs) {
+    d.sourceManager.addUserDirectories(dir);
   }
   for (const auto& kv : opts.defines) {
     const std::string def =

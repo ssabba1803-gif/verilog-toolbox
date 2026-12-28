@@ -1,5 +1,24 @@
 {
-  "module": "",
-  "severity": "error",
-  "ports": []
+  "module": "multidim",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "d",
+      "direction": "input",
+      "width": 32,
+      "status": "ok"
+    },
+    {
+      "name": "e",
+      "direction": "input",
+      "width": 32,
+      "status": "ok"
+    },
+    {
+      "name": "upper",
+      "direction": "output",
+      "width": 8,
+      "status": "ok"
+    }
+  ]
 }

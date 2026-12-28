@@ -57,6 +57,7 @@ std::vector<ReportRow> buildReportRows(const ExtractResult& result,
     std::string v = std::string(severityText(d.severity)) + " [" +
         d.stage + "] " + d.file + ":" + std::to_string(d.line) + ":" +
         std::to_string(d.column) + " " + d.message;
+    if (!d.snippet.empty()) { v += " / 코드: " + d.snippet; }
     if (!d.fixHint.empty()) { v += " / 해결: " + d.fixHint; }
     rows.push_back({"진단", v});
   }

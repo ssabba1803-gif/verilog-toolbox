@@ -5,6 +5,13 @@
 #include "SettingsStore.h"
 #include "pipeline/FolderScan.h"
 
+namespace {
+void addHeaderDir(QStringList& dirs, const QString& path) {
+  const QString d = QFileInfo(path).absolutePath();
+  if (!dirs.contains(d)) { dirs.append(d); }
+}
+}  // namespace
+
 void VpeFolderController::openFolder(const QString& pathOrUrl) {
   if (busy_) { return; }
   QString path = pathOrUrl;
@@ -30,6 +37,7 @@ void VpeFolderController::applyScan(const QString& folder) {
     return;
   }
   items_.clear();
+  headerDirs_.clear();
   for (const vpe::FolderEntry& e : scan.entries) {
     Item it;
     it.path = QString::fromStdString(e.path);
@@ -40,6 +48,9 @@ void VpeFolderController::applyScan(const QString& folder) {
     it.recognized = e.recognized;
     it.checked = e.recognized;  // 인식된 .v/.sv는 기본 선택
     items_.append(it);
+    if (e.ext == ".vh" || e.ext == ".svh" || e.ext == ".inc") {
+      addHeaderDir(headerDirs_, it.path);
+    }
   }
   outputDir_ = folder;  // 기본 출력 폴더 = 선택한 폴더
 }

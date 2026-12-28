@@ -4,7 +4,7 @@
 namespace vpe {
 namespace {
 bool isUnsupportedChar(char c) {
-  static const std::string bad = "&|^~!<>=?{}[],.'\"`@#;\\";
+  static const std::string bad = "&|^~!<>=?{}[],.'\"@#;\\";
   return bad.find(c) != std::string::npos;
 }
 

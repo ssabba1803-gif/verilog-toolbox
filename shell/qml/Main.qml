@@ -27,10 +27,6 @@ ApplicationWindow {
   }
 
   Rectangle { anchors.fill: parent; color: Theme.bg }
-  Rectangle {
-    x: -180; y: -240; width: 620; height: 620; radius: 310
-    color: "#16161B"
-  }
 
   Sidebar {
     id: sidebar

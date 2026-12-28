@@ -8,6 +8,8 @@ namespace batch {
 
 // 실패한 분석 결과에서 첫 오류를 3단 배지 재료로 옮긴다.
 void describeError(const ExtractResult& res, BatchItemResult& item);
+// 성공한 분석 결과의 경고를 경고 재료로 옮긴다.
+void describeWarnings(const ExtractResult& res, BatchItemResult& item);
 
 // 한 파일을 분석·저장해 결과를 item에 채운다(성공 true).
 bool tryExtractOne(const ExtractConfig& cfg, ExtractResult& res,

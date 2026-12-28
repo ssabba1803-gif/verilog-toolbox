@@ -40,7 +40,6 @@ ColumnLayout {
     font.pixelSize: 12
     elide: Text.ElideMiddle
   }
-
   PortTable {
     id: table
     Layout.fillWidth: true
@@ -63,7 +62,6 @@ ColumnLayout {
     }
     onCopySelected: portExtractor.copyRows(screen.headerOn)
   }
-
   Text {
     visible: (screen.ui.copyNote || "").length > 0
     Layout.fillWidth: true
@@ -72,6 +70,14 @@ ColumnLayout {
     font.pixelSize: 12
   }
 
+  Text {
+    Layout.fillWidth: true
+    Layout.maximumHeight: 220
+    text: screen.ui.warningDetails || ""
+    color: Theme.warn
+    font.pixelSize: 11
+    wrapMode: Text.Wrap
+  }
   Text {
     visible: (screen.ui.errorText || "").length > 0
     Layout.fillWidth: true

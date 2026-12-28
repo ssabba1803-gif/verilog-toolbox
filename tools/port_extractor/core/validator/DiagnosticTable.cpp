@@ -4,6 +4,10 @@ namespace vpe {
 // slang 진단 코드·메시지를 오류/경고 등급으로 대응시키는 단일 표.
 const std::vector<DiagnosticRule>& diagnosticTable() {
   static const std::vector<DiagnosticRule> table = {
+      {"couldnotopeninclude", Severity::Warning,
+       "누락된 `include 헤더를 찾지 못했습니다"},
+      {"include file", Severity::Warning,
+       "누락된 `include 헤더를 찾지 못했습니다"},
       {"syntax", Severity::Error,
        "구문 오류: 괄호·세미콜론·모듈 선언을 확인하세요"},
       {"expected", Severity::Error,

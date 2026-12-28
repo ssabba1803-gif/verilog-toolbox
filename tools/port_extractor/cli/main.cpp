@@ -7,21 +7,13 @@
 #include <windows.h>
 #endif
 #include "CliOptions.h"
+#include "OutputPrint.h"
 #include "../core/file_guard/TempPaths.h"
 #include "../core/file_guard/TimeStamp.h"
 #include "../core/parser/SlangFrontend.h"
 #include "../core/pipeline/ExtractPipeline.h"
 
 namespace {
-void printDiagnostics(const vpe::ExtractResult& res) {
-  for (const vpe::Diagnostic& d : res.diagnostics) {
-    std::fprintf(d.severity == vpe::Severity::Error ? stderr : stdout,
-        "[%s] %s:%d:%d %s%s%s\n", vpe::severityText(d.severity),
-        d.file.c_str(), d.line, d.column, d.message.c_str(),
-        d.fixHint.empty() ? "" : " / 해결: ", d.fixHint.c_str());
-  }
-}
-
 void printSummary(const vpe::ExtractResult& res) {
   int ports = 0;
   for (const vpe::ModuleInfo& m : res.modules) {
@@ -65,7 +57,7 @@ int main(int argc, char** argv) {
   vpe::SlangFrontend fe;
   vpe::ExtractResult res = vpe::analyzeInputs(opt.config, fe,
                                               vpe::tempBaseDir());
-  printDiagnostics(res);
+  vpecli::printDiagnostics(res);
   if (res.status == "error") { finish(2); }
   std::string err;
   if (!vpe::saveExtractOutputs(opt.config, res, vpe::nowStamp(), err)) {

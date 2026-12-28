@@ -25,6 +25,7 @@ TEST(ExpectedFixtures, MatchSlangPipeline) {
     ASSERT_FALSE(fixture.empty()) << stem;
     ExtractConfig cfg;
     cfg.inputFiles = {fixture};
+    cfg.allowSvExtension = true;  // 앱의 단일 파일 선택(.v/.sv 모두 허용)과 같다
     const JsonValue* defs = doc->find("defines");
     if (defs != nullptr) {
       for (const auto& kv : defs->fields) {

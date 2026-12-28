@@ -26,6 +26,7 @@ QVariantMap VpeAppController::ui() const {
   m["statusText"] = statusText_;
   m["errorText"] = errorText_;
   m["warningText"] = warningText_;
+  m["warningDetails"] = warningDetails_;
   m["canSave"] = canSave_;
   m["saved"] = result_.saved;
   m["excelPath"] = excelPath_;
@@ -53,6 +54,7 @@ QObject* VpeAppController::folder() const { return folder_; }
 vpe::ExtractConfig VpeAppController::buildConfig(const QString& path) const {
   vpe::ExtractConfig cfg;
   cfg.inputFiles = {path.toStdString()};
+  cfg.allowSvExtension = true;  // 단일 선택에서도 .v/.sv 모두 허용
   cfg.defines = vpe::parseDefineItems(definesText_);
   cfg.parameterOverrides = vpe::parseParamItems(paramsText_);
   return cfg;

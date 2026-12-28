@@ -7,6 +7,14 @@
 
 namespace vpe {
 namespace widthdetail {
+// 범위식 안의 매크로 접두 `는 값 계산 때 떼어 낸다(`BUS_W-1 -> BUS_W-1).
+inline std::string stripMacroTick(const std::string& s) {
+  std::string out;
+  for (char c : s) {
+    if (c != '`') { out.push_back(c); }
+  }
+  return out;
+}
 WidthResult makeResolved(long long value, const std::string& detail,
                          const std::string& original);
 WidthResult unresolvedWidth(const std::string& why,
