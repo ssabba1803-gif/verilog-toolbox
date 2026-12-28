@@ -23,7 +23,7 @@ set_source_files_properties("qml/Theme.qml"
   PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # 단일 실행 파일: 왼쪽 사이드바(ToolboxShell) + 세 도구 화면(VpeUi/ApbUi/TopUi).
-qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
+set(SHELL_APP_SOURCES
   "main.cpp"
   "ShellArgs.h"
   "ShellArgs.cpp"
@@ -35,6 +35,11 @@ qt_add_executable(verilog_toolbox MANUAL_FINALIZATION
   "WorkspaceController.cpp"
   "WorkspaceLoad.cpp"
 )
+if(WIN32)
+  # .exe 아이콘 리소스는 qt_finalize_executable 전에 소스로 넣는다.
+  list(APPEND SHELL_APP_SOURCES "app.rc")
+endif()
+qt_add_executable(verilog_toolbox MANUAL_FINALIZATION ${SHELL_APP_SOURCES})
 qt_add_qml_module(verilog_toolbox
   URI ToolboxShell
   VERSION 1.0
@@ -76,8 +81,7 @@ qt_finalize_executable(verilog_toolbox)
 # Windows 포터블 zip 최상위의 초경량 GUI 런처(콘솔 창 없음).
 # 같은 폴더 app\verilog_toolbox_app.exe 를 실행만 한다. 다른 OS에서는 제외.
 if(WIN32)
-  # 실행 파일(.exe)과 런처(.exe) 둘 다 같은 아이콘 리소스를 임베드한다.
-  target_sources(verilog_toolbox PRIVATE "app.rc")
+  # 런처(.exe)에도 실행 파일과 같은 아이콘 리소스를 임베드한다.
   add_executable(toolbox_launcher WIN32 "launcher_win.cpp" "launcher.rc")
   target_include_directories(toolbox_launcher PRIVATE
                              "${CMAKE_CURRENT_SOURCE_DIR}")
