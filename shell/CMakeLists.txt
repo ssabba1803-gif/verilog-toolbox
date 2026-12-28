@@ -7,6 +7,8 @@ set(SHELL_QML_FILES
   "qml/WorkspaceBar.qml"
   "qml/ToolHost.qml"
   "qml/Main.qml"
+  "qml/SidebarLoadBadge.qml"
+  "qml/LoadToast.qml"
 )
 
 foreach(qml_file IN LISTS SHELL_QML_FILES)
@@ -37,6 +39,8 @@ qt_add_qml_module(verilog_toolbox
   QML_FILES ${SHELL_QML_FILES}
 )
 target_include_directories(verilog_toolbox PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+# Windows에서 더블 클릭 실행 시 콘솔(CMD) 창이 뜨지 않게 GUI 하위 시스템으로 만든다.
+set_target_properties(verilog_toolbox PROPERTIES WIN32_EXECUTABLE TRUE)
 # 정적 QML 모듈은 backing 타깃(vpe_ui)이 아니라 플러그인 타깃(vpe_uiplugin)을
 # 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
 if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin
@@ -65,3 +69,11 @@ if(TARGET Qt6::QuickDialogs2)
   target_link_libraries(verilog_toolbox PRIVATE Qt6::QuickDialogs2)
 endif()
 qt_finalize_executable(verilog_toolbox)
+
+# Windows 포터블 zip 최상위의 초경량 GUI 런처(콘솔 창 없음).
+# 같은 폴더 app\verilog_toolbox_app.exe 를 실행만 한다. 다른 OS에서는 제외.
+if(WIN32)
+  add_executable(toolbox_launcher WIN32 "launcher_win.cpp")
+  set_target_properties(toolbox_launcher PROPERTIES
+                        WIN32_EXECUTABLE TRUE)
+endif()

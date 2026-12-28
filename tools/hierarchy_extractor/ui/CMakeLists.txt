@@ -1,12 +1,27 @@
 set(HIER_BACKEND_SOURCES
   "backend/HierAppController.h"
   "backend/HierControllerState.cpp"
+  "backend/HierControllerUi.cpp"
+  "backend/HierControllerLoad.cpp"
   "backend/HierControllerText.cpp"
   "backend/HierControllerOpen.cpp"
   "backend/HierControllerExtract.cpp"
   "backend/HierControllerSave.cpp"
   "backend/HierControllerTree.cpp"
   "backend/HierControllerTreeRows.cpp"
+  "backend/LoadUiText.h"
+  "backend/LoadUiText.cpp"
+  "backend/LoadUi.h"
+  "backend/LoadUi.cpp"
+  "backend/LoadUiMap.cpp"
+  "backend/HierLoader.h"
+  "backend/HierLoader.cpp"
+  "backend/HierWorker.h"
+  "backend/HierWorker.cpp"
+  "backend/HierLoadBridge.h"
+  "backend/HierLoadBridge.cpp"
+  "backend/HierTreeModel.h"
+  "backend/HierTreeModel.cpp"
 )
 
 add_library(hier_backend STATIC ${HIER_BACKEND_SOURCES})
@@ -26,6 +41,9 @@ set(HIER_QML_FILES
   "qml/HierEmptyCard.qml"
   "qml/HierSummaryBar.qml"
   "qml/HierOptionsBar.qml"
+  "qml/HierTopPicker.qml"
+  "qml/HierTopPopup.qml"
+  "qml/HierTopRow.qml"
   "qml/HierDiagPanel.qml"
   "qml/HierPreviewTabs.qml"
   "qml/HierExportRow.qml"
@@ -33,6 +51,9 @@ set(HIER_QML_FILES
   "qml/HierTreeTab.qml"
   "qml/HierTreeRow.qml"
   "qml/HierAppDialogs.qml"
+  "qml/HierLoadPanel.qml"
+  "qml/HierLoadBar.qml"
+  "qml/HierDropArea.qml"
   "qml/HierPage.qml"
 )
 

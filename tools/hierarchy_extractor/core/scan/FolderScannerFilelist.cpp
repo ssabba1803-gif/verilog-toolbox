@@ -17,7 +17,7 @@ bool isDirPath(const std::string& p) {
 }
 
 void walkHeaderOnly(const std::string& absDir, const ScanConfig& cfg,
-                    ScannedFiles& out) {
+                    ScannedFiles& out, ScanState& state) {
   std::error_code ec;
   fs::recursive_directory_iterator it(
       pathFromUtf8(absDir), fs::directory_options::skip_permission_denied,
@@ -25,6 +25,10 @@ void walkHeaderOnly(const std::string& absDir, const ScanConfig& cfg,
   const fs::recursive_directory_iterator end;
   while (!ec && it != end) {
     const fs::directory_entry& entry = *it;
+    if (((++state.steps) & 255) == 0 && scanCancelled(state)) {
+      out.cancelled = true;
+      return;
+    }
     if (hiddenDirOf(entry, ec)) {
       it.disable_recursion_pending();
       it.increment(ec);
@@ -34,6 +38,7 @@ void walkHeaderOnly(const std::string& absDir, const ScanConfig& cfg,
         entry.is_regular_file(ec) && isHeaderExt(pathToUtf8(entry.path()));
     if (header) {
       classifyPath(pathToUtf8(entry.path()), cfg, out);
+      maybeReportScan(out, state);
     }
     it.increment(ec);
   }
@@ -42,7 +47,7 @@ void walkHeaderOnly(const std::string& absDir, const ScanConfig& cfg,
 }  // namespace
 
 bool handleFilelist(const std::string& absPath, const ScanConfig& cfg,
-                    ScannedFiles& out, std::string& err) {
+                    ScannedFiles& out, std::string& err, ScanState& state) {
   FilelistData data;
   if (!parseFilelist(absPath, data, err)) { return false; }
   for (const auto& kv : data.defines) {
@@ -54,10 +59,12 @@ bool handleFilelist(const std::string& absPath, const ScanConfig& cfg,
     addUniquePath(out.includeDirs, inc);
   }
   const fs::path parent = pathFromUtf8(absPath).parent_path();
-  walkHeaderOnly(pathToUtf8(parent), cfg, out);
+  walkHeaderOnly(pathToUtf8(parent), cfg, out, state);
   for (const std::string& f : data.files) {
-    if (isDirPath(f)) { walkFolder(f, cfg, out); continue; }
+    if (out.cancelled) { return true; }
+    if (isDirPath(f)) { walkFolder(f, cfg, out, state); continue; }
     classifyPath(f, cfg, out);
+    maybeReportScan(out, state);
   }
   return true;
 }

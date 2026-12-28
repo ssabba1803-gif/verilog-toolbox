@@ -1,12 +1,8 @@
 #include "HierarchyExtractor.h"
 #include "HierarchyExtractorInternal.h"
-#include "../frontend/SlangRun.h"
-#include "../scan/FolderScanner.h"
 #include "../scan/PathUtil.h"
-#include <chrono>
 
 namespace hv {
-namespace {
 
 std::vector<std::string> relativeList(
     const std::vector<std::string>& absList, const std::string& root) {
@@ -29,9 +25,12 @@ std::vector<std::string> defineArgs(
 
 void fillFromSlang(const SlangOutput& s, HierarchyResult& r) {
   r.ok = s.ok;
+  r.cancelled = s.cancelled;
+  r.connectReady = s.connectReady;
   r.fatalError = s.fatalError;
   r.selectedTop = s.selectedTop;
   r.topCandidates = s.topCandidates;
+  r.topCandidateInstances = s.topCandidateInstances;
   r.nodes = s.nodes;
   r.diagnostics = s.diagnostics;
   r.moduleDefs = s.moduleDefs;
@@ -46,33 +45,8 @@ void fillFromSlang(const SlangOutput& s, HierarchyResult& r) {
   r.maxDepth = maxDepth;
 }
 
-}  // namespace
-
 HierarchyResult extractHierarchy(const ScanConfig& cfg) {
-  const auto t0 = std::chrono::steady_clock::now();
-  HierarchyResult res;
-  ScannedFiles scanned;
-  std::string err;
-  if (!scanInputs(cfg, scanned, err)) {
-    res.fatalError = err;
-    return res;
-  }
-  res.rootDir = scanned.rootDir;
-  res.sourceFiles = relativeList(scanned.sources, res.rootDir);
-  res.headerFiles = relativeList(scanned.headers, res.rootDir);
-  res.includeDirs = relativeList(scanned.includeDirs, res.rootDir);
-  SlangInput in;
-  in.sourceFiles = scanned.sources;
-  in.includeDirs = scanned.includeDirs;
-  in.defines = defineArgs(scanned.defines);
-  in.topModule = cfg.topModule;
-  in.rootDir = res.rootDir;
-  const SlangOutput slangOut = runSlang(in);
-  fillFromSlang(slangOut, res);
-  if (res.ok) { fillUsageAndUnconnected(res, scanned); }
-  const auto t1 = std::chrono::steady_clock::now();
-  res.elapsedMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
-  return res;
+  return extractHierarchy(cfg, ExtractCallbacks{});
 }
 
 }  // namespace hv

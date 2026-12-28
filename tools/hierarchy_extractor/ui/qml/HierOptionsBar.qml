@@ -20,14 +20,11 @@ GlassPanel {
       color: Theme.textDim
       font.pixelSize: 11
     }
-    ComboBox {
+    HierTopPicker {
       id: topBox
-      implicitWidth: 140
-      model: bar.ui.topCandidates || []
-      currentIndex: Math.max(0, model.indexOf(bar.ui.selectedTop || ""))
-      onActivated: function (index) {
-        if (index >= 0) { bar.topChosen(model[index]) }
-      }
+      candidates: bar.ui.topCandidates || []
+      current: bar.ui.selectedTop || ""
+      onPicked: function (name) { bar.topChosen(name) }
     }
     Text {
       text: "제외 패턴"

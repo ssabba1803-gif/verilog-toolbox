@@ -200,7 +200,18 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 입력은 **RTL 폴더**(드래그 앤 드롭 또는 `[폴더 열기]`), **`.f` filelist**(`[.f 열기]`, `+incdir+`·`-D`·중첩 `-f`/`-F`·주석·따옴표 경로 지원),
   **여러 `.v`/`.sv` 파일**(`[파일 선택]`, 다중 선택)이다. 헤더(`.vh`/`.svh`)가 있는 모든 폴더는 자동 `+incdir+`로 등록한다.
 - 엔진은 **내장 slang v9.0**(별도 verilator/iverilog 불필요)이고, 다른 모듈에서 인스턴스화되지 않은 모듈을
-  **Top 후보**로 자동 탐색한다(1개면 자동 선택, 2개 이상이면 옵션 줄의 `Top` 드롭다운에서 선택).
+  **Top 후보**로 자동 탐색한다(1개면 자동 선택, 2개 이상이면 옵션 줄의 `Top` 선택기에서 고른다).
+- **비동기 로딩 + 진행 표시**: 큰 폴더도 UI를 막지 않고 백그라운드 스레드에서 읽는다. 페이지 위 진행 배너에
+  단계(`폴더 스캔 중…` → `Verilog 파싱 중…` → `계층·연결 인덱스 생성 중…`) · 찾은 파일/모듈/인스턴스 수 · 경과 초(`0.0s`) ·
+  LG 레드 진행 바 · `[취소]`가 실시간으로 갱신되고, 완료되면 `완료 · N개 파일 · M개 모듈 · X.Xs` 배지가 남는다.
+  로딩 중 다른 도구로 옮겨도 사이드바 해당 메뉴 옆에 점·진행 퍼센트가 보이고, 완료되면 클릭해 이동할 수 있는
+  토스트(`Hierarchy 로드 완료 · N개 모듈 · X.Xs`)가 뜬다. 취소하면 이전 결과를 그대로 유지한다.
+- **Hierarchy는 계층만 먼저 뽑는다**: 무거운 포트 연결·넷 그래프는 Hierarchy Extractor에서 생략하고,
+  Signal Tracer가 같은 폴더의 캐시를 요청할 때만 백그라운드로 만든다(대형 설계에서 계층 표시까지 5~7배 빠름).
+  Signal Tracer가 먼저 연 폴더는 Hierarchy Extractor가 재파싱 없이 물려받는다.
+- **Top 후보 정렬·필터 팝업**: 후보가 50개 이상이어도 안전하도록 `모듈명 (하위 N)` 형식으로
+  하위 인스턴스 수 내림차순 → 이름 오름차순 정렬하고, `tb_*`·`*_tb`·단독(하위 0) 모듈 숨기기 토글(기본 켜짐,
+  모두 숨겨지면 자동 해제)과 검색 입력이 있는 높이 제한(≤320) 스크롤 팝업에서 고른다.
 - 옵션 줄: `Top` 선택 · `제외 패턴`(`tb/, sim/, *_bak.v` 등 글롭/폴더명) · `-D 매크로`(`FPGA_MEM, WIDTH=8`) · `[다시 추출]`.
 - 결과 화면: 요약 칩(`Top` · 인스턴스 · 최대 깊이 · 정의 모듈 · 오류/경고 · 미연결 파일 · 소요 ms) +
   3단 오류 배지 패널(`[Verilog 코드 수정]` 파일:줄:열 (코드) · 원인 · 해결, 문법 오류가 있어도 읽히는 부분까지 계속 추출) +
@@ -364,8 +375,10 @@ ctest --preset msvc-release --output-on-failure
 - 의존성은 인터넷 PC에서 받아 `third_party/`에 반입한다(**의존성 반입 후 오프라인** 빌드).
   slang 전이 의존성 fmt 11.2.0·mimalloc v2.2.3도 함께 반입해야 한다(deps/VERSIONS.md 전이 의존성 절).
   세부 절차는 [README_BUILD.md](README_BUILD.md), 버전표는 [deps/VERSIONS.md](deps/VERSIONS.md).
-- 실행 파일: `build\msvc-release\shell\Release\verilog_toolbox.exe`,
+- 실행 파일: `build\msvc-release\shell\Release\verilog_toolbox.exe`(Windows는 GUI 하위 시스템이라 콘솔 창이 뜨지 않는다),
   CLI는 `build\msvc-release\tools\port_extractor\cli\Release\port_extract.exe`.
+- Windows 포터블 zip은 최상위에 초경량 GUI 런처 `verilog_toolbox.exe`(자기 위치의 `app\verilog_toolbox_app.exe`를 실행)만 두고,
+  실제 앱(`verilog_toolbox_app.exe`)·`port_extract.exe`·`vc_redist.x64.exe`·Qt DLL/QML은 `app\` 아래에 모은다.
 
 ## 새 도구 추가하기
 
@@ -401,7 +414,7 @@ python3 scripts/verify_code_rules.py
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
   MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/bypass/mem/hier/st_tests 8개)·`windeployqt`(QML 9개 모듈)
-  ·포터블 패키지(`VerilogToolbox-win64` 아티팩트).
+  ·포터블 패키지(`VerilogToolbox-win64` 아티팩트, 최상위 `verilog_toolbox.exe` 런처 + `app\` 폴더).
 - `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `hier_tests`·`st_tests`(slang v9.0 클론 빌드)도 빌드·실행하고,
   `LintDump.*` 테스트가 생성한 APB/Top/TB/Bypass/Mem
   Verilog를 `iverilog`·`verilator`로 린트하고(Top은 다중 인스턴스·비트 슬라이스·Bypass 토글

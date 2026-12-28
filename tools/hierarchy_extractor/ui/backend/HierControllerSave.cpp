@@ -75,6 +75,7 @@ void HierAppController::saveSyntaxTxt(const QString& pathOrUrl) {
   if (!hasInput_) { return; }
   syntax_ = hv::runFolderSyntaxCheck(cfg_);
   hasSyntax_ = true;
+  ui_ = QVariantMap();  // 문법 검사 결과가 바뀌어 pushUi 캐시를 버린다
   writeText(normalizePath(pathOrUrl),
             QString::fromStdString(syntax_.text),
             QStringLiteral("폴더 전체 문법 검사 .txt"));

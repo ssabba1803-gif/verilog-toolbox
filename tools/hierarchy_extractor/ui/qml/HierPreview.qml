@@ -19,6 +19,7 @@ GlassPanel {
     return t
   }
   function currentText() {
+    if (view.tabIndex === 0) { return "" }  // 트리 탭은 코드 영역을 쓰지 않는다
     if (view.tabIndex === 1) {
       return (view.ui.summaryLines || []).join("\n")
     }
@@ -28,7 +29,7 @@ GlassPanel {
     if (view.tabIndex === 3 && view.hasSyntax) {
       return view.ui.syntaxText || ""
     }
-    return view.ui.treeText || ""
+    return ""
   }
 
   strong: true

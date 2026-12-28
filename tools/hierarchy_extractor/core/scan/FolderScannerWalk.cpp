@@ -18,7 +18,7 @@ bool hiddenDirOf(const fs::directory_entry& entry, std::error_code& ec) {
 }  // namespace
 
 void walkFolder(const std::string& absDir, const ScanConfig& cfg,
-                ScannedFiles& out) {
+                ScannedFiles& out, ScanState& state) {
   std::error_code ec;
   fs::recursive_directory_iterator it(
       pathFromUtf8(absDir), fs::directory_options::skip_permission_denied,
@@ -26,6 +26,10 @@ void walkFolder(const std::string& absDir, const ScanConfig& cfg,
   const fs::recursive_directory_iterator end;
   while (!ec && it != end) {
     const fs::directory_entry& entry = *it;
+    if (((++state.steps) & 255) == 0 && scanCancelled(state)) {
+      out.cancelled = true;
+      return;
+    }
     if (hiddenDirOf(entry, ec)) {
       it.disable_recursion_pending();
       it.increment(ec);
@@ -33,18 +37,23 @@ void walkFolder(const std::string& absDir, const ScanConfig& cfg,
     }
     if (entry.is_regular_file(ec)) {
       classifyPath(pathToUtf8(entry.path()), cfg, out);
+      maybeReportScan(out, state);
     }
     it.increment(ec);
   }
 }
 
 bool handleInput(const std::string& absPath, const ScanConfig& cfg,
-                 ScannedFiles& out, std::string& err) {
-  if (isDirPath(absPath)) { walkFolder(absPath, cfg, out); return true; }
+                 ScannedFiles& out, std::string& err, ScanState& state) {
+  if (isDirPath(absPath)) {
+    walkFolder(absPath, cfg, out, state);
+    return true;
+  }
   if (isFilelistExt(absPath)) {
-    return handleFilelist(absPath, cfg, out, err);
+    return handleFilelist(absPath, cfg, out, err, state);
   }
   classifyPath(absPath, cfg, out);
+  maybeReportScan(out, state);
   return true;
 }
 

@@ -7,6 +7,7 @@ Rectangle {
   property bool selected: false
   property bool canMoveUp: false
   property bool canMoveDown: false
+  property var load: ({})
   signal clicked()
   signal moveUp()
   signal moveDown()
@@ -33,7 +34,7 @@ Rectangle {
     anchors.left: parent.left
     anchors.leftMargin: 16
     anchors.right: parent.right
-    anchors.rightMargin: hover.hovered ? 58 : 10
+    anchors.rightMargin: (hover.hovered || item.load.active) ? 66 : 10
     anchors.verticalCenter: parent.verticalCenter
     spacing: 3
     Text {
@@ -58,6 +59,13 @@ Rectangle {
     anchors.fill: parent
     cursorShape: Qt.PointingHandCursor
     onClicked: item.clicked()
+  }
+  SidebarLoadBadge {
+    visible: item.load.active === true
+    load: item.load
+    anchors.right: parent.right
+    anchors.rightMargin: hover.hovered ? 66 : 12
+    anchors.verticalCenter: parent.verticalCenter
   }
   // 호버 시에만 보이는 순서 이동 버튼(offscreen·Windows 모두 확실한 클릭 방식).
   Row {

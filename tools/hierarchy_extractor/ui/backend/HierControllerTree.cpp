@@ -27,6 +27,7 @@ void HierAppController::setDisplayDepth(int depth) {
     if (n.childCount <= 0) { continue; }
     if (limit < 0 || n.depth < limit) { expanded_.insert(n.fullPath); }
   }
+  ui_.remove("_rowsValid");
   pushUi();
 }
 
@@ -34,14 +35,17 @@ void HierAppController::toggleTreeNode(const QString& path) {
   const std::string key = path.toStdString();
   if (expanded_.count(key) > 0) {
     expanded_.erase(key);
+    ui_.remove("_rowsValid");
     pushUi();
     return;
   }
   expanded_.insert(key);
+  ui_.remove("_rowsValid");
   pushUi();
 }
 
 void HierAppController::setTreeSearch(const QString& text) {
   search_ = text.trimmed();
+  ui_.remove("_rowsValid");
   pushUi();
 }

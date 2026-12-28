@@ -4,6 +4,7 @@ import QtQuick.Layouts
 Item {
   id: page
   property var ui: hierExtractor.ui
+  property var load: hierExtractor.load
   Backdrop { anchors.fill: parent }
   ColumnLayout {
     anchors.fill: parent
@@ -16,6 +17,11 @@ Item {
       onFilelistRequested: dialogs.openFilelist()
       onFilesRequested: dialogs.openFiles()
       onRecentChosen: function (path) { hierExtractor.openRecent(path) }
+    }
+    HierLoadPanel {
+      Layout.fillWidth: true
+      load: page.load
+      onCancelRequested: hierExtractor.cancelLoad()
     }
     HierEmptyCard {
       visible: page.ui.hasInput !== true
@@ -69,20 +75,5 @@ Item {
     }
   }
   HierAppDialogs { id: dialogs }
-  DropArea {
-    anchors.fill: parent
-    onDropped: function (drop) {
-      if (!drop.hasUrls || drop.urls.length === 0) { return }
-      if (drop.urls.length > 1) {
-        hierExtractor.openFiles(drop.urls)
-        return
-      }
-      var u = drop.urls[0].toString()
-      if (u.toLowerCase().endsWith(".f")) {
-        hierExtractor.openFilelist(u)
-        return
-      }
-      hierExtractor.openFolder(u)
-    }
-  }
+  HierDropArea { anchors.fill: parent }
 }

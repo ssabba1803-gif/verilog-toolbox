@@ -15,6 +15,11 @@ set(HIER_TEST_SOURCES
   "r6_util.h"
   "test_corner_r6.cpp"
   "test_corner_r6b.cpp"
+  "progress_util.h"
+  "test_progress.cpp"
+  "test_progress_cancel.cpp"
+  "test_progress_cancel2.cpp"
+  "test_top_candidates.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

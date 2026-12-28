@@ -1,6 +1,7 @@
 #include "AstTraverse.h"
 #include "../scan/PathUtil.h"
 #include "SlangPath.h"
+#include "SlangPhase.h"
 #ifdef HIER_HAS_SLANG
 #include <algorithm>
 #include <slang/text/SourceManager.h>
@@ -34,6 +35,7 @@ struct Collector : public ast::ASTVisitor<Collector, false, false> {
     n.instanceName = lastSegment(path);
   }
   void handle(const ast::InstanceSymbol& inst) {
+    if (out.cb && out.cb->cancelled()) { out.cancelled = true; return; }
     const std::string path(inst.getHierarchicalPath());
     HierarchyNode node;
     fillCommon(node, path);
@@ -47,6 +49,9 @@ struct Collector : public ast::ASTVisitor<Collector, false, false> {
     node.sourceLine = static_cast<int>(sm.getLineNumber(loc));
     node.portCount = static_cast<int>(inst.body.getPortList().size());
     out.nodes.push_back(node);
+    if (out.nodes.size() % 128 == 1) {
+      slangNodes(out.cb, static_cast<int>(out.nodes.size()));
+    }
     out.moduleInstanceCounts[node.moduleName]++;
     stack.push_back(path);
     visitDefault(inst);

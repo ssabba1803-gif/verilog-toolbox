@@ -1,6 +1,7 @@
 #include "backend/HierAppController.h"
 #include <QRegularExpression>
 #include "ErrorHint.h"
+#include "backend/HierLoadBridge.h"
 
 void HierAppController::applyOptionsToConfig(const QString& excludes,
                                              const QString& defines) {
@@ -25,12 +26,18 @@ void HierAppController::applyOptionsToConfig(const QString& excludes,
 }
 
 void HierAppController::extract() {
-  result_ = hv::extractHierarchy(cfg_);
-  applyResult();
+  // 계층만 먼저 뽑는다: 무거운 포트 연결·넷 그래프는 Signal Tracer가
+  // 이 캐시를 요청할 때 백그라운드로 따로 만든다.
+  cfg_.collectConnections = false;
+  statusText_ = QStringLiteral("불러오는 중… %1").arg(inputLabel_);
+  errorText_.clear();
+  pushUi();
+  load_->begin(cfg_);
 }
 
 void HierAppController::applyResult() {
   savedNote_.clear();
+  ui_ = QVariantMap();
   if (!result_.fatalError.empty()) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         inputLabel_, QString::fromStdString(result_.fatalError),

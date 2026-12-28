@@ -4,6 +4,7 @@ import QtQuick.Layouts
 Item {
   id: page
   property var ui: signalTracer.ui
+  property var load: signalTracer.load
 
   Component.onCompleted: signalTracer.autoUseHierarchyCache()
   Connections {
@@ -21,6 +22,11 @@ Item {
       ui: page.ui
       onCacheRequested: signalTracer.useHierarchyCache()
       onFolderRequested: dialogs.openFolder()
+    }
+    StLoadPanel {
+      Layout.fillWidth: true
+      load: page.load
+      onCancelRequested: signalTracer.cancelLoad()
     }
     StEmptyCard {
       visible: page.ui.hasGraph !== true

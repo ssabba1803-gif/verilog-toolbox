@@ -11,6 +11,10 @@ using namespace slang;
 using namespace slang::ast;
 
 void ConnCollector::handle(const InstanceSymbol& inst) {
+  if (cancel != nullptr && *cancel && (*cancel)()) {
+    cancelled = true;
+    return;
+  }
   visitInstance(inst);
   visitDefault(inst);
 }
@@ -49,12 +53,19 @@ void ConnCollector::addNetRecord(const std::string& path, int width,
 }
 
 void collectConnections(const InstanceSymbol& top, const SourceManager& sm,
-                        const std::string& rootDir, ConnectGraph& out) {
+                        const std::string& rootDir, ConnectGraph& out,
+                        const CancelCallback* isCancelled,
+                        bool* wasCancelled) {
   RawConn raw;
   raw.topName = top.getHierarchicalPath();
   ConnCollector collector(top, sm, rootDir, raw);
+  collector.cancel = isCancelled;
   collector.visit(top);
-  finalizeConnections(raw, out);
+  if (!collector.cancelled) {
+    finalizeConnections(raw, out);
+    return;
+  }
+  if (wasCancelled != nullptr) { *wasCancelled = true; }
 }
 
 }  // namespace hv

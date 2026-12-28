@@ -4,6 +4,7 @@
 #include <slang/ast/ASTVisitor.h>
 #include <slang/ast/symbols/InstanceSymbols.h>
 #include <slang/text/SourceManager.h>
+#include "../types/ProgressTypes.h"
 
 namespace hv {
 
@@ -37,6 +38,8 @@ class ConnCollector
   const slang::SourceManager& sm;
   const std::string& rootDir;
   RawConn& raw;
+  const CancelCallback* cancel = nullptr;  // 있으면 인스턴스마다 취소 확인
+  bool cancelled = false;
 };
 
 }  // namespace hv

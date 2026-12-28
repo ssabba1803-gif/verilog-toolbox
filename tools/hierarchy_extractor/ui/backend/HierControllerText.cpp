@@ -4,11 +4,17 @@
 #include "ErrorHint.h"
 #include "report/ReportBook.h"
 
-QStringList HierAppController::toVariantList(
-    const std::vector<std::string>& items) {
-  QStringList out;
-  for (const std::string& s : items) {
-    out.push_back(QString::fromStdString(s));
+// Top 후보 선택기(QML)로 넘기는 목록: 이름 + 하위 인스턴스 수(정렬된 순서).
+QVariantList HierAppController::topItems() const {
+  QVariantList out;
+  const auto& names = result_.topCandidates;
+  const auto& counts = result_.topCandidateInstances;
+  for (size_t i = 0; i < names.size(); ++i) {
+    QVariantMap m;
+    m.insert("name", QString::fromStdString(names[i]));
+    const int sub = i < counts.size() ? counts[i] : 0;
+    m.insert("instances", sub);
+    out.push_back(m);
   }
   return out;
 }

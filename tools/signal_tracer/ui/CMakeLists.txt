@@ -1,6 +1,8 @@
 set(ST_BACKEND_SOURCES
   "backend/StAppController.h"
   "backend/StControllerGraph.cpp"
+  "backend/StControllerCache.cpp"
+  "backend/StControllerLoad.cpp"
   "backend/StControllerOpen.cpp"
   "backend/StControllerTrace.cpp"
   "backend/StControllerState.cpp"
@@ -35,6 +37,8 @@ set(ST_QML_FILES
   "qml/StTable.qml"
   "qml/StExportBar.qml"
   "qml/StPreview.qml"
+  "qml/StLoadPanel.qml"
+  "qml/StLoadBar.qml"
   "qml/StPage.qml"
   "qml/StAppDialogs.qml"
 )

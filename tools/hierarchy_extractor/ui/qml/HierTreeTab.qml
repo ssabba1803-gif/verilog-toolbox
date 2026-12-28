@@ -69,11 +69,15 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       clip: true
-      model: tab.ui.treeRows || []
+      model: tab.ui.treeModel
       spacing: 1
       delegate: HierTreeRow {
         width: ListView.view.width
-        rowData: modelData
+        rowData: ({
+          "path": model.path, "depth": model.depth, "label": model.label,
+          "hasChildren": model.hasChildren, "expanded": model.expanded,
+          "childCount": model.childCount, "match": model.match
+        })
       }
     }
   }

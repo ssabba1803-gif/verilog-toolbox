@@ -7,16 +7,17 @@ Rectangle {
   property var tools: []
   property string currentId: ""
   signal toolSelected(string id)
-
+  function loadOf(id) {
+    return id === "hierarchy_extractor" ? hierExtractor.load
+         : id === "signal_tracer" ? signalTracer.load : ({})
+  }
   color: Theme.sidebar
   border.color: Theme.borderMid
   border.width: 1
-
   Rectangle {
     x: 1; y: 1; width: parent.width - 2; height: 2
     color: Theme.accentStrong
   }
-
   Column {
     anchors.fill: parent
     anchors.margins: 16
@@ -51,6 +52,7 @@ Rectangle {
           selected: modelData.id === sidebar.currentId
           canMoveUp: index > 0
           canMoveDown: index < sidebar.tools.length - 1
+          load: sidebar.loadOf(modelData.id)
           onClicked: sidebar.toolSelected(modelData.id)
           onMoveUp: toolRegistry.moveUp(index)
           onMoveDown: toolRegistry.moveDown(index)

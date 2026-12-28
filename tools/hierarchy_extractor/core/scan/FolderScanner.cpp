@@ -2,6 +2,7 @@
 #include "FolderScannerInternal.h"
 #include "PathUtil.h"
 #include <algorithm>
+#include <chrono>
 
 namespace hv {
 namespace {
@@ -42,15 +43,19 @@ bool normalizeInputs(const std::vector<std::string>& inputs,
 }  // namespace
 
 bool scanInputs(const ScanConfig& cfg, ScannedFiles& out,
-                std::string& err) {
+                std::string& err, const ScanHooks* hooks) {
   out = ScannedFiles{};
   out.defines = cfg.defines;
+  detail::ScanState state;
+  state.hooks = hooks;
+  state.lastEmit = std::chrono::steady_clock::now();
   std::vector<std::string> absInputs;
   if (!normalizeInputs(cfg.inputs, absInputs, err)) { return false; }
   out.rootDir = pickRoot(absInputs);
   for (const std::string& abs : absInputs) {
-    const bool ok = detail::handleInput(abs, cfg, out, err);
+    const bool ok = detail::handleInput(abs, cfg, out, err, state);
     if (!ok) { return false; }
+    if (out.cancelled) { return true; }
   }
   for (const std::string& inc : cfg.extraIncludeDirs) {
     out.includeDirs.push_back(normalizeAbs(inc));

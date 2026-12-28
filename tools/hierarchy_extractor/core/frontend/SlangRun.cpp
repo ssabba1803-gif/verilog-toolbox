@@ -6,9 +6,12 @@ namespace {
 
 SlangOutput toOutput(RunOnceResult&& r) {
   SlangOutput out;
+  out.cancelled = r.cancelled;
+  out.connectReady = r.connectReady;
   out.fatalError = std::move(r.fatalError);
   out.selectedTop = std::move(r.selectedTop);
   out.topCandidates = std::move(r.candidates);
+  out.topCandidateInstances = std::move(r.candidateCounts);
   out.nodes = std::move(r.nodes);
   out.diagnostics = std::move(r.diagnostics);
   out.moduleDefs = std::move(r.moduleDefs);
@@ -29,9 +32,10 @@ bool hasModule(const std::vector<ModuleDef>& defs,
 
 }  // namespace
 
-SlangOutput runSlang(const SlangInput& input) {
-  SlangOutput out = toOutput(runSlangOnce(input, input.topModule, false));
-  if (!out.fatalError.empty()) { return out; }
+SlangOutput runSlang(const SlangInput& input, const ExtractCallbacks* cb) {
+  SlangOutput out =
+      toOutput(runSlangOnce(input, input.topModule, false, cb));
+  if (out.cancelled || !out.fatalError.empty()) { return out; }
   if (!out.selectedTop.empty()) {
     out.ok = true;
     return out;
@@ -44,7 +48,11 @@ SlangOutput runSlang(const SlangInput& input) {
     out.fatalError = "최상위 모듈 '" + input.topModule + "'을(를) 찾지 못했습니다.";
     return out;
   }
-  RunOnceResult forced = runSlangOnce(input, input.topModule, true);
+  RunOnceResult forced = runSlangOnce(input, input.topModule, true, cb);
+  if (forced.cancelled) {
+    out.cancelled = true;
+    return out;
+  }
   if (!forced.fatalError.empty()) {
     out.fatalError = forced.fatalError;
     return out;
@@ -58,6 +66,7 @@ SlangOutput runSlang(const SlangInput& input) {
   out.undefinedModules = std::move(forced.undefinedModules);
   out.moduleInstanceCounts = std::move(forced.counts);
   out.connect = std::move(forced.connect);
+  out.connectReady = forced.connectReady;
   out.ok = true;
   return out;
 }
