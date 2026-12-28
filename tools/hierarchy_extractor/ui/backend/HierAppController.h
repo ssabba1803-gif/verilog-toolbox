@@ -44,7 +44,6 @@ class HierAppController : public QObject {
   Q_INVOKABLE void cancelLoad();
   Q_INVOKABLE void saveExcel(const QString& pathOrUrl);
   Q_INVOKABLE void saveTreeTxt(const QString& pathOrUrl);
-  Q_INVOKABLE void saveUsedF(const QString& pathOrUrl);
   Q_INVOKABLE void saveSyntaxTxt(const QString& pathOrUrl);
  signals:
   void uiChanged();
@@ -60,7 +59,6 @@ class HierAppController : public QObject {
   void pushUi();
   bool writeText(const QString& path, const QString& text,
                  const QString& what);
-  QVariantList diagItems() const;
   QVariantList treeRows(int& shown, int& matches) const;
   QStringList depthOptions() const; QStringList summaryLines() const;
   QStringList unconnectedRows() const;

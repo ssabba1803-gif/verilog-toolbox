@@ -8,11 +8,11 @@ void buildDiagram(LayoutPlan& plan, const SlideSpec& spec) {
   const TraceResult& r = spec.result;
   plan.addRect(lay::kPanelX, lay::kPanelY, lay::kPanelW, lay::kPanelH, 10,
                theme::kCard, theme::kPanelLine, 1);
-  plan.addText(44, 102, 320, 16, r.topName + " (Top Hierarchy View)",
+  plan.addText(44, 26, 320, 16, r.topName + " (Top Hierarchy View)",
                10.5, true, theme::kMuted);
   std::string warn = joinWarnings(r.warnings);
   if (!warn.empty()) {
-    plan.addText(360, 102, 316, 16, warn, 9, true, theme::kAmber,
+    plan.addText(360, 26, 316, 16, warn, 9, true, theme::kAmber,
                  LAlign::Right);
   }
   std::vector<const TraceNode*> left;

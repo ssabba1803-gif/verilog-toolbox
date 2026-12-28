@@ -27,8 +27,6 @@ set(HIER_CORE_SOURCES
   "scan/IncludeGraph.h"
   "scan/IncludeGraph.cpp"
   "scan/IncludeGraphUsed.cpp"
-  "scan/FilelistWriter.h"
-  "scan/FilelistWriter.cpp"
   "frontend/SlangRun.h"
   "frontend/SlangRunOnce.h"
   "frontend/SlangRun.cpp"

@@ -1,7 +1,5 @@
 #include "backend/HierAppController.h"
 #include <QStringList>
-#include "DiagKorean.h"
-#include "ErrorHint.h"
 #include "report/ReportBook.h"
 
 // Top 후보 선택기(QML)로 넘기는 목록: 이름 + 하위 인스턴스 수(정렬된 순서).
@@ -51,25 +49,6 @@ QStringList HierAppController::unconnectedRows() const {
                     QString::fromStdString(row[3]) + " B  |  " +
                     QString::fromStdString(row[4]));
     }
-  }
-  return out;
-}
-
-QVariantList HierAppController::diagItems() const {
-  QVariantList out;
-  for (const hv::DiagnosticItem& d : result_.diagnostics) {
-    const QString where = QStringLiteral("[") +
-        QString::fromStdString(d.severity) + QStringLiteral("] ") +
-        QString::fromStdString(d.file) + ":" +
-        QString::number(d.line) + ":" + QString::number(d.column) + " (" +
-        QString::fromStdString(d.code) + ")";
-    const QString cause = toolbox::koreanDiagCause(
-        QString::fromStdString(d.code), QString::fromStdString(d.message));
-    const QString solve = d.severity == "ERROR"
-        ? QStringLiteral("해당 파일·줄의 문법을 고친 뒤 [다시 추출]을 누르세요.")
-        : QStringLiteral("경고 항목을 확인하세요(추출은 계속 진행됩니다).");
-    out.push_back(toolbox::formatError(toolbox::ErrorTarget::VerilogCode,
-                                       where, cause, solve));
   }
   return out;
 }

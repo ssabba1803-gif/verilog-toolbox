@@ -44,7 +44,6 @@ set(HIER_QML_FILES
   "qml/HierTopPicker.qml"
   "qml/HierTopPopup.qml"
   "qml/HierTopRow.qml"
-  "qml/HierDiagPanel.qml"
   "qml/HierPreviewTabs.qml"
   "qml/HierExportRow.qml"
   "qml/HierPreview.qml"

@@ -3,28 +3,6 @@
 
 namespace sig {
 
-std::string signalTitle(const TraceResult& r) {
-  if (r.sliceText.empty()) { return r.signal; }
-  return r.signal + " " + r.sliceText;
-}
-
-std::string subtitleText(const TraceResult& r) {
-  std::string s = "Top: " + r.topName;
-  if (!r.found) { return s + " · 신호를 찾지 못함"; }
-  s += " · Driver " + std::to_string(r.drivers.size()) + "개";
-  s += " · Load " + std::to_string(r.loads.size()) + "개";
-  if (!r.topOuts.empty()) {
-    s += " · Top Out " + std::to_string(r.topOuts.size()) + "개";
-  }
-  if (!r.topIns.empty()) {
-    s += " · Top In " + std::to_string(r.topIns.size()) + "개";
-  }
-  if (r.wires.size() > 1) {
-    s += " · 경유 wire " + std::to_string(r.wires.size()) + "개";
-  }
-  return s + " · 총 폭: " + std::to_string(r.width) + "-bit";
-}
-
 std::string roleTag(const TraceNode& n) {
   if (n.role == TraceRole::Driver) { return "DRIVER"; }
   if (n.role == TraceRole::TopIn) { return "TOP IN"; }

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 GlassPanel {
   id: view
   property var ui: ({})
+  property alias zoom: preview.zoom
   signal pptxRequested()
 
   strong: true
@@ -32,6 +33,15 @@ GlassPanel {
         font.pixelSize: 11
       }
       Item { Layout.fillWidth: true }
+      Row {
+        spacing: 4
+        ZoomChip { label: "−"; active: view.zoom > 0.5
+          onTapped: preview.zoomBy(-0.1) }
+        ZoomChip { label: Math.round(view.zoom * 100) + "%"
+          wide: true; onTapped: preview.resetZoom() }
+        ZoomChip { label: "+"; active: view.zoom < 3.0
+          onTapped: preview.zoomBy(0.1) }
+      }
       Text {
         visible: view.ui.hasTrace === true
         text: view.ui.elapsedText || ""
@@ -39,29 +49,11 @@ GlassPanel {
         font.pixelSize: 11
       }
     }
-    Rectangle {
+    StPreviewView {
+      id: preview
       Layout.fillWidth: true
       Layout.fillHeight: true
-      radius: 10
-      color: "#FFFFFF"
-      border.width: 1
-      border.color: "#30FFFFFF"
-      Image {
-        id: previewImg
-        anchors.fill: parent
-        anchors.margins: 4
-        source: view.ui.previewUrl || ""
-        fillMode: Image.PreserveAspectFit
-        asynchronous: false
-        cache: false
-      }
-      Text {
-        anchors.centerIn: parent
-        visible: previewImg.status !== Image.Ready
-        text: "신호를 검색하고 [추적]을 누르면 여기에 4:3 연결도가 표시됩니다."
-        color: "#667085"
-        font.pixelSize: 13
-      }
+      source: view.ui.previewUrl || ""
     }
     Text {
       Layout.fillWidth: true

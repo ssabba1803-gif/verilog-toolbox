@@ -12,11 +12,11 @@ namespace lay {
 inline constexpr double kW = 720;
 inline constexpr double kH = 540;
 inline constexpr double kPanelX = 30;
-inline constexpr double kPanelY = 96;
+inline constexpr double kPanelY = 20;
 inline constexpr double kPanelW = 660;
-inline constexpr double kPanelH = 248;
-inline constexpr double kContentTop = 124;
-inline constexpr double kContentBottom = 336;
+inline constexpr double kPanelH = 300;
+inline constexpr double kContentTop = 54;
+inline constexpr double kContentBottom = 308;
 inline constexpr double kLeftX = 46;
 inline constexpr double kLeftW = 150;
 inline constexpr double kRightX = 474;
@@ -42,8 +42,6 @@ struct StackGeom {
 
 StackGeom stackGeom(int slots, double gap, double maxH);
 
-std::string signalTitle(const TraceResult& r);
-std::string subtitleText(const TraceResult& r);
 std::string roleTag(const TraceNode& n);
 std::string nodeColor(const TraceNode& n);
 std::string nodeFill(const TraceNode& n);
@@ -73,9 +71,7 @@ void drawDiagramExtras(LayoutPlan& plan, const TraceResult& r,
                        const StackGeom& gl, const StackGeom& gr,
                        int lShown, int rShown, bool hasL, bool hasR);
 
-void buildHeader(LayoutPlan& plan, const SlideSpec& spec);
 void buildDiagram(LayoutPlan& plan, const SlideSpec& spec);
 void buildTable(LayoutPlan& plan, const SlideSpec& spec);
-void buildFooter(LayoutPlan& plan, const SlideSpec& spec);
 
 }  // namespace sig

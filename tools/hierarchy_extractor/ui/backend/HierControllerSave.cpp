@@ -5,7 +5,6 @@
 #include "exporter/HierXlsxWriter.h"
 #include "report/ReportBook.h"
 #include "report/TreeText.h"
-#include "scan/FilelistWriter.h"
 
 bool HierAppController::writeText(const QString& path, const QString& text,
                                   const QString& what) {
@@ -62,13 +61,6 @@ void HierAppController::saveTreeTxt(const QString& pathOrUrl) {
   writeText(normalizePath(pathOrUrl),
             QString::fromStdString(hv::buildTreeText(result_, depthLimit_)),
             QStringLiteral("트리 .txt"));
-}
-
-void HierAppController::saveUsedF(const QString& pathOrUrl) {
-  if (!result_.ok) { return; }
-  writeText(normalizePath(pathOrUrl),
-            QString::fromStdString(hv::buildUsedFilelist(result_)),
-            QStringLiteral("사용 파일만 .f"));
 }
 
 void HierAppController::saveSyntaxTxt(const QString& pathOrUrl) {

@@ -36,6 +36,8 @@ set(ST_QML_FILES
   "qml/StHeadCell.qml"
   "qml/StTable.qml"
   "qml/StExportBar.qml"
+  "qml/ZoomChip.qml"
+  "qml/StPreviewView.qml"
   "qml/StPreview.qml"
   "qml/StLoadPanel.qml"
   "qml/StLoadBar.qml"

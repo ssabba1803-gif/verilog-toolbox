@@ -19,12 +19,6 @@ Item {
     }
     treeDialog.open()
   }
-  function openF() {
-    if (hierExtractor.ui.fUrl) {
-      fDialog.currentFile = hierExtractor.ui.fUrl
-    }
-    fDialog.open()
-  }
   function openSyntax() {
     if (hierExtractor.ui.syntaxUrl) {
       syntaxDialog.currentFile = hierExtractor.ui.syntaxUrl
@@ -65,14 +59,6 @@ Item {
     defaultSuffix: "txt"
     nameFilters: ["텍스트 (*.txt)"]
     onAccepted: hierExtractor.saveTreeTxt(selectedFile)
-  }
-  FileDialog {
-    id: fDialog
-    title: "사용 파일만 .f 저장"
-    fileMode: FileDialog.SaveFile
-    defaultSuffix: "f"
-    nameFilters: ["Filelist (*.f)"]
-    onAccepted: hierExtractor.saveUsedF(selectedFile)
   }
   FileDialog {
     id: syntaxDialog

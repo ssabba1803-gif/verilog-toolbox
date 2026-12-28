@@ -17,7 +17,7 @@ TEST(Layout, ManyLoadsAreCappedAndSummarized) {
   for (const LItem& it : plan.items) {
     if (it.kind != LKind::Rect) { continue; }
     if (it.rect.x < 470 || it.rect.h < 30) { continue; }
-    if (it.rect.y < 90 || it.rect.y > 350) { continue; }
+    if (it.rect.y < 20 || it.rect.y > 320) { continue; }
     boxes.push_back(it.rect);
   }
   ASSERT_EQ(boxes.size(), 4u);

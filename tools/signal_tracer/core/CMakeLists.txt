@@ -17,7 +17,6 @@ set(ST_CORE_SOURCES
   "exporter/LayoutConnectors.cpp"
   "exporter/LayoutDiagram.cpp"
   "exporter/LayoutExtras.cpp"
-  "exporter/LayoutHeader.cpp"
   "exporter/LayoutInternal.h"
   "exporter/LayoutPlan.cpp"
   "exporter/LayoutPlan.h"

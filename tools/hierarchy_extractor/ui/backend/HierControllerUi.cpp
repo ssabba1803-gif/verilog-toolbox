@@ -38,7 +38,6 @@ void HierAppController::pushUi() {
     map.insert("treeText", QString::fromStdString(hv::buildTreeText(result_)));
     map.insert("summaryLines", summaryLines());
     map.insert("unconnectedRows", unconnectedRows());
-    map.insert("diagItems", diagItems());
     map.insert("hasSyntax", hasSyntax_);
     map.insert("syntaxText", QString::fromStdString(syntax_.text));
     map.insert("syntaxSummary", syntaxSummary());
@@ -46,7 +45,6 @@ void HierAppController::pushUi() {
     map.insert("treeText", prev.value("treeText"));
     map.insert("summaryLines", prev.value("summaryLines"));
     map.insert("unconnectedRows", prev.value("unconnectedRows"));
-    map.insert("diagItems", prev.value("diagItems"));
     map.insert("hasSyntax", prev.value("hasSyntax"));
     map.insert("syntaxText", prev.value("syntaxText"));
     map.insert("syntaxSummary", prev.value("syntaxSummary"));
@@ -71,7 +69,6 @@ void HierAppController::pushUi() {
   map.insert("recentFiles", recent_.entries());
   map.insert("excelUrl", suggestedUrl(".xlsx"));
   map.insert("treeUrl", suggestedUrl("_tree.txt"));
-  map.insert("fUrl", suggestedUrl("_used.f"));
   map.insert("syntaxUrl", suggestedUrl("_syntax.txt"));
   map.insert("cacheSerial", cacheSerial_);
   ui_ = map;

@@ -1,7 +1,6 @@
 #include "TestHarness.h"
 #include "report/ReportBook.h"
 #include "report/TreeText.h"
-#include "scan/FilelistWriter.h"
 
 HV_TEST(ReportBook) {
   const hv::HierarchyResult r =
@@ -44,7 +43,7 @@ HV_TEST(ReportBook) {
   ctx.check(us.rows.empty(), "no unconnected rows");
 }
 
-HV_TEST(UnconnectedSheetAndFilelist) {
+HV_TEST(UnconnectedSheet) {
   const hv::HierarchyResult r = hv::extractHierarchy(
       hvtest::folderConfig("unconnected_files", "top"));
   const hv::ReportBook book = hv::buildReportBook(r);
@@ -57,11 +56,20 @@ HV_TEST(UnconnectedSheetAndFilelist) {
                 "unused source row");
     }
   }
-  const std::string f = hv::buildUsedFilelist(r);
-  ctx.check(f.find("top.sv") != std::string::npos, "f has top");
-  ctx.check(f.find("used_a.sv") != std::string::npos, "f has used_a");
-  ctx.check(f.find("used_b.sv") != std::string::npos, "f has used_b");
-  ctx.check(f.find("unused_mod.sv") == std::string::npos,
-            "f excludes unused");
-  ctx.check(f.find("+incdir+inc") != std::string::npos, "f has incdir");
+}
+
+HV_TEST(SummarySheetExportsDiagnostics) {
+  const hv::HierarchyResult r =
+      hv::extractHierarchy(hvtest::folderConfig("syntax_err"));
+  ctx.check(!r.diagnostics.empty(), "syntax_err has diagnostics");
+  const hv::ReportBook book = hv::buildReportBook(r);
+  bool diagRow = false;
+  for (const auto& row : book.sheets[2].rows) {
+    if (row.size() < 3) { continue; }
+    if (row[0] == "[ERROR]" &&
+        row[1].find("broken.sv") != std::string::npos) {
+      diagRow = true;
+    }
+  }
+  ctx.check(diagRow, "요약·점검 sheet keeps [ERROR] diagnostics");
 }

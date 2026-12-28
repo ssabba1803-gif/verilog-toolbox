@@ -77,7 +77,7 @@ ApplicationWindow {
   }
   LoadToast {
     anchors.horizontalCenter: parent.horizontalCenter
-    anchors.bottom: parent.bottom; anchors.bottomMargin: 20
+    anchors.bottom: parent.bottom; anchors.bottomMargin: 74
     currentTool: win.currentId
     onJumpRequested: function (id) { win.currentId = id }
   }

@@ -11,8 +11,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 | **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
 | **TB Generator** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
 | **Memory Wrapper Generator** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
-| **Hierarchy Extractor** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 사용 파일 `.f`, 폴더 전체 문법 검사 `.txt` |
-| **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기 · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
+| **Hierarchy Extractor** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 폴더 전체 문법 검사 `.txt` (진단은 GUI 목록 없이 저장 파일에 포함) |
+| **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기(Ctrl+휠 50~300% 줌) · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -207,8 +207,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   모두 숨겨지면 자동 해제)과 검색 입력이 있는 높이 제한(≤320) 스크롤 팝업에서 고른다.
 - 옵션 줄: `Top` 선택 · `제외 패턴`(`tb/, sim/, *_bak.v` 등 글롭/폴더명) · `-D 매크로`(`FPGA_MEM, WIDTH=8`) · `[다시 추출]`.
 - 결과 화면: 요약 칩(`Top` · 인스턴스 · 최대 깊이 · 정의 모듈 · 오류/경고 · 미연결 파일 · 소요 ms) +
-  3단 오류 배지 패널(`[Verilog 코드 수정]` 파일:줄:열 (코드) · 원인 · 해결, 문법 오류가 있어도 읽히는 부분까지 계속 추출) +
-  미리보기 탭(`트리 보기` · `요약·점검` · `미연결 파일` · `문법 검사`).
+  미리보기 탭(`트리 보기` · `요약·점검` · `미연결 파일` · `문법 검사`). 진단 목록 패널은 GUI에 그리지 않고
+  요약 칩 건수와 저장 파일(`요약·점검` 시트 · `syntax.txt`)에만 담는다(문법 오류가 있어도 읽히는 부분까지 계속 추출).
 - **트리 보기 탐색기 UX** (재파싱 없이 즉시, 0ms):
   - **`표시 깊이`(Max Depth)**: `전체` / `1` / `2` / `3` / `4` / `5`(실제 `maxDepth`가 5보다 깊으면 그 범위까지) 버튼.
     누르면 해당 레벨까지 **일괄 펼치기/접기**가 적용되고 `표시 N / 전체 M 노드` 카운트가 함께 갱신된다.
@@ -216,7 +216,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
     잎 노드는 `•`, 접힌 부모에는 **`(하위 N)`** 배지. 깊이 버튼으로 접은 뒤 궁금한 모듈만 `▸`로 더 깊이 열 수 있다.
   - **실시간 검색창**(`모듈명·인스턴스명·파일명 검색…`): 입력하면 일치 노드 + 그 부모 경로만 자동 펼쳐 보여 주고,
     일치 노드는 LG 레드 tint/볼드로 하이라이트, `검색 일치 N건` 카운트 표시. `×`(또는 비우기)로 원래 접힘 상태를 복원한다.
-- 내보내기 버튼 4종:
+- 내보내기 버튼 3종:
   1. **`[Excel 저장 (4시트)]`** — `전체 계층 표`(8열 `Depth | Full Hierarchy Path | Module Name | Instance Name | Parent | Source File | 포트 수 | 하위 수`,
      블랙박스는 `(미정의/블랙박스)`) · `트리 보기` · `요약·점검`(모듈별 인스턴스 횟수, 미정의/미사용/중복 정의 모듈, 문법 오류·경고) ·
      `미연결 파일`(Top에서 쓰이지 않은 `.v`/`.sv`/`.vh`/`.svh` + 포함 모듈명·추정 사유(미사용/제외됨/중복/파싱 오류)·크기·수정 시각).
@@ -224,8 +224,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
      `요약·점검` 시트 맨 윗줄에 `표시 깊이` 행을 남긴다(`요약·점검`·`미연결 파일` 데이터 자체는 항상 전체 기준).
   2. **`[트리 .txt 저장]`** — 들여쓰기 계층 트리 텍스트. `표시 깊이`가 `전체`가 아니면 해당 깊이까지만 내보내고
      첫 줄에 `# 표시 깊이 ≤ N (표시 X / 전체 M 노드)` 머리글을 붙인다.
-  3. **`[사용 파일만 .f 저장]`** — 선택 Top 계층이 실제로 쓰는 소스만 담은 `.f` + 사용된 헤더 폴더의 `+incdir+`
-  4. **`[폴더 전체 문법 검사 → .txt]`** — **미연결 파일까지 포함한 폴더 전체 `.v`/`.sv`**를 slang으로 검사해
+  3. **`[폴더 전체 문법 검사 → .txt]`** — **미연결 파일까지 포함한 폴더 전체 `.v`/`.sv`**를 slang으로 검사해
      요약(검사 파일 수 · 에러 · 경고 · 소요 ms) / `[ERROR]`·`[WARN]` 상세(파일:줄:열 + 원인·해결) / 정상 파일 / 미정의·블랙박스 참고를 담은 `.txt` 저장
 - **Signal Tracer 캐시 공유**: 추출 결과(계층 노드 + 포트 연결·넷·assign 별칭 그래프)를 `hier_backend` 메모리에 유지해
   `Signal Tracer`가 **재파싱 없이** 즉시 가져다 쓴다(`hierExtractor.cacheSerial`).
@@ -235,8 +234,9 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - ① **그래프 준비**: `Hierarchy Extractor`에서 이미 폴더를 열었다면 `[Hierarchy 캐시 사용]` 한 번(또는 탭을 열면 자동 연동)으로
   **재파싱 0회**로 즉시 시작한다. `[폴더 열기]`로 직접 열어도 된다(내부적으로 같은 `hier_core` 사용).
 - ② **신호명 검색(비트 슬라이스 포함)**: 입력하면서 자동완성 후보 칩을 보여 주고(최대 12개), `irq_pending`, `irq_pending[3:0]`, `rst_n`처럼 검색해 추적한다.
-- ③ **실시간 4:3 미리보기**: LG 스타일(화이트 + `#A50034` 레드 + 연회색 카드) 연결도 — Driver(파랑) → 경유 wire 알약 → Load(초록)/비트 슬라이스(앰버)/Top Output(레드 점선) —
-  와 하단 요약표(`구분 | 인스턴스 / 계층 | 포트명 (슬라이스) | 파일 : 줄 | 비고`)를 화면에 바로 보여 준다.
+- ③ **실시간 4:3 미리보기**: LG 스타일(화이트 + `#A50034` 레드 + 연회색 카드) 슬라이드 — 상단 `Top Hierarchy View` 블록도
+  (Driver(파랑) → 경유 wire 알약 → Load(초록)/비트 슬라이스(앰버)/Top Output(레드 점선), `in:`·`out:` 포트 라벨은 화살표 진입/출구 높이에 붙임)
+  와 바로 아래 `연결 상세 요약` 표만 깔끔하게 담는다(헤더·푸터 문구 없음). `Ctrl+휠` 50~300% 확대·축소, 확대 시 드래그/스크롤 이동, 헤더의 `100%` 클릭으로 초기화.
   경고(`Driver 0건 — 구동원 미검출`, `Driver N건 — 다중 구동 의심`, `Load 0건 — 소비처 없음`, `신호를 찾지 못함`)는 앰버 줄로 표시한다.
 - ④ **복사/저장 버튼 3종**:
   - **`[PPT 도형 복사]`(SVG)** — `image/svg+xml` + 텍스트로 벡터 SVG를 클립보드에 복사 → PowerPoint에서 붙여넣기(Ctrl+V) 후 **`도형으로 변환`**을 누르면 개별 도형으로 편집

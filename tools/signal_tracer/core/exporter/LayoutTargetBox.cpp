@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "LayoutInternal.h"
 #include "TextMetrics.h"
 #include "Theme.h"
@@ -5,51 +6,50 @@
 namespace sig {
 namespace {
 
-// 충분히 큰 상자(높이 56 이상): 이름·파일줄·포트 3줄 배치.
-void drawTargetTall(LayoutPlan& plan, const Box& b, const TraceNode& n,
-                    bool topOut) {
-  std::string color = nodeColor(n);
-  std::string title = topOut ? "Top Output: " + portTight(n)
-                             : leafName(n.instance);
-  plan.addText(b.x + 4, b.y + 20, b.w - 8, 15, title, 10.5, true,
-               topOut ? theme::kLgRed : theme::kText, LAlign::Center);
-  if (topOut) {
+// TOP OUT: 태그 왼쪽 위 + 가운데 제목 + 아래 파일·줄(외부 핀 출력).
+void drawTopOut(LayoutPlan& plan, const Box& b, const TraceNode& n,
+                const std::string& tag, double tw) {
+  std::string title = "Top Output: " + portTight(n);
+  if (b.h >= 56) {
+    plan.addText(b.x + 4, b.y + 20, b.w - 8, 15, title, 10.5, true,
+                 theme::kLgRed, LAlign::Center);
     plan.addText(b.x + 4, b.y + b.h - 21, b.w - 8, 13,
                  fileLineText(n) + " (외부 핀 출력)", 7.5, false,
                  theme::kMuted, LAlign::Center);
     return;
   }
-  plan.addText(b.x + 4, b.y + 35, b.w - 8, 10, fileLineText(n), 7.5, false,
-               theme::kMuted, LAlign::Center);
-  plan.addText(b.x + 4, b.y + b.h - 19, b.w - 8, 13, "in: " + portTight(n),
-               8.5, true, color, LAlign::Center);
-}
-
-// 중간 높이(44~56): 이름 + 포트 2줄.
-void drawTargetMid(LayoutPlan& plan, const Box& b, const TraceNode& n,
-                   bool topOut) {
-  std::string color = nodeColor(n);
-  std::string title = topOut ? "Top Output: " + portTight(n)
-                             : leafName(n.instance);
-  plan.addText(b.x + 4, b.y + 19, b.w - 8, 13, title, 9.5, true,
-               topOut ? theme::kLgRed : theme::kText, LAlign::Center);
-  if (topOut) { return; }
-  plan.addText(b.x + 4, b.y + b.h - 15, b.w - 8, 12, "in: " + portTight(n),
-               7.5, true, color, LAlign::Center);
-}
-
-// 아주 낮은 상자(44 미만): 태그와 이름을 한 줄에, 포트는 아래 한 줄.
-void drawTargetMini(LayoutPlan& plan, const Box& b, const TraceNode& n,
-                    const std::string& tag, double tagW, bool topOut) {
-  std::string color = nodeColor(n);
-  std::string title = topOut ? "Top Output: " + portTight(n)
-                             : leafName(n.instance);
-  double tx = b.x + 8 + tagW + 4;
+  if (b.h >= 44) {
+    plan.addText(b.x + 4, b.y + 19, b.w - 8, 13, title, 9.5, true,
+                 theme::kLgRed, LAlign::Center);
+    return;
+  }
+  double tx = b.x + 8 + tw + 4;
   plan.addText(tx, b.y + 3, b.x + b.w - tx - 4, 12, title, 8.5, true,
-               topOut ? theme::kLgRed : theme::kText);
-  if (topOut) { return; }
-  plan.addText(b.x + 4, b.y + b.h - 14, b.w - 8, 12, "in: " + portTight(n),
-               7.5, true, color, LAlign::Center);
+               theme::kLgRed);
+}
+
+// LOAD: in: 포트 라벨을 왼쪽(화살표 진입점) 세로 중앙에 왼쪽 정렬로 붙이고,
+// 태그·인스턴스명·파일줄은 그 오른쪽 영역에 세로 가운데로 쌓는다.
+void drawLoad(LayoutPlan& plan, const Box& b, const TraceNode& n,
+              double tw) {
+  std::string color = nodeColor(n);
+  double cy = b.y + b.h / 2;
+  double lsize = b.h >= 56 ? 8.5 : 7.5;
+  double lh = b.h >= 56 ? 14 : 12;
+  std::string label = "in: " + portTight(n);
+  double lw = std::min(textWidth(label, lsize, true), b.w * 0.52);
+  plan.addText(b.x + 10, cy - lh / 2, lw + 2, lh, label, lsize, true, color,
+               LAlign::Left);
+  double rx = b.x + 10 + lw + 8;
+  double minX = b.x + 8 + tw + 4;
+  rx = rx < minX ? minX : rx;
+  double rw = b.x + b.w - 6 - rx;
+  if (rw < 20) { rx = minX; rw = b.x + b.w - 6 - rx; }
+  double top = b.y + (b.h - 30) / 2;
+  plan.addText(rx, top, rw, 14, leafName(n.instance), 9.5, true,
+               theme::kText, LAlign::Center);
+  plan.addText(rx, top + 16, rw, 10, fileLineText(n), 7.5, false,
+               theme::kMuted, LAlign::Center);
 }
 
 }  // namespace
@@ -66,9 +66,8 @@ void drawTargetBox(LayoutPlan& plan, const Box& b, const TraceNode& n,
   plan.addRect(b.x + 8, b.y + tagY, tw, tagH, 3, color, "", 0);
   plan.addText(b.x + 8, b.y + tagY, tw, tagH, tag, 7.5, true, theme::kWhite,
                LAlign::Center);
-  if (b.h >= 56) { drawTargetTall(plan, b, n, topOut); return; }
-  if (b.h >= 44) { drawTargetMid(plan, b, n, topOut); return; }
-  drawTargetMini(plan, b, n, tag, tw, topOut);
+  if (topOut) { drawTopOut(plan, b, n, tag, tw); return; }
+  drawLoad(plan, b, n, tw);
 }
 
 std::string branchColor(const TraceNode& n, const std::string& trunk) {

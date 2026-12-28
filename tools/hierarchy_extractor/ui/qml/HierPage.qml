@@ -57,12 +57,6 @@ Item {
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
     }
-    HierDiagPanel {
-      visible: page.ui.hasInput === true
-               && (page.ui.diagItems || []).length > 0
-      Layout.fillWidth: true
-      items: page.ui.diagItems || []
-    }
     HierPreview {
       visible: page.ui.hasResult === true
                && (page.ui.selectedTop || "").length > 0
@@ -71,7 +65,6 @@ Item {
       ui: page.ui
       onExcelRequested: dialogs.openExcel()
       onTreeRequested: dialogs.openTree()
-      onFilelistRequested: dialogs.openF()
       onSyntaxRequested: dialogs.openSyntax()
     }
   }

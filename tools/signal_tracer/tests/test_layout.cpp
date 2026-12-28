@@ -34,20 +34,21 @@ TEST(Layout, AllItemsInsideCanvasAndFitted) {
   }
 }
 
-TEST(Layout, HeaderAndPanelRegionsSeparated) {
+TEST(Layout, OnlyDiagramAndTableNoHeaderFooter) {
   DesignGraph g = demo::buildDemoGraph();
   LayoutPlan plan =
       buildLayout(testutil::specOf(traceSignal(g, "irq_pending")));
-  for (const LItem& it : plan.items) {
-    if (it.kind == LKind::Rect && it.rect.y < 86 && it.rect.h > 0 &&
-        it.rect.h < 300) {
-      EXPECT_LE(it.rect.y + it.rect.h, 86.1);
-    }
-    if (it.kind == LKind::Text && it.text.y < 86) {
-      EXPECT_LE(it.text.y + it.text.h, 86.1) << it.text.text;
-    }
-  }
-  EXPECT_TRUE(layoutcheck::hasText(plan, "신호 연결도: irq_pending [3:0]"));
+  EXPECT_TRUE(layoutcheck::hasText(plan, "Top Hierarchy View"));
+  EXPECT_TRUE(layoutcheck::hasText(plan, "연결 상세 요약"));
   EXPECT_TRUE(layoutcheck::hasText(plan, "전체 버스"));
   EXPECT_TRUE(layoutcheck::hasText(plan, "비트 슬라이스"));
+  EXPECT_FALSE(layoutcheck::hasText(plan, "SIGNAL TRACE"));
+  EXPECT_FALSE(layoutcheck::hasText(plan, "신호 연결도"));
+  EXPECT_FALSE(layoutcheck::hasText(plan, "슬라이스 · 계층 자동 추적"));
+  EXPECT_FALSE(layoutcheck::hasText(plan, "verilog-toolbox · Signal"));
+  for (const LItem& it : plan.items) {
+    if (it.kind != LKind::Text) { continue; }
+    EXPECT_FALSE(it.text.text.size() == 5 &&
+                 it.text.text.find('/') != std::string::npos);
+  }
 }

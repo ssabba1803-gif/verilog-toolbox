@@ -8,7 +8,6 @@ GlassPanel {
   property int tabIndex: 0
   signal excelRequested()
   signal treeRequested()
-  signal filelistRequested()
   signal syntaxRequested()
 
   readonly property bool hasSyntax: view.ui.hasSyntax === true
@@ -63,7 +62,6 @@ GlassPanel {
       Layout.fillWidth: true
       onExcelRequested: view.excelRequested()
       onTreeRequested: view.treeRequested()
-      onFilelistRequested: view.filelistRequested()
       onSyntaxRequested: view.syntaxRequested()
     }
   }

@@ -22,7 +22,7 @@ TEST(Svg, BasicStructureAndPalette) {
   for (const char* c : colors) {
     EXPECT_NE(svg.find(c), std::string::npos) << c;
   }
-  EXPECT_NE(svg.find("신호 연결도: irq_pending [3:0]"), std::string::npos);
+  EXPECT_NE(svg.find("Top Hierarchy View"), std::string::npos);
   EXPECT_NE(svg.find("DRIVER"), std::string::npos);
   EXPECT_NE(svg.find("LOAD 1"), std::string::npos);
   EXPECT_NE(svg.find("TOP OUT"), std::string::npos);
@@ -49,11 +49,17 @@ TEST(Svg, OnlyBasicElements) {
   }
 }
 
-TEST(Svg, PageAndCaption) {
+TEST(Svg, HeaderFooterClutterRemoved) {
   DesignGraph g = demo::buildDemoGraph();
   SlideSpec spec = testutil::specOf(traceSignal(g, "irq_pending"), 2, 5);
   spec.caption = "SIGNAL TRACE | test caption (4:3 PPT)";
   std::string svg = emitSvg(spec);
-  EXPECT_NE(svg.find("2 / 5"), std::string::npos);
-  EXPECT_NE(svg.find("SIGNAL TRACE | test caption"), std::string::npos);
+  EXPECT_EQ(svg.find("SIGNAL TRACE"), std::string::npos);
+  EXPECT_EQ(svg.find("신호 연결도"), std::string::npos);
+  EXPECT_EQ(svg.find("슬라이스 · 계층 자동 추적"), std::string::npos);
+  EXPECT_EQ(svg.find("verilog-toolbox · Signal Tracer"),
+            std::string::npos);
+  EXPECT_EQ(svg.find("2 / 5"), std::string::npos);
+  EXPECT_NE(svg.find("Top Hierarchy View"), std::string::npos);
+  EXPECT_NE(svg.find("연결 상세 요약"), std::string::npos);
 }

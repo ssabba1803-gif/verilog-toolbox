@@ -13,6 +13,7 @@ set(ST_TEST_SOURCES
   "test_svg.cpp"
   "test_svg_escape.cpp"
   "test_layout.cpp"
+  "test_layout_labels.cpp"
   "test_layout_more.cpp"
   "test_pptx.cpp"
   "test_pptx_perf.cpp"

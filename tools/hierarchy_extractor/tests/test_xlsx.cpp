@@ -4,6 +4,9 @@
 #include "TestHarness.h"
 #include "exporter/HierXlsxWriter.h"
 #include "report/ReportBook.h"
+#ifdef HIER_HAS_OPENXLSX_TEST
+#include <OpenXLSX.hpp>
+#endif
 
 HV_TEST(ReportBookXlsx) {
   const hv::HierarchyResult r =
@@ -26,4 +29,49 @@ HV_TEST(ReportBookXlsx) {
   const bool bad = hv::writeReportXlsx(QString(), book, err2);
   ctx.check(!bad && !err2.isEmpty(), "empty path reports error");
 #endif
+}
+
+HV_TEST(SavedXlsxKeepsDiagnostics) {
+#ifdef HIER_HAS_OPENXLSX_TEST
+  const hv::HierarchyResult r =
+      hv::extractHierarchy(hvtest::folderConfig("syntax_err"));
+  ctx.check(!r.diagnostics.empty(), "syntax_err has diagnostics");
+  const hv::ReportBook book = hv::buildReportBook(r);
+  QTemporaryDir dir;
+  const QString path = dir.filePath("hier_diag.xlsx");
+  QString err;
+  ctx.check(hv::writeReportXlsx(path, book, err),
+            "xlsx written: " + err.toStdString());
+  OpenXLSX::XLDocument doc;
+  doc.open(path.toUtf8().toStdString());
+  auto ws = doc.workbook().worksheet(
+      QStringLiteral("요약·점검").toUtf8().toStdString());
+  bool hasError = false;
+  bool hasBroken = false;
+  for (uint32_t row = 1; row <= ws.rowCount(); ++row) {
+    for (uint16_t col = 1; col <= 3; ++col) {
+      auto cell = ws.cell(OpenXLSX::XLCellReference(row, col));
+      if (cell.value().type() != OpenXLSX::XLValueType::String) { continue; }
+      const std::string text = cell.value().get<std::string>();
+      if (text.find("[ERROR]") != std::string::npos) { hasError = true; }
+      if (text.find("broken.sv") != std::string::npos) { hasBroken = true; }
+    }
+  }
+  doc.close();
+  ctx.check(hasError && hasBroken,
+            "saved xlsx 요약·점검 sheet contains diagnostics");
+#else
+  ctx.check(true, "OpenXLSX 미연결: xlsx 진단 검증 생략");
+#endif
+}
+
+HV_TEST(SyntaxTxtKeepsDiagnostics) {
+  const hv::SyntaxReport rep =
+      hv::runFolderSyntaxCheck(hvtest::folderConfig("syntax_err"));
+  ctx.check(rep.text.find("[ERROR]") != std::string::npos,
+            "syntax txt keeps [ERROR]");
+  ctx.check(rep.text.find("broken.sv:6") != std::string::npos,
+            "syntax txt keeps broken.sv:6");
+  ctx.check(rep.text.find("원인:") != std::string::npos,
+            "syntax txt keeps cause detail");
 }
