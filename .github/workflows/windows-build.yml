@@ -1,122 +1,32 @@
 name: windows-build
-
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  push: {branches: [main]}
+  pull_request: {branches: [main]}
   workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: windows-build-${{ github.ref }}
-  cancel-in-progress: false
-
-env:
-  SLANG_TAG: v9.0
-  LIBXLSXWRITER_TAG: v1.2.2
-  OPENXLSX_TAG: v0.3.2
-  GTEST_TAG: v1.15.2
-  ZLIB_TAG: v1.3.1
-
+permissions: {contents: read}
+concurrency: {group: 'windows-build-${{ github.ref }}', cancel-in-progress: false}
 jobs:
   static-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: Verify source rules, layout and collision checks
-        run: |
-
-
-
-
-          python3 scripts/verify_code_rules.py
-
+        with: {python-version: '3.x'}
+      - run: python3 scripts/verify_code_rules.py
   windows-build:
     runs-on: windows-2022
-    defaults:
-      run:
-        shell: pwsh
+    defaults: {run: {shell: pwsh}}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Disable git line-ending conversion
-        run: git config --global core.autocrlf false
-
       - uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-
-      - name: Install Qt 6.8.0 (MSVC 2022 x64)
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.8.0'
-          arch: win64_msvc2022_64
-          dir: 'C:/'
-          modules: 'qtshadertools'
-          cache: true
-
-      - name: Cache third_party dependency sources
-        id: deps-cache
-        uses: actions/cache@v4
-        with:
-          path: third_party
-          key: third-party-${{ runner.os }}-slang-${{ env.SLANG_TAG }}-lxw-${{ env.LIBXLSXWRITER_TAG }}-ox-${{ env.OPENXLSX_TAG }}-gtest-${{ env.GTEST_TAG }}
-
-      - name: Clone third_party dependencies
-        if: steps.deps-cache.outputs.cache-hit != 'true'
-        run: |
-          New-Item -ItemType Directory -Force third_party | Out-Null
-          git clone --depth 1 --branch $env:SLANG_TAG https://github.com/MikePopoloski/slang.git third_party/slang
-          git clone --depth 1 --branch $env:LIBXLSXWRITER_TAG https://github.com/jmcnamara/libxlsxwriter.git third_party/libxlsxwriter
-          git clone --depth 1 --branch $env:OPENXLSX_TAG https://github.com/troldal/OpenXLSX.git third_party/OpenXLSX
-          git clone --depth 1 --branch $env:GTEST_TAG https://github.com/google/googletest.git third_party/googletest
-
-      - name: Build static zlib for libxlsxwriter
-        run: |
-          git clone --depth 1 --branch $env:ZLIB_TAG https://github.com/madler/zlib.git deps_build/zlib-src
-          cmake -S deps_build/zlib-src -B deps_build/zlib-build -G "Visual Studio 17 2022" -A x64 -DCMAKE_INSTALL_PREFIX="${{ github.workspace }}/deps_build/zlib-prefix" -DZLIB_BUILD_EXAMPLES=OFF
-          cmake --build deps_build/zlib-build --config Release --target install
-
-      - name: Configure (msvc-release preset)
-        run: cmake --preset msvc-release -DZLIB_ROOT="${{ github.workspace }}/deps_build/zlib-prefix" -DZLIB_USE_STATIC_LIBS=ON
-
-      - name: Build (Release)
-        run: cmake --build --preset msvc-release --parallel
-
-      - name: Run ctest
-        run: ctest --preset msvc-release --output-on-failure
-
-      - name: windeployqt and portable package
-        run: |
-          $shellDir = "build/msvc-release/shell/Release"
-          Push-Location $shellDir
-          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release verilog_toolbox.exe `
-            --qmldir ../../../../shell/qml `
-            --qmldir ../../../../tools/port_extractor/ui/qml `
-            --qmldir ../../../../tools/apb_reg_generator/ui/qml `
-            --qmldir ../../../../tools/top_builder/ui/qml --qmldir ../../../../tools/tb_generator/ui/qml --qmldir ../../../../tools/mem_wrapper/ui/qml --qmldir ../../../../tools/hierarchy_extractor/ui/qml --qmldir ../../../../tools/signal_tracer/ui/qml
-          Pop-Location
-          $stage = "dist/VerilogToolbox-win64"
-          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-          New-Item -ItemType Directory -Force "$stage/app" | Out-Null
-          Copy-Item "$shellDir/*" "$stage/app" -Recurse -Force
-          Move-Item "$stage/app/verilog_toolbox.exe" "$stage/app/verilog_toolbox_app.exe" -Force
-          Copy-Item "$shellDir/toolbox_launcher.exe" "$stage/verilog_toolbox.exe" -Force
-          Copy-Item "build/msvc-release/tools/port_extractor/cli/Release/port_extract.exe" "$stage/app"
-          Remove-Item "$stage/app/toolbox_launcher.exe" -Force -ErrorAction SilentlyContinue
-          Remove-Item "$stage/app/verilog_toolbox.exp" -Force -ErrorAction SilentlyContinue
-          Remove-Item "$stage/app/verilog_toolbox.lib" -Force -ErrorAction SilentlyContinue
-          Compress-Archive -Path "$stage/*" -DestinationPath "VerilogToolbox-win64.zip" -Force
-
-      - name: Upload portable zip
-        uses: actions/upload-artifact@v4
-        with:
-          name: VerilogToolbox-win64
-          path: VerilogToolbox-win64.zip
-          if-no-files-found: error
+        with: {arch: x64}
+      - uses: jurplel/install-qt-action@v4
+        with: {version: '6.8.0', arch: win64_msvc2022_64, dir: 'C:/', modules: 'qtshadertools', cache: true}
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - uses: actions/cache@v4
+        with: {path: .sccache, key: 'sccache-win-${{ github.sha }}', restore-keys: 'sccache-win-'}
+      - uses: actions/cache@v4
+        with: {path: third_party, key: "third-party-win-${{ hashFiles('scripts/ci_windows_build.ps1') }}"}
+      - run: pwsh -File scripts/ci_windows_build.ps1
+      - uses: actions/upload-artifact@v4
+        with: {name: VerilogToolbox-win64, path: VerilogToolbox-win64.zip, if-no-files-found: error}

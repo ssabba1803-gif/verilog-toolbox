@@ -57,7 +57,7 @@ TEST(TopCornerR6, MultiInstanceInlineEditSaveRepeat) {
   const QString src = QString::fromUtf8(TOP_FIXTURE_DIR) +
                       "/check/su1_edit.xlsx";
   ASSERT_TRUE(QFile::copy(src, dir + "/su1_edit.xlsx"));
-  top::InstanceOptions opt{.count = 2, .autoNumber = true};
+  top::InstanceOptions opt{2, {}, true, true};
   QMap<QString, top::InstanceOptions> opts;
   opts.insert("su1_edit.xlsx", opt);
   top::RowEditMap edits;

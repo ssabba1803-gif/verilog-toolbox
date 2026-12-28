@@ -17,8 +17,6 @@ QString readFile(const QString& path) {
   return QString::fromUtf8(f.readAll());
 }
 
-const char* kHex = "// comment\n00\n1F\nAB_CD\n  ff \n";
-
 }  // namespace
 
 TEST(MemInit, FormatsAndRoundTrips) {

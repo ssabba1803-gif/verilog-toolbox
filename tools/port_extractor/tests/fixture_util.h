@@ -1,6 +1,6 @@
 #pragma once
 #include <gtest/gtest.h>
-#include <cstdio>
+#include <fstream>
 #include <string>
 #include <vector>
 #include "exporter/PortsTable.h"
@@ -13,11 +13,8 @@ inline std::string pickFixture(const std::string& fxDir,
                                const std::string& stem) {
   for (const char* ext : {".v", ".sv"}) {
     std::string p = fxDir + "/" + stem + ext;
-    FILE* f = std::fopen(p.c_str(), "rb");
-    if (f != nullptr) {
-      std::fclose(f);
-      return p;
-    }
+    std::ifstream f(p, std::ios::binary);
+    if (f.good()) { return p; }
   }
   return "";
 }

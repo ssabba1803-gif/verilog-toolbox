@@ -4,7 +4,7 @@
 namespace hv {
 namespace {
 
-double msSince(std::chrono::steady_clock::time_point t0) {
+double progressMsSince(std::chrono::steady_clock::time_point t0) {
   const auto now = std::chrono::steady_clock::now();
   return std::chrono::duration<double, std::milli>(now - t0).count();
 }
@@ -22,7 +22,7 @@ ProgressEmitter::ProgressEmitter(const ExtractCallbacks& cb,
   relayed_.onProgress = [this](const LoadProgress& p) { forward(p); };
 }
 
-double ProgressEmitter::elapsedMs() const { return msSince(t0_); }
+double ProgressEmitter::elapsedMs() const { return progressMsSince(t0_); }
 
 void ProgressEmitter::forward(const LoadProgress& p) {
   LoadProgress q = p;
@@ -40,7 +40,7 @@ void ProgressEmitter::forward(const LoadProgress& p) {
 }
 
 void ProgressEmitter::startScan() {
-  emit(ProgressStage::Scan, "폴더를 살펴보는 중");
+  post(ProgressStage::Scan, "폴더를 살펴보는 중");
 }
 
 ScanHooks ProgressEmitter::scanHooks() {
@@ -48,7 +48,7 @@ ScanHooks ProgressEmitter::scanHooks() {
   hooks.isCancelled = cb_.isCancelled;
   hooks.onFile = [this](int found) {
     filesFound_ = found;
-    emit(ProgressStage::Scan, "Verilog 파일을 찾는 중");
+    post(ProgressStage::Scan, "Verilog 파일을 찾는 중");
   };
   return hooks;
 }
@@ -57,14 +57,14 @@ void ProgressEmitter::scanned(const ScannedFiles& s) {
   sources_ = static_cast<int>(s.sources.size());
   headers_ = static_cast<int>(s.headers.size());
   filesFound_ = sources_ + headers_;
-  emit(ProgressStage::Scan, "스캔 완료");
+  post(ProgressStage::Scan, "스캔 완료");
 }
 
-void ProgressEmitter::emit(ProgressStage stage, const std::string& detail,
-                           int modules, int instances, int signals) {
+void ProgressEmitter::post(ProgressStage stage, const std::string& detail,
+                           int modules, int instances, int sigCount) {
   keepMax(modules_, modules);
   keepMax(instances_, instances);
-  keepMax(signals_, signals);
+  keepMax(signals_, sigCount);
   LoadProgress p;
   p.stage = stage;
   p.detail = detail;

@@ -4,7 +4,7 @@
 #include "validator/ConnectionCheck.h"
 
 namespace {
-QString fixture(const char* name) {
+[[maybe_unused]] QString fixture(const char* name) {
   return QString::fromUtf8(TOP_FIXTURE_DIR) + "/" + name;
 }
 }  // namespace

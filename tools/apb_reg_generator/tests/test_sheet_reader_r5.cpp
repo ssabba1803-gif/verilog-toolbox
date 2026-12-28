@@ -4,7 +4,7 @@
 #include "types/MapDocument.h"
 
 namespace {
-QString fixture(const char* name) {
+[[maybe_unused]] QString fixture(const char* name) {
   return QStringLiteral(APB_FIXTURE_DIR "/") + QLatin1String(name);
 }
 }  // namespace

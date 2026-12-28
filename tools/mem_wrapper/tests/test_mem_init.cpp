@@ -5,18 +5,6 @@
 
 namespace {
 
-bool writeFile(const QString& path, const QString& text) {
-  QFile f(path);
-  if (!f.open(QIODevice::WriteOnly)) { return false; }
-  return f.write(text.toUtf8()) == text.toUtf8().size();
-}
-
-QString readFile(const QString& path) {
-  QFile f(path);
-  if (!f.open(QIODevice::ReadOnly)) { return QString(); }
-  return QString::fromUtf8(f.readAll());
-}
-
 const char* kHex = "// comment\n00\n1F\nAB_CD\n  ff \n";
 
 }  // namespace

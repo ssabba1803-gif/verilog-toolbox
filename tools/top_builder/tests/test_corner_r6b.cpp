@@ -10,7 +10,7 @@
 #endif
 
 namespace {
-QString r6Fixture(const char* dir) {
+[[maybe_unused]] QString r6Fixture(const char* dir) {
   return QString::fromUtf8(TOP_FIXTURE_DIR) + "/" + dir;
 }
 }  // namespace

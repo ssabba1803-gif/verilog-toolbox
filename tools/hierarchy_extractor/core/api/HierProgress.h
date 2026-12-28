@@ -14,8 +14,8 @@ class ProgressEmitter {
   void startScan();
   ScanHooks scanHooks();
   void scanned(const ScannedFiles& s);
-  void emit(ProgressStage stage, const std::string& detail,
-            int modules = 0, int instances = 0, int signals = 0);
+  void post(ProgressStage stage, const std::string& detail,
+            int modules = 0, int instances = 0, int sigCount = 0);
   void emitDone(const HierarchyResult& r, const ScannedFiles& s);
   bool cancelled() const { return cb_.cancelled(); }
   double elapsedMs() const;

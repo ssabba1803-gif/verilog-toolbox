@@ -8,10 +8,11 @@
 #include "test_util.h"
 
 namespace {
-QString r6Fixture(const char* dir) {
+[[maybe_unused]] QString r6Fixture(const char* dir) {
   return QString::fromUtf8(TOP_FIXTURE_DIR) + "/" + dir;
 }
-top::FileRowEdits oneRow(int row, const char* net, const char* type) {
+[[maybe_unused]] top::FileRowEdits oneRow(int row, const char* net,
+                                          const char* type) {
   top::FileRowEdits e;
   e.insert(row, top::RowEdit{net, type, QString(), QString()});
   return e;

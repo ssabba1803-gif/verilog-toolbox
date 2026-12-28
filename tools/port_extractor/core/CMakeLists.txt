@@ -240,6 +240,7 @@ set(VPE_CORE_SOURCES
 
 add_library(vpe_core STATIC ${VPE_CORE_SOURCES})
 target_include_directories(vpe_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(vpe_core PRIVATE toolbox_shared)
 
 # --- 공통 의존성 연결 (루트 CMakeLists가 third_party/를 한 번만 로드) ---
 if(TOOLBOX_HAS_SLANG)

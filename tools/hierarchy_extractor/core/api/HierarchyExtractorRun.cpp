@@ -54,7 +54,7 @@ HierarchyResult extractHierarchy(const ScanConfig& cfg,
     return res;
   }
   if (res.ok) {
-    em.emit(ProgressStage::Index, "미연결 파일·인덱스 정리 중");
+    em.post(ProgressStage::Index, "미연결 파일·인덱스 정리 중");
     fillUsageAndUnconnected(res, scanned);
   }
   if (em.cancelled()) {

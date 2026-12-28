@@ -318,7 +318,8 @@ def cmake_link_check():
     allowed = declared | {d + "plugin" for d in declared} | {
         "Qt6::Core", "Qt6::Quick", "Qt6::QuickControls2", "Qt6::QuickDialogs2",
         "GTest::gtest", "GTest::gtest_main", "gtest", "gtest_main",
-        "Qt6::Svg", "Qt6::Gui", "slang", "slang::slang", "xlsxwriter", "OpenXLSX",
+        "Qt6::Svg", "Qt6::Gui", "Qt6::Test", "slang", "slang::slang",
+        "xlsxwriter", "OpenXLSX",
         "OpenXLSX::OpenXLSX", "toolbox_shared"}
     problems = ["%s: %s links unknown target %s" % (f, owner, dep)
                 for f, owner, dep in links
@@ -338,6 +339,7 @@ def include_check():
                   "tools/signal_tracer/core", "tools/signal_tracer/ui"],
         "vpe": ["tools/port_extractor/core", "tools/port_extractor",
                 "tools/port_extractor/ui", "tools/port_extractor/cli",
+                "tools/signal_tracer/ui", "tools/hierarchy_extractor/ui",
                 "shared"],
         "apb": ["tools/apb_reg_generator/core", "tools/apb_reg_generator",
                 "tools/apb_reg_generator/ui", "shared"],
@@ -355,7 +357,8 @@ def include_check():
         "st": ["tools/signal_tracer/core", "tools/signal_tracer",
                "tools/signal_tracer/ui", "tools/signal_tracer/tests",
                "tools/hierarchy_extractor/core",
-               "tools/hierarchy_extractor/ui", "shared"],
+               "tools/hierarchy_extractor/ui",
+               "tools/port_extractor/ui", "shared"],
     }
     problems = []
     total = 0

@@ -7,15 +7,15 @@
 #include "io/EditedWorkbook.h"
 
 namespace {
-QString fixtureFile() {
+[[maybe_unused]] QString fixtureFile() {
   return QString::fromUtf8(TOP_FIXTURE_DIR) + "/check/su1_edit.xlsx";
 }
-QString copyCheckDir(const QString& base) {
+[[maybe_unused]] QString copyCheckDir(const QString& base) {
   QDir().mkpath(base);
   QFile::copy(fixtureFile(), base + "/su1_edit.xlsx");
   return base;
 }
-top::FileRowEdits fixRow3() {
+[[maybe_unused]] top::FileRowEdits fixRow3() {
   top::FileRowEdits e;
   e.insert(4, top::RowEdit{"dout", "output", QString(), QString()});
   return e;

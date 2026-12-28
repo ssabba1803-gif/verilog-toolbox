@@ -13,7 +13,7 @@ namespace pgutil {
 inline void writeFile(const QString& path, const std::string& text) {
   QDir().mkpath(QFileInfo(path).absolutePath());
   QFile f(path);
-  f.open(QIODevice::WriteOnly);
+  (void)f.open(QIODevice::WriteOnly);
   f.write(text.c_str(), static_cast<qint64>(text.size()));
 }
 

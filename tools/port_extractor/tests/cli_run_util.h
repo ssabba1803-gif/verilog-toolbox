@@ -54,11 +54,16 @@ inline std::filesystem::path findCli() {
 
 inline void prependQtPath() {
 #ifdef _WIN32
-  const char* qt = std::getenv("QT_ROOT_DIR");
-  if (qt == nullptr) { return; }
-  const char* old = std::getenv("PATH");
+  char* qt = nullptr;
+  char* old = nullptr;
+  size_t len = 0;
+  if (_dupenv_s(&qt, &len, "QT_ROOT_DIR") != 0 || qt == nullptr) {
+    return;
+  }
+  if (_dupenv_s(&old, &len, "PATH") != 0) { old = nullptr; }
   std::string path = std::string(qt) + "/bin";
   if (old != nullptr) { path += ";" + std::string(old); }
+  std::free(qt); std::free(old);
   _putenv_s("PATH", path.c_str());
 #endif
 }

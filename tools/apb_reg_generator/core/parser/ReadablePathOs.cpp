@@ -11,7 +11,7 @@
 namespace apb {
 namespace rpdetail {
 namespace {
-QString uniqueCopyName() {
+[[maybe_unused]] QString uniqueCopyName() {
   const qint64 ms = QDateTime::currentMSecsSinceEpoch();
   const quint32 rnd = QRandomGenerator::global()->generate();
   return QString("apb_read_%1_%2_%3.xlsx")

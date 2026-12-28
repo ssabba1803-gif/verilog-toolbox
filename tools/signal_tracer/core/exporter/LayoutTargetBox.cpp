@@ -8,7 +8,7 @@ namespace {
 
 // TOP OUT: 태그 왼쪽 위 + 가운데 제목 + 아래 파일·줄(외부 핀 출력).
 void drawTopOut(LayoutPlan& plan, const Box& b, const TraceNode& n,
-                const std::string& tag, double tw) {
+                const std::string&, double tw) {
   std::string title = "Top Output: " + portTight(n);
   if (b.h >= 56) {
     plan.addText(b.x + 4, b.y + 20, b.w - 8, 15, title, 10.5, true,
