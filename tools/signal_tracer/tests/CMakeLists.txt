@@ -24,6 +24,8 @@ set(ST_TEST_SOURCES
   "test_corner_r6b.cpp"
   "test_corner_r6c.cpp"
   "test_corner_r6d.cpp"
+  "test_code_index.cpp"
+  "test_code_index_more.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)

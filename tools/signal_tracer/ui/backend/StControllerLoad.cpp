@@ -49,11 +49,11 @@ void StAppController::finishLoad(bool cancelled) {
   else { g = sig::graphFromHierarchy(*res); }
   graphSerial_ = fromHier ? serial : -1;
   if (fromHier) { autoTriedSerial_ = serial; }
-  adoptGraph(std::move(g), fromHier, src);
   if (!fromHier && hier_ != nullptr) {
     // 같은 폴더를 Hierarchy Extractor에서 열면 재파싱 없이 이 결과를 쓴다.
     hv::ScanConfig used;
     used.inputs = {normalizePath(src).toStdString()};
     hier_->adoptSharedResult(*res, used);
   }
+  adoptGraph(std::move(g), fromHier, src);
 }

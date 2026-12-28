@@ -3,6 +3,7 @@ import QtQuick
 Item {
   id: panel
   property bool strong: false
+  property bool solid: false
   default property alias content: body.data
 
   Rectangle {
@@ -19,6 +20,7 @@ Item {
     anchors.fill: parent
     anchors.margins: 1
     radius: Theme.radius - 1
-    color: panel.strong ? Theme.panelStrong : Theme.panel
+    color: panel.solid ? "#FF17171C"
+         : (panel.strong ? Theme.panelStrong : Theme.panel)
   }
 }

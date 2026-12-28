@@ -6,6 +6,8 @@ import QtQuick.Layouts
 GlassPanel {
   id: bar
   property var ui: ({})
+  property bool pickerOpen: false
+  signal togglePicker()
 
   implicitHeight: 84
 
@@ -42,6 +44,13 @@ GlassPanel {
         primary: true
         enabled: (queryField.text || "").trim().length > 0
         onClicked: signalTracer.trace(queryField.text)
+      }
+      PillButton {
+        objectName: "codePickerToggle"
+        text: "코드에서 선택"
+        highlight: bar.pickerOpen
+        enabled: bar.ui.hasGraph === true
+        onClicked: bar.togglePicker()
       }
     }
     Item {

@@ -1,4 +1,5 @@
 #pragma once
+#include <QHash>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -16,26 +17,32 @@ class StAppController : public QObject {
   Q_OBJECT
   Q_PROPERTY(QVariantMap ui READ ui NOTIFY uiChanged)
   Q_PROPERTY(QVariantMap load READ load NOTIFY loadChanged)
+  Q_PROPERTY(QStringList codeFiles READ codeFiles NOTIFY codeFilesChanged)
+  Q_PROPERTY(QVariantMap codeView READ codeView NOTIFY codeViewChanged)
  public:
   explicit StAppController(HierAppController* hier = nullptr,
                            QObject* parent = nullptr);
   QVariantMap ui() const { return ui_; }
   QVariantMap load() const;
-
+  QStringList codeFiles() const { return codeFiles_; }
+  QVariantMap codeView() const { return codeView_; }
   Q_INVOKABLE void useHierarchyCache();
   Q_INVOKABLE void autoUseHierarchyCache();
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
   Q_INVOKABLE void cancelLoad();
   Q_INVOKABLE void setQuery(const QString& text);
   Q_INVOKABLE void trace(const QString& signal);
+  Q_INVOKABLE void pickCodeFile(int index);
+  Q_INVOKABLE void pickSignal(const QString& name);
+  Q_INVOKABLE void ensureCodeView();
   Q_INVOKABLE void copySvg();
   Q_INVOKABLE void copyPng();
   Q_INVOKABLE void savePptx(const QString& pathOrUrl);
-
  signals:
   void uiChanged();
   void loadChanged();
-
+  void codeFilesChanged();
+  void codeViewChanged();
  private:
   QString normalizePath(const QString& pathOrUrl) const;
   void initLoadBridge();
@@ -44,6 +51,7 @@ class StAppController : public QObject {
   void connectFromCache();
   void finishLoad(bool cancelled);
   void adoptGraph(sig::DesignGraph g, bool fromHier, const QString& source);
+  void refreshCodeSources();
   void refreshSuggestions();
   void buildPreview();
   void writePreview();
@@ -57,22 +65,18 @@ class StAppController : public QObject {
   HierAppController* hier_ = nullptr;
   sig::DesignGraph graph_;
   sig::TraceResult trac_;
-  QString sourceText_;
-  QString query_;
-  QStringList signalList_;
-  QStringList suggestions_;
-  QString svgText_;
-  QString previewUrl_;
-  QString lastPreviewPath_;
-  QString statusText_;
-  QString errorText_;
-  QString savedNote_;
-  bool hasGraph_ = false;
-  bool usingHier_ = false;
-  bool hasTrace_ = false;
-  int graphSerial_ = -1;
-  int previewSerial_ = 0;
+  QString sourceText_, query_;
+  QStringList signalList_, suggestions_;
+  QString svgText_, previewUrl_, lastPreviewPath_;
+  QString statusText_, errorText_, savedNote_;
+  bool hasGraph_ = false, usingHier_ = false, hasTrace_ = false;
+  int graphSerial_ = -1, previewSerial_ = 0;
   QVariantMap ui_;
+  QStringList codeFiles_;
+  QString codeRoot_;
+  QHash<QString, QVariantMap> codeCache_;
+  QStringList codeCacheOrder_;
+  QVariantMap codeView_;
   hierui::HierLoadBridge* load_ = nullptr;
   QString pendingSource_;
   bool pendingFromHier_ = false;

@@ -8,6 +8,8 @@ set(ST_BACKEND_SOURCES
   "backend/StControllerState.cpp"
   "backend/StControllerExport.cpp"
   "backend/StControllerClip.cpp"
+  "backend/StControllerCode.cpp"
+  "backend/StControllerCodeMap.cpp"
 )
 
 add_library(st_backend STATIC ${ST_BACKEND_SOURCES})
@@ -43,6 +45,10 @@ set(ST_QML_FILES
   "qml/StLoadBar.qml"
   "qml/StPage.qml"
   "qml/StAppDialogs.qml"
+  "qml/StCodePicker.qml"
+  "qml/StCodeFiles.qml"
+  "qml/StCodeToken.qml"
+  "qml/StCodeView.qml"
 )
 
 foreach(qml_file IN LISTS ST_QML_FILES)

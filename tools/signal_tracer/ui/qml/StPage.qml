@@ -5,6 +5,11 @@ Item {
   id: page
   property var ui: signalTracer.ui
   property var load: signalTracer.load
+  property bool codeOpen: false
+  function toggleCode() {
+    page.codeOpen = !page.codeOpen
+    if (page.codeOpen) { signalTracer.ensureCodeView() }
+  }
 
   Component.onCompleted: signalTracer.autoUseHierarchyCache()
   Connections {
@@ -38,16 +43,31 @@ Item {
       onFolderRequested: dialogs.openFolder()
     }
     StSearchBar {
+      id: searchBar
       visible: page.ui.hasGraph === true
       Layout.fillWidth: true
       ui: page.ui
+      pickerOpen: page.codeOpen
+      onTogglePicker: page.toggleCode()
     }
-    StPreview {
+    Item {
       visible: page.ui.hasGraph === true
       Layout.fillWidth: true
       Layout.fillHeight: true
-      ui: page.ui
-      onPptxRequested: dialogs.savePptx()
+      StPreview {
+        anchors.fill: parent
+        ui: page.ui
+        onPptxRequested: dialogs.savePptx()
+      }
+      StCodePicker {
+        visible: page.codeOpen
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Math.min(820, parent.width * 0.77)
+        view: signalTracer.codeView
+        onCloseRequested: page.codeOpen = false
+      }
     }
   }
   StAppDialogs { id: dialogs }

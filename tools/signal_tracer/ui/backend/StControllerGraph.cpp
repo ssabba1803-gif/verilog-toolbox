@@ -45,6 +45,7 @@ void StAppController::adoptGraph(sig::DesignGraph g, bool fromHier,
   errorText_.clear();
   savedNote_.clear();
   refreshSuggestions();
+  refreshCodeSources();
   statusText_ = QStringLiteral("Top %1 · 인스턴스 %2개 · 신호 %3개. "
                                "신호명을 검색하세요.")
       .arg(QString::fromStdString(graph_.topName))

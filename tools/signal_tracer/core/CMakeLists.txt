@@ -1,4 +1,8 @@
 set(ST_CORE_SOURCES
+  "tracer/CodeSignalInternal.h"
+  "tracer/CodeSignalIndex.h"
+  "tracer/CodeSignalIndex.cpp"
+  "tracer/CodeSignalLine.cpp"
   "tracer/GraphIndex.h"
   "tracer/GraphIndexBuild.cpp"
   "tracer/GraphIndexTrace.cpp"
