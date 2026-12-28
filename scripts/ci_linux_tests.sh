@@ -3,7 +3,7 @@
 set -euo pipefail
 
 sudo apt-get update
-sudo apt-get install -y iverilog verilator ccache
+sudo apt-get install -y iverilog verilator ccache zlib1g-dev
 
 mkdir -p third_party
 if [ ! -d third_party/googletest ]; then
@@ -14,12 +14,21 @@ if [ ! -d third_party/slang ]; then
   git clone -q --depth 1 -b v9.0 \
     https://github.com/MikePopoloski/slang.git third_party/slang
 fi
+if [ ! -d third_party/libxlsxwriter ]; then
+  git clone -q --depth 1 -b v1.2.2 \
+    https://github.com/jmcnamara/libxlsxwriter.git third_party/libxlsxwriter
+fi
+if [ ! -d third_party/OpenXLSX ]; then
+  git clone -q --depth 1 -b v0.3.2 \
+    https://github.com/troldal/OpenXLSX.git third_party/OpenXLSX
+fi
 
 L=""
 if command -v ccache >/dev/null; then L=ccache; fi
 cmake -S . -B b -DTOOLBOX_BUILD_GUI=ON -DTOOLBOX_BUILD_CLI=OFF \
   -DVT_WARNINGS_AS_ERRORS=ON -DVT_UNITY_BUILD=ON \
-  -DCMAKE_CXX_COMPILER_LAUNCHER=$L -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
+  -DCMAKE_C_COMPILER_LAUNCHER=$L -DCMAKE_CXX_COMPILER_LAUNCHER=$L \
+  -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
 
 sudo swapoff /swapfile_vt 2>/dev/null || true
 sudo rm -f /swapfile_vt

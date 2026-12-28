@@ -4,11 +4,11 @@
 #include "validator/ConnectionCheck.h"
 
 namespace {
-QString fixture(const char* name) {
+[[maybe_unused]] QString fixture(const char* name) {
   return QString::fromUtf8(TOP_FIXTURE_DIR) + "/" + name;
 }
 
-top::RowEditMap editsOf(const QString& n3, const QString& t3,
+[[maybe_unused]] top::RowEditMap editsOf(const QString& n3, const QString& t3,
                         const QString& n4, const QString& t4) {
   top::FileRowEdits rows;
   rows.insert(4, top::RowEdit{n3, t3, QString(), QString()});
