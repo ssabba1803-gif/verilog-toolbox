@@ -72,7 +72,7 @@ QString emitWires(const DiagramLayout& lay,
     }
     if (net.topType == "output") {
       emitOutputNet(net, lay, modules, n, outSeq++, out);
-    } else if (net.topType == "wire") {
+    } else if (isWireNetType(net.topType)) {
       emitWireNet(net, lay, modules, routeSeq, out);
     }
     routeSeq += countInputUses(net);

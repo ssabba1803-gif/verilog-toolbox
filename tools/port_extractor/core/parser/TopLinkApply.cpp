@@ -41,12 +41,16 @@ void applyTopLink(const ModuleTopLink& link, ModuleInfo& module) {
     p.topNetName.clear();
     p.topType.clear();
     p.connectedTo.clear();
+    p.checkNote.clear();
+    p.concatItems.clear();
     if (inst == nullptr) { continue; }
     for (const TopPortLink& tp : inst->ports) {
       if (tp.portName != p.name) { continue; }
       p.topNetName = tp.netName;
       p.topType = tp.topType;
       p.connectedTo = tp.connectedTo;
+      p.checkNote = tp.checkNote;
+      p.concatItems = tp.concatItems;
       break;
     }
   }

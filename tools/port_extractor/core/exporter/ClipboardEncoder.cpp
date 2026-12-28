@@ -32,7 +32,7 @@ std::string encodePortsTsv(const ModuleInfo& m,
   if (includeHeader) {
     out += top
         ? "Direction\tBit Depth\tSignal Name\tTop Net Name\tTop Type"
-          "\tConnected To\n"
+          "\tConnected To\t점검\n"
         : "Direction\tBit Depth\tSignal Name\n";
   }
   for (size_t i = 0; i < rows.size(); ++i) {
@@ -44,7 +44,8 @@ std::string encodePortsTsv(const ModuleInfo& m,
     if (top) {
       out += "\t" + guardFormula(cleanCell(r.topNetName)) + "\t" +
              guardFormula(cleanCell(r.topType)) + "\t" +
-             guardFormula(cleanCell(r.connectedTo));
+             guardFormula(cleanCell(r.connectedTo)) + "\t" +
+             guardFormula(cleanCell(r.checkNote));
     }
     out += "\n";
   }

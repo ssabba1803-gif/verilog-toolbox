@@ -69,7 +69,7 @@ TopSlangOutcome collectTopLinks(const TopSlangRequest& req) {
     const SourceManager& sm = *comp->getSourceManager();
     topslang::addTopDiags(*comp, sm, req, out);
     std::map<std::string, std::vector<TopInstanceLink>> byMod;
-    topslang::collectLinks(*comp, sm, req, byMod);
+    topslang::collectLinks(*comp, sm, req, byMod, out);
     buildLinks(req, byMod, out);
   } catch (const std::exception&) {
     out.fatalError = "Top 파일 분석 중 예상치 못한 오류가 발생했습니다.";

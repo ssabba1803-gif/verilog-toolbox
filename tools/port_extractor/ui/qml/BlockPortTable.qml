@@ -25,6 +25,8 @@ Item {
              Layout.preferredWidth: 48 }
       Text { text: "Connected To"; color: Theme.textDim; font.pixelSize: 11
              Layout.preferredWidth: 86 }
+      Text { text: "점검"; color: Theme.textDim; font.pixelSize: 11
+             Layout.preferredWidth: 170 }
     }
     Rectangle { Layout.fillWidth: true; height: 1; color: "#30FFFFFF" }
     ListView {
@@ -60,6 +62,9 @@ Item {
                  elide: Text.ElideRight }
           Text { text: modelData.connectedTo || ""; color: Theme.accent
                  font.pixelSize: 12; Layout.preferredWidth: 86
+                 elide: Text.ElideRight }
+          Text { text: modelData.checkNote || ""; color: Theme.warn
+                 font.pixelSize: 11; Layout.preferredWidth: 170
                  elide: Text.ElideRight }
         }
       }

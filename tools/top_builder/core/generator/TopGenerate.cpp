@@ -1,4 +1,5 @@
 #include "generator/TopGenerator.h"
+#include "generator/GenConcat.h"
 #include "generator/GenFormat.h"
 #include "parser/TopNameRule.h"
 
@@ -17,7 +18,7 @@ bool buildPortLines(const QVector<NetInfo>& nets, QStringList& ports,
       outputs.append(gen::portDecl(net.topType, net.bitDepth, net.name));
       continue;
     }
-    if (net.topType == "wire") {
+    if (isWireNetType(net.topType)) {
       wires.append(gen::wireDecl(net.bitDepth, net.name));
     }
   }
@@ -43,6 +44,8 @@ bool generateTop(const QString& topName, const QVector<ModuleSource>& modules,
   QStringList ports;
   QStringList wires;
   if (!buildPortLines(nets, ports, wires, error)) { return false; }
+  const gen::ConcatOutput cat = gen::planConcat(modules, nets);
+  for (const QString& w : cat.wireLines) { wires << w; }
   QString out = gen::headerComment(top, modules, params);
   out += QString("module %1 (\n").arg(top);
   out += ports.join(",\n");
@@ -51,8 +54,13 @@ bool generateTop(const QString& topName, const QVector<ModuleSource>& modules,
     out += "\n";
     out += wires.join("\n") + "\n";
   }
+  if (!cat.assignLines.isEmpty()) {
+    out += cat.assignLines.join("\n") + "\n";
+  }
   out += "\n";
-  for (const ModuleSource& m : modules) { out += gen::instanceBlock(m); }
+  for (const ModuleSource& m : modules) {
+    out += gen::instanceBlock(m, cat.wireByRow);
+  }
   out += "endmodule\n";
   code = out;
   return true;

@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include "../types/TopLinkTypes.h"
+#include "TopLinkLogic.h"
 
 #ifdef VPE_HAS_SLANG
 #include <slang/ast/Expression.h>
@@ -20,6 +21,7 @@ struct NetRef {
 // 인스턴스 한 포트가 연결한 넷 참조 목록.
 struct PortNets {
   std::string portName;
+  std::string direction;  // input | output | inout (서브모듈 포트 방향)
   std::vector<NetRef> refs;
 };
 
@@ -38,9 +40,9 @@ void collectInstanceNets(const slang::ast::InstanceSymbol& inst,
                          const std::string& rootPath,
                          const slang::SourceManager& sm,
                          InstanceNets& out);
-// wire 포트의 connectedTo에 같은 넷의 다른 인스턴스 경로를 채운다.
+// wire/reg 포트의 connectedTo·checkNote에 다른 인스턴스와 Top 로직을 채운다.
 void fillConnectedTo(const std::vector<InstanceNets>& all,
-                     TopInstanceLink& link);
+                     TopInstanceLink& link, const toplogic::Db* db = nullptr);
 }  // namespace topdetail
 }  // namespace vpe
 #endif

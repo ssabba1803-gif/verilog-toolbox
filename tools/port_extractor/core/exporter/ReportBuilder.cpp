@@ -61,6 +61,19 @@ std::vector<ReportRow> buildReportRows(const ExtractResult& result,
     if (!d.fixHint.empty()) { v += " / 해결: " + d.fixHint; }
     rows.push_back({"진단", v});
   }
+  for (const ModuleInfo& m : result.modules) {
+    for (const PortInfo& p : m.ports) {
+      if (!p.checkNote.empty()) {
+        rows.push_back({"Top 로직 점검", m.name + "/" + p.name + " = " +
+            p.connectedTo + " | " + p.checkNote});
+      }
+      for (const TopConcatItem& it : p.concatItems) {
+        rows.push_back({"연접 분해", m.name + "/" + it.portName + " " +
+            it.portBits + " = " + it.netName + it.netBits + " (" +
+            it.bitSource + ", " + it.type + ")"});
+      }
+    }
+  }
   (void)config;
   return rows;
 }

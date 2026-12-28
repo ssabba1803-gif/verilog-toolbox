@@ -8,7 +8,7 @@ namespace {
 int countBottomRoutes(const QVector<NetInfo>& nets) {
   int count = 0;
   for (const NetInfo& net : nets) {
-    if (net.topType != "wire" && net.topType != "output") { continue; }
+    if (!isWireNetType(net.topType) && net.topType != "output") { continue; }
     for (const NetUse& use : net.uses) {
       if (use.subDirection == "input") { ++count; }
     }

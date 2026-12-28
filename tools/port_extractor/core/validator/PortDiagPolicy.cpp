@@ -5,7 +5,7 @@
 
 namespace vpe {
 namespace {
-std::string lowerText(std::string s) {
+std::string lowerDiagText(std::string s) {
   for (char& c : s) {
     c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
   }
@@ -49,7 +49,7 @@ bool isPortIrrelevantSlangDiag(const RawDiagnostic& raw) {
   const std::string name = slangName(raw.code);
   if (inSet(name, kMissingChild, kMissingChildCount)) { return true; }
   if (!hasSlangPrefix(raw.code)) {
-    const std::string hay = lowerText(raw.message);
+    const std::string hay = lowerDiagText(raw.message);
     return hay.find("unknown module") != std::string::npos;
   }
   if (!raw.isWarning) { return false; }

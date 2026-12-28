@@ -33,6 +33,7 @@ QVariantList folderPortRows(const std::vector<vpe::PortInfo>& ports) {
     r.insert("topNet", QString::fromStdString(p.topNetName));
     r.insert("topType", QString::fromStdString(p.topType));
     r.insert("connectedTo", QString::fromStdString(p.connectedTo));
+    r.insert("checkNote", QString::fromStdString(p.checkNote));
     rows.append(r);
   }
   return rows;

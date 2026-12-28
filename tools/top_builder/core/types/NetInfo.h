@@ -4,6 +4,11 @@
 
 namespace top {
 
+// Top Type이 wire 또는 reg이면 내부 wire로 표현한다.
+inline bool isWireNetType(const QString& t) {
+  return t == QStringLiteral("wire") || t == QStringLiteral("reg");
+}
+
 // 같은 Top Net Name에 연결된 서브모듈 포트 한 행의 사용 정보.
 // sliced가 true면 이 행은 base[sliceHi:sliceLo] 부분 비트만 연결한다.
 struct NetUse {
@@ -18,6 +23,7 @@ struct NetUse {
   bool sliced = false;
   int sliceHi = 0;
   int sliceLo = 0;
+  bool logic = false;  // 점검 열(Top 로직 연결) 행
 };
 
 // 동일 Top Net Name 하나에 대한 검증 결과 요약.
@@ -28,6 +34,7 @@ struct NetInfo {
   QString bitDepth;
   bool sliced = false;
   int spanHi = 0;    // sliced일 때 Top 선언의 최상위 비트(선언은 [spanHi:0])
+  bool hasLogic = false;  // 이 네트에 Top 로직 연결(점검) 행이 있다
   QVector<NetUse> uses;
 };
 

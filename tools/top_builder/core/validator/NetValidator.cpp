@@ -2,6 +2,12 @@
 #include "validator/NetInternal.h"
 
 namespace top {
+namespace {
+void checkSlicedMaybe(const NetInfo& n, QVector<SourceError>& e) {
+  if (n.hasLogic) { return; }
+  netdetail::checkSlicedNet(n, e);
+}
+}  // namespace
 
 NetCheckOutput validateNets(const QVector<ModuleSource>& modules,
                             QVector<SourceError>& errors) {
@@ -15,14 +21,15 @@ NetCheckOutput validateNets(const QVector<ModuleSource>& modules,
     if (!widthOk) { continue; }
     if (net.sliced) {
       out.nets.append(fixed);
-      checkSlicedNet(fixed, errors);
+      checkSlicedMaybe(fixed, errors);
       continue;
     }
     if (checkTypeAndWidth(net, errors)) { continue; }
     out.nets.append(net);
+    if (net.hasLogic) { continue; }
     if (net.topType == "input") { checkInputNet(net, errors); continue; }
     if (net.topType == "output") { checkOutputNet(net, errors); continue; }
-    if (net.topType == "wire") { checkWireNet(net, errors); }
+    if (isWireNetType(net.topType)) { checkWireNet(net, errors); }
   }
   checkNetNameClashes(collected.nets, modules, errors);
   checkParamNameClashes(collected.nets, collected.params, errors);

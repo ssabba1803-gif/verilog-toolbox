@@ -5,7 +5,7 @@
 namespace vpe {
 namespace pipeline {
 namespace {
-std::string lowerText(std::string s) {
+std::string lowerSoftenText(std::string s) {
   for (char& c : s) {
     c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
   }
@@ -13,7 +13,7 @@ std::string lowerText(std::string s) {
 }
 
 bool isSoftError(const Diagnostic& d) {
-  const std::string hay = lowerText(d.code + " " + d.message);
+  const std::string hay = lowerSoftenText(d.code + " " + d.message);
   static const char* words[] = {
       "undeclared", "not declared", "unknown identifier",
       "couldnotopeninclude", "include file", "unknown module",

@@ -41,6 +41,7 @@ std::vector<PortsRow> buildPortsRows(const ModuleInfo& m) {
     r.topNetName = p.topNetName;
     r.topType = p.topType;
     r.connectedTo = p.connectedTo;
+    r.checkNote = p.checkNote;
     out.push_back(r);
   }
   return out;
@@ -49,6 +50,13 @@ std::vector<PortsRow> buildPortsRows(const ModuleInfo& m) {
 bool hasTopLinkColumns(const std::vector<PortsRow>& rows) {
   for (const PortsRow& r : rows) {
     if (!r.topNetName.empty() || !r.topType.empty()) { return true; }
+  }
+  return false;
+}
+
+bool hasCheckNotes(const std::vector<PortsRow>& rows) {
+  for (const PortsRow& r : rows) {
+    if (!r.checkNote.empty()) { return true; }
   }
   return false;
 }

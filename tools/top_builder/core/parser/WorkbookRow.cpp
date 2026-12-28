@@ -15,8 +15,9 @@ bool rowAllEmpty(const InputRow& row) {
 }  // namespace
 
 void readOneWorkbookRow(OpenXLSX::XLRow& row, int r, const QString& fileName,
-                        ModuleSource& out, QVector<SourceError>& errors) {
-  const QStringList cells = sheetRowTexts(row, 5);
+                        bool hasCheck, ModuleSource& out,
+                        QVector<SourceError>& errors) {
+  const QStringList cells = sheetRowTexts(row, 7);
   InputRow input;
   input.excelRow = r;
   input.direction = rowTextAt(cells, 1).trimmed();
@@ -24,6 +25,7 @@ void readOneWorkbookRow(OpenXLSX::XLRow& row, int r, const QString& fileName,
   input.signal = rowTextAt(cells, 3).trimmed();
   input.topNet = rowTextAt(cells, 4).trimmed();
   input.topType = rowTextAt(cells, 5).trimmed();
+  if (hasCheck) { input.checkNote = rowTextAt(cells, 7).trimmed(); }
   if (rowAllEmpty(input)) { return; }
   validateRow(input, fileName, errors);
   out.rows.append(input);

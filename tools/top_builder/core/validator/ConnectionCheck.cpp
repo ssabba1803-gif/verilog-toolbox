@@ -4,6 +4,13 @@
 namespace top {
 namespace {
 
+bool concatHasRows(const ModuleSource& def, const InputRow& row) {
+  for (const ConcatRow& c : def.concatRows) {
+    if (c.port == row.signal) { return true; }
+  }
+  return false;
+}
+
 void collectErrors(const BuildResult& res, const QString& file, int row,
                    ConnectionIssue& issue, bool& hasErr) {
   for (const SourceError& e : res.errors) {
@@ -33,7 +40,10 @@ ConnectionSummary checkConnections(const BuildResult& res) {
       issue.edited = row.edited;
       bool hasErr = false;
       collectErrors(res, def.fileName, row.excelRow, issue, hasErr);
-      issue.unconnected = row.topNet.trimmed().isEmpty();
+      const bool concatMissing =
+          row.isConcat && !concatHasRows(def, row);
+      issue.unconnected =
+          row.topNet.trimmed().isEmpty() || concatMissing;
       if (!issue.unconnected && !hasErr) { continue; }
       if (issue.unconnected) { out.unconnected += 1; }
       else { out.errors += 1; }

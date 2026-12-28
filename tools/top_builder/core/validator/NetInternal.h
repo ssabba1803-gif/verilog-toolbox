@@ -1,4 +1,5 @@
 #pragma once
+#include <QMap>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -31,6 +32,10 @@ struct Collected {
   QStringList params;
 };
 Collected collectNets(const QVector<ModuleSource>& modules);
+
+// concat 행의 항목(net[bits])을 일반 네트 사용처처럼 Collected에 더한다.
+void addConcatUses(Collected& out, QMap<QString, int>& indexByName,
+                   const ModuleSource& m);
 
 // 타입·폭 일치 검사. 문제가 있으면 true(드라이버 검사는 건너뛴다).
 bool checkTypeAndWidth(const NetInfo& net, QVector<SourceError>& errors);

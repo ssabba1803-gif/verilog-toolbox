@@ -11,6 +11,7 @@ struct PortsRow {
   std::string topNetName;
   std::string topType;
   std::string connectedTo;
+  std::string checkNote;
 };
 
 struct DetailsRow {
@@ -35,6 +36,8 @@ bool parseDoubleStrict(const std::string& s, double& out);
 std::vector<PortsRow> buildPortsRows(const ModuleInfo& m);
 // Top 연동으로 채워진 열(Top Net Name · Top Type)이 하나라도 있는가.
 bool hasTopLinkColumns(const std::vector<PortsRow>& rows);
+// Top 로직 연결 점검 문장이 하나라도 있는가.
+bool hasCheckNotes(const std::vector<PortsRow>& rows);
 std::vector<DetailsRow> buildDetailsRows(
     const std::vector<ModuleInfo>& modules);
 }  // namespace vpe

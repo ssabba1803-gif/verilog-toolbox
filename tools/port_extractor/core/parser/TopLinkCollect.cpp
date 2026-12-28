@@ -2,6 +2,7 @@
 
 #ifdef VPE_HAS_SLANG
 #include <string>
+#include "TopLinkConcat.h"
 #include <slang/ast/symbols/PortSymbols.h>
 
 namespace vpe {
@@ -34,7 +35,8 @@ void addPort(const InstanceSymbol& inst, const PortSymbol& port,
     return;
   }
   out.netName = connText(*e);
-  out.topType = topTypeOf(*e);
+  out.topType = topconcat::looksLikeConcat(out.netName)
+      ? std::string("concat") : topTypeOf(*e);
   if (out.netName.empty()) {
     const Symbol* sym = unwrapConn(*e).getSymbolReference();
     out.netName = sym != nullptr ? std::string(sym->name) : "NC";

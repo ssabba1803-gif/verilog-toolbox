@@ -6,7 +6,9 @@
 #include "parser/TopNameRule.h"
 #include "parser/WorkbookReader.h"
 #include "validator/ClockResetLint.h"
+#include "validator/ConcatValidator.h"
 #include "validator/ModuleSignalChecks.h"
+#include "validator/TopLogicWarn.h"
 #include "validator/NetValidator.h"
 
 namespace top {
@@ -44,6 +46,7 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
     if (ok) { defs.append(mod); }
   }
   applyRowEdits(defs, edits, res.errors);
+  validateConcatRows(defs, res.errors);
   checkModuleSignals(defs, res.errors);
   res.sources = defs;
   res.modules = expandModuleInstances(defs, opts, res.errors);
@@ -52,13 +55,14 @@ BuildResult buildFromFolder(const QString& folderPath, const QString& topName,
   res.nets = chk.nets;
   res.params = chk.params;
   for (const NetInfo& n : res.nets) {
-    if (n.topType == "wire") { res.wireCount += 1; }
+    if (isWireNetType(n.topType)) { res.wireCount += 1; }
     if (n.topType == "input" || n.topType == "output") {
       res.portCount += 1;
     }
   }
   if (!res.errors.isEmpty()) { return res; }
   res.warnings = checkClockResetLint(res.modules);
+  res.warnings += checkTopLogicNotes(res.modules);
   QString code, err;
   if (!regenerateTop(res, topName, code, err)) {
     SourceError e;

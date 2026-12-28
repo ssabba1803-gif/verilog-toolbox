@@ -28,6 +28,7 @@ Collected collectNets(const QVector<ModuleSource>& modules) {
       use.sliced = row.sliced;
       use.sliceHi = row.sliceHi;
       use.sliceLo = row.sliceLo;
+      use.logic = !row.checkNote.trimmed().isEmpty();
       const int at = indexByName.value(key, -1);
       if (at < 0) {
         NetInfo info;
@@ -35,14 +36,19 @@ Collected collectNets(const QVector<ModuleSource>& modules) {
         info.topType = row.topType;
         info.bitDepth = row.bitDepth;
         info.sliced = row.sliced;
+        info.hasLogic = use.logic;
         info.uses.append(use);
         indexByName.insert(key, static_cast<int>(out.nets.size()));
         out.nets.append(info);
         continue;
       }
       if (row.sliced) { out.nets[at].sliced = true; }
+      if (use.logic) { out.nets[at].hasLogic = true; }
       out.nets[at].uses.append(use);
     }
+  }
+  for (const ModuleSource& m : modules) {
+    addConcatUses(out, indexByName, m);
   }
   return out;
 }

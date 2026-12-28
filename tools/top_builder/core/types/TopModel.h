@@ -24,6 +24,19 @@ struct InputRow {
   bool isNc = false;     // .port ()
   bool isConst = false;  // .port (상수 리터럴)
   bool edited = false;   // 연결 점검 패널에서 아직 저장하지 않은 수정
+  bool isConcat = false; // Top Type == concat
+  QString checkNote;     // 점검 열(Top 로직 연결 점검 문장)
+};
+
+// Port Extractor "연접 분해" 시트의 한 행.
+struct ConcatRow {
+  int excelRow = 0;
+  QString port;
+  QString portBits;   // [15:8]
+  QString topNet;     // bb 또는 13'd0
+  QString netBits;    // [7:0] (상수면 빈 값)
+  QString bitSource;  // 명시 | 선언 | 상수
+  QString type;       // wire | reg | const
 };
 
 // su<숫자>_<모듈명>.xlsx 파일 하나에서 읽은 모듈 정보.
@@ -39,6 +52,8 @@ struct ModuleSource {
   QString fileName;
   QString filePath;
   QVector<InputRow> rows;
+  QVector<ConcatRow> concatRows;
+  bool hasCheckColumn = false;
 };
 
 // 폴더에서 찾은 .xlsx 파일 하나(파일명 규칙 일치 여부 포함).
