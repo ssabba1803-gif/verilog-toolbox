@@ -6,13 +6,13 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 
 | 도구 | 화면 | 엔진(코어) | 하는 일 |
 |---|---|---|---|
-| **Port Extractor** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나 또는 폴더(하위 `.v`/`.sv` 일괄)에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 |
-| **APB Reg Generator** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
-| **Top Builder** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
-| **TB Generator** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
-| **Memory Wrapper Generator** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
-| **Hierarchy Extractor** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 폴더 전체 문법 검사 `.txt` (진단은 GUI 목록 없이 저장 파일에 포함) |
-| **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기(Ctrl+휠 50~300% 줌) · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
+| **Port Ext** | `PortExtractorPage.qml` (URI `VpeUi`) | `vpe_core` (+ CLI `vpe_cli` → `port_extract`) | Verilog `.v` 하나 또는 폴더(하위 `.v`/`.sv` 일괄)에서 최상위 모듈의 포트(방향·비트 폭·설명)를 추출해 미리보기·복사·Excel/TXT 저장 · **4:3 블록도 미리보기**(Top 연동 net/연결 pill, Ctrl+휠 50~300% 줌, `[PPT 도형 복사]`, 폴더 일괄은 파일 행 클릭 즉시 전환·SVG 캐시) |
+| **Top Gen** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
+| **TB Gen** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
+| **APB Reg Gen** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
+| **Mem Wra Gen** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
+| **Hier Tree** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 폴더 전체 문법 검사 `.txt` (진단은 GUI 목록 없이 저장 파일에 포함) |
+| **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기(Ctrl+휠 50~300% 줌) · `[코드에서 선택]`(원문에서 신호 클릭 추적) · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
 
 - 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
 - 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
@@ -30,15 +30,15 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   창이 겹치지 않는다. 창(QML `ApplicationWindow`)은 셸 `shell/qml/Main.qml` 하나뿐이다.
 - 도구별 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
   `portExtractor`(VPE, 폴더 일괄 화면은 `portExtractor.folder`), `apbReg`(APB),
-  `apbDiffer`(APB 맵 비교), `topBuilder`(Top Builder), `tbController`(TB Generator),
-  `memWrapper`(Memory Wrapper Generator),
-  `hierExtractor`(Hierarchy Extractor), `signalTracer`(Signal Tracer),
+  `apbDiffer`(APB 맵 비교), `topBuilder`(Top Gen), `tbController`(TB Gen),
+  `memWrapper`(Mem Wra Gen),
+  `hierExtractor`(Hier Tree), `signalTracer`(Signal Tracer),
   `workspace`(작업 상태 저장·불러오기),
   `toolRegistry`(도구 목록), `toolboxMeta`(버전).
-- **사이드바 메뉴명은 전체 영어**다: `Port Extractor` · `APB Reg Generator` ·
-  `Top Builder` · `TB Generator` ·
-  `Memory Wrapper Generator` · `Hierarchy Extractor` · `Signal Tracer`
-  (부제는 쉬운 한국어 유지).
+- **사이드바 메뉴는 간결한 영어 이름 + 모노라인 SVG 아이콘 7개**가 기본 순서다:
+  `Port Ext` · `Top Gen` · `TB Gen` · `APB Reg Gen` · `Mem Wra Gen` ·
+  `Hier Tree` · `Signal Tracer` (회색 부제 줄 없음). 아이콘은
+  `shell/resources/icons/*.svg`(18px, 1.5px stroke, 비활성 `#9CA3AF` / 활성 `#E03E63`).
 - **커스텀 다크 타이틀바**: OS 기본 흰 타이틀바 없이(`Qt.FramelessWindowHint`) 창 맨 위에
   블랙 바 + 흰색 최소화 `—` · 최대화/복원 `□` · 종료 `×` 벡터 버튼만 둔다(호버 시 최소화·최대화는
   다크 그레이, 종료는 LG 레드). 빈 영역 드래그 이동, 더블클릭 최대화/복원, 가장자리 리사이즈를 지원한다.
@@ -101,6 +101,13 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
   미리보기에서 `Top 기준 파일 (제외)` 배지(체크 불가)로 빼고, Top에 인스턴스되지 않은 파일은
   `Top 미매칭` 배지와 함께 `<파일명>_ports.xlsx`로 기본 추출한다. 미리보기 행에 매칭 배지와
   저장될 파일명(`→ u_ch0.xlsx, u_ch1.xlsx`)을 함께 보여 준다.
+- **4:3 LG 스타일 블록도 미리보기**: 이미 뽑힌 포트 행만으로 `720×540` SVG를 만든다(재파싱 0, 8포트 기준 약 0.06 ms).
+  흰 카드 + `#A50034` 헤더(모듈명 · 선택 인스턴스 `inst:` · `in/out/io` 개수) + 모듈 박스,
+  입력은 왼쪽(파랑 `#2563EB`), 출력은 오른쪽(초록 `#0F766E`), inout은 아래(앰버 `#B45309`) 화살표.
+  Top 연동 시 화살표 위에 `Top Net Name`, 바깥에 출발/도착 pill(`u_dma`·`Top In`·`Top Out`·`Top Inout`).
+  포트가 많으면 행 간격·글꼴을 자동 축소하고 겹치지 않는다. 단일 파일은 6열 표(왼쪽) + 블록도(오른쪽) 나란히,
+  폴더 일괄은 왼쪽 파일 행을 클릭(체크박스와 분리)하면 오른쪽이 그 모듈의 블록도로 즉시 바뀌고(모듈/인스턴스별 SVG 64개 캐시),
+  헤더 탭으로 6열 `포트 표`도 볼 수 있다. `Ctrl+휠` 50~300% 줌 · `− / 100% / +` 칩 · `[PPT 도형 복사]`(SVG).
 - CLI: `port_extract input.v [--top MODULE] [--top-file TOP.v] [--out DIR|FILE.xlsx] [-D NAME=VALUE]...`
   (종료 코드 0/1/2). `--top-file`만 주면 기본 출력 파일명이 `<인스턴스명>.xlsx`로 바뀌고,
   `--out DIR`은 저장 폴더, `--out FILE.xlsx`는 저장 파일명까지 지정한다.
@@ -234,6 +241,9 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - ① **그래프 준비**: `Hierarchy Extractor`에서 이미 폴더를 열었다면 `[Hierarchy 캐시 사용]` 한 번(또는 탭을 열면 자동 연동)으로
   **재파싱 0회**로 즉시 시작한다. `[폴더 열기]`로 직접 열어도 된다(내부적으로 같은 `hier_core` 사용).
 - ② **신호명 검색(비트 슬라이스 포함)**: 입력하면서 자동완성 후보 칩을 보여 주고(최대 12개), `irq_pending`, `irq_pending[3:0]`, `rst_n`처럼 검색해 추적한다.
+- ②′ **`[코드에서 선택]`**: 검색 줄 옆 버튼으로 원문 선택 패널을 연다(기본 접힘). 이미 불러온 폴더의 `.v/.sv` 파일 목록(검색 필터)에서
+  파일을 클릭하면 그 파일만 지연 로드·토큰화(파일당 캐시 8개, 줄 4000·열 400·512KB 상한)하고, 신호 인덱스에 있는 식별자를
+  강조 표시한다. 강조된 신호를 클릭하면 검색창에 채우고 **재파싱 없이 즉시 추적**한다.
 - ③ **실시간 4:3 미리보기**: LG 스타일(화이트 + `#A50034` 레드 + 연회색 카드) 슬라이드 — 상단 `Top Hierarchy View` 블록도
   (Driver(파랑) → 경유 wire 알약 → Load(초록)/비트 슬라이스(앰버)/Top Output(레드 점선), `in:`·`out:` 포트 라벨은 화살표 진입/출구 높이에 붙임)
   와 바로 아래 `연결 상세 요약` 표만 깔끔하게 담는다(헤더·푸터 문구 없음). `Ctrl+휠` 50~300% 확대·축소, 확대 시 드래그/스크롤 이동, 헤더의 `100%` 클릭으로 초기화.
