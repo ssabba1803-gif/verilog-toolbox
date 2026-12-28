@@ -35,6 +35,22 @@ option(TOOLBOX_BUILD_CLI "Build the port_extract CLI" ON)
 # 프로젝트 자체 타깃에만 적용한다(third_party/ 제외). 로컬 기본값은 OFF.
 option(VT_UNITY_BUILD "Enable CMake unity build for project targets" OFF)
 option(VT_WARNINGS_AS_ERRORS "Treat warnings as errors in project targets" OFF)
+option(VT_MSVC_SCCACHE "Use sccache via cl.exe shim on Visual Studio generator" OFF)
+
+# Visual Studio 생성기는 CMAKE_CXX_COMPILER_LAUNCHER를 쓰지 않아 cl.exe 셰임을
+# 만든다. sccache가 없으면 조용히 넘어간다(안전한 폴백).
+if(MSVC AND VT_MSVC_SCCACHE)
+  find_program(SCCACHE_EXECUTABLE sccache)
+  if(SCCACHE_EXECUTABLE)
+    file(CREATE_LINK "${SCCACHE_EXECUTABLE}" "${CMAKE_BINARY_DIR}/cl.exe"
+         SYMBOLIC COPY_ON_ERROR)
+    list(APPEND CMAKE_VS_GLOBALS
+      "CLToolExe=cl.exe"
+      "CLToolPath=${CMAKE_BINARY_DIR}"
+      "TrackFileAccess=false"
+      "UseMultiToolTask=true")
+  endif()
+endif()
 
 # Qt Core만 항상 필요. GUI는 Quick, QML import용 선택 모듈(Controls/Dialogs).
 # 네트워크/원격 전송 모듈은 링크하지 않는다.
