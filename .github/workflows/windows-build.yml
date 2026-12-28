@@ -31,10 +31,10 @@ jobs:
           python-version: '3.x'
       - name: Verify source rules, layout and collision checks
         run: |
-          
-          
-          
-          
+
+
+
+
           python3 scripts/verify_code_rules.py
 
   windows-build:
@@ -109,12 +109,9 @@ jobs:
           Move-Item "$stage/app/verilog_toolbox.exe" "$stage/app/verilog_toolbox_app.exe" -Force
           Copy-Item "$shellDir/toolbox_launcher.exe" "$stage/verilog_toolbox.exe" -Force
           Copy-Item "build/msvc-release/tools/port_extractor/cli/Release/port_extract.exe" "$stage/app"
-          Copy-Item LICENSE, README.md, SECURITY.md $stage
-          try {
-            Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile "$stage/app/vc_redist.x64.exe" -UseBasicParsing
-          } catch {
-            Write-Warning "vc_redist.x64.exe download skipped: $_"
-          }
+          Remove-Item "$stage/app/toolbox_launcher.exe" -Force -ErrorAction SilentlyContinue
+          Remove-Item "$stage/app/verilog_toolbox.exp" -Force -ErrorAction SilentlyContinue
+          Remove-Item "$stage/app/verilog_toolbox.lib" -Force -ErrorAction SilentlyContinue
           Compress-Archive -Path "$stage/*" -DestinationPath "VerilogToolbox-win64.zip" -Force
 
       - name: Upload portable zip
