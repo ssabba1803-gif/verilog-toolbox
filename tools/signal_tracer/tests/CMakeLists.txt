@@ -41,3 +41,16 @@ target_compile_definitions(st_tests PRIVATE
   ST_CASES_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
 add_test(NAME st_tests COMMAND st_tests)
+
+# 헤드리스 Qt Test: QML 렌더링 없이 PortExt·Signal Tracer·Hierarchy 백엔드 점검.
+if(TARGET Qt6::Test AND TARGET vpe_backend AND TARGET st_backend
+   AND TARGET hier_backend)
+  add_executable(qt_backend_tests
+    "backend_qt_tests.h"
+    "test_backend_vpe_qt.cpp"
+    "test_backend_hier_st_qt.cpp"
+  )
+  target_link_libraries(qt_backend_tests PRIVATE vpe_backend st_backend
+                        hier_backend toolbox_shared Qt6::Test Qt6::Core)
+  add_test(NAME qt_backend_tests COMMAND qt_backend_tests)
+endif()
