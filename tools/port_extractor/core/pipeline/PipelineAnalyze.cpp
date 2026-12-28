@@ -1,5 +1,6 @@
 #include "../file_guard/TimeStamp.h"
 #include "../validator/DiagnosticMapper.h"
+#include "../validator/PortDiagPolicy.h"
 #include "../validator/StructureValidator.h"
 #include "ExtractPipeline.h"
 #include "PipelineInternal.h"
@@ -48,6 +49,7 @@ ExtractResult analyzeInputs(const ExtractConfig& cfg, Frontend& frontend,
   FrontendResult fr = frontend.run(fo);
   res.parserVersion = fr.parserVersion;
   for (const RawDiagnostic& rd : fr.diagnostics) {
+    if (isPortIrrelevantSlangDiag(rd)) { continue; }
     res.diagnostics.push_back(mapSlangDiagnostic(rd));
   }
   if (!fr.fatalError.empty() && !hasErrors(res)) {

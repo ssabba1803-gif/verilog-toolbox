@@ -1,6 +1,6 @@
 {
   "module": "missing_sub",
-  "severity": "warning",
+  "severity": "ok",
   "ports": [
     {
       "name": "clk",

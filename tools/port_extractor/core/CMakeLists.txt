@@ -222,6 +222,8 @@ set(VPE_CORE_SOURCES
   "validator/DiagnosticMapper.h"
   "validator/DiagnosticTable.cpp"
   "validator/DiagnosticTable.h"
+  "validator/PortDiagPolicy.cpp"
+  "validator/PortDiagPolicy.h"
   "validator/StructureValidator.cpp"
   "validator/StructureValidator.h"
 )

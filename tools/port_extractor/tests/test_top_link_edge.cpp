@@ -12,7 +12,7 @@ TEST(TopLinkEdge, UnknownOtherModuleStillFindsInstance) {
       "  leaf u0 (.a(sig), .y(out));\n"
       "endmodule\n");
   ExtractResult r = runTop(leaf, top, dir);
-  EXPECT_EQ(r.status, "warning");
+  EXPECT_EQ(r.status, "ok");
   ASSERT_EQ(r.topLinks.size(), 1u);
   EXPECT_EQ(r.topLinks[0].instances.size(), 1u);
   EXPECT_EQ(portOf(r, "a")->topNetName, "sig");

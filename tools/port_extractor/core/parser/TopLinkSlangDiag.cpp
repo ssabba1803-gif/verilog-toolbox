@@ -7,6 +7,7 @@
 #include <slang/util/Util.h>
 #include "../file_guard/PathUtil.h"
 #include "../validator/DiagnosticMapper.h"
+#include "../validator/PortDiagPolicy.h"
 
 namespace vpe {
 namespace topslang {
@@ -50,6 +51,7 @@ void addDiagnostic(const slang::Diagnostic& d, const SourceManager& sm,
   rd.file = orig;
   DiagnosticEngine engine(sm);
   rd.message = engine.formatMessage(d);
+  if (isPortIrrelevantSlangDiag(rd)) { return; }
   Diagnostic mapped = mapSlangDiagnostic(rd);
   mapped.severity = Severity::Warning;  // 포트 목록은 살리고 경고로만 알림
   mapped.stage = "Top 연동";
