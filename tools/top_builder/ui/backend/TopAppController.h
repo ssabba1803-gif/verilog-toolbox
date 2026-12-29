@@ -7,6 +7,7 @@
 #include "FileWatchGuard.h"
 #include "RecentFilesStore.h"
 #include "builder/InstanceOptions.h"
+#include "generator/DePselDiagram.h"
 #include "types/BuildResult.h"
 #include "types/RowEdit.h"
 #include "verify/VerifyTypes.h"
@@ -48,6 +49,8 @@ class TopAppController : public QObject {
   Q_INVOKABLE void saveVerifyReport(const QString& pathOrUrl);
   Q_INVOKABLE void verifyExternalFile(const QString& pathOrUrl);
   Q_INVOKABLE void emitL2Tb(const QString& pathOrUrl);
+  Q_INVOKABLE void toggleDiagramModule(const QString& instance);
+  Q_INVOKABLE void copyDiagramSvg();
  signals:
   void uiChanged();
  private slots:
@@ -68,6 +71,9 @@ class TopAppController : public QObject {
   bool saveEditsFor(const QString& target, bool asCopy);
   void runVerify();  void clearVerify();
   void fillVerifyUi(QVariantMap& map) const;
+  void rebuildDiagram();
+  void fillDiagramUi(QVariantMap& map) const;
+  void writeDiagramSvg();
   top::BuildResult last_;
   toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
   toolbox::FileWatchGuard watcher_;
@@ -86,4 +92,10 @@ class TopAppController : public QObject {
   QString verifyCode_;  QString verifyName_;
   bool verifyAfterBuild_ = true;
   QVariantMap ui_;
+  top::DePselDiagram diagram_;
+  QString diagramSvg_;
+  QString diagramUrl_;
+  QString diagramFile_;
+  QString diagramSel_;
+  int diagramSerial_ = 0;
 };

@@ -10,7 +10,7 @@ Rectangle {
   property bool selected: false
   signal toggled(bool checked)
   signal previewRequested()
-  implicitHeight: 42; radius: 10
+  implicitHeight: 36; radius: 10
   color: row.selected && recognized ? "#268B5CF6"
        : (recognized ? (checked ? "#338B5CF6" : "#12FFFFFF") : "#08FFFFFF")
   border.width: row.selected && recognized ? 2 : 1

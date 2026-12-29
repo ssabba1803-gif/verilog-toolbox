@@ -1,51 +1,50 @@
 import QtQuick
 import QtQuick.Layouts
 
-GlassPanel {
+// 컴팩트 상태 한 줄: 폴더 이름 · 상태/오류 · 자동 다시 읽기 토글.
+RowLayout {
   id: bar
-  property string folderName: ""
-  property string statusText: ""
-  property string errorText: ""
-  signal folderRequested()
-  signal rebuildRequested()
+  property var ui: ({})
 
-  implicitHeight: 64
+  spacing: 8
 
-  RowLayout {
-    anchors.fill: parent
-    anchors.margins: 12
-    spacing: 12
-    ColumnLayout {
-      Layout.fillWidth: true
-      spacing: 2
-      Text {
-        text: bar.folderName
-        color: Theme.textMain
-        font.pixelSize: 14
-        font.bold: true
-        elide: Text.ElideMiddle
-        Layout.fillWidth: true
-      }
-      Text {
-        text: bar.errorText.length > 0 ? bar.errorText : bar.statusText
-        color: bar.errorText.length > 0 ? Theme.danger : Theme.textDim
-        font.pixelSize: 12
-        elide: Text.ElideRight
-        Layout.fillWidth: true
-      }
+  function errText() {
+    if ((bar.ui.topNameError || "").length > 0) {
+      return bar.ui.topNameError
     }
-    PillButton {
-      text: "폴더 열기"
-      iconSource: "icons/folder_open.svg"
-      tip: "다른 폴더 선택"
-      onClicked: bar.folderRequested()
-    }
-    PillButton {
-      text: "다시 조립"
-      iconSource: "icons/refresh.svg"
-      tip: "폴더를 다시 읽어 Top Verilog 재생성"
-      highlight: true
-      onClicked: bar.rebuildRequested()
-    }
+    return bar.ui.errorText || ""
+  }
+
+  Text {
+    text: bar.ui.folderName || ""
+    color: Theme.textMain
+    font.pixelSize: 12
+    font.bold: true
+    elide: Text.ElideMiddle
+    Layout.maximumWidth: 220
+  }
+  Text {
+    Layout.fillWidth: true
+    elide: Text.ElideRight
+    font.pixelSize: 11
+    color: bar.errText().length > 0 ? Theme.danger : Theme.textDim
+    text: bar.errText().length > 0 ? bar.errText()
+                                    : (bar.ui.statusText || "")
+  }
+  Text {
+    visible: (bar.ui.warningCount || 0) > 0
+    text: "경고 " + (bar.ui.warningCount || 0)
+    color: Theme.warn
+    font.pixelSize: 11
+    font.bold: true
+  }
+  Text {
+    text: "엑셀 자동 다시 읽기"
+    color: Theme.textDim
+    font.pixelSize: 11
+  }
+  ToggleSwitch {
+    checked: bar.ui.autoReload === true
+    onToggled: function (v) { topBuilder.setAutoReload(v) }
   }
 }

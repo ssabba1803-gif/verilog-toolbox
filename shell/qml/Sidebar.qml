@@ -44,11 +44,11 @@ Rectangle {
   }
   Column {
     anchors.fill: parent
-    anchors.topMargin: 16; anchors.bottomMargin: 16
-    anchors.leftMargin: 16; anchors.rightMargin: 16
-    spacing: 8
+    anchors.topMargin: 14; anchors.bottomMargin: 10
+    anchors.leftMargin: 10; anchors.rightMargin: 10
+    spacing: 6
     Column {
-      width: parent.width; spacing: 8
+      width: parent.width; spacing: 6
       Repeater {
         model: sidebar.tools
         delegate: SidebarItem {

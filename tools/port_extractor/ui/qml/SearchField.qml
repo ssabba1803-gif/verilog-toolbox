@@ -7,7 +7,7 @@ Rectangle {
   property string placeholder: "포트 검색"
   signal edited(string value)
 
-  height: 38
+  height: 32
   radius: Theme.radiusInput
   color: "#12141C"
   border.width: 1
@@ -16,10 +16,10 @@ Rectangle {
   Image {
     id: searchIcon
     anchors.left: parent.left
-    anchors.leftMargin: 12
+    anchors.leftMargin: 10
     anchors.verticalCenter: parent.verticalCenter
-    width: 15
-    height: 15
+    width: 14
+    height: 14
     source: "icons/search.svg"
     sourceSize.width: 30
     sourceSize.height: 30
@@ -27,24 +27,24 @@ Rectangle {
   TextInput {
     id: input
     anchors.fill: parent
-    anchors.leftMargin: 36
-    anchors.rightMargin: 34
+    anchors.leftMargin: 30
+    anchors.rightMargin: 30
     verticalAlignment: TextInput.AlignVCenter
     color: Theme.textMain
     selectionColor: Theme.accentStrong
     selectedTextColor: Theme.accentDark
-    font.pixelSize: 14
+    font.pixelSize: 13
     clip: true
     onTextChanged: field.edited(text)
   }
   Text {
     anchors.left: parent.left
-    anchors.leftMargin: 36
+    anchors.leftMargin: 30
     anchors.verticalCenter: parent.verticalCenter
     visible: input.text.length === 0
     text: field.placeholder
     color: Theme.textDim
-    font.pixelSize: 14
+    font.pixelSize: 13
   }
   Rectangle {
     id: clearBtn

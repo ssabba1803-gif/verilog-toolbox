@@ -7,11 +7,11 @@ ColumnLayout {
   property var ui: ({})
 
   Layout.fillWidth: true
-  spacing: 6
+  spacing: 4
 
   RowLayout {
     Layout.fillWidth: true
-    spacing: 10
+    spacing: 8
     Text {
       text: head.ui.folderName || "폴더"
       color: Theme.textMain

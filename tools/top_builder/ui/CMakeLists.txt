@@ -27,6 +27,7 @@ set(TOP_BACKEND_SOURCES
   "backend/TopVerifyUi.cpp"
   "backend/TopControllerVerify.cpp"
   "backend/TopControllerVerifyExt.cpp"
+  "backend/TopControllerDiagram.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
@@ -43,6 +44,12 @@ set(TOP_QML_FILES
   "qml/StatusBadge.qml"
   "qml/ModuleField.qml"
   "qml/TopHeader.qml"
+  "qml/HeaderIconButton.qml"
+  "qml/CanvasCopyButton.qml"
+  "qml/DiagramPanel.qml"
+  "qml/ConnectedModulesPanel.qml"
+  "qml/ConnectedModuleRow.qml"
+  "qml/VerifySummaryBar.qml"
   "qml/DropCard.qml"
   "qml/EmptyState.qml"
   "qml/FolderBar.qml"
@@ -51,7 +58,6 @@ set(TOP_QML_FILES
   "qml/InstNameField.qml"
   "qml/InstToggles.qml"
   "qml/FileList.qml"
-  "qml/CodeView.qml"
   "qml/ExportActions.qml"
   "qml/WarningPanel.qml"
   "qml/Workspace.qml"
@@ -59,7 +65,6 @@ set(TOP_QML_FILES
   "qml/ErrorDialog.qml"
   "qml/AppDialogs.qml"
   "qml/RecentMenu.qml"
-  "qml/AutoReloadBar.qml"
   "qml/TopBuilderPage.qml"
   "qml/ConnectionRow.qml"
   "qml/ConnectionEditFields.qml"

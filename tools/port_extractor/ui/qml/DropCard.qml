@@ -25,8 +25,8 @@ GlassPanel {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 28
-    spacing: 14
+    anchors.margins: 22
+    spacing: 10
 
     Text {
       text: "Verilog Port Extractor"

@@ -8,14 +8,14 @@ Item {
   property var issues: []
   property string details: ""
   signal issueClicked(int sourceIndex)
-  readonly property int rowH: 24
+  readonly property int rowH: 22
   readonly property int maxRows: 10
   readonly property int shownRows: Math.min(panel.issues.length, panel.maxRows)
   readonly property bool hasDetails: panel.details.length > 0
   Layout.fillWidth: true
   Layout.preferredHeight: panel.issues.length === 0
-      ? (panel.hasDetails ? 48 : 24)
-      : panel.shownRows * panel.rowH + (panel.hasDetails ? 26 : 4)
+      ? (panel.hasDetails ? 44 : 20)
+      : panel.shownRows * panel.rowH + (panel.hasDetails ? 24 : 2)
 
   function locOf(it) {
     if (!it) { return "" }
@@ -29,9 +29,9 @@ Item {
   Text {
     visible: panel.issues.length === 0
     anchors.left: parent.left
-    anchors.leftMargin: 4
+    anchors.leftMargin: 3
     anchors.top: parent.top
-    anchors.topMargin: 3
+    anchors.topMargin: 2
     text: "점검 항목 없음"
     color: Theme.textDim
     font.pixelSize: 12
@@ -51,7 +51,7 @@ Item {
     visible: panel.issues.length > 0
     anchors.fill: parent
     clip: true
-    spacing: 2
+    spacing: 1
     boundsBehavior: Flickable.StopAtBounds
     model: panel.issues
     ScrollBar.vertical: ScrollBar {
@@ -68,10 +68,10 @@ Item {
       color: itemArea.containsMouse ? "#14FFFFFF" : "transparent"
       RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 4; anchors.rightMargin: 12
+        anchors.leftMargin: 3; anchors.rightMargin: 10
         spacing: 8
         Image {
-          width: 13; height: 13
+          width: 12; height: 12
           source: "icons/status_warn.svg"
           sourceSize.width: 26; sourceSize.height: 26
           smooth: true

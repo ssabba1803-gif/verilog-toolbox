@@ -17,7 +17,7 @@ ColumnLayout {
   signal categoryPicked(string name)
   signal directionPicked(string name)
 
-  spacing: 6
+  spacing: 4
 
   SearchField {
     id: search
@@ -27,7 +27,7 @@ ColumnLayout {
   }
   RowLayout {
     Layout.fillWidth: true
-    spacing: 6
+    spacing: 4
     FilterChip { label: "전체"; count: filters.totalCount
       active: filters.category === "all"; tip: "모든 포트 표시"
       onClicked: filters.categoryPicked("all") }
@@ -48,7 +48,7 @@ ColumnLayout {
   }
   RowLayout {
     Layout.fillWidth: true
-    spacing: 6
+    spacing: 4
     Text { text: "방향"; color: Theme.textDim; font.pixelSize: 12
       Layout.preferredWidth: 28 }
     FilterChip { label: "전체"; count: filters.totalCount

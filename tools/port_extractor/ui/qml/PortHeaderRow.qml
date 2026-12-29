@@ -4,9 +4,9 @@ import QtQuick.Layouts
 // 포트 표 머리글(열 폭은 PortRowCells와 같다).
 RowLayout {
   Layout.fillWidth: true
-  Layout.leftMargin: 4
-  Layout.rightMargin: 6
-  spacing: 5
+  Layout.leftMargin: 2
+  Layout.rightMargin: 4
+  spacing: 4
 
   Item { Layout.preferredWidth: 14; height: 1 }
   Text { text: "Dir"; color: Theme.textDim; font.pixelSize: 12

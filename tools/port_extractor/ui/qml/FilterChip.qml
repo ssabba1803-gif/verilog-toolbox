@@ -14,8 +14,8 @@ Rectangle {
   property string tip: ""
   signal clicked()
 
-  implicitWidth: row.implicitWidth + 20
-  implicitHeight: 26
+  implicitWidth: row.implicitWidth + 16
+  implicitHeight: 24
   radius: Theme.radiusChip
   color: chip.active ? Theme.accentTint
       : (area.containsMouse ? Theme.panelHover : "#14FFFFFF")
@@ -29,7 +29,7 @@ Rectangle {
   Row {
     id: row
     anchors.centerIn: parent
-    spacing: 5
+    spacing: 4
     Rectangle {
       visible: chip.dotColor !== "transparent"
       width: 7
@@ -51,7 +51,7 @@ Rectangle {
     Text {
       text: chip.label
       color: chip.active ? Theme.accent : chip.labelColor
-      font.pixelSize: 12
+      font.pixelSize: 11
       font.bold: chip.active
       anchors.verticalCenter: parent.verticalCenter
     }
@@ -59,7 +59,7 @@ Rectangle {
       visible: chip.count >= 0
       text: chip.count
       color: chip.active ? Theme.accent : Theme.textDim
-      font.pixelSize: 12
+      font.pixelSize: 11
       anchors.verticalCenter: parent.verticalCenter
     }
   }

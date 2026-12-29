@@ -15,8 +15,8 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 20
-    spacing: 10
+    anchors.margins: 10
+    spacing: 6
     VpeHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140
