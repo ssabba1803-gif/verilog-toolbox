@@ -50,7 +50,10 @@ double anchorX(const NodeBox& b, bool useLeft) {
 
 void routeDe(Drawn& d) {
   const int n = d.nodes.size();
-  QVector<int> outN(n, 0), inN(n, 0), outI(n, 0), inI(n, 0);
+  QVector<int> outN = depFill(n, 0);
+  QVector<int> inN = depFill(n, 0);
+  QVector<int> outI = depFill(n, 0);
+  QVector<int> inI = depFill(n, 0);
   bool leftUsed = false;
   bool rightUsed = false;
   for (const NodeBox& b : d.nodes) {
@@ -97,7 +100,10 @@ void routeDe(Drawn& d) {
 
 void routeApb(Drawn& d) {
   const int n = d.nodes.size();
-  QVector<int> outN(n, 0), inN(n, 0), outI(n, 0), inI(n, 0);
+  QVector<int> outN = depFill(n, 0);
+  QVector<int> inN = depFill(n, 0);
+  QVector<int> outI = depFill(n, 0);
+  QVector<int> inI = depFill(n, 0);
   for (const EdgeLine& e : d.edges) {
     if (!e.apb) { continue; }
     outN[e.from] += 1;
@@ -136,10 +142,7 @@ void routeApb(Drawn& d) {
 
 }  // namespace
 
-void routeEdges(Drawn& d) {
-  routeDe(d);
-  routeApb(d);
-}
+void routeEdges(Drawn& d) { routeDe(d); routeApb(d); }
 
 }  // namespace dsvg
 }  // namespace top

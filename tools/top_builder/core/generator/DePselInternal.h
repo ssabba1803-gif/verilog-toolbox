@@ -60,6 +60,20 @@ struct Drawn {
   QStringList unconnNotes;
 };
 
+template <typename T>
+QVector<T> depFill(int n, const T& v) {
+  QVector<T> out;
+  for (int i = 0; i < n; ++i) { out.append(v); }
+  return out;
+}
+
+template <typename T>
+QVector<T> depNew(int n) {
+  QVector<T> out;
+  for (int i = 0; i < n; ++i) { out.append(T()); }
+  return out;
+}
+
 Drawn layoutDrawn(const DePselDiagram& dg, const QString& topName);
 void placeSpine(Drawn& d);
 void placeSide(Drawn& d);

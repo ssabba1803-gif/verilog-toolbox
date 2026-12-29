@@ -38,7 +38,7 @@ void bfsComponent(const Drawn& d, int start, QVector<int>& seen,
 
 void orderMembers(const Drawn& d, Comp& c) {
   const int m = c.members.size();
-  QVector<int> lv(m, 0);
+  QVector<int> lv = depFill(m, 0);
   for (int it = 0; it < m; ++it) {
     bool changed = false;
     for (const EdgeLine& e : d.edges) {
@@ -50,7 +50,7 @@ void orderMembers(const Drawn& d, Comp& c) {
     }
     if (!changed) { break; }
   }
-  QVector<int> order(m);
+  QVector<int> order = depNew<int>(m);
   for (int i = 0; i < m; ++i) { order[i] = i; }
   std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
     if (lv[a] != lv[b]) { return lv[a] < lv[b]; }
@@ -113,7 +113,7 @@ void layoutColumn(Drawn& d, const QVector<Comp*>& comps) {
 
 void placeSide(Drawn& d) {
   const int n = d.nodes.size();
-  QVector<int> seen(n, 0);
+  QVector<int> seen = depFill(n, 0);
   QVector<Comp> comps;
   for (int i = 0; i < n; ++i) {
     if (d.nodes[i].spine || seen[i]) { continue; }

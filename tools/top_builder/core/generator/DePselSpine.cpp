@@ -6,7 +6,7 @@ namespace dsvg {
 
 void placeSpine(Drawn& d) {
   const int n = d.nodes.size();
-  QVector<bool> spine(n, false);
+  QVector<bool> spine = depFill(n, false);
   for (int i = 0; i < n; ++i) {
     if (d.nodes[i].top) { spine[i] = true; }
   }
@@ -21,7 +21,7 @@ void placeSpine(Drawn& d) {
     if (d.nodes[i].id == QLatin1String("@TOP_IN")) { topIn = i; }
     if (d.nodes[i].id == QLatin1String("@TOP_OUT")) { topOut = i; }
   }
-  QVector<int> layer(n, 0);
+  QVector<int> layer = depFill(n, 0);
   for (int it = 0; it < n; ++it) {
     bool changed = false;
     for (const EdgeLine& e : d.edges) {
@@ -60,7 +60,7 @@ void placeSpine(Drawn& d) {
   gap = std::min(74.0, std::max(22.0, gap));
   const double total = rows * kBoxH + (rows - 1) * gap;
   const double y0 = kTop + std::max(0.0, (avail - total) / 2.0);
-  QVector<QVector<int>> line(rows);
+  QVector<QVector<int>> line = depNew<QVector<int>>(rows);
   for (int i = 0; i < n; ++i) {
     if (spine[i]) { line[layer[i]].append(i); }
   }
