@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// 포트 한 행: 클릭=블록도 강조, 체크=복사 선택, 점검 칩=소스 보기.
+// 포트 한 행: 클릭=블록도 강조, 점검 칩=소스 보기.
 Item {
   id: row
   required property int index
@@ -18,11 +18,9 @@ Item {
   required property string checkLabel
   required property bool issue
   required property var concatItems
-  property bool selected: false
   property bool active: false
   property bool expanded: false
   readonly property bool canExpand: topType === "concat"
-  signal toggled()
   signal activated()
   signal expandToggled()
   signal checkClicked()
@@ -40,9 +38,8 @@ Item {
     height: 31
     radius: 8
     color: row.active ? Theme.accentTint
-        : (row.selected ? "#26A78BFA"
         : (row.issue ? "#1AFBBF24"
-        : (rowArea.containsMouse ? "#14FFFFFF" : "transparent")))
+        : (rowArea.containsMouse ? "#14FFFFFF" : "transparent"))
     border.width: row.active ? 1 : 0
     border.color: row.active ? Theme.accentStrong : "transparent"
 

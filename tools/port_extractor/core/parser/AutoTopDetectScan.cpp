@@ -12,22 +12,48 @@ bool isWordChar(char c) {
   return std::isalnum(u) != 0 || c == '_' || c == '$';
 }
 
+// 문자열 리터럴을 그 자리에서 공백으로 덮고 끝 인덱스까지 넘긴다.
+void blankString(const std::string& s, size_t& i, std::string& out) {
+  out += '"';
+  ++i;
+  while (i < s.size() && s[i] != '\n') {
+    if (s[i] == '\\' && i + 1 < s.size()) {
+      out += "  ";
+      i += 2;
+      continue;
+    }
+    if (s[i] == '"') { out += '"'; ++i; return; }
+    out += ' ';
+    ++i;
+  }
+  if (i < s.size() && s[i] == '\n') { out += '\n'; ++i; }
+}
+
+// 주석과 문자열 리터럴 내용을 지운 사본을 만든다. 문자열 안의
+// "module ..." 이나 "//" 같은 글자가 정의·인스턴스로 오인되지 않게 한다.
 std::string stripComments(const std::string& s) {
   std::string out;
   out.reserve(s.size());
-  for (size_t i = 0; i < s.size(); ++i) {
+  size_t i = 0;
+  while (i < s.size()) {
+    if (s[i] == '"') {
+      blankString(s, i, out);
+      continue;
+    }
     if (s.compare(i, 2, "//") == 0) {
       while (i < s.size() && s[i] != '\n') { ++i; }
       out += i < s.size() ? "\n" : "";
+      ++i;
       continue;
     }
     if (s.compare(i, 2, "/*") == 0) {
       const size_t e = s.find("*/", i + 2);
-      i = e == std::string::npos ? s.size() : e + 1;
+      i = e == std::string::npos ? s.size() : e + 2;
       out += ' ';
       continue;
     }
     out += s[i];
+    ++i;
   }
   return out;
 }

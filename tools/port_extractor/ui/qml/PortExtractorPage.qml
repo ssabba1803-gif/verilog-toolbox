@@ -6,33 +6,25 @@ Item {
   id: page
   property var ui: portExtractor.ui
   property var steps: portExtractor.steps
+  property var folderUi: portExtractor.folder.ui
   property bool settingsOpen: false
+  readonly property bool folderCanSave: page.ui.screen === "folder" &&
+      page.folderUi.selectedCount > 0 && page.folderUi.busy !== true
 
   Backdrop { anchors.fill: parent }
 
   ColumnLayout {
     anchors.fill: parent
     anchors.margins: 20
-    spacing: 12
+    spacing: 10
     VpeHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140
-      onSettingsRequested: page.settingsOpen = true
-    }
-    AutoReloadBar {
-      visible: page.ui.hasInput === true
-      Layout.fillWidth: true
-      autoReload: page.ui.autoReload === true
-      reloadNote: page.ui.reloadNote || ""
-      onToggled: function (v) { portExtractor.setAutoReload(v) }
-    }
-    TopLinkBar {
-      visible: page.ui.hasInput === true
-      Layout.fillWidth: true
       ui: page.ui
-      onInstanceChosen: function (index) {
-        portExtractor.chooseTopInstance(index)
-      }
+      folderUi: page.folderUi
+      canSave: page.ui.canSave === true || page.folderCanSave
+      canRefresh: page.ui.canRefresh === true
+      onSettingsRequested: page.settingsOpen = true
     }
     Item {
       Layout.fillWidth: true
@@ -50,7 +42,7 @@ Item {
       FolderScreen {
         anchors.fill: parent
         visible: page.ui.screen === "folder"
-        ui: portExtractor.folder.ui
+        ui: page.folderUi
       }
       ProgressScreen {
         anchors.fill: parent

@@ -3,16 +3,14 @@ import QtQuick.Layouts
 
 GlassPanel {
   id: table
-  property var selectedRows: []
   property int activeIndex: -1
   property int expandedIndex: -1
   property string category: "all"
   property string direction: "all"
   readonly property var pm: portExtractor.portsModel
-  signal selectionChanged(var rows)
   strong: true
 
-  // 검색·필터로 모델이 바뀌면 행 번호가 달라지므로 선택·강조·펼침을 비운다.
+  // 검색·필터로 모델이 바뀌면 행 번호가 달라지므로 강조·펼침을 비운다.
   Connections {
     target: portExtractor.portsModel
     function onModelReset() { table.resetView() }
@@ -47,10 +45,8 @@ GlassPanel {
       id: portList
       Layout.fillWidth: true
       Layout.fillHeight: true
-      selectedRows: table.selectedRows
       activeIndex: table.activeIndex
       expandedIndex: table.expandedIndex
-      onRowToggled: function (idx) { table.toggleRow(idx) }
       onRowActivated: function (idx) { table.activateRow(idx) }
       onRowExpandToggled: function (idx) { table.toggleExpand(idx) }
       onRowCheckClicked: function (idx) { table.openCheckAt(idx) }
@@ -59,17 +55,9 @@ GlassPanel {
 
   SourceSnippetPopup { id: snippetPopup }
 
-  function toggleRow(idx) {
-    var copy = selectedRows.slice()
-    var pos = copy.indexOf(idx)
-    if (pos >= 0) { copy.splice(pos, 1) } else { copy.push(idx) }
-    selectedRows = copy; selectionChanged(copy)
-  }
-  function clearSelection() {
-    selectedRows = []; selectionChanged([])
-  }
   function resetView() {
-    clearSelection(); activeIndex = -1; expandedIndex = -1
+    activeIndex = -1
+    expandedIndex = -1
     portExtractor.focusPort(-1)
   }
   function activateRow(idx) {

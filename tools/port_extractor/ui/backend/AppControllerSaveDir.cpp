@@ -1,37 +1,18 @@
 #include "VpeAppController.h"
 #include <QDir>
 #include <QFileInfo>
-#include <QUrl>
+#include "VpeFolderController.h"
 #include "../../core/exporter/SaveName.h"
 
-void VpeAppController::setSaveDir(const QString& path) {
-  QString local = path;
-  if (local.startsWith("file://")) { local = QUrl(local).toLocalFile(); }
-  if (local.isEmpty()) { return; }
-  saveDir_ = QDir::cleanPath(local);
-  settings_.setOutputDir(saveDir_);
-  config_.outputDir = saveDir_.toStdString();
-  appendLog("저장 폴더 변경: " + saveDir_);
-  pushUi();
-}
-
-void VpeAppController::resetSaveDir() {
-  saveDir_.clear();
-  settings_.setOutputDir(QString());
-  config_.outputDir.clear();
-  appendLog("저장 폴더: 기본(입력 파일 폴더)");
-  pushUi();
-}
-
-// 결과 바·저장 폴더 막대에 보여 줄 저장 폴더와 기본 파일명을 ui에 담는다.
+// 결과 바·저장 경로 막대에 보여 줄 저장 폴더와 기본 파일명을 ui에 담는다.
+// 저장 폴더는 마지막으로 Excel을 저장한 폴더(SettingsStore outputDir)를
+// 그대로 쓰고, 저장 기록이 없으면 입력 파일 폴더를 보여 준다.
 void VpeAppController::addSaveUi(QVariantMap& m) const {
-  QString dir;
-  if (!saveDir_.isEmpty()) { dir = saveDir_; }
-  else if (!inputPath_.isEmpty()) {
-    dir = QFileInfo(inputPath_).absolutePath();
+  QString dir = settings_.outputDir();
+  if (dir.isEmpty() || !QFileInfo(dir).isDir()) {
+    dir = inputPath_.isEmpty() ? dir : QFileInfo(inputPath_).absolutePath();
   }
   m["saveDir"] = dir;
-  m["saveDirDefault"] = saveDir_.isEmpty();
   if (inputPath_.isEmpty()) {
     m["saveFileName"] = QString();
     m["savePath"] = QString();

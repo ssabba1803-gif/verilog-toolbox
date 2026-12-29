@@ -8,7 +8,6 @@ RowLayout {
   Layout.rightMargin: 6
   spacing: 5
 
-  Item { Layout.preferredWidth: 18; height: 1 }
   Item { Layout.preferredWidth: 14; height: 1 }
   Text { text: "Dir"; color: Theme.textDim; font.pixelSize: 12
          Layout.preferredWidth: 44 }

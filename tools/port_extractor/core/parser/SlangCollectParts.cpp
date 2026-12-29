@@ -31,7 +31,13 @@ std::string diagCodeText(const Diagnostic& d) {
 void collectDiags(ast::Compilation& comp, const SourceManager& sm,
                   FrontendResult& res) {
   slang::DiagnosticEngine engine(sm);
-  for (const Diagnostic& d : comp.getAllDiagnostics()) {
+  const auto& all = comp.getAllDiagnostics();
+  // 깊게 깨진 파일은 진단이 수만 건 나올 수 있다. 앞의 cap건만 남겨
+  // 화면·저장이 멈추지 않게 하고, 전체 건수를 요약 진단으로 알린다.
+  constexpr size_t kDiagCap = 200;
+  size_t kept = 0;
+  for (const Diagnostic& d : all) {
+    if (kept >= kDiagCap) { break; }
     RawDiagnostic rd;
     rd.code = diagCodeText(d);
     rd.isWarning = !d.isError();
@@ -39,6 +45,16 @@ void collectDiags(ast::Compilation& comp, const SourceManager& sm,
     rd.column = static_cast<int>(sm.getColumnNumber(d.location));
     rd.file = std::string(sm.getFileName(d.location));
     rd.message = engine.formatMessage(d);
+    res.diagnostics.push_back(rd);
+    ++kept;
+  }
+  if (all.size() > kDiagCap) {
+    RawDiagnostic rd;
+    rd.code = "vpe-diag-cap";
+    rd.isWarning = true;
+    rd.message = "진단이 너무 많아 처음 " + std::to_string(kDiagCap) +
+                 "건만 표시합니다(전체 " + std::to_string(all.size()) +
+                 "건).";
     res.diagnostics.push_back(rd);
   }
 }

@@ -47,7 +47,6 @@ void VpeAppController::onWorkerDone() {
     moduleLabel_.clear();
     canSave_ = false;
     statusText_ = "오류";
-    pendingReloadNote_ = false;
     pushUi();
     return;
   }
@@ -55,7 +54,5 @@ void VpeAppController::onWorkerDone() {
   applyResult();
   canSave_ = true;
   screen_ = "result";
-  notifyReloadDone();
-  if (!reloadNote_.isEmpty()) { statusText_ = reloadNote_; }
   pushUi();
 }

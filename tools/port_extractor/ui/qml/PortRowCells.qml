@@ -10,16 +10,6 @@ RowLayout {
   anchors.rightMargin: 6
   spacing: 5
 
-  Rectangle {
-    width: 18; height: 18; radius: 5
-    border.color: "#66FFFFFF"
-    color: cells.host.selected ? Theme.accent : "transparent"
-    MouseArea {
-      anchors.fill: parent
-      cursorShape: Qt.PointingHandCursor
-      onClicked: cells.host.toggled()
-    }
-  }
   Item {
     Layout.preferredWidth: 14; Layout.preferredHeight: 18
     Text {

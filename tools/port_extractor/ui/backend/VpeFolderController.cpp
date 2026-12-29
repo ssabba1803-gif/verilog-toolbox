@@ -68,11 +68,3 @@ void VpeFolderController::selectAll(bool checked) {
   }
   pushUi();
 }
-
-void VpeFolderController::setOutputDir(const QString& pathOrUrl) {
-  QString path = pathOrUrl;
-  if (path.startsWith("file://")) { path = QUrl(path).toLocalFile(); }
-  if (path.isEmpty()) { return; }
-  outputDir_ = path;
-  pushUi();
-}

@@ -7,11 +7,10 @@
 void BackendQtTest::vpeControllerState() {
   VpeAppController c;
   QCOMPARE(c.ui().value("screen").toString(), QStringLiteral("drop"));
-  QCOMPARE(c.ui().value("autoReload").toBool(), true);
-  c.setAutoReload(false);
-  QCOMPARE(c.ui().value("autoReload").toBool(), false);
-  QVERIFY(c.ui().value("statusText").toString().contains(
-      QStringLiteral("자동 다시 읽기")));
+  QVERIFY(!c.ui().contains("autoReload"));
+  QCOMPARE(c.ui().value("canRefresh").toBool(), false);
+  c.refresh();  // 열린 파일·폴더가 없으면 아무 일도 하지 않는다.
+  QCOMPARE(c.ui().value("screen").toString(), QStringLiteral("drop"));
   QVERIFY(!c.steps().isEmpty());
   QCOMPARE(c.ui().value("inputName").toString(), QString());
   QCOMPARE(c.ui().value("topPath").toString(), QString());

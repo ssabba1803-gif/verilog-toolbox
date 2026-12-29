@@ -24,6 +24,7 @@ set(VPE_TEST_SOURCES
   "test_previous_cap.cpp"
   "test_cli_hostile.cpp"
   "test_attack_inproc.cpp"
+  "test_diag_scale.cpp"
   "test_folder_scan.cpp"
   "test_folder_batch.cpp"
   "test_sidebar_order.cpp"
