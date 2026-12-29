@@ -38,6 +38,8 @@ RowLayout {
   }
   PillButton {
     text: "폴더 열기"
+    iconSource: "icons/folder_open.svg"
+    tip: "su<숫자>_<모듈명>.xlsx 폴더 열기"
     highlight: true
     onClicked: bar.folderRequested()
   }

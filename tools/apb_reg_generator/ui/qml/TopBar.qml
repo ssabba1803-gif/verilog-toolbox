@@ -32,6 +32,8 @@ RowLayout {
   }
   PillButton {
     text: "맵 비교"
+    iconSource: "icons/compare.svg"
+    tip: "두 Excel 맵 비교"
     onClicked: bar.compareRequested()
   }
   ModuleField {
@@ -43,6 +45,8 @@ RowLayout {
   }
   PillButton {
     text: "템플릿 다운로드"
+    iconSource: "icons/download.svg"
+    tip: "2시트 Excel 템플릿 받기"
     highlight: true
     onClicked: bar.templateRequested()
   }

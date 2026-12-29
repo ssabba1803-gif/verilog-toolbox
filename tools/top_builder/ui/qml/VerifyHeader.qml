@@ -21,6 +21,8 @@ ColumnLayout {
     }
     PillButton {
       text: "검증만 다시"
+      iconSource: "icons/refresh.svg"
+      tip: "L1 정적 왕복 검증 다시 실행"
       implicitHeight: 28
       enabled: topBuilder.ui.verifyAvailable === true
       onClicked: topBuilder.verifyNow()
@@ -54,6 +56,8 @@ ColumnLayout {
     }
     PillButton {
       text: "보고서 저장"
+      iconSource: "icons/save.svg"
+      tip: "검증 보고서(.txt/.csv) 저장"
       implicitHeight: 26
       enabled: topBuilder.ui.verifyRan === true
       onClicked: head.reportRequested()

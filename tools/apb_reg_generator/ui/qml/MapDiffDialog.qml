@@ -26,7 +26,7 @@ Item {
       anchors.fill: parent
       anchors.margins: 1
       radius: Theme.radius - 1
-      color: "#F41A1A1F"
+      color: "#F41E202C"
     }
     ColumnLayout {
       anchors.fill: parent

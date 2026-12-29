@@ -28,6 +28,8 @@ GlassPanel {
       }
       PillButton {
         text: "복사"
+        iconSource: "icons/copy.svg"
+        tip: "Verilog 코드 전체 복사"
         enabled: view.codeReady
         onClicked: {
           codeEdit.selectAll()
@@ -36,6 +38,8 @@ GlassPanel {
       }
       PillButton {
         text: "Verilog 저장"
+        iconSource: "icons/save_white.svg"
+        tip: "RTL을 .v 파일로 저장"
         primary: true
         enabled: view.codeReady
         onClicked: view.saveRequested()

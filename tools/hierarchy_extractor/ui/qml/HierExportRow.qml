@@ -10,17 +10,23 @@ RowLayout {
 
   spacing: 8
   PillButton {
-    text: "Excel 저장 (4시트)"
+    text: "Excel 내보내기 (4시트)"
+    iconSource: "icons/excel_white.svg"
+    tip: "전체 계층 4시트 Excel로 내보내기"
     primary: true
     highlight: true
     onClicked: row.excelRequested()
   }
   PillButton {
     text: "트리 .txt 저장"
+    iconSource: "icons/save.svg"
+    tip: "계층 트리를 텍스트로 저장"
     onClicked: row.treeRequested()
   }
   PillButton {
     text: "폴더 전체 문법 검사 → .txt"
+    iconSource: "icons/doc.svg"
+    tip: "slang 문법 검사 결과 .txt 저장"
     onClicked: row.syntaxRequested()
   }
   Item { Layout.fillWidth: true }

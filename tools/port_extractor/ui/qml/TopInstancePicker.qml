@@ -47,7 +47,7 @@ Item {
     padding: 6; modal: false; focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: Rectangle {
-      color: "#F2141014"; radius: 10; border.width: 1
+      color: "#F21A1C26"; radius: 10; border.width: 1
       border.color: Theme.accent
     }
     ListView {
@@ -58,7 +58,7 @@ Item {
       ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
       delegate: Rectangle {
         width: list.width; height: 30; radius: 6
-        color: index === picker.currentIndex ? "#22E03E63" : "transparent"
+        color: index === picker.currentIndex ? "#228B5CF6" : "transparent"
         Text {
           anchors.left: parent.left; anchors.leftMargin: 10
           anchors.verticalCenter: parent.verticalCenter

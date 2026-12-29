@@ -38,7 +38,7 @@ Rectangle {
           width: list.width
           height: 40
           radius: 10
-          color: index === veil.selected ? "#22E03E63" : "#0AFFFFFF"
+          color: index === veil.selected ? "#228B5CF6" : "#0AFFFFFF"
           RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 12

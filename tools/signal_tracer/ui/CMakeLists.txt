@@ -32,6 +32,7 @@ set(ST_QML_FILES
   "qml/StHeader.qml"
   "qml/StEmptyCard.qml"
   "qml/StGraphInfo.qml"
+  "qml/StQueryField.qml"
   "qml/StSearchBar.qml"
   "qml/StSuggestionChip.qml"
   "qml/StRow.qml"
@@ -40,6 +41,8 @@ set(ST_QML_FILES
   "qml/StExportBar.qml"
   "qml/ZoomChip.qml"
   "qml/StPreviewView.qml"
+  "qml/CanvasCopyButton.qml"
+  "qml/StPreviewFooter.qml"
   "qml/StPreview.qml"
   "qml/StLoadPanel.qml"
   "qml/StLoadBar.qml"
@@ -50,6 +53,24 @@ set(ST_QML_FILES
   "qml/StCodeToken.qml"
   "qml/StCodeView.qml"
 )
+
+set(UI_ICON_DIR "${CMAKE_SOURCE_DIR}/shared/icons/ui")
+set(UI_ICON_NAMES
+  "check" "check_green" "check_white" "close" "close_white"
+  "code" "code_white" "compare" "copy" "copy_dark"
+  "copy_white" "doc" "download" "download_white" "excel"
+  "excel_green" "excel_white" "external" "file" "file_plus"
+  "file_white" "folder" "folder_open" "folder_open_white" "image"
+  "play" "play_white" "refresh" "refresh_white" "rotate"
+  "save" "save_white" "search" "search_white" "slides"
+  "swap" "undo"
+)
+set(UI_ICONS "")
+foreach(icon_name IN LISTS UI_ICON_NAMES)
+  list(APPEND UI_ICONS "${UI_ICON_DIR}/${icon_name}.svg")
+  set_source_files_properties("${UI_ICON_DIR}/${icon_name}.svg"
+    PROPERTIES QT_RESOURCE_ALIAS "icons/${icon_name}.svg")
+endforeach()
 
 foreach(qml_file IN LISTS ST_QML_FILES)
   get_filename_component(qml_name "${qml_file}" NAME)
@@ -65,6 +86,7 @@ qt_add_qml_module(st_ui
   VERSION 1.0
   RESOURCE_PREFIX /qt/qml
   QML_FILES ${ST_QML_FILES}
+  RESOURCES ${UI_ICONS}
 )
 target_link_libraries(st_ui PUBLIC Qt6::Quick st_backend)
 if(TARGET Qt6::QuickControls2)

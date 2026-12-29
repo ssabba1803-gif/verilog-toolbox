@@ -5,6 +5,7 @@
 #include <QQmlContext>
 #include <QString>
 #include <QVariantMap>
+#include "FontSetup.h"
 #include "ShellArgs.h"
 #include "ToolRegistry.h"
 #include "ToolSetup.h"
@@ -21,6 +22,7 @@
 int main(int argc, char** argv) {
   toolbox_shell::enableUtf8Console();
   QGuiApplication app(argc, argv);
+  toolbox_shell::applyToolboxFont(app);
   // 창·작업표시줄·Alt+Tab 아이콘(리소스는 shell/CMakeLists.txt의 qt_add_qml_module).
   app.setWindowIcon(QIcon(QStringLiteral(
       ":/qt/qml/ToolboxShell/resources/icon.png")));

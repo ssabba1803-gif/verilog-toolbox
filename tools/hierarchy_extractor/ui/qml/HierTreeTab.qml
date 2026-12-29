@@ -41,7 +41,9 @@ Item {
         font.bold: true
       }
       PillButton {
-        text: "×"
+        text: ""
+        iconSource: "icons/close.svg"
+        tip: "검색어 지우기"
         visible: (tab.ui.searchText || "").length > 0
         onClicked: {
           searchField.text = ""

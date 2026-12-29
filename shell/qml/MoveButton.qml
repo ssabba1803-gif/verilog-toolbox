@@ -11,7 +11,7 @@ Rectangle {
   width: 22
   height: 22
   radius: 6
-  color: area.containsMouse ? "#55A50034" : "#22FFFFFF"
+  color: area.containsMouse ? "#558B5CF6" : "#22FFFFFF"
   opacity: active ? 1.0 : 0.3
   border.width: 1
   border.color: active ? "#66FFFFFF" : "#22FFFFFF"

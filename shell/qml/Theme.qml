@@ -2,23 +2,32 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-  readonly property color bg: "#0B0B0D"
-  readonly property color titleBar: "#0E0F12"
-  readonly property color panel: "#14FFFFFF"
-  readonly property color panelStrong: "#26FFFFFF"
-  readonly property color sidebar: "#0FFFFFFF"
-  readonly property color borderTop: "#55FFFFFF"
-  readonly property color borderMid: "#18FFFFFF"
-  readonly property color accent: "#E03E63"
-  readonly property color accentStrong: "#A50034"
-  readonly property color accentTint: "#2A1119"
+  readonly property color bg: "#0E0F12"
+  readonly property color panel: "#1A1C26"
+  readonly property color panelStrong: "#1E202C"
+  readonly property color panelHover: "#20222E"
+  readonly property color borderTop: "#3B3E56"
+  readonly property color borderMid: "#2A2D3D"
+  readonly property color borderSoft: "#232634"
+  readonly property color accent: "#A78BFA"
+  readonly property color accentStrong: "#8B5CF6"
+  readonly property color accentHover: "#7C3AED"
+  readonly property color accentPressed: "#6D28D9"
+  readonly property color accentTint: "#2E2448"
   readonly property color accentDark: "#FFFFFF"
-  readonly property color textMain: "#FFFFFF"
-  readonly property color textBody: "#C9C9CF"
-  readonly property color textDim: "#8A8A93"
-  readonly property color warn: "#FFD24A"
+  readonly property color textMain: "#F3F4F6"
+  readonly property color textBody: "#ACB0C2"
+  readonly property color textDim: "#7C8094"
+  readonly property color warn: "#F5C451"
   readonly property color danger: "#EF4444"
   readonly property color success: "#2DD4BF"
   readonly property int radius: 16
+  readonly property int radiusButton: 12
+  readonly property int radiusInput: 10
+  readonly property int radiusChip: 10
+  readonly property int radiusDialog: 14
+  readonly property int radiusWindow: 18
   readonly property int pill: 999
+  readonly property color titleBar: "#0E0F12"
+  readonly property color sidebar: "#16181F"
 }

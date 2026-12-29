@@ -34,15 +34,21 @@ RowLayout {
   }
   PillButton {
     text: "폴더 열기"
+    iconSource: "icons/folder_open.svg"
+    tip: "RTL 폴더 전체 계층 추출"
     highlight: true
     onClicked: bar.folderRequested()
   }
   PillButton {
     text: ".f 열기"
+    iconSource: "icons/file.svg"
+    tip: "filelist(.f) 파일로 열기"
     onClicked: bar.filelistRequested()
   }
   PillButton {
     text: "파일 선택"
+    iconSource: "icons/file_plus.svg"
+    tip: "Verilog(.v/.sv) 파일 직접 선택"
     onClicked: bar.filesRequested()
   }
 }

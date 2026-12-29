@@ -1,77 +1,67 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 4:3 LG 스타일 실시간 연결도 미리보기 + 하단 요약표 + 복사/저장 3종.
-GlassPanel {
+// 흰 4:3 연결도 캔버스(테두리·헤더 없음) + 요약표 + 복사/저장.
+ColumnLayout {
   id: view
   property var ui: ({})
   property alias zoom: preview.zoom
   signal pptxRequested()
 
-  strong: true
-
-  ColumnLayout {
-    anchors.fill: parent
-    anchors.margins: 12
-    spacing: 6
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: 10
-      Text {
-        text: view.ui.signalText || "신호"
-        color: Theme.textMain
-        font.pixelSize: 15
-        font.bold: true
-      }
-      Text {
-        text: "DRIVER " + (view.ui.driverCount || 0)
-              + " · LOAD " + (view.ui.loadCount || 0)
-              + " · TOP IN " + (view.ui.topInCount || 0)
-              + " · TOP OUT " + (view.ui.topOutCount || 0)
-              + " · 경유 wire " + (view.ui.wireCount || 0)
-        color: Theme.textBody
-        font.pixelSize: 11
-      }
-      Item { Layout.fillWidth: true }
-      Row {
-        spacing: 4
-        ZoomChip { label: "−"; active: view.zoom > 0.5
-          onTapped: preview.zoomBy(-0.1) }
-        ZoomChip { label: Math.round(view.zoom * 100) + "%"
-          wide: true; onTapped: preview.resetZoom() }
-        ZoomChip { label: "+"; active: view.zoom < 3.0
-          onTapped: preview.zoomBy(0.1) }
-      }
-      Text {
-        visible: view.ui.hasTrace === true
-        text: view.ui.elapsedText || ""
-        color: Theme.textDim
-        font.pixelSize: 11
-      }
-    }
+  spacing: 8
+  Rectangle {
+    id: canvas
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+    radius: Theme.radius
+    color: "#FFFFFF"
+    clip: true
     StPreviewView {
       id: preview
-      Layout.fillWidth: true
-      Layout.fillHeight: true
+      anchors.fill: parent
       source: view.ui.previewUrl || ""
     }
-    Text {
-      Layout.fillWidth: true
-      visible: (view.ui.warnings || []).length > 0
-      text: (view.ui.warnings || []).join("  ·  ")
-      color: Theme.warn
-      font.pixelSize: 11
-      elide: Text.ElideRight
+    CanvasCopyButton {
+      id: copyBtn
+      anchors.right: parent.right
+      anchors.top: parent.top
+      anchors.margins: 12
+      enabled: view.ui.hasTrace === true
+      onClicked: signalTracer.copySvg()
     }
-    StTable {
-      Layout.fillWidth: true
-      Layout.preferredHeight: 132
-      rows: view.ui.rows || []
+    Row {
+      visible: view.ui.hasTrace === true
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      anchors.margins: 12
+      spacing: 4
+      ZoomChip { label: "−"; tip: "축소"; active: view.zoom > 0.5
+        onTapped: preview.zoomBy(-0.1) }
+      ZoomChip { label: Math.round(view.zoom * 100) + "%"; wide: true
+        tip: "100%로 되돌리기"; onTapped: preview.resetZoom() }
+      ZoomChip { label: "+"; tip: "확대"; active: view.zoom < 3.0
+        onTapped: preview.zoomBy(0.1) }
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        leftPadding: 6
+        text: view.ui.elapsedText || ""
+        color: "#64748B"
+        font.pixelSize: 10
+      }
     }
-    StExportBar {
-      Layout.fillWidth: true
-      ui: view.ui
-      onPptxRequested: view.pptxRequested()
-    }
+  }
+  Text {
+    Layout.fillWidth: true
+    visible: (view.ui.warnings || []).length > 0
+    text: (view.ui.warnings || []).join("  ·  ")
+    color: Theme.warn
+    font.pixelSize: 11
+    elide: Text.ElideRight
+  }
+  StPreviewFooter {
+    Layout.fillWidth: true
+    Layout.preferredHeight: implicitHeight
+    ui: view.ui
+    onPptxRequested: view.pptxRequested()
   }
 }

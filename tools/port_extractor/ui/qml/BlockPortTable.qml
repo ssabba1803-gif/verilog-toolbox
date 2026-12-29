@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 폴더 미리보기용 컴팩트 6열 포트 표(Direction · Bit Depth · Signal Name ·
+// 흰 캔버스 위 컴팩트 포트 표(Direction · Bit Depth · Signal Name ·
 // Top Net Name · Top Type · Connected To).
 Item {
   id: table
@@ -13,22 +13,22 @@ Item {
     RowLayout {
       Layout.fillWidth: true
       spacing: 6
-      Text { text: "Direction"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "Direction"; color: "#64748B"; font.pixelSize: 11
              Layout.preferredWidth: 62 }
-      Text { text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "Bit Depth"; color: "#64748B"; font.pixelSize: 11
              Layout.preferredWidth: 52 }
-      Text { text: "Signal Name"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "Signal Name"; color: "#64748B"; font.pixelSize: 11
              Layout.fillWidth: true }
-      Text { text: "Top Net"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "Top Net"; color: "#64748B"; font.pixelSize: 11
              Layout.preferredWidth: 92 }
-      Text { text: "Top Type"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "Top Type"; color: "#64748B"; font.pixelSize: 11
              Layout.preferredWidth: 48 }
-      Text { text: "Connected To"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "Connected To"; color: "#64748B"; font.pixelSize: 11
              Layout.preferredWidth: 86 }
-      Text { text: "점검"; color: Theme.textDim; font.pixelSize: 11
+      Text { text: "점검"; color: "#64748B"; font.pixelSize: 11
              Layout.preferredWidth: 170 }
     }
-    Rectangle { Layout.fillWidth: true; height: 1; color: "#30FFFFFF" }
+    Rectangle { Layout.fillWidth: true; height: 1; color: "#E2E8F0" }
     ListView {
       id: list
       Layout.fillWidth: true
@@ -39,31 +39,31 @@ Item {
       delegate: Rectangle {
         width: ListView.view.width
         height: 30
-        radius: 7
-        color: index % 2 === 0 ? "#0AFFFFFF" : "transparent"
+        radius: 8
+        color: index % 2 === 0 ? "#F8FAFC" : "transparent"
         RowLayout {
           anchors.fill: parent
           anchors.leftMargin: 4
           anchors.rightMargin: 4
           spacing: 6
-          Text { text: modelData.direction || ""; color: Theme.textBody
+          Text { text: modelData.direction || ""; color: "#475569"
                  font.pixelSize: 12; Layout.preferredWidth: 62
                  elide: Text.ElideRight }
-          Text { text: modelData.bitDepth || ""; color: Theme.textMain
+          Text { text: modelData.bitDepth || ""; color: "#0F172A"
                  font.pixelSize: 12; Layout.preferredWidth: 52 }
-          Text { text: modelData.name || ""; color: Theme.textMain
+          Text { text: modelData.name || ""; color: "#0F172A"
                  font.pixelSize: 12; Layout.fillWidth: true
                  elide: Text.ElideRight }
-          Text { text: modelData.topNet || ""; color: Theme.textMain
+          Text { text: modelData.topNet || ""; color: "#0F172A"
                  font.pixelSize: 12; Layout.preferredWidth: 92
                  elide: Text.ElideRight }
-          Text { text: modelData.topType || ""; color: Theme.textBody
+          Text { text: modelData.topType || ""; color: "#475569"
                  font.pixelSize: 12; Layout.preferredWidth: 48
                  elide: Text.ElideRight }
-          Text { text: modelData.connectedTo || ""; color: Theme.accent
+          Text { text: modelData.connectedTo || ""; color: "#6D28D9"
                  font.pixelSize: 12; Layout.preferredWidth: 86
                  elide: Text.ElideRight }
-          Text { text: modelData.checkNote || ""; color: Theme.warn
+          Text { text: modelData.checkNote || ""; color: "#B45309"
                  font.pixelSize: 11; Layout.preferredWidth: 170
                  elide: Text.ElideRight }
         }
@@ -76,7 +76,7 @@ Item {
       horizontalAlignment: Text.AlignHCenter
       verticalAlignment: Text.AlignVCenter
       text: "표시할 포트가 없습니다"
-      color: Theme.textDim
+      color: "#64748B"
       font.pixelSize: 12
     }
   }

@@ -36,10 +36,14 @@ GlassPanel {
     }
     PillButton {
       text: "폴더 열기"
+      iconSource: "icons/folder_open.svg"
+      tip: "다른 폴더 선택"
       onClicked: bar.folderRequested()
     }
     PillButton {
       text: "다시 조립"
+      iconSource: "icons/refresh.svg"
+      tip: "폴더를 다시 읽어 Top Verilog 재생성"
       highlight: true
       onClicked: bar.rebuildRequested()
     }

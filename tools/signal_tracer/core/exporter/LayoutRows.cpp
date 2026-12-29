@@ -14,7 +14,7 @@ std::string nodeColor(const TraceNode& n) {
   if (n.role == TraceRole::Driver || n.role == TraceRole::TopIn) {
     return theme::kDriver;
   }
-  if (n.role == TraceRole::TopOut) { return theme::kLgRed; }
+  if (n.role == TraceRole::TopOut) { return theme::kAccent; }
   return n.fullBus ? theme::kLoad : theme::kAmber;
 }
 

@@ -23,5 +23,6 @@ RowLayout {
     }
   }
   Item { Layout.fillWidth: true }
-  PillButton { text: "설정"; onClicked: bar.settingsRequested() }
+  PillButton { text: "설정"; tip: "define · parameter 고급 설정"
+    onClicked: bar.settingsRequested() }
 }

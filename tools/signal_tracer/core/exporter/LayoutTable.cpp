@@ -30,7 +30,7 @@ void buildTable(LayoutPlan& plan, const SlideSpec& spec) {
   std::vector<RowItem> rows = buildRows(spec.result);
   plan.addText(30, 330, 400, 16, "연결 상세 요약 (자동 추출)", 11, true,
                theme::kText);
-  plan.addRect(30, 352, 660, kRowH, 0, theme::kLgRed, "", 0);
+  plan.addRect(30, 352, 660, kRowH, 0, theme::kAccent, "", 0);
   const char* heads[5] = {"구분", "인스턴스 / 계층", "포트명 (슬라이스)",
                           "파일 : 줄", "비고"};
   for (int c = 0; c < 5; ++c) {

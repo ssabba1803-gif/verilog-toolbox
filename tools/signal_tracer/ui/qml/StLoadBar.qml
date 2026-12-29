@@ -27,9 +27,9 @@ Item {
       radius: 4
       gradient: Gradient {
         orientation: Gradient.Horizontal
-        GradientStop { position: 0.0; color: "#00E03E63" }
+        GradientStop { position: 0.0; color: "#008B5CF6" }
         GradientStop { position: 0.5; color: Theme.accent }
-        GradientStop { position: 1.0; color: "#00E03E63" }
+        GradientStop { position: 1.0; color: "#008B5CF6" }
       }
       NumberAnimation {
         target: sweep

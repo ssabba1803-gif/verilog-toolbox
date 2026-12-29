@@ -10,7 +10,7 @@ Rectangle {
 
   implicitHeight: 24
   radius: 6
-  color: row.isMatch ? "#33E03E63"
+  color: row.isMatch ? "#338B5CF6"
                      : (mouse.containsMouse ? "#0EFFFFFF" : "transparent")
 
   Row {

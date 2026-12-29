@@ -22,13 +22,13 @@ struct LText {
   std::string text;
   double size = 10;  // 글자 크기(pt)
   bool bold = false;
-  std::string color = "#1F2937";
+  std::string color = "#1E293B";
   LAlign align = LAlign::Left;
 };
 
 struct LLine {
   double x1 = 0, y1 = 0, x2 = 0, y2 = 0;
-  std::string stroke = "#A50034";
+  std::string stroke = "#8B5CF6";
   double width = 1.5;
   bool dash = false;
   bool arrowEnd = false;

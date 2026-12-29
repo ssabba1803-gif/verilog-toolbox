@@ -28,6 +28,8 @@ GlassPanel {
       }
       PillButton {
         text: "복사"
+        iconSource: "icons/copy.svg"
+        tip: "테스트벤치 코드 전체 복사"
         enabled: view.codeReady
         onClicked: {
           codeEdit.selectAll()
@@ -37,6 +39,8 @@ GlassPanel {
       }
       PillButton {
         text: "④ tb_*.v 저장"
+        iconSource: "icons/save_white.svg"
+        tip: "테스트벤치 .v 파일로 저장"
         primary: true
         enabled: view.codeReady
         onClicked: view.saveRequested()

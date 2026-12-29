@@ -52,7 +52,7 @@ Item {
         width: listView.width
         height: 30
         radius: 7
-        color: modelData.path === files.currentRel ? "#33A50034"
+        color: modelData.path === files.currentRel ? "#338B5CF6"
              : (fileHover.hovered ? "#14FFFFFF" : "transparent")
         Text {
           anchors.left: parent.left; anchors.leftMargin: 8

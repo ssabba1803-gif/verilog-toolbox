@@ -26,6 +26,8 @@ GlassPanel {
     }
     PillButton {
       text: "시뮬레이션 실행"
+      iconSource: "icons/play.svg"
+      tip: "iverilog/vvp로 시뮬레이션 검증"
       highlight: bar.simEnabled
       onClicked: bar.runRequested()
     }

@@ -35,12 +35,16 @@ RowLayout {
   }
   PillButton {
     text: "Hierarchy 캐시 사용"
+    iconSource: "icons/refresh.svg"
+    tip: "Hierarchy Extractor 캐시로 바로 시작"
     highlight: bar.ui.hierarchyAvailable === true
     enabled: bar.ui.hierarchyAvailable === true
     onClicked: bar.cacheRequested()
   }
   PillButton {
     text: "폴더 열기"
+    iconSource: "icons/folder_open_white.svg"
+    tip: "RTL 폴더 열기"
     primary: bar.ui.hasGraph !== true
     onClicked: bar.folderRequested()
   }

@@ -9,7 +9,7 @@ Rectangle {
 
   height: 28
   radius: 6
-  color: row.selected ? "#33E03E63"
+  color: row.selected ? "#338B5CF6"
                       : (mouse.containsMouse ? "#14FFFFFF" : "transparent")
   Text {
     anchors.left: parent.left

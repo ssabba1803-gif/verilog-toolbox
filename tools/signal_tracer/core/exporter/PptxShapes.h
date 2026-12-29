@@ -6,7 +6,7 @@ namespace sig {
 namespace pptx {
 
 long emu(double pt);                   // pt -> EMU (1pt = 12700)
-std::string hexVal(const std::string& c);  // "#A50034" -> "A50034"
+std::string hexVal(const std::string& c);  // "#8B5CF6" -> "8B5CF6"
 std::string lnXml(const std::string& color, double wPt, bool dash,
                   bool arrow);         // a:ln 요소
 std::string spRectXml(int id, const LRect& r);

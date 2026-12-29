@@ -39,18 +39,17 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "Excel(.xlsx) 열기"
-        primary: true
-        highlight: true
+        text: "Excel(.xlsx) 열기"; primary: true; highlight: true
+        iconSource: "icons/excel_white.svg"; tip: "메모리 설정 Excel 열기"
         onClicked: card.openExcelRequested()
       }
       PillButton {
-        text: "템플릿 다운로드"
-        onClicked: card.templateRequested()
+        text: "템플릿 다운로드"; iconSource: "icons/download.svg"
+        tip: "5종 메모리 예시 Excel 받기"; onClicked: card.templateRequested()
       }
       PillButton {
-        text: ".hex ↔ .coe 변환"
-        onClicked: card.convertRequested()
+        text: ".hex ↔ .coe 변환"; iconSource: "icons/swap.svg"
+        tip: "초기값 파일 변환"; onClicked: card.convertRequested()
       }
     }
     Text {

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Window
-// 왼쪽 고정 사이드바 — 다크 글래스 패널, 활성 도구는 LG 레드(#A50034) 포인트.
+// 왼쪽 고정 사이드바 — 다크 패널, 활성 도구는 피클 퍼플(#8B5CF6) 포인트.
 Rectangle {
   id: sidebar
   property var tools: []
@@ -71,7 +71,7 @@ Rectangle {
       width: parent.width; height: 26
       visible: toolRegistry.customOrder === true
       Rectangle {
-        anchors.fill: parent; radius: 8
+        anchors.fill: parent; radius: Theme.radiusChip
         color: resetArea.containsMouse ? "#22FFFFFF" : "transparent"
         border.width: 1; border.color: "#22FFFFFF"
       }

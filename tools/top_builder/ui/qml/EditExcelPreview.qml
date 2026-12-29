@@ -27,6 +27,7 @@ ColumnLayout {
     Item { Layout.fillWidth: true }
     PillButton {
       visible: (topBuilder.ui.editCount || 0) > 0
+      iconSource: "icons/excel_white.svg"
       text: "수정 Excel 저장 (" + (topBuilder.ui.editCount || 0) + ")"
       primary: true
       implicitHeight: 26

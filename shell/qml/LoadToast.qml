@@ -12,7 +12,7 @@ Rectangle {
   width: label.implicitWidth + 52
   height: 44
   radius: 12
-  color: "#F2140E12"
+  color: "#F216181F"
   border.width: 1
   border.color: Theme.accent
   z: 300

@@ -11,7 +11,7 @@ Rectangle {
   radius: 10
   color: "#0AFFFFFF"
   border.width: 1
-  border.color: row.entry && row.entry.edited === true ? "#66E03E63"
+  border.color: row.entry && row.entry.edited === true ? "#668B5CF6"
                                                        : "#18FFFFFF"
   ColumnLayout {
     id: body
@@ -49,7 +49,7 @@ Rectangle {
         radius: 6
         implicitHeight: 20
         implicitWidth: 44
-        color: "#26E03E63"
+        color: "#268B5CF6"
         Text {
           anchors.centerIn: parent
           text: "수정됨"

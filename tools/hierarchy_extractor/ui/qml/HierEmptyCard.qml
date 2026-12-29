@@ -38,18 +38,17 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "폴더 열기"
-        primary: true
-        highlight: true
-        onClicked: card.folderRequested()
+        text: "폴더 열기"; primary: true; highlight: true
+        iconSource: "icons/folder_open_white.svg"
+        tip: "RTL 폴더 전체 계층 추출"; onClicked: card.folderRequested()
       }
       PillButton {
-        text: ".f filelist 열기"
-        onClicked: card.filelistRequested()
+        text: ".f filelist 열기"; iconSource: "icons/file.svg"
+        tip: "filelist(.f) 파일로 열기"; onClicked: card.filelistRequested()
       }
       PillButton {
-        text: "파일 선택 (.v/.sv)"
-        onClicked: card.filesRequested()
+        text: "파일 선택 (.v/.sv)"; iconSource: "icons/file_plus.svg"
+        tip: "Verilog 파일 직접 선택"; onClicked: card.filesRequested()
       }
     }
     Text {
