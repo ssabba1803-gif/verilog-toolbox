@@ -4,7 +4,7 @@
 #include <QStringList>
 #include <QVector>
 #include "types/BuildResult.h"
-#include "verify/VerifyReport.h"
+#include "verify/VerifyCompare.h"
 #include "verify/VerifyTypes.h"
 
 namespace top::verify {

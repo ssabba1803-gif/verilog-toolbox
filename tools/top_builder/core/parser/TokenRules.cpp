@@ -1,5 +1,6 @@
 #include "parser/TokenRules.h"
 #include <QRegularExpression>
+#include "VerilogLiteral.h"
 #include "parser/BitDepthExpr.h"
 #include "parser/VerilogKeywords.h"
 
@@ -36,14 +37,8 @@ bool isNcName(const QString& s) {
 }
 
 bool isConstLiteral(const QString& s) {
-  // Verilog 리터럴: 크기는 0으로 시작하지 않는 10진수(0 크기는 불법),
-  // 부호 s/S 선택, 밑별 자릿수만 허용(b=01, d=0-9, o=0-7, h=0-9a-f).
-  // x/z/? 는 b/o/h만, 첫 자리 밑줄 불가(뒤쪽 밑줄은 허용).
-  static const QRegularExpression re(QStringLiteral(
-      "^(?:[1-9][0-9_]*)?'[sS]?(?:[bB][01xXzZ?][01xXzZ?_]*|"
-      "[oO][0-7xXzZ?][0-7xXzZ?_]*|[dD][0-9][0-9_]*|"
-      "[hH][0-9a-fA-FxXzZ?][0-9a-fA-FxXzZ?_]*)$"));
-  return re.match(s).hasMatch();
+  // Verilog 상수 리터럴 판정은 shared/VerilogLiteral의 공통 파서가 한다.
+  return toolbox::isVerilogLiteral(s);
 }
 
 bool isSimpleName(const QString& s) {

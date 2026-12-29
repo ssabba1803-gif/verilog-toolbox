@@ -2,6 +2,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include "ToolboxMeta.h"
 
 namespace top {
 
@@ -36,8 +37,14 @@ struct ConcatRow {
   QString topNet;     // bb 또는 13'd0
   QString netBits;    // [7:0] (상수면 빈 값)
   QString bitSource;  // 명시 | 선언 | 상수
-  QString type;       // wire | reg | const
+  QString type;       // wire | reg | const | skip
 };
+
+// Port Bits가 비었거나 '분해 불가' 표시인 행. 이 포트는 연접을 만들지 않는다.
+inline bool concatRowUndecomposable(const ConcatRow& c) {
+  if (c.portBits.trimmed().isEmpty()) { return true; }
+  return c.portBits == QLatin1String(toolbox::kConcatUndecomposable);
+}
 
 // su<숫자>_<모듈명>.xlsx 파일 하나에서 읽은 모듈 정보.
 // 인스턴스로 펼쳐질 때는 instanceId(고유 순번)·instanceIndex(0부터)·

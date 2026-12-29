@@ -1,5 +1,5 @@
 #pragma once
-#include "verify/ActualTypes.h"
+#include "verify/ActualExtract.h"
 
 #ifdef TOP_VERIFY_HAS_SLANG
 namespace slang {

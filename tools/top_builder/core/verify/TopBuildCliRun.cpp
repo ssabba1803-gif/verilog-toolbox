@@ -3,7 +3,7 @@
 #include "builder/TopBuilder.h"
 #include "verify/L2Verify.h"
 #include "verify/TopBuildCli.h"
-#include "verify/TopBuildCliInternal.h"
+#include "verify/TopBuildCli.h"
 #include "verify/Verify.h"
 namespace top::verify {
 
@@ -87,4 +87,24 @@ TopBuildRun runTopBuild(const TopBuildOptions& opt) {
   out.output = lines.join("\n") + "\n";
   return out;
 }
+}  // namespace top::verify
+
+namespace top::verify {
+
+TopBuildRun executeTopBuildCli(const QStringList& args) {
+  TopBuildRun out;
+  const TopBuildOptions opt = parseTopBuildOptions(args);
+  if (opt.help) {
+    out.exitCode = 0;
+    out.output = topBuildUsage();
+    return out;
+  }
+  if (!opt.ok) {
+    out.exitCode = 2;
+    out.output = "오류: " + opt.error + "\n" + topBuildUsage();
+    return out;
+  }
+  return runTopBuild(opt);
+}
+
 }  // namespace top::verify

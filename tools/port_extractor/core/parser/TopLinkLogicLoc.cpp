@@ -10,6 +10,10 @@ std::string baseName(const std::string& path) {
   const size_t p = path.find_last_of("/\\");
   return p == std::string::npos ? path : path.substr(p + 1);
 }
+
+std::string aliasSuffix(const std::string& alias) {
+  return alias.empty() ? std::string() : ", " + alias;
+}
 }  // namespace
 
 Loc locOf(const slang::SourceManager& sm, const TopSlangRequest& req,
@@ -42,20 +46,60 @@ std::string bitsText(int lo, int hi) {
   return "[" + std::to_string(b) + ":" + std::to_string(a) + "]";
 }
 
-std::string lineTextAt(const slang::SourceManager& sm,
-                       slang::SourceLocation loc) {
-  if (!loc.valid()) { return ""; }
-  const std::string text(sm.getSourceText(loc.buffer()));
-  const size_t line = sm.getLineNumber(loc);
-  size_t cur = 1;
-  size_t start = 0;
-  for (size_t i = 0; i <= text.size(); ++i) {
-    if (i < text.size() && text[i] != '\n') { continue; }
-    if (cur == line) { return text.substr(start, i - start); }
-    ++cur;
-    start = i + 1;
+std::string locText(const Finding& f) {
+  const std::string l = "L" + std::to_string(f.line);
+  if (f.topFile) { return l; }
+  return f.fileBase + ":" + std::to_string(f.line);
+}
+
+std::string locRangeText(const Finding& f) {
+  if (f.endLine <= f.line) { return locText(f); }
+  if (f.topFile) {
+    return "L" + std::to_string(f.line) + "~L" +
+           std::to_string(f.endLine);
   }
-  return "";
+  return f.fileBase + ":" + std::to_string(f.line) + "~" +
+         std::to_string(f.endLine);
+}
+
+std::string logicTag(const Finding& f) {
+  if (f.kind == "assign") { return "Top assign"; }
+  if (f.kind == "ff") { return "Top FF"; }
+  if (f.kind == "comb") { return "Top comb"; }
+  return "Top 로직 입력";
+}
+
+std::string driverNote(const Finding& f, const std::string& alias) {
+  std::string out = "점검해 보세요: ";
+  if (f.kind == "assign") {
+    out += "assign " + locRangeText(f) + " (" + f.exprText +
+           aliasSuffix(alias) + ")";
+    return out;
+  }
+  out += f.headText + " " + locRangeText(f);
+  if (alias.empty()) { return out; }
+  return out + " (" + alias + ")";
+}
+
+std::string readOnlyNote(const Finding& f) {
+  std::string kind = "always_comb";
+  if (f.srcKind == "assign") { kind = "assign"; }
+  if (f.srcKind == "ff") { kind = "always"; }
+  return "점검해 보세요: " + kind + " " + locRangeText(f) +
+         "에서 읽기만 함";
+}
+
+TopCheckInfo checkInfoOf(const Finding& f) {
+  TopCheckInfo c;
+  c.kind = f.kind;
+  c.srcKind = f.srcKind;
+  c.file = f.file;
+  c.fileBase = f.fileBase;
+  c.topFile = f.topFile;
+  c.line = f.line;
+  c.endLine = f.endLine;
+  c.expr = f.exprText;
+  return c;
 }
 
 }  // namespace toplogic

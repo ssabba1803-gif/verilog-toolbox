@@ -45,9 +45,7 @@ std::string relName(const std::string& symPath, const std::string& root);
 std::string bitsText(int lo, int hi);
 Loc locOf(const slang::SourceManager& sm, const TopSlangRequest& req,
           slang::SourceLocation loc, int endLine = 0);
-std::string lineTextAt(const slang::SourceManager& sm,
-                       slang::SourceLocation loc);
-std::string alwaysHeadOf(const std::string& line);
+std::string alwaysHeadOf(const slang::ast::ProceduralBlockSymbol& blk);
 bool timingHasEdge(const slang::ast::TimingControl* tc);
 std::string blockKindOf(const slang::ast::ProceduralBlockSymbol& blk);
 void collectTopPorts(const slang::ast::InstanceSymbol& root, Db& db,

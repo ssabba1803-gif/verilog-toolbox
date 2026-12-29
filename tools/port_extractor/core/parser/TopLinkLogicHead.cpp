@@ -1,28 +1,87 @@
-#include <cctype>
 #include <string>
 #include "TopLinkLogicInternal.h"
 #include <slang/ast/TimingControl.h>
 #include <slang/ast/symbols/PortSymbols.h>
+#include <slang/syntax/SyntaxPrinter.h>
 
 namespace vpe {
 namespace toplogic {
 using namespace slang::ast;
+namespace {
 
-std::string alwaysHeadOf(const std::string& line) {
-  const size_t at = line.find('@');
-  if (at == std::string::npos) { return "always"; }
-  const size_t open = line.find('(', at);
-  if (open == std::string::npos) {
-    size_t e = at + 1;
-    while (e < line.size() &&
-           std::isspace(static_cast<unsigned char>(line[e]))) {
-      ++e;
-    }
-    return "always @*";
+std::string exprTextOf(const Expression& e) {
+  if (e.syntax != nullptr) {
+    syntax::SyntaxPrinter p;
+    p.setIncludeTrivia(false);
+    p.setIncludeComments(false);
+    p.print(*e.syntax);
+    return p.str();
   }
-  const size_t close = line.find(')', open);
-  if (close == std::string::npos) { return "always"; }
-  return "always " + line.substr(at, close - at + 1);
+  const Symbol* sym = e.getSymbolReference();
+  return sym != nullptr ? std::string(sym->name) : std::string();
+}
+
+std::string edgeText(EdgeKind e) {
+  if (e == EdgeKind::PosEdge) { return "posedge "; }
+  if (e == EdgeKind::NegEdge) { return "negedge "; }
+  if (e == EdgeKind::BothEdges) { return "edge "; }
+  return "";
+}
+
+std::string eventText(const TimingControl& tc);
+
+std::string signalEventText(const SignalEventControl& ev) {
+  const std::string out = edgeText(ev.edge) + exprTextOf(ev.expr);
+  if (ev.iffCondition == nullptr) { return out; }
+  return out + " iff " + exprTextOf(*ev.iffCondition);
+}
+
+std::string listText(const EventListControl& list) {
+  std::string out;
+  for (const TimingControl* ev : list.events) {
+    if (ev == nullptr) { continue; }
+    const std::string part = eventText(*ev);
+    if (part.empty()) { continue; }
+    if (!out.empty()) { out += " or "; }
+    out += part;
+  }
+  return out;
+}
+
+// slang 타이밍 제어(SignalEvent/EventList/ImplicitEvent)에서 헤더를 만든다.
+std::string eventText(const TimingControl& tc) {
+  if (tc.kind == TimingControlKind::SignalEvent) {
+    return signalEventText(tc.as<SignalEventControl>());
+  }
+  if (tc.kind == TimingControlKind::ImplicitEvent) { return "*"; }
+  if (tc.kind != TimingControlKind::EventList) { return ""; }
+  return listText(tc.as<EventListControl>());
+}
+
+std::string timedHead(const TimingControl& tc) {
+  const std::string ev = eventText(tc);
+  if (ev == "*") { return "always @*"; }
+  if (!ev.empty()) { return "always @(" + ev + ")"; }
+  return "";
+}
+}  // namespace
+
+std::string alwaysHeadOf(const ProceduralBlockSymbol& blk) {
+  if (blk.procedureKind == ProceduralBlockKind::AlwaysComb) {
+    return "always_comb";
+  }
+  if (blk.procedureKind == ProceduralBlockKind::AlwaysLatch) {
+    return "always_latch";
+  }
+  const Statement& body = blk.getBody();
+  const std::string timed =
+      body.kind == StatementKind::Timed
+          ? timedHead(body.as<TimedStatement>().timing) : std::string();
+  if (!timed.empty()) { return timed; }
+  if (blk.procedureKind == ProceduralBlockKind::AlwaysFF) {
+    return "always_ff";
+  }
+  return "always";
 }
 
 bool timingHasEdge(const slang::ast::TimingControl* tc) {
@@ -68,7 +127,5 @@ void collectTopPorts(const InstanceSymbol& root, Db& db,
     db.topPorts.push_back(rootPath + "." + std::string(p.name));
   }
 }
-
-
 }  // namespace toplogic
 }  // namespace vpe

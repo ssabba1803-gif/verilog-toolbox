@@ -5,7 +5,6 @@
 #include <QStringList>
 #include <QVector>
 #include "types/BuildResult.h"
-
 namespace top::verify {
 
 // 기대 연결표의 포트 하나(비트 인덱스 0 = LSB).
@@ -39,5 +38,14 @@ bool parseWidthInt(const QString& bitDepth, int& out);
 
 // Excel 행(펼쳐진 인스턴스 포함)에서 기대 연결표를 만든다.
 ExpectedTable buildExpected(const BuildResult& build);
+
+}  // namespace top::verify
+
+namespace top::verify {
+
+// 행 하나의 기대 비트 배열(네트/슬라이스/연접/상수)을 채운다.
+// 폭을 읽을 수 없으면 false.
+bool fillExpectedBits(ExpPort& port, const ModuleSource& module,
+                      const InputRow& row);
 
 }  // namespace top::verify

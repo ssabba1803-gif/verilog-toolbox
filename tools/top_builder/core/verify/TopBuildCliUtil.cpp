@@ -3,7 +3,7 @@
 #include <QFileInfo>
 #include <QStringList>
 #include "io/SafeSave.h"
-#include "verify/TopBuildCliInternal.h"
+#include "verify/TopBuildCli.h"
 
 namespace top::verify::clidetail {
 

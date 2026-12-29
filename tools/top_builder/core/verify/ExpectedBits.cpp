@@ -1,6 +1,6 @@
-#include "verify/ExpectedBits.h"
+#include "verify/ExpectedTable.h"
 #include "parser/NetSlice.h"
-#include "verify/ConstLiteral.h"
+#include "VerilogLiteral.h"
 
 namespace top::verify {
 namespace expbits {
@@ -14,7 +14,7 @@ bool parseRange(const QString& text, int& hi, int& lo) {
 }
 
 void fillConstItem(ExpPort& p, const ConcatRow& c, int pl, int w) {
-  const ParsedConst k = parseVerilogConst(c.topNet);
+  const toolbox::LiteralBits k = toolbox::verilogLiteralBits(c.topNet);
   const QString norm = k.ok ? k.norm : ("?" + c.topNet);
   for (int j = 0; j < w; ++j) {
     const int pb = pl + j;

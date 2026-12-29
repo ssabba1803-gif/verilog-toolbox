@@ -2,7 +2,6 @@
 #include <QFile>
 #include "verify/L2Internal.h"
 #include "verify/Verify.h"
-
 namespace top::verify::l2detail {
 
 bool writeTextFile(const QString& path, const QString& text) {
@@ -53,3 +52,25 @@ L2Result generateL2Tb(const QString& topName, const BuildResult& excel,
 }
 
 }  // namespace top::verify
+
+namespace top::verify::l2detail {
+
+QString renderTb(const Model& m, const QMap<QString, QString>& stubs) {
+  QStringList out;
+  out << "// Top Builder L2 black-box stub connection check testbench";
+  out << QString("// Top: %1 · TB: %2").arg(m.topName, m.tbModule);
+  out << "`timescale 1ns/1ps";
+  for (auto it = stubs.constBegin(); it != stubs.constEnd(); ++it) {
+    out << "" << it.value().trimmed();
+  }
+  out << "" << QString("module %1;").arg(m.tbModule);
+  out << tbDeclText(m);
+  out << tbTaskText(m);
+  out << "  initial begin";
+  out << tbStepText(m);
+  out << "  end";
+  out << "endmodule";
+  return out.join("\n") + "\n";
+}
+
+}  // namespace top::verify::l2detail
