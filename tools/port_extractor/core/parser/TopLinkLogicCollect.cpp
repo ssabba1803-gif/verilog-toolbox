@@ -30,12 +30,11 @@ struct Collector : ASTVisitor<Collector, true, true> {
     const int endLine =
         static_cast<int>(sm.getLineNumber(body.sourceRange.end()));
     const Loc loc = locOf(sm, req, blk.location, endLine);
-    const std::string line = lineTextAt(sm, blk.location);
     std::string head = "always_comb";
-    if (kind == "ff") { head = alwaysHeadOf(line); }
+    if (kind == "ff") { head = alwaysHeadOf(blk); }
     if (kind == "comb" &&
         blk.procedureKind == ProceduralBlockKind::Always) {
-      head = alwaysHeadOf(line);
+      head = alwaysHeadOf(blk);
     }
     c.inBlock = true;
     c.blockKind = kind;

@@ -5,7 +5,7 @@
 #include <slang/ast/types/Type.h>
 #include <slang/numeric/ConstantValue.h>
 #include <slang/numeric/SVInt.h>
-#include "verify/ConstLiteral.h"
+#include "VerilogLiteral.h"
 
 namespace top::verify::slangdetail {
 
@@ -19,7 +19,7 @@ QString constNormOf(const Expression& e, bool& ok) {
   ok = true;
   const std::string txt =
       cv->integer().toString(LiteralBase::Binary, false);
-  return normalizeBinDigits(QString::fromStdString(txt));
+  return toolbox::normalizeBinDigits(QString::fromStdString(txt));
 }
 
 bool constIntOf(const Expression& e, int& out) {

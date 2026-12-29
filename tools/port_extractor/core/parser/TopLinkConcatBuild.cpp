@@ -1,6 +1,7 @@
 #include <string>
 #include <vector>
 #include "TopLinkConcat.h"
+#include "ToolboxMeta.h"
 
 namespace vpe {
 namespace topconcat {
@@ -31,21 +32,27 @@ void buildConcat(const std::string& raw, const std::string& portName,
   int cursor = portWidth;
   int sum = 0;
   bool allKnown = true;
+  bool broken = false;
   for (const std::string& part : parts) {
     const ParsedItem p = parseItem(part, decls);
     addIssue(issues, p);
-    if (p.kind == "skip") { continue; }
-    if (!p.widthKnown) { allKnown = false; }
     TopConcatItem row;
     row.portName = portName;
     row.netName = p.name;
     row.netBits = p.netBits;
     row.bitSource = p.source;
     row.type = p.type;
-    if (p.widthKnown && p.width > 0) {
+    const bool usable =
+        !broken && p.kind != "skip" && p.widthKnown && p.width > 0;
+    if (usable) {
       row.portBits = bitsText(cursor - 1, cursor - p.width);
       cursor -= p.width;
       sum += p.width;
+    } else if (!broken) {
+      // 처음 막힌 항목에 포트가 '분해 불가'임을 표시한다.
+      row.portBits = toolbox::kConcatUndecomposable;
+      broken = true;
+      allKnown = false;
     }
     items.push_back(row);
   }

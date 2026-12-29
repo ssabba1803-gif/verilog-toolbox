@@ -38,6 +38,15 @@ void checkPortConcat(const ModuleSource& m, const InputRow& row,
         "행을 추가하세요.");
     return;
   }
+  for (const ConcatRow* c : items) {
+    if (!concatRowUndecomposable(*c)) { continue; }
+    addConcatError(errors, m.fileName, c->excelRow, "B",
+        QString("연접 분해 시트 %1행: 포트 '%2'는 분해 불가 항목이 있어 "
+                "연접을 생성할 수 없습니다.").arg(c->excelRow).arg(row.signal),
+        "Port Extractor에서 다시 추출하거나 이 항목을 분해할 수 있게 Top "
+        "코드를 고친 뒤 '연접 분해' 시트를 갱신하세요.");
+    return;
+  }
   int pw = 0;
   const bool pwOk =
       smallIntValue(row.bitDepth.trimmed(), kMaxPortWidth, pw) && pw >= 1;

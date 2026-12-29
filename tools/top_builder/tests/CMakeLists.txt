@@ -54,6 +54,8 @@ set(TOP_TEST_SOURCES
   "test_concat_build4.cpp"
   "concat_build_util.h"
   "test_concat_roundtrip.cpp"
+  "test_concat_undecomposable.cpp"
+  "test_verilog_literal.cpp"
   "xlsx_make_util.h"
   "lint_dump_util.h"
   "verify_test_util.h"

@@ -67,6 +67,21 @@ TEST(L2Mutation, OutputConcatSliceIsCaughtBySimulation) {
   EXPECT_TRUE(r.log.contains("L2_FAIL NET")) << r.log.toStdString();
 }
 
+TEST(L2Mutation, ShortToOtherSinkIsCaughtByVectorCheck) {
+  if (!toolsReady()) { GTEST_SKIP() << "iverilog/vvp 없음"; }
+  // 구동원 cc가 기대 싱크(leaf.aa[7:4]) 말고 bb의 싱크(leaf.aa[15:8])까지
+  // 함께 구동하도록 바꾼다. 예전 per-sink 확인은 통과했지만 벡터 비교는
+  // 틀린 비트 라벨(su1_leaf.aa[8])과 함께 FAIL이어야 한다.
+  const top::verify::L2Result r = runMutated(
+      "assign su1_leaf_aa_cat[15:8] = bb[7:0];",
+      "assign su1_leaf_aa_cat[15:8] = bb[7:0] | cc[3:0];");
+  EXPECT_TRUE(r.ran);
+  EXPECT_FALSE(r.pass);
+  EXPECT_GT(r.netFail, 0);
+  EXPECT_TRUE(r.log.contains("L2_FAIL NET")) << r.log.toStdString();
+  EXPECT_TRUE(r.log.contains("su1_leaf.aa[8]")) << r.log.toStdString();
+}
+
 TEST(L2Mutation, CleanFixtureHasZeroFailures) {
   if (!toolsReady()) { GTEST_SKIP() << "iverilog/vvp 없음"; }
   const top::BuildResult b = vtest::l2Fixture();

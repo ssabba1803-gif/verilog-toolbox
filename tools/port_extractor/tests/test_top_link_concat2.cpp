@@ -18,7 +18,12 @@ TEST(TopConcat, UndeclaredSignalWarnsButKeepsRows) {
   const PortInfo* p = portOf(r, "x");
   ASSERT_NE(p, nullptr);
   ASSERT_EQ(p->concatItems.size(), 2u);
+  EXPECT_EQ(p->concatItems[0].portBits, "[4:1]");
   EXPECT_EQ(p->concatItems[1].netName, "dd");
+  // 선언 없는 신호는 폭을 확정하지 않아 비트 배정·생성이 막힌다.
+  EXPECT_EQ(p->concatItems[1].portBits, "분해 불가");
+  EXPECT_EQ(p->concatItems[1].netBits, "");
+  EXPECT_FALSE(hasConcatDiag(r, "비트 불일치"));
   fs::remove_all(dir);
 }
 

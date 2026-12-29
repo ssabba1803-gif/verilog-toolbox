@@ -45,6 +45,10 @@ void appendAssigns(const QVector<AssignPair>& pairs, QStringList& out) {
 void planOne(const ModuleSource& m, const InputRow& row,
              QHash<QString, QString>& wireByRow, QStringList& wireLines,
              QStringList& assignLines, QSet<QString>& used) {
+  for (const ConcatRow& c : m.concatRows) {
+    if (c.port != row.signal) { continue; }
+    if (concatRowUndecomposable(c)) { return; }
+  }
   const QString base = m.instanceName + "_" + row.signal + "_cat";
   const QString name = uniqueWire(base, used);
   wireLines << wireDecl(row.bitDepth, name);

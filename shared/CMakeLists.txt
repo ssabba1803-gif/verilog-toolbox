@@ -13,6 +13,8 @@ add_library(toolbox_shared STATIC
   "ReservedKeywords.h"
   "SimTools.h"
   "SimTools.cpp"
+  "VerilogLiteral.h"
+  "VerilogLiteral.cpp"
   "XlsxCellValue.h"
 )
 target_include_directories(toolbox_shared PUBLIC

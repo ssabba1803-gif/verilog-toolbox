@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""통합 정적 검증: 줄 수, 80칸, if 중첩, CMake 등록, 금지 토큰, 충돌."""
+"""통합 정적 검증: 줄 수(150), 80칸, if 중첩, CMake 등록, 금지 토큰, 충돌."""
 import json
 import os
 import re
@@ -7,6 +7,8 @@ import statistics
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 기능 단위 통합을 허용하는 파일당 줄 수 상한(120~150줄, 권장 150줄).
+MAX_LINES = 150
 CODE_EXT = (".h", ".hpp", ".cpp", ".qml")
 SKIP_DIRS = {"third_party", "build", ".git"}
 BANNED_TOKENS = (
@@ -549,8 +551,9 @@ def main():
     files = walk_code_files()
     counts = []
     over80 = []
-    over90 = []
-    buckets = {"<=60": 0, "61-70": 0, "71-80": 0, "81-90": 0, ">90": 0}
+    over150 = []
+    buckets = {"<=60": 0, "61-90": 0, "91-120": 0, "121-150": 0,
+               ">150": 0}
     if_hits = []
     for p in files:
         text = open(p, encoding="utf-8").read()
@@ -562,15 +565,15 @@ def main():
         r = rel(p)
         if n <= 60:
             buckets["<=60"] += 1
-        elif n <= 70:
-            buckets["61-70"] += 1
-        elif n <= 80:
-            buckets["71-80"] += 1
         elif n <= 90:
-            buckets["81-90"] += 1
+            buckets["61-90"] += 1
+        elif n <= 120:
+            buckets["91-120"] += 1
+        elif n <= MAX_LINES:
+            buckets["121-150"] += 1
         else:
-            buckets[">90"] += 1
-            over90.append((r, n))
+            buckets[">150"] += 1
+            over150.append((r, n))
         for idx, line in enumerate(lines, 1):
             if len(line) > 80:
                 over80.append((r, idx, len(line)))
@@ -583,7 +586,7 @@ def main():
         print("  %-6s : %d" % (k, v))
     print("  중앙값 %.1f, 최소 %d, 최대 %d, 합계 %d줄" % (
         statistics.median(counts), min(counts), max(counts), sum(counts)))
-    print("  90줄 초과: %d건 %s" % (len(over90), over90[:10]))
+    print("  %d줄 초과: %d건 %s" % (MAX_LINES, len(over150), over150[:10]))
 
     print("\n== 80칸 초과 줄 ==")
     print("  %d건 %s" % (len(over80), over80[:15]))
@@ -707,7 +710,7 @@ def main():
     win_problems = window_root_check()
     print("  문제: %d건 %s" % (len(win_problems), win_problems[:10]))
 
-    ok = (not over90 and not over80 and not if_hits and not bad_json
+    ok = (not over150 and not over80 and not if_hits and not bad_json
           and not missing_on_disk and not code_files and not layout_bad
           and not banned and gi_ok and not uri_problems
           and not ctx_problems and not dup_targets and not missing_targets

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <map>
 #include <string>
 #include <vector>
@@ -37,18 +38,33 @@ struct ParsedItem {
   int width = 0;
   bool widthKnown = false;
   std::string source;  // 명시 | 선언 | 상수
-  std::string type;    // wire | reg | const
+  std::string type;    // wire | reg | const | skip
   std::string warning;
   std::string hint;
 };
 
 ParsedItem parseItem(const std::string& raw, const DeclMap& decls);
+// 연접 항목 문자열 하나의 비트 범위 신호 여부와 해석 결과.
+bool isSlicedIdent(const std::string& raw);
+ParsedItem sliceItem(const std::string& raw, size_t br,
+                     const DeclMap& decls);
 
 // 연접 원문을 항목으로 나눠 Port Bits(MSB부터)와 Net Bits를 채운다.
+// skip 항목이나 폭 미상 항목이 나오면 그 항목의 Port Bits를 "분해 불가"로
+// 표시하고, 뒤 항목의 Port Bits는 비워 둔다.
 void buildConcat(const std::string& raw, const std::string& portName,
                  int portWidth, const DeclMap& decls,
                  std::vector<TopConcatItem>& items,
                  std::vector<Issue>& issues);
+
+namespace lex {
+bool allDigits(const std::string& s);
+bool isIdent(const std::string& s);
+// "[15:8]" · "[3]"을 hi/lo(MSB≥LSB)와 폭으로 읽는다.
+bool sliceWidth(const std::string& text, std::string& bits, int& width);
+// 13'd0 같은 폭 있는 정수 리터럴이면 폭을 돌려준다.
+bool sizedLiteral(const std::string& s, int& width);
+}  // namespace lex
 
 #ifdef VPE_HAS_SLANG
 // Top 본문 선언(wire/reg/port)의 비트 범위를 모은다.

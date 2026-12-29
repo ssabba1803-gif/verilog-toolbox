@@ -26,17 +26,23 @@ TEST(L2Tb, GeneratesSelfCheckingTbWithStubOutputsAndSummary) {
   EXPECT_TRUE(r.tbText.contains("L2_FAIL NET %0s exp=%b got=%b"));
   EXPECT_TRUE(r.tbText.contains("dut.su2_src.bb = 8'd0;"));
   EXPECT_TRUE(r.tbText.contains("dut.su2_src.bb[0] = 1'b1;"));
-  EXPECT_TRUE(r.tbText.contains(
-      "chk_net(dut.su1_leaf.aa[8], 1'b1, \"su1_leaf.aa[8]\");"));
+  // 싱크 50개를 벡터 하나로 묶어 기대 벡터와 ===로 비교한다.
+  EXPECT_TRUE(r.tbText.contains("reg [49:0] l2_vec;"));
+  EXPECT_TRUE(r.tbText.contains("task sample_vec;"));
+  EXPECT_TRUE(r.tbText.contains("task chk_vec;"));
+  EXPECT_TRUE(r.tbText.contains("function [8*64-1:0] net_label;"));
+  EXPECT_TRUE(r.tbText.contains("dut.su1_leaf.aa[8]"));
+  EXPECT_TRUE(r.tbText.contains("0: net_label = \"su1_leaf.d[0]\";"));
+  EXPECT_FALSE(r.tbText.contains("chk_net("));
+  const QString expDin0 = QString("50'b") + QString(49, '0') + "1";
+  EXPECT_TRUE(r.tbText.contains("chk_vec(" + expDin0 + ");"));
+  EXPECT_TRUE(r.tbText.contains("chk_vec(50'b0);"));
   EXPECT_TRUE(r.tbText.contains(
       "chk_const(dut.su1_leaf.mode[0], 1'b1, \"su1_leaf.mode[0]\");"));
   EXPECT_TRUE(r.tbText.contains(
       "chk_const(dut.su1_leaf.aa[1], 1'b1, \"su1_leaf.aa[1]\");"));
   EXPECT_TRUE(r.tbText.contains(
       "chk_const(dut.su1_leaf.aa[0], 1'b0, \"su1_leaf.aa[0]\");"));
-  EXPECT_TRUE(r.tbText.contains("dut.su3_clo.zz[4] = 1'b1;"));
-  EXPECT_TRUE(r.tbText.contains(
-      "chk_net(dut.su4_cld.ip[0], 1'b1, \"su4_cld.ip[0]\");"));
   EXPECT_EQ(r.skippedBits, 1);
 }
 

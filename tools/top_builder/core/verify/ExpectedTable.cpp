@@ -1,8 +1,8 @@
 #include "verify/ExpectedTable.h"
 #include "parser/NetSlice.h"
 #include "parser/TokenRules.h"
-#include "verify/ConstLiteral.h"
-#include "verify/ExpectedBits.h"
+#include "VerilogLiteral.h"
+#include "verify/ExpectedTable.h"
 
 namespace top::verify {
 namespace exptable {
@@ -30,7 +30,8 @@ bool fillPlain(ExpPort& p, const InputRow& row) {
     return true;
   }
   if (row.isConst) {
-    const ParsedConst c = parseVerilogConst(row.topNet);
+    const toolbox::LiteralBits c =
+        toolbox::verilogLiteralBits(row.topNet);
     const QString norm = c.ok ? c.norm : ("?" + row.topNet);
     p.bitConst.fill(norm, p.width);
     p.bitRaw.fill(row.topNet, p.width);
