@@ -9,6 +9,7 @@
 #include "builder/InstanceOptions.h"
 #include "types/BuildResult.h"
 #include "types/RowEdit.h"
+#include "verify/VerifyTypes.h"
 // Top Builder(3번째 도구)의 QML 컨트롤러. 컨텍스트 이름은 topBuilder.
 class TopAppController : public QObject {
   Q_OBJECT
@@ -16,7 +17,6 @@ class TopAppController : public QObject {
  public:
   explicit TopAppController(QObject* parent = nullptr);
   QVariantMap ui() const { return ui_; }
-
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
   Q_INVOKABLE void openRecent(const QString& pathOrUrl);
   Q_INVOKABLE void setAutoReload(bool enabled);
@@ -42,13 +42,14 @@ class TopAppController : public QObject {
   Q_INVOKABLE void discardEdits();
   Q_INVOKABLE void saveEditedExcel();
   Q_INVOKABLE void saveEditedExcelAs(const QString& pathOrUrl);
-
+  Q_INVOKABLE void setVerifyAfterBuild(bool enabled);
+  Q_INVOKABLE void verifyNow();
+  Q_INVOKABLE void setVerifyFilter(const QString& filter);
+  Q_INVOKABLE void saveVerifyReport(const QString& pathOrUrl);
  signals:
   void uiChanged();
-
  private slots:
   void onWatchedStable(const QString& path);
-
  private:
   QString normalizePath(const QString& pathOrUrl) const;
   void loadFolder(const QString& folderPath);
@@ -65,7 +66,9 @@ class TopAppController : public QObject {
   void fillCheckUi(QVariantMap& map) const;
   void rebuildForEdit();
   bool saveEditsFor(const QString& target, bool asCopy);
-
+  void runVerify();
+  void clearVerify();
+  void fillVerifyUi(QVariantMap& map) const;
   top::BuildResult last_;
   toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
   toolbox::FileWatchGuard watcher_;
@@ -76,11 +79,12 @@ class TopAppController : public QObject {
   QString topName_ = QStringLiteral("top");
   QString topNameError_;
   QString code_;
-  bool hasFolder_ = false;
-  bool errorDialogOpen_ = false;
+  bool hasFolder_ = false;  bool errorDialogOpen_ = false;
   bool autoReload_ = true;
   QString statusText_;
-  QString errorText_;
-  QString reloadNote_;
+  QString errorText_;  QString reloadNote_;
+  top::verify::VerifyResult verifyResult_;
+  QString verifyFilter_ = QStringLiteral("all");
+  bool verifyAfterBuild_ = true;
   QVariantMap ui_;
 };

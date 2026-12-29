@@ -18,6 +18,7 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
         "su<숫자>_<모듈명>.xlsx 파일이 있는 폴더를 고르세요.");
     statusText_ = "su<숫자>_<모듈명>.xlsx 파일이 있는 폴더를 고르세요.";
     errorDialogOpen_ = false;
+    clearVerify();
     pushUi();
     return;
   }
@@ -29,6 +30,7 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
     statusText_ = "파일명을 su1_모듈명.xlsx 형식으로 바꾼 뒤 [다시 조립]을 "
         "누르세요.";
     errorDialogOpen_ = false;
+    clearVerify();
     pushUi();
     return;
   }
@@ -47,6 +49,8 @@ void TopAppController::applyBuild(const top::BuildResult& res) {
   if (res.ok && !res.warnings.isEmpty()) {
     statusText_ += QString(" · 경고 %1건").arg(res.warnings.size());
   }
+  if (res.ok && verifyAfterBuild_) { runVerify(); }
+  else { clearVerify(); }
   pushUi();
 }
 
@@ -69,5 +73,7 @@ void TopAppController::setTopName(const QString& name) {
   last_.ok = true;
   statusText_ = "Top 모듈명을 바꿔 .v 미리보기를 다시 만들었습니다: " +
       topName_;
+  if (verifyAfterBuild_) { runVerify(); }
+  else { clearVerify(); }
   pushUi();
 }

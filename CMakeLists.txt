@@ -187,7 +187,7 @@ if(VT_WARNINGS_AS_ERRORS)
     toolbox_shared
     vpe_core vpe_cli vpe_tests vpe_backend
     apb_core apb_backend apb_tests
-    top_core top_backend top_tests
+    top_core top_verify top_backend top_tests
     tb_core tb_backend tb_tests
     mem_core mem_backend mem_tests
     hier_core hier_backend hier_tests
