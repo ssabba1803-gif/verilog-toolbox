@@ -36,6 +36,8 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void selectRows(const QVariantList& rows);
   Q_INVOKABLE void copyRows(bool includeHeader);
   Q_INVOKABLE void copyBlockSvg();
+  Q_INVOKABLE void focusPort(int visibleRow);
+  Q_INVOKABLE QVariantMap checkSnippet(int visibleRow) const;
   Q_INVOKABLE void openPath(const QString& kind);
   Q_INVOKABLE void setOption(const QString& key, const QVariant& value);
   Q_INVOKABLE void chooseTopFile(const QString& path);

@@ -25,7 +25,7 @@ GlassPanel {
     }
     Text {
       text: bar.reloadNote.length > 0 ? "✓ " + bar.reloadNote : ""
-      color: Theme.accent
+      color: Theme.success
       font.pixelSize: 12
       elide: Text.ElideRight
       Layout.fillWidth: true

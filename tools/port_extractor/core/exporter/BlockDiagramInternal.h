@@ -46,14 +46,30 @@ const char* pillStroke(int side);
 const char* pillInk(int side);
 SideLayout layoutSide(const std::vector<const PortInfo*>& ports);
 std::vector<const PortInfo*> portsOfSide(const ModuleInfo& m, int side);
+const PortInfo* activeOf(const ModuleInfo& m, const BlockDiagramOptions& opt);
+bool isBus(const PortInfo& p);
+bool hasIssue(const PortInfo& p);
+std::string busLabel(const PortInfo& p);
+std::string cutText(const std::string& s, size_t n);
+void haloH(std::string& o, double x1, double x2, double cy, double w);
+void haloV(std::string& o, double x, double y1, double y2, double w);
+void slashH(std::string& o, double x, double cy, const char* c);
+void slashV(std::string& o, double x, double y, const char* c);
+void warnBadge(std::string& o, double x, double cy);
 void appendHeader(std::string& o, const ModuleInfo& m, const std::string& inst);
 void appendBox(std::string& o, const ModuleInfo& m);
-void appendSides(std::string& o, const ModuleInfo& m);
-void appendInouts(std::string& o, const ModuleInfo& m);
+void appendSides(std::string& o, const ModuleInfo& m,
+                 const BlockDiagramOptions& opt);
+void appendSide(std::string& o, const ModuleInfo& m, int side,
+                const BlockDiagramOptions& opt);
+void appendInouts(std::string& o, const ModuleInfo& m,
+                  const BlockDiagramOptions& opt);
 void pill(std::string& o, double x, double cy, double h, const std::string& t,
-          int side, double fs);
-void arrowH(std::string& o, double x1, double x2, double cy, const char* c);
-void arrowV(std::string& o, double x, double y1, double y2, const char* c);
+          int side, double fs, bool active = false);
+void arrowH(std::string& o, double x1, double x2, double cy, const char* c,
+            double sw = 1.8);
+void arrowV(std::string& o, double x, double y1, double y2, const char* c,
+            double sw = 1.8);
 void text(std::string& o, double x, double y, const char* anchor, double fs,
           const char* color, bool bold, const std::string& s, double op = 1.0);
 

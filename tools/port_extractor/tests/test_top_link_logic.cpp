@@ -28,6 +28,11 @@ TEST(TopLogic, AssignDriverWithAliasChain) {
   EXPECT_NE(en->checkNote.find("(en_test = regb[4]"), std::string::npos);
   EXPECT_NE(en->checkNote.find("regb[4] ← u_regbank"),
             std::string::npos) << en->checkNote;
+  EXPECT_EQ(en->checkInfo.kind, "assign");
+  EXPECT_EQ(en->checkInfo.line, 7);
+  EXPECT_EQ(en->checkInfo.endLine, 7);
+  EXPECT_EQ(en->checkInfo.fileBase, "top.v");
+  EXPECT_TRUE(en->checkInfo.topFile);
   EXPECT_EQ(portOf(r, "y")->connectedTo, "Top 포트");
   fs::remove_all(dir);
 }
@@ -53,6 +58,9 @@ TEST(TopLogic, AlwaysFfDriverOnBitSlice) {
   EXPECT_EQ(p->connectedTo, "Top FF");
   EXPECT_NE(p->checkNote.find("always @(posedge clk) L3~L5"),
             std::string::npos) << p->checkNote;
+  EXPECT_EQ(p->checkInfo.kind, "ff");
+  EXPECT_EQ(p->checkInfo.line, 3);
+  EXPECT_EQ(p->checkInfo.endLine, 5);
   fs::remove_all(dir);
 }
 

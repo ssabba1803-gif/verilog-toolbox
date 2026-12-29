@@ -13,6 +13,18 @@ struct TopConcatItem {
   std::string type;       // wire | reg | const
 };
 
+// Top 로직 점검 위치(표의 짧은 문구·소스 미리보기 재료).
+struct TopCheckInfo {
+  std::string kind;      // assign | ff | comb | read
+  std::string srcKind;   // read일 때 assign | ff | comb
+  std::string file;      // 원본 파일 경로
+  std::string fileBase;  // 표시용 파일명
+  bool topFile = true;
+  int line = 0;
+  int endLine = 0;
+  std::string expr;      // assign 식 등 짧은 설명
+};
+
 // Top 파일 인스턴스 하나의 포트별 연결 결과.
 struct TopPortLink {
   std::string portName;
@@ -21,6 +33,7 @@ struct TopPortLink {
   // wire/reg일 때 같은 넷에 물린 다른 인스턴스·Top 로직 표시(쉼표 구분).
   std::string connectedTo;
   std::string checkNote;  // Top 로직 연결 점검 문장(없으면 빈 값)
+  TopCheckInfo checkInfo;  // 점검 위치 메타데이터(UI용)
   std::vector<TopConcatItem> concatItems;
 };
 

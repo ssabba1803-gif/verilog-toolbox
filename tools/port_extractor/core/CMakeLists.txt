@@ -1,7 +1,10 @@
 set(VPE_CORE_SOURCES
   "exporter/BlockDiagram.h"
   "exporter/BlockDiagramInternal.h"
+  "exporter/BlockDiagramDeco.cpp"
   "exporter/BlockDiagramFormat.cpp"
+  "exporter/BlockDiagramInout.cpp"
+  "exporter/BlockDiagramSide.cpp"
   "exporter/BlockDiagramLayout.cpp"
   "exporter/BlockDiagramParts.cpp"
   "exporter/BlockDiagramPrims.cpp"

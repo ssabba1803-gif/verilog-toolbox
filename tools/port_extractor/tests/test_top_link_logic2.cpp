@@ -29,6 +29,8 @@ TEST(TopLogic, AlwaysCombDriver) {
   EXPECT_EQ(p->connectedTo, "Top comb");
   EXPECT_NE(p->checkNote.find("점검해 보세요: always_comb L3"),
             std::string::npos) << p->checkNote;
+  EXPECT_EQ(p->checkInfo.kind, "comb");
+  EXPECT_EQ(p->checkInfo.line, 3);
   fs::remove_all(dir);
 }
 
@@ -50,6 +52,9 @@ TEST(TopLogic, ReadOnlyNetAndUndrivenWarning) {
   EXPECT_EQ(p->connectedTo, "Top 로직 입력");
   EXPECT_NE(p->checkNote.find("assign L3에서 읽기만 함"),
             std::string::npos) << p->checkNote;
+  EXPECT_EQ(p->checkInfo.kind, "read");
+  EXPECT_EQ(p->checkInfo.srcKind, "assign");
+  EXPECT_EQ(p->checkInfo.line, 3);
   EXPECT_TRUE(hasCode(r, "vpe-top-logic-undriven"));
   fs::remove_all(dir);
 }

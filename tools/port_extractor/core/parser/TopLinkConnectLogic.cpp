@@ -31,11 +31,13 @@ void applyLogicToPort(const toplogic::Matched& m,
     parts.push_back(tagWithLoc(*m.driver, combined));
     const std::string alias = aliasForDriver(*m.driver, all, selfPath);
     p.checkNote = toplogic::driverNote(*m.driver, alias);
+    p.checkInfo = toplogic::checkInfoOf(*m.driver);
     return;
   }
   if (!m.hasReader) { return; }
   parts.push_back(tagWithLoc(*m.reader, combined));
   p.checkNote = toplogic::readOnlyNote(*m.reader);
+  p.checkInfo = toplogic::checkInfoOf(*m.reader);
 }
 
 }  // namespace topdetail

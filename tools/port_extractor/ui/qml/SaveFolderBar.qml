@@ -26,7 +26,7 @@ GlassPanel {
       Text {
         text: "저장 폴더 · 파일명"
         color: Theme.textDim
-        font.pixelSize: 10
+        font.pixelSize: 11
       }
       Text {
         Layout.fillWidth: true

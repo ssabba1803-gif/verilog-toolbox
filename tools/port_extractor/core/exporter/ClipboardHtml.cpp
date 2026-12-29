@@ -20,7 +20,7 @@ std::string headHtml(const char* text) {
   return "<td style=\"" + css + "\">" + text + "</td>";
 }
 
-bool takenRow(const std::vector<int>& rowIndices, size_t i) {
+bool htmlTakenRow(const std::vector<int>& rowIndices, size_t i) {
   if (rowIndices.empty()) { return true; }
   for (int idx : rowIndices) {
     if (idx >= 0 && static_cast<size_t>(idx) == i) { return true; }
@@ -50,7 +50,7 @@ std::string encodeHtmlTable(const ModuleInfo& m,
          "Arial,sans-serif;font-size:11pt;\">";
   if (includeHeader) { out += headerRow(top); }
   for (size_t i = 0; i < rows.size(); ++i) {
-    if (!takenRow(rowIndices, i)) { continue; }
+    if (!htmlTakenRow(rowIndices, i)) { continue; }
     const PortsRow& r = rows[i];
     const bool numeric = isNumericText(r.bitDepth);
     out += "<tr>" + cellHtml(r.direction, false) +

@@ -5,12 +5,13 @@ import QtQuick.Controls
 Rectangle {
   id: viewport
   property string source: ""
+  property string resetKey: ""
   property real zoom: 1.0
 
   color: "#FFFFFF"
   clip: true
 
-  onSourceChanged: viewport.zoom = 1.0
+  onResetKeyChanged: viewport.zoom = 1.0
 
   function setZoom(z) {
     var nz = Math.max(0.5, Math.min(3.0, z))
@@ -18,6 +19,7 @@ Rectangle {
   }
   function zoomBy(step) { setZoom(viewport.zoom + step) }
   function resetZoom() { setZoom(1.0) }
+  function fitZoom() { setZoom(1.0) }
 
   Flickable {
     id: flick

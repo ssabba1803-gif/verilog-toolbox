@@ -1,7 +1,7 @@
 import QtQuick
 
 // 4:3 블록도 흰 캔버스(단일 파일·폴더 공용). 테두리·헤더 없이 크게 띄우고
-// 복사 아이콘·확대 칩·(폴더) 탭만 캔버스 위에 떠 있다.
+// 화면 맞춤·복사 아이콘·확대 칩·(폴더) 탭만 캔버스 위에 떠 있다.
 Rectangle {
   id: panel
   property var info: ({})
@@ -19,6 +19,7 @@ Rectangle {
     anchors.fill: parent
     visible: panel.tab === 0
     source: panel.info.blockUrl || ""
+    resetKey: panel.info.blockKey || ""
   }
   BlockPortTable {
     visible: panel.tab === 1
@@ -38,12 +39,20 @@ Rectangle {
     BlockTabChip { label: "포트 표"; active: panel.tab === 1
       onTapped: panel.tab = 1 }
   }
-  CanvasCopyButton {
+  Row {
     anchors.right: parent.right
     anchors.top: parent.top
     anchors.margins: 12
-    enabled: panel.hasBlock && panel.tab === 0
-    onClicked: panel.pptCopyRequested()
+    spacing: 6
+    CanvasFitButton {
+      visible: panel.tab === 0 && panel.hasBlock
+      tip: "화면 맞춤 (Fit · 100%)"
+      onClicked: view.fitZoom()
+    }
+    CanvasCopyButton {
+      enabled: panel.hasBlock && panel.tab === 0
+      onClicked: panel.pptCopyRequested()
+    }
   }
   Row {
     visible: panel.tab === 0 && panel.hasBlock
@@ -54,7 +63,7 @@ Rectangle {
     VpeZoomChip { label: "−"; tip: "축소"; active: view.zoom > 0.5
       onTapped: view.zoomBy(-0.1) }
     VpeZoomChip { label: Math.round(view.zoom * 100) + "%"; wide: true
-      tip: "100%로 되돌리기"; onTapped: view.resetZoom() }
+      tip: "화면 맞춤 · 100%로 되돌리기"; onTapped: view.resetZoom() }
     VpeZoomChip { label: "+"; tip: "확대"; active: view.zoom < 3.0
       onTapped: view.zoomBy(0.1) }
   }
@@ -67,8 +76,8 @@ Rectangle {
     width: Math.max(0, parent.width - 210)
     horizontalAlignment: Text.AlignRight
     text: panel.info.note || ""
-    color: "#64748B"
-    font.pixelSize: 10
+    color: "#475569"
+    font.pixelSize: 11
     elide: Text.ElideRight
   }
 }

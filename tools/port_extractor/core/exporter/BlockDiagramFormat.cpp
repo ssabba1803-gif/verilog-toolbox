@@ -56,26 +56,26 @@ int sideOf(const PortInfo& p) {
 
 const char* arrowColor(int side) {
   if (side == 1) { return "#059669"; }
-  if (side == 2) { return "#B45309"; }
-  return "#8B5CF6";
+  if (side == 2) { return "#64748B"; }
+  return "#0284C7";
 }
 
 const char* pillFill(int side) {
   if (side == 1) { return "#ECFDF5"; }
-  if (side == 2) { return "#FFFBEB"; }
-  return "#F5F3FF";
+  if (side == 2) { return "#F1F5F9"; }
+  return "#E0F2FE";
 }
 
 const char* pillStroke(int side) {
   if (side == 1) { return "#6EE7B7"; }
-  if (side == 2) { return "#FCD34D"; }
-  return "#C4B5FD";
+  if (side == 2) { return "#CBD5E1"; }
+  return "#7DD3FC";
 }
 
 const char* pillInk(int side) {
   if (side == 1) { return "#047857"; }
-  if (side == 2) { return "#B45309"; }
-  return "#5B21B6";
+  if (side == 2) { return "#475569"; }
+  return "#0369A1";
 }
 
 std::vector<const PortInfo*> portsOfSide(const ModuleInfo& m, int side) {
