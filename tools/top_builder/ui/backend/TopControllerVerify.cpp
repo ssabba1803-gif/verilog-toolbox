@@ -26,7 +26,7 @@ void TopAppController::clearVerify() {
 void TopAppController::setVerifyAfterBuild(bool enabled) {
   verifyAfterBuild_ = enabled;
   if (!enabled) {
-    statusText_ = "생성 후 자동 L1 검증을 껐습니다. [검증만 다시]로 실행하세요.";
+    statusText_ = "생성 후 자동 L1 검증을 껐습니다. [▶ 실행]으로 다시 검증하세요.";
     pushUi();
     return;
   }
@@ -55,7 +55,7 @@ void TopAppController::saveVerifyReport(const QString& pathOrUrl) {
       !verifyResult_.fatalError.isEmpty()) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "검증 보고서 저장", "먼저 L1 연결 검증을 실행해야 저장할 수 있습니다.",
-        "[검증만 다시]를 누른 뒤 보고서를 저장하세요.");
+        "[▶ 실행]으로 검증한 뒤 보고서를 저장하세요.");
     pushUi();
     return;
   }

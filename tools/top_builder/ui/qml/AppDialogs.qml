@@ -3,8 +3,6 @@ import QtQuick.Dialogs
 Item {
   id: dialogs
   function openFolder() { folderDialog.open() }
-  function openExternalVerify() { externalDialog.open() }
-  function saveL2Tb() { tbDialog.open() }
   function saveVerilog() {
     var url = topBuilder.ui.suggestedSaveUrl || ""
     if (url.length > 0) { saveDialog.currentFile = url }
@@ -88,20 +86,5 @@ Item {
     id: saveEditsFolder
     title: "수정 Excel을 저장할 폴더 선택 (파일 이름 유지)"
     onAccepted: topBuilder.saveEditedExcelAs(selectedFolder)
-  }
-  FileDialog {
-    id: externalDialog
-    title: "검증할 외부 top.v 선택"
-    fileMode: FileDialog.OpenFile
-    nameFilters: ["Verilog (*.v)"]
-    onAccepted: topBuilder.verifyExternalFile(selectedFile)
-  }
-  FileDialog {
-    id: tbDialog
-    title: "L2 연결 TB 저장"
-    fileMode: FileDialog.SaveFile
-    defaultSuffix: "v"
-    nameFilters: ["Verilog (*.v)"]
-    onAccepted: topBuilder.emitL2Tb(selectedFile)
   }
 }

@@ -5,13 +5,20 @@
 
 namespace top::verify {
 
-L2Result runL2VerifyWithTools(const QString& topName,
-                              const BuildResult& excel,
-                              const QString& topCode,
-                              const toolbox::SimTools& tools,
-                              int timeoutMs) {
+L2Result runL2VerifyCancelable(const QString& topName,
+                               const BuildResult& excel,
+                               const QString& topCode,
+                               const toolbox::SimTools& tools,
+                               const std::atomic<bool>* cancel,
+                               int timeoutMs) {
   L2Result res = generateL2Tb(topName, excel, topCode);
   if (!res.emitted) { return res; }
+  const bool stop = cancel != nullptr && cancel->load();
+  if (stop) {
+    res.cancelled = true;
+    res.statusText = QStringLiteral("CANCELLED");
+    return res;
+  }
   if (res.widthUnresolved) {
     res.skipped = true;
     res.statusText = QStringLiteral("SKIP (unresolved width)");
@@ -45,13 +52,22 @@ L2Result runL2VerifyWithTools(const QString& topName,
     return res;
   }
   return l2detail::runL2FromTemp(res, topPath, tbPath, simPath, dir.path(),
-                                 tools, timeoutMs);
+                                 tools, timeoutMs, cancel);
+}
+
+L2Result runL2VerifyWithTools(const QString& topName,
+                              const BuildResult& excel,
+                              const QString& topCode,
+                              const toolbox::SimTools& tools,
+                              int timeoutMs) {
+  return runL2VerifyCancelable(topName, excel, topCode, tools, nullptr,
+                               timeoutMs);
 }
 
 L2Result runL2Verify(const QString& topName, const BuildResult& excel,
                      const QString& topCode, int timeoutMs) {
-  return runL2VerifyWithTools(topName, excel, topCode,
-                              toolbox::locateSimTools(), timeoutMs);
+  return runL2VerifyCancelable(topName, excel, topCode,
+                               toolbox::locateSimTools(), nullptr, timeoutMs);
 }
 
 }  // namespace top::verify

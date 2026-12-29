@@ -1,14 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 상단 한 줄: Top Gen · *.xlsx → Top Verilog · 핵심 액션 아이콘 ·
-// Top 모듈명 · 최근 파일. (Port Ext 헤더 패밀리룩)
+// 상단 한 줄: Top Gen · *.xlsx → Top Verilog · 폴더 열기 · ▶/■ 실행 ·
+// 저장 아이콘 · Top 모듈명. (Port Ext 헤더 패밀리룩)
 RowLayout {
   id: bar
   property var ui: topBuilder.ui
   signal folderRequested()
-  signal externalRequested()
-  signal l2TbRequested()
   signal saveRequested()
   signal svgRequested()
   signal stubRequested()
@@ -39,32 +37,15 @@ RowLayout {
     tip: "폴더 열기 (입력 su*.xlsx)"
     onClicked: bar.folderRequested()
   }
-  HeaderIconButton {
-    objectName: "topRebuildButton"
-    iconSource: "icons/refresh.svg"
-    tip: "다시 조립"
-    enabled: bar.ui.hasFolder === true
-    onClicked: topBuilder.rebuild()
-  }
-  HeaderIconButton {
-    iconSource: "icons/check.svg"
-    tip: "L1 검증만 다시"
-    enabled: bar.ui.verifyAvailable === true
-    onClicked: topBuilder.verifyNow()
-  }
-  HeaderIconButton {
-    objectName: "topExternalButton"
-    iconSource: "icons/external.svg"
-    tip: "외부 top.v 검증"
-    enabled: bar.ui.hasFolder === true
-    onClicked: bar.externalRequested()
-  }
-  HeaderIconButton {
-    objectName: "topL2TbButton"
-    iconSource: "icons/file_plus.svg"
-    tip: "L2 TB 생성"
-    enabled: bar.ui.hasFolder === true
-    onClicked: bar.l2TbRequested()
+  RunStopButton {
+    objectName: "topRunStopButton"
+    running: bar.ui.pipelineRunning === true
+    active: bar.ui.pipelineActive === true
+    canRun: bar.ui.hasFolder === true
+    onClicked: {
+      if (bar.ui.pipelineRunning === true) { topBuilder.stopPipeline() }
+      else { topBuilder.startPipeline() }
+    }
   }
   Rectangle {
     width: 1
@@ -118,9 +99,5 @@ RowLayout {
     text: bar.ui.topName || ""
     errorText: bar.ui.topNameError || ""
     onEdited: function (value) { topBuilder.setTopName(value) }
-  }
-  RecentMenu {
-    entries: bar.ui.recentFiles || []
-    onChosen: function (path) { topBuilder.openRecent(path) }
   }
 }

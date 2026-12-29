@@ -19,7 +19,7 @@ void TopAppController::saveVerilog(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Settings, "Top Verilog 저장",
         "오류 없이 .v 미리보기가 만들어져야 저장할 수 있습니다.",
-        "오류를 고친 뒤 [다시 조립]을 누르세요.");
+        "오류를 고친 뒤 [▶ 실행]을 누르세요.");
     pushUi();
     return;
   }

@@ -39,8 +39,7 @@ GlassPanel {
       color: topBuilder.ui.connectionClean === true ? Theme.success
                                                     : Theme.textDim
       text: topBuilder.ui.connectionClean === true
-            ? "✔ 미연결·잘못된 연결이 없습니다.\n"
-              + "미리보기의 [저장 전 확인] 탭에서 요약을 볼 수 있습니다."
+            ? "✔ 미연결·잘못된 연결이 없습니다."
             : "이 필터에 표시할 연결 점검 항목이 없습니다.\n"
               + "다른 필터를 누르거나 폴더를 열어 보세요."
     }

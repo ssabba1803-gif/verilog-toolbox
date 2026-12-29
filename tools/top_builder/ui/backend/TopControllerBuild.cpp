@@ -1,6 +1,7 @@
 #include "backend/TopAppController.h"
 #include <QFileInfo>
 #include "ErrorHint.h"
+#include "backend/TopPipeline.h"
 #include "builder/TopBuilder.h"
 #include "parser/TopNameRule.h"
 
@@ -10,6 +11,7 @@ bool TopAppController::canRegenerate() const {
 }
 
 void TopAppController::openFolder(const QString& pathOrUrl) {
+  if (pipeline_ && pipeline_->active()) { pipeline_->stop(); }
   const QString path = normalizePath(pathOrUrl);
   errorText_.clear();
   errorDialogOpen_ = false;

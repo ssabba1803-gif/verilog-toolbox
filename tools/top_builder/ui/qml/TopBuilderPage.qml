@@ -17,8 +17,6 @@ Item {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       onFolderRequested: dialogs.openFolder()
-      onExternalRequested: dialogs.openExternalVerify()
-      onL2TbRequested: dialogs.saveL2Tb()
       onSaveRequested: dialogs.saveVerilog()
       onSvgRequested: dialogs.saveSvg()
       onStubRequested: dialogs.saveStubs()

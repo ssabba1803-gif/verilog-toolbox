@@ -4,6 +4,7 @@
 #include <QString>
 #include <QVariantList>
 #include <QVariantMap>
+#include <memory>
 #include "FileWatchGuard.h"
 #include "RecentFilesStore.h"
 #include "builder/InstanceOptions.h"
@@ -11,18 +12,24 @@
 #include "types/BuildResult.h"
 #include "types/RowEdit.h"
 #include "verify/VerifyTypes.h"
+class TopPipelineRunner;
 // Top Builder(3번째 도구)의 QML 컨트롤러. 컨텍스트 이름은 topBuilder.
 class TopAppController : public QObject {
   Q_OBJECT
   Q_PROPERTY(QVariantMap ui READ ui NOTIFY uiChanged)
  public:
   explicit TopAppController(QObject* parent = nullptr);
+  ~TopAppController() override;
   QVariantMap ui() const { return ui_; }
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
   Q_INVOKABLE void openRecent(const QString& pathOrUrl);
   Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void setTopName(const QString& name);
   Q_INVOKABLE void rebuild();
+  Q_INVOKABLE void startPipeline();
+  Q_INVOKABLE void stopPipeline();
+  void setPipelineStepDelayForTest(int ms);
+  void setSimToolsAvailableForTest(bool available);
   Q_INVOKABLE void duplicateInstance(const QString& fileName);
   Q_INVOKABLE void removeInstance(const QString& fileName);
   Q_INVOKABLE void setInstanceNames(const QString& fileName,
@@ -55,10 +62,13 @@ class TopAppController : public QObject {
   void uiChanged();
  private slots:
   void onWatchedStable(const QString& path);
+  void onPipelineChanged();
+  void onPipelineFinished(quint64 serial);
  private:
   QString normalizePath(const QString& pathOrUrl) const;
   void loadFolder(const QString& folderPath);
-  void applyBuild(const top::BuildResult& res);
+  void applyBuild(const top::BuildResult& res, bool autoVerify = true);
+  void applyPipelineOutcome(quint64 serial);
   bool canRegenerate() const;  QString suggestedSaveUrl() const;
   QString suggestedExportUrl(const QString& suffix) const;
   QVariantList filesToVariant() const;
@@ -85,7 +95,7 @@ class TopAppController : public QObject {
   QString topNameError_;
   QString code_;
   bool hasFolder_ = false;  bool errorDialogOpen_ = false;
-  bool autoReload_ = true;  QString statusText_;
+  bool autoReload_ = false;  QString statusText_;
   QString errorText_;  QString reloadNote_;
   top::verify::VerifyResult verifyResult_;
   QString verifyFilter_ = QStringLiteral("all");
@@ -98,4 +108,5 @@ class TopAppController : public QObject {
   QString diagramFile_;
   QString diagramSel_;
   int diagramSerial_ = 0;
+  std::unique_ptr<TopPipelineRunner> pipeline_;
 };

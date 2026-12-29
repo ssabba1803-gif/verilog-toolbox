@@ -32,7 +32,7 @@ void TopAppController::saveBlockDiagram(const QString& pathOrUrl) {
   if (path.isEmpty() || !last_.ok || code_.isEmpty()) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "연결 블록도 저장", "오류 없이 조립된 뒤에만 블록도 SVG를 저장할 수 있습니다.",
-        "오류를 고친 뒤 [다시 조립]을 누르세요.");
+        "오류를 고친 뒤 [▶ 실행]을 누르세요.");
     pushUi();
     return;
   }
@@ -55,7 +55,7 @@ void TopAppController::saveConstraints(const QString& pathOrUrl) {
   if (path.isEmpty() || !last_.ok || code_.isEmpty()) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "제약 초안 저장", "오류 없이 조립된 뒤에만 제약 초안을 저장할 수 있습니다.",
-        "오류를 고친 뒤 [다시 조립]을 누르세요.");
+        "오류를 고친 뒤 [▶ 실행]을 누르세요.");
     pushUi();
     return;
   }

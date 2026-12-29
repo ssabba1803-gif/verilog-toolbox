@@ -38,13 +38,24 @@ void parseRunLog(const QString& log, L2Result& res) {
   }
 }
 
+L2Result markCancelled(L2Result res, const QString& output) {
+  res.cancelled = true;
+  res.pass = false;
+  res.log = output;
+  res.statusText = QStringLiteral("CANCELLED");
+  res.errorText.clear();
+  return res;
+}
+
 L2Result runL2FromTemp(L2Result res, const QString& topPath,
                        const QString& tbPath, const QString& simPath,
                        const QString& workDir,
-                       const toolbox::SimTools& tools, int timeoutMs) {
-  const toolbox::SimProcResult comp = toolbox::runSimProcess(
+                       const toolbox::SimTools& tools, int timeoutMs,
+                       const std::atomic<bool>* cancel) {
+  const toolbox::SimProcResult comp = toolbox::runSimProcessCancelable(
       tools.iverilog, {"-g2001", "-o", simPath, topPath, tbPath},
-      workDir, timeoutMs);
+      workDir, timeoutMs, cancel);
+  if (comp.cancelled) { return markCancelled(res, comp.output); }
   if (!comp.ok) {
     res.pass = false;
     res.log = comp.output;
@@ -53,8 +64,9 @@ L2Result runL2FromTemp(L2Result res, const QString& topPath,
     res.errorText = res.statusText;
     return res;
   }
-  const toolbox::SimProcResult run =
-      toolbox::runSimProcess(tools.vvp, {simPath}, workDir, timeoutMs);
+  const toolbox::SimProcResult run = toolbox::runSimProcessCancelable(
+      tools.vvp, {simPath}, workDir, timeoutMs, cancel);
+  if (run.cancelled) { return markCancelled(res, run.output); }
   res.log = run.output;
   if (!run.ok) {
     res.pass = false;

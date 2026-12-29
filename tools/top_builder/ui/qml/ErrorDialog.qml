@@ -59,7 +59,7 @@ Item {
         }
       }
       Text {
-        text: "모든 오류를 수정한 뒤 [다시 조립]을 눌러 주세요."
+        text: "모든 오류를 수정한 뒤 [▶ 실행]을 눌러 주세요."
         color: Theme.textDim
         font.pixelSize: 12
       }
