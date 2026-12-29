@@ -45,7 +45,9 @@ TEST(BlockDiagramDeco, WarningBadgesOnlyInPreview) {
   opt.showWarnings = true;
   const std::string prev = buildBlockDiagramSvg(m, "", opt);
   EXPECT_EQ(countOf(prev, "fill=\"#D97706\""), 1);
-  EXPECT_TRUE(has(prev, ">!<"));
+  EXPECT_TRUE(has(prev, "stroke=\"#D97706\""));
+  EXPECT_TRUE(has(prev, "fill=\"none\""));
+  EXPECT_FALSE(has(prev, ">!<"));
 }
 
 TEST(BlockDiagramDeco, ActivePortHighlightIsSelectionPurple) {

@@ -46,10 +46,10 @@ QVariantMap VpeAppController::ui() const {
   m["autoReload"] = autoReload_;
   m["reloadNote"] = reloadNote_;
   m["topPath"] = top_.path;
+  m["inputName"] = inputPath_.isEmpty()
+      ? QString() : QFileInfo(inputPath_).fileName();
   m["topName"] = top_.path.isEmpty() ? QString()
                                      : QFileInfo(top_.path).fileName();
-  m["topStatus"] = top_.status;
-  m["topStatusWarn"] = top_.warn;
   const QVariantList insts = top_.instanceList(result_, currentModule_);
   m["topInstances"] = insts;
   m["topInstanceCount"] = insts.size();

@@ -38,6 +38,7 @@ void VpeAppController::startPath(const QString& path) {
   }
   folder_->reset();
   inputPath_ = local;
+  resetAutoTop();
   reloadNote_.clear();
   if (autoReload_) { watcher_.watchFile(local); }
   else { watcher_.clear(); }

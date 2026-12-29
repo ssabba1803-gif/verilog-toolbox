@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 // 흰 캔버스 위 컴팩트 포트 표(Direction · Bit Depth · Signal Name ·
@@ -44,6 +45,14 @@ Item {
       clip: true
       spacing: 2
       model: table.rows
+      boundsBehavior: Flickable.StopAtBounds
+      ScrollBar.vertical: ScrollBar {
+        policy: ScrollBar.AsNeeded
+        width: 9
+        contentItem: Rectangle { implicitWidth: 6; radius: 3
+          color: "#94A3B8" }
+        background: Rectangle { implicitWidth: 9; color: "transparent" }
+      }
       delegate: Rectangle {
         width: ListView.view.width
         height: 30

@@ -1,55 +1,65 @@
 #include "VpeAppController.h"
-#include <QFileInfo>
-#include <QUrl>
-#include "ErrorHint.h"
-#include "VpeFolderController.h"
+#include <QStringList>
+#include <string>
+#include <vector>
+#include "../../core/parser/AutoTopDetect.h"
+#include "../../core/types/TopLinkTypes.h"
 
 namespace {
-QString topLocalPath(const QString& path) {
-  if (path.startsWith("file://")) { return QUrl(path).toLocalFile(); }
-  return path;
+bool anyInstances(const vpe::ExtractResult& res) {
+  for (const vpe::ModuleTopLink& l : res.topLinks) {
+    if (!l.instances.empty()) { return true; }
+  }
+  return false;
+}
+
+QStringList toList(const std::vector<std::string>& items) {
+  QStringList out;
+  for (const std::string& s : items) {
+    out << QString::fromStdString(s);
+  }
+  return out;
 }
 }  // namespace
 
-void VpeAppController::chooseTopFile(const QString& path) {
-  if (busy_) { return; }
-  if (folder_->ui().value("busy").toBool()) { return; }
-  const QString local = topLocalPath(path);
-  const QFileInfo fi(local);
-  if (!fi.exists()) {
-    errorText_ = toolbox::formatError(
-        toolbox::ErrorTarget::Environment, fi.fileName(),
-        "Top 파일을 찾을 수 없습니다(이동/삭제됨).",
-        "Top 파일 경로를 확인하고 다시 선택해 주세요.");
-    appendLog(errorText_);
-    pushUi();
-    return;
-  }
-  const QString suffix = fi.suffix().toLower();
-  if (suffix != "v" && suffix != "sv") {
-    errorText_ = toolbox::formatError(
-        toolbox::ErrorTarget::Settings, fi.fileName(),
-        "Top 파일은 Verilog(.v / .sv)만 넣을 수 있습니다.",
-        "[Top 파일 선택]에서 .v 또는 .sv 파일을 고르세요.");
-    appendLog(errorText_);
-    pushUi();
-    return;
-  }
-  top_.path = local;
-  top_.choice.clear();
-  top_.status.clear();
-  top_.warn = false;
-  errorText_.clear();
-  appendLog("Top 파일 선택: " + local);
-  if (inputPath_.isEmpty()) { pushUi(); return; }
-  recompute();
+void VpeAppController::resetAutoTop() {
+  autoTopDone_ = false;
+  autoTopTried_ = false;
+  autoTopIndex_ = -1;
+  autoTopCandidates_.clear();
+  top_.path.clear();
 }
 
-void VpeAppController::clearTopFile() {
-  if (busy_) { return; }
+// 결과를 보고 같은 폴더의 Top 후보를 순서대로 시험한다.
+// true를 돌려주면 다음 분석이 시작된 것이므로 이번 결과는 버린다.
+bool VpeAppController::advanceAutoTop() {
+  if (autoTopTried_ && anyInstances(result_)) {
+    autoTopDone_ = true;
+    appendLog("Top 자동 감지: " + top_.path);
+    return false;
+  }
+  if (autoTopDone_) { return false; }
+  if (autoTopTried_) {
+    ++autoTopIndex_;
+  } else if (result_.modules.empty() || inputPath_.isEmpty()) {
+    autoTopDone_ = true;
+    return false;
+  } else {
+    autoTopCandidates_ = toList(vpe::findAutoTopCandidates(
+        inputPath_.toStdString(), result_.modules.front().name));
+    autoTopIndex_ = 0;
+  }
+  if (autoTopIndex_ < autoTopCandidates_.size()) {
+    top_.path = autoTopCandidates_.at(autoTopIndex_);
+    autoTopTried_ = true;
+    recompute();
+    return true;
+  }
+  autoTopDone_ = true;
+  if (!autoTopTried_) { return false; }
+  // 후보가 모두 실패: Top 없이 한 번 더 분석해 깨끗한 결과를 만든다.
   top_.reset();
-  errorText_.clear();
-  appendLog("Top 파일 해제");
-  if (inputPath_.isEmpty()) { pushUi(); return; }
+  autoTopTried_ = false;
   recompute();
+  return true;
 }

@@ -16,10 +16,6 @@ ColumnLayout {
       Layout.fillWidth: true
     }
     StatusBadge {
-      visible: (screen.ui.warningText || "").length > 0
-      kind: "warning"; label: screen.ui.warningText || ""
-    }
-    StatusBadge {
       visible: (screen.ui.errorText || "").length > 0
       kind: "error"; label: "오류"
     }
@@ -69,11 +65,12 @@ ColumnLayout {
     text: screen.ui.copyNote || ""
     color: Theme.success; font.pixelSize: 12; elide: Text.ElideRight
   }
-  Text {
-    Layout.fillWidth: true; Layout.maximumHeight: 140
-    visible: (screen.ui.warningDetails || "").length > 0
-    text: screen.ui.warningDetails || ""
-    color: Theme.warn; font.pixelSize: 12; wrapMode: Text.Wrap
+  CheckListPanel {
+    issues: table.pm ? table.pm.issues : []
+    details: screen.ui.warningDetails || ""
+    onIssueClicked: function (sourceIndex) {
+      table.openCheckBySource(sourceIndex)
+    }
   }
   Text {
     visible: (screen.ui.errorText || "").length > 0

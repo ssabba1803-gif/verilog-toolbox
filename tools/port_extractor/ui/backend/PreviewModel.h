@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QHash>
 #include <QString>
+#include <QVariantList>
 #include <vector>
 #include "../../core/types/PortInfo.h"
 
@@ -10,9 +11,12 @@ class PreviewModel : public QAbstractTableModel {
   Q_OBJECT
   Q_PROPERTY(int visibleCount READ visibleCount NOTIFY summaryChanged)
   Q_PROPERTY(int totalCount READ totalCount NOTIFY summaryChanged)
-  Q_PROPERTY(int concatCount READ concatCount NOTIFY summaryChanged)
-  Q_PROPERTY(int checkCount READ checkCount NOTIFY summaryChanged)
+  Q_PROPERTY(int abnormalCount READ abnormalCount NOTIFY summaryChanged)
   Q_PROPERTY(int normalCount READ normalCount NOTIFY summaryChanged)
+  Q_PROPERTY(int inputCount READ inputCount NOTIFY summaryChanged)
+  Q_PROPERTY(int outputCount READ outputCount NOTIFY summaryChanged)
+  Q_PROPERTY(int inoutCount READ inoutCount NOTIFY summaryChanged)
+  Q_PROPERTY(QVariantList issues READ issues NOTIFY summaryChanged)
   Q_PROPERTY(QString directionFilter READ directionFilter
              NOTIFY filterChanged)
   Q_PROPERTY(QString categoryFilter READ categoryFilter
@@ -39,9 +43,12 @@ class PreviewModel : public QAbstractTableModel {
   void setPorts(std::vector<vpe::PortInfo> ports);
   int visibleCount() const { return static_cast<int>(visible_.size()); }
   int totalCount() const { return static_cast<int>(ports_.size()); }
-  int concatCount() const { return concatCount_; }
-  int checkCount() const { return checkCount_; }
+  int abnormalCount() const { return abnormalCount_; }
   int normalCount() const { return normalCount_; }
+  int inputCount() const { return inputCount_; }
+  int outputCount() const { return outputCount_; }
+  int inoutCount() const { return inoutCount_; }
+  QVariantList issues() const;
   QString directionFilter() const { return direction_; }
   QString categoryFilter() const { return category_; }
  signals:
@@ -54,5 +61,6 @@ class PreviewModel : public QAbstractTableModel {
   std::vector<vpe::PortInfo> ports_;
   std::vector<int> visible_;
   QString search_, direction_ = "all", category_ = "all";
-  int concatCount_ = 0, checkCount_ = 0, normalCount_ = 0;
+  int normalCount_ = 0, abnormalCount_ = 0;
+  int inputCount_ = 0, outputCount_ = 0, inoutCount_ = 0;
 };

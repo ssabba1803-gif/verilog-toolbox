@@ -28,23 +28,29 @@ void BackendQtTest::previewFilterAndCounts() {
   en.checkInfo.kind = "assign";
   en.checkInfo.line = 28;
   en.checkInfo.endLine = 28;
+  en.checkInfo.fileBase = "top.v";
   m.setPorts({clk, dout, sda, aa, en});
   QCOMPARE(m.totalCount(), 5);
-  QCOMPARE(m.concatCount(), 1);
-  QCOMPARE(m.checkCount(), 1);
-  QCOMPARE(m.normalCount(), 3);
+  QCOMPARE(m.abnormalCount(), 1);
+  QCOMPARE(m.normalCount(), 4);
+  QCOMPARE(m.inputCount(), 3);
+  QCOMPARE(m.outputCount(), 1);
+  QCOMPARE(m.inoutCount(), 1);
   QCOMPARE(m.visibleCount(), 5);
+  QCOMPARE(m.issues().size(), 1);
+  QCOMPARE(m.issues()[0].toMap().value("index").toInt(), 4);
+  QCOMPARE(m.issues()[0].toMap().value("name").toString(),
+           QStringLiteral("en"));
+  QCOMPARE(m.issues()[0].toMap().value("file").toString(),
+           QStringLiteral("top.v"));
   m.setDirectionFilter("input");
   QCOMPARE(m.visibleCount(), 3);
-  m.setCategoryFilter("check");
+  m.setCategoryFilter("abnormal");
   QCOMPARE(m.visibleCount(), 1);
   QCOMPARE(m.sourceRow(0), 4);
   m.setDirectionFilter("all");
-  m.setCategoryFilter("concat");
-  QCOMPARE(m.visibleCount(), 1);
-  QCOMPARE(m.sourceRow(0), 3);
   m.setCategoryFilter("normal");
-  QCOMPARE(m.visibleCount(), 3);
+  QCOMPARE(m.visibleCount(), 4);
   m.setCategoryFilter("all");
   m.setSearch("SYS_CLK");
   QCOMPARE(m.visibleCount(), 1);

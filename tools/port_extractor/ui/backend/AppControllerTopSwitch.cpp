@@ -3,10 +3,6 @@
 #include <string>
 #include "../../core/parser/TopLinkApply.h"
 
-void VpeAppController::refreshTopUi() {
-  top_.refresh(result_, currentModule_);
-}
-
 void VpeAppController::chooseTopInstance(int index) {
   if (busy_) { return; }
   if (currentModule_ < 0 ||
@@ -37,7 +33,6 @@ void VpeAppController::chooseTopInstance(int index) {
     config_.topInstanceChoice[m.name] = path.toStdString();
     appendLog("Top 인스턴스 선택: " + path);
   }
-  refreshTopUi();
   updateBlock();
   pushUi();
 }

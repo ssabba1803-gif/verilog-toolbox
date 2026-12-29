@@ -51,6 +51,7 @@ void VpeAppController::onWorkerDone() {
     pushUi();
     return;
   }
+  if (advanceAutoTop()) { return; }
   applyResult();
   canSave_ = true;
   screen_ = "result";

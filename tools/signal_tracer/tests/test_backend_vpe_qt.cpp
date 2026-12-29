@@ -13,6 +13,9 @@ void BackendQtTest::vpeControllerState() {
   QVERIFY(c.ui().value("statusText").toString().contains(
       QStringLiteral("자동 다시 읽기")));
   QVERIFY(!c.steps().isEmpty());
+  QCOMPARE(c.ui().value("inputName").toString(), QString());
+  QCOMPARE(c.ui().value("topPath").toString(), QString());
+  QVERIFY(!c.ui().contains("topStatus"));
   c.reset();
   QCOMPARE(c.ui().value("hasInput").toBool(), false);
 }

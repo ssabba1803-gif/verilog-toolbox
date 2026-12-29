@@ -79,9 +79,14 @@ RowLayout {
       onClicked: cells.host.checkClicked()
     }
   }
-  Text {
-    text: cells.host.status.length > 0 ? "▲" : ""
-    color: Theme.warn; font.pixelSize: 12
+  Image {
+    // VS Code 스타일 상태 아이콘: 정상 = 얇은 선 체크, 비정상 = 삼각 느낌표
+    source: cells.host.issue ? "icons/status_warn.svg"
+                             : "icons/status_ok.svg"
+    width: 14; height: 14
+    sourceSize.width: 28; sourceSize.height: 28
+    smooth: true
     Layout.preferredWidth: 14
+    Layout.alignment: Qt.AlignVCenter
   }
 }
