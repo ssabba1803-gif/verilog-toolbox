@@ -34,8 +34,8 @@ void collectDiags(ast::Compilation& comp, const SourceManager& sm,
   const auto& all = comp.getAllDiagnostics();
   // 깊게 깨진 파일은 진단이 수만 건 나올 수 있다. 앞의 cap건만 남겨
   // 화면·저장이 멈추지 않게 하고, 전체 건수를 요약 진단으로 알린다.
-  constexpr size_t kDiagCap = 200;
-  size_t kept = 0;
+  constexpr int kDiagCap = 200;
+  int kept = 0;
   for (const Diagnostic& d : all) {
     if (kept >= kDiagCap) { break; }
     RawDiagnostic rd;
@@ -48,7 +48,7 @@ void collectDiags(ast::Compilation& comp, const SourceManager& sm,
     res.diagnostics.push_back(rd);
     ++kept;
   }
-  if (all.size() > kDiagCap) {
+  if (static_cast<int>(all.size()) > kDiagCap) {
     RawDiagnostic rd;
     rd.code = "vpe-diag-cap";
     rd.isWarning = true;
