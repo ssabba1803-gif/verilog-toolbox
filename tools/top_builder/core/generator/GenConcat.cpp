@@ -44,7 +44,8 @@ void appendAssigns(const QVector<AssignPair>& pairs, QStringList& out) {
 
 void planOne(const ModuleSource& m, const InputRow& row,
              QHash<QString, QString>& wireByRow, QStringList& wireLines,
-             QStringList& assignLines, QSet<QString>& used) {
+             QVector<CatWireDecl>& wireItems, QStringList& assignLines,
+             QSet<QString>& used) {
   for (const ConcatRow& c : m.concatRows) {
     if (c.port != row.signal) { continue; }
     if (concatRowUndecomposable(c)) { return; }
@@ -52,6 +53,7 @@ void planOne(const ModuleSource& m, const InputRow& row,
   const QString base = m.instanceName + "_" + row.signal + "_cat";
   const QString name = uniqueWire(base, used);
   wireLines << wireDecl(row.bitDepth, name);
+  wireItems.append(CatWireDecl{row.bitDepth, name});
   wireByRow.insert(rowKey(m, row.excelRow), name);
   QVector<AssignPair> pairs;
   for (const ConcatRow& c : m.concatRows) {
@@ -77,7 +79,8 @@ ConcatOutput planConcat(const QVector<ModuleSource>& modules,
   for (const ModuleSource& m : modules) {
     for (const InputRow& row : m.rows) {
       if (!row.isConcat) { continue; }
-      planOne(m, row, out.wireByRow, out.wireLines, out.assignLines, used);
+      planOne(m, row, out.wireByRow, out.wireLines, out.wireItems,
+              out.assignLines, used);
     }
   }
   return out;

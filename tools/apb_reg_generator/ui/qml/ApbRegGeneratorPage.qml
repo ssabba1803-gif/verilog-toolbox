@@ -8,8 +8,8 @@ Item {
   Backdrop { anchors.fill: parent }
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 20
-    spacing: 12
+    anchors.margins: 10
+    spacing: 6
     TopBar {
       Layout.fillWidth: true
       Layout.rightMargin: 140
@@ -18,6 +18,9 @@ Item {
       recentFiles: page.ui.recentFiles || []
       onModuleEdited: function (value) { apbReg.setModuleName(value) }
       onTemplateRequested: dialogs.openTemplate()
+      onOpenRequested: dialogs.openExcel()
+      onValidateRequested: apbReg.runValidation()
+      onGenerateRequested: apbReg.generateRtl()
       onCompareRequested: apbDiffer.openDiff()
       onRecentChosen: function (path) { apbReg.openRecent(path) }
     }
@@ -27,9 +30,6 @@ Item {
       fileName: page.ui.fileName || ""
       statusText: page.ui.statusText || ""
       validationOk: page.ui.validationOk === true
-      onOpenRequested: dialogs.openExcel()
-      onValidateRequested: apbReg.runValidation()
-      onGenerateRequested: apbReg.generateRtl()
     }
     AutoReloadBar {
       visible: page.ui.hasFile === true

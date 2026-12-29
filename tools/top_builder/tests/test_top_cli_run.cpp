@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <QRegularExpression>
 #include <QFile>
 #include <QString>
 #include <QTemporaryDir>
@@ -50,7 +51,8 @@ TEST(TopCliRun, GenerateVerifyReportAndExternalVerify) {
   EXPECT_EQ(ext.exitCode, 0) << ext.output.toStdString();
   EXPECT_TRUE(ext.output.contains("L1 검증 PASS"));
   const QString bad = tmp.filePath("bad.v");
-  writeText(bad, QString(code).replace(".y (y_out)", ".y (bb)"));
+  const QRegularExpression yRe(".y\\s*\\(y_out\\)");
+  writeText(bad, QString(code).replace(yRe, ".y (bb)"));
   const auto extBad = top::verify::executeTopBuildCli(
       {"--excel", concatExcelDir(), "--verify-external", bad});
   EXPECT_EQ(extBad.exitCode, 1) << extBad.output.toStdString();

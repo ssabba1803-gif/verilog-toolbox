@@ -8,12 +8,13 @@ Item {
   Backdrop { anchors.fill: parent }
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 18
-    spacing: 8
+    anchors.margins: 10
+    spacing: 6
     HierHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       recentFiles: page.ui.recentFiles || []
+      pathText: page.ui.inputPath || ""
       onFolderRequested: dialogs.openFolder()
       onFilelistRequested: dialogs.openFilelist()
       onFilesRequested: dialogs.openFiles()

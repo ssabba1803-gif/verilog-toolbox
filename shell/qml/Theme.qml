@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 
+// 셸 전용 토큰(공통 Pickle Purple + 타이틀바·사이드바 색).
 QtObject {
   readonly property color bg: "#0E0F12"
   readonly property color panel: "#1A1C26"
@@ -28,6 +29,8 @@ QtObject {
   readonly property int radiusDialog: 14
   readonly property int radiusWindow: 18
   readonly property int pill: 999
+  readonly property string mono:
+      Qt.platform.os === "windows" ? "Consolas" : "Monospace"
   readonly property color titleBar: "#0E0F12"
   readonly property color sidebar: "#16181F"
 }

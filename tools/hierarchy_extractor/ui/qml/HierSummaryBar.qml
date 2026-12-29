@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// ② 추출 요약 칩: Top · 인스턴스 · 깊이 · 모듈 · 오류/경고 · 미연결 · 시간.
-GlassPanel {
+// ② 추출 요약 칩(프레임리스): Top · 인스턴스 · 깊이 · 모듈 · 오류/경고 · 시간.
+Item {
   id: bar
   property var ui: ({})
   readonly property var chips: [
@@ -15,11 +15,12 @@ GlassPanel {
     ["소요", bar.ui.elapsedText || "-"]
   ]
 
-  implicitHeight: 70
+  implicitHeight: chipsCol.implicitHeight + 8
 
   ColumnLayout {
+    id: chipsCol
     anchors.fill: parent
-    anchors.margins: 10
+    anchors.margins: 4
     spacing: 5
     RowLayout {
       Layout.fillWidth: true

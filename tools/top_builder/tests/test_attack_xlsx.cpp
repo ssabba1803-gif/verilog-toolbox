@@ -20,10 +20,11 @@ TEST(AttackXlsx, SpacesCaseBlankRowAndCachedFormulaPass) {
   ASSERT_TRUE(res.ok);
   ASSERT_EQ(res.modules.size(), 1);
   EXPECT_EQ(res.modules.at(0).rows.size(), 4);  // 빈 행(5행)은 건너뛴다
-  EXPECT_TRUE(res.code.contains("  input  [7:0] din,\n"));
-  EXPECT_TRUE(res.code.contains("  input  [7:0] en,\n"));
-  EXPECT_TRUE(res.code.contains("  input  [7:0] mode,\n"));
-  EXPECT_TRUE(res.code.contains("  output [7:0] dout\n"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "  input  [7:0] din,"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "  input  [7:0] en,"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "  input  [7:0] mode"))
+      << res.code.toStdString();
+  EXPECT_TRUE(testutil::hasCode(res.code, "  output [7:0] dout"));
   EXPECT_EQ(res.portCount, 4);
   EXPECT_EQ(res.wireCount, 0);
 #endif

@@ -29,9 +29,9 @@ TEST(ReaderXlsx, ReadsFiveColumnWorkbookAndBuildsTop) {
   EXPECT_GT(at10, at2);
   EXPECT_TRUE(res.code.contains("// Parameters used: WIDTH\n"));
   EXPECT_TRUE(res.code.contains("[WIDTH-1:0]"));
-  EXPECT_TRUE(res.code.contains(".mode (4'hF)"));
-  EXPECT_TRUE(res.code.contains(".flag ()"));
-  EXPECT_TRUE(res.code.contains(".nc_o ()"));
+  EXPECT_TRUE(testutil::hasCode(res.code, ".mode (4'hF)"));
+  EXPECT_TRUE(testutil::hasCode(res.code, ".flag (/*NC*/)"));
+  EXPECT_TRUE(testutil::hasCode(res.code, ".nc_o (/*NC*/)"));
   EXPECT_EQ(res.portCount, 4);
   EXPECT_EQ(res.wireCount, 1);
 #endif

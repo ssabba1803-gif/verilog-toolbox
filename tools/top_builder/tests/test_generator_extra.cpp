@@ -25,8 +25,8 @@ TEST(Generator, ScalarPortHasNoRangeAndNoParams) {
   QString code, err;
   ASSERT_TRUE(top::generateTop("top", mods, chk.nets, chk.params, code, err));
   EXPECT_TRUE(code.contains("// Parameters used: (none)\n"));
-  EXPECT_TRUE(code.contains("  input  clk,\n"));
-  EXPECT_TRUE(code.contains("  output y\n"));
+  EXPECT_TRUE(testutil::hasCode(code, "  input  clk,"));
+  EXPECT_TRUE(testutil::hasCode(code, "  output y"));
   EXPECT_FALSE(code.contains("wire"));
 }
 

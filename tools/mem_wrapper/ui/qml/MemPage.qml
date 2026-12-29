@@ -5,11 +5,12 @@ Item {
   property var ui: memWrapper.ui
   Backdrop { anchors.fill: parent }
   ColumnLayout {
-    anchors.fill: parent; anchors.margins: 20
-    spacing: 10
+    anchors.fill: parent; anchors.margins: 10
+    spacing: 6
     MemHeader {
       Layout.fillWidth: true; Layout.rightMargin: 140
       recentFiles: page.ui.recentFiles || []
+      pathText: page.ui.inputPath || ""
       onOpenExcelRequested: dialogs.openExcel()
       onTemplateRequested: dialogs.openTemplate()
       onConvertRequested: dialogs.openConvert()

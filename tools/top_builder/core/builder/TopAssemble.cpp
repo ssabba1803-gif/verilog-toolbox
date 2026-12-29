@@ -4,6 +4,7 @@
 #include "builder/TopBuilder.h"
 #include "validator/ClockResetLint.h"
 #include "validator/ConcatValidator.h"
+#include "validator/FpgaWarn.h"
 #include "validator/ModuleSignalChecks.h"
 #include "validator/NetValidator.h"
 #include "validator/TopLogicWarn.h"
@@ -34,6 +35,7 @@ BuildResult assembleBuild(BuildResult res,
   if (!res.errors.isEmpty()) { return res; }
   res.warnings = checkClockResetLint(res.modules);
   res.warnings += checkTopLogicNotes(res.modules);
+  res.warnings += checkFpgaWarnings(res.modules, res.nets);
   QString code;
   QString err;
   if (!regenerateTop(res, topName, code, err)) {

@@ -28,6 +28,8 @@ struct PortInfo {
   std::string topType;
   // Top wire/reg 넷에 연결된 인스턴스·Top 로직 표시(없으면 미연결).
   std::string connectedTo;
+  // USE_FPGA 조건 열 값(빈칸 = 조건 없음, NO_PORT · NC · ON 시 연결 넷).
+  std::string useFpga;
   // Top 로직 연결 점검 문장(노란색 표시 대상).
   std::string checkNote;
   TopCheckInfo checkInfo;

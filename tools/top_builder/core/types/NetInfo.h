@@ -24,6 +24,9 @@ struct NetUse {
   int sliceHi = 0;
   int sliceLo = 0;
   bool logic = false;  // 점검 열(Top 로직 연결) 행
+  // 조건 매크로(USE_FPGA 등)에 따른 사용 상태: 0=항상, 1=OFF에서만, 2=ON에서만.
+  int condState = 0;
+  QString condMacro;
 };
 
 // 동일 Top Net Name 하나에 대한 검증 결과 요약.
@@ -35,6 +38,9 @@ struct NetInfo {
   bool sliced = false;
   int spanHi = 0;    // sliced일 때 Top 선언의 최상위 비트(선언은 [spanHi:0])
   bool hasLogic = false;  // 이 네트에 Top 로직 연결(점검) 행이 있다
+  // 네트 자체의 조건 상태(모든 사용처가 같은 조건일 때만 0이 아님).
+  int condState = 0;  // 0=항상, 1=macro OFF에서만(ifndef), 2=ON에서만(ifdef)
+  QString condMacro;
   QVector<NetUse> uses;
 };
 

@@ -1,54 +1,75 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Hierarchy Extractor 상단: 제목 + 부제 + 최근 목록 + 열기 버튼 3종.
+// 상단 한 줄: Hier Tree · 폴더/.f → 계층 Excel · 아이콘 3종 · 최근 파일 ·
+// 입력 경로. (Port Ext / Top Gen 헤더 패밀리룩)
 RowLayout {
   id: bar
   property var recentFiles: []
+  property string pathText: ""
   signal folderRequested()
   signal filelistRequested()
   signal filesRequested()
   signal recentChosen(string path)
 
   z: 50
-  spacing: 8
+  spacing: 6
 
-  ColumnLayout {
-    spacing: 1
-    Text {
-      text: "Hier Tree"
-      color: Theme.textMain
-      font.pixelSize: 20
-      font.bold: true
-    }
-    Text {
-      text: "폴더·.f → 전체 계층 Excel · 문법 검사 .txt"
-      color: Theme.accent
-      font.pixelSize: 12
-    }
+  Text {
+    text: "Hier Tree"
+    color: Theme.textMain
+    font.pixelSize: 18
+    font.bold: true
   }
-  Item { Layout.fillWidth: true }
-  RecentMenu {
-    entries: bar.recentFiles
-    onChosen: function (path) { bar.recentChosen(path) }
+  Text {
+    text: "폴더·.f → 계층 Excel · 문법 검사"
+    color: Theme.textDim
+    font.pixelSize: 11
+    Layout.alignment: Qt.AlignBottom
+    Layout.bottomMargin: 2
+    Layout.rightMargin: 4
   }
-  PillButton {
-    text: "폴더 열기"
+  HeaderIconButton {
+    objectName: "hierFolderButton"
     iconSource: "icons/folder_open.svg"
-    tip: "RTL 폴더 전체 계층 추출"
-    highlight: true
+    tip: "RTL 폴더 열기 (전체 계층 추출)"
     onClicked: bar.folderRequested()
   }
-  PillButton {
-    text: ".f 열기"
+  HeaderIconButton {
+    objectName: "hierFilelistButton"
     iconSource: "icons/file.svg"
     tip: "filelist(.f) 파일로 열기"
     onClicked: bar.filelistRequested()
   }
-  PillButton {
-    text: "파일 선택"
+  HeaderIconButton {
+    objectName: "hierFilesButton"
     iconSource: "icons/file_plus.svg"
     tip: "Verilog(.v/.sv) 파일 직접 선택"
     onClicked: bar.filesRequested()
+  }
+  Rectangle {
+    width: 1
+    height: 18
+    color: Theme.borderMid
+    Layout.leftMargin: 2
+    Layout.rightMargin: 2
+  }
+  RecentMenu {
+    entries: bar.recentFiles
+    onChosen: function (path) { bar.recentChosen(path) }
+  }
+  Item {
+    Layout.fillWidth: true
+    Layout.minimumWidth: 40
+    Layout.preferredHeight: 24
+    Text {
+      anchors.fill: parent
+      horizontalAlignment: Text.AlignRight
+      verticalAlignment: Text.AlignVCenter
+      text: bar.pathText
+      color: Theme.textDim
+      font.pixelSize: 11
+      elide: Text.ElideMiddle
+    }
   }
 }

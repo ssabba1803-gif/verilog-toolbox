@@ -7,8 +7,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-// 사이드바에 보여 줄 도구 목록(id, title, subtitle, qmlUrl).
-// 새 도구 추가 시 main.cpp에서 add() 한 줄만 더 부르면 된다.
+// 사이드바에 보여 줄 도구 목록(id, title, qmlUrl).
+// 새 도구 추가 시 ToolSetup.cpp에서 add() 한 줄만 더 부르면 된다.
 // 사용자가 바꾼 사이드바 순서는 QSettings(sidebar/order)에 자동 저장된다.
 class ToolRegistry : public QObject {
   Q_OBJECT
@@ -20,8 +20,7 @@ class ToolRegistry : public QObject {
   ~ToolRegistry() override;
   QVariantList tools() const;
   bool customOrder() const { return order_ != defaultIds_; }
-  void add(const QString& id, const QString& title,
-           const QString& subtitle, const QString& qmlUrl);
+  void add(const QString& id, const QString& title, const QString& qmlUrl);
   Q_INVOKABLE void moveUp(int index);
   Q_INVOKABLE void moveDown(int index);
   Q_INVOKABLE void resetOrder();

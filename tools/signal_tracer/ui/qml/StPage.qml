@@ -20,8 +20,8 @@ Item {
   Backdrop { anchors.fill: parent }
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 18
-    spacing: 8
+    anchors.margins: 10
+    spacing: 6
     StHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140

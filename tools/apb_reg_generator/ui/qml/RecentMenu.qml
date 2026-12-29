@@ -1,23 +1,26 @@
 import QtQuick
 import QtQuick.Controls
 
-// 최근 연 파일 드롭다운. 파일명은 진하게, 경로는 흐리게 보조 표시한다.
+// 최근 연 파일 드롭다운(헤더 아이콘 버튼). 파일명은 진하게, 경로는 희미하게.
 // 없는 파일은 "(이동/삭제됨)"으로 보이고 클릭하면 정리 안내가 뜬다.
 Item {
   id: root
   objectName: "recentMenuRoot"
   property var entries: []
-  property string buttonText: "최근 파일"
+  property string tip: "최근 파일"
   signal chosen(string path)
   z: 100
-  implicitWidth: btn.implicitWidth
-  implicitHeight: btn.implicitHeight
+  implicitWidth: 30
+  implicitHeight: 30
 
-  PillButton {
+  HeaderIconButton {
     id: btn
-    text: root.entries.length > 0 ? root.buttonText + " ▾" : root.buttonText
+    anchors.fill: parent
+    iconSource: "icons/rotate.svg"
+    tip: root.entries.length > 0
+         ? root.tip + " (" + root.entries.length + "개)"
+         : root.tip
     enabled: root.entries.length > 0
-    highlight: pop.visible
     onClicked: pop.visible = !pop.visible
   }
   Rectangle {
@@ -25,10 +28,11 @@ Item {
     objectName: "recentPopup"
     visible: false
     z: 200
-    y: btn.height + 6
-    width: 360
+    x: root.width - width
+    y: root.height + 6
+    width: 340
     height: Math.min(root.entries.length * 46 + 12, 300)
-    radius: 12
+    radius: Theme.radiusButton
     color: "#FF1E202C"
     border.width: 1
     border.color: "#40FFFFFF"

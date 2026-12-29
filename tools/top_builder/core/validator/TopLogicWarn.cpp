@@ -5,6 +5,10 @@
 namespace top {
 
 QString logicNoteMessage(const QString& note) {
+  const bool macro = note.contains(QLatin1String("`ifdef")) ||
+                     note.contains(QLatin1String("`ifndef")) ||
+                     note.contains(QLatin1String("`elsif"));
+  if (macro) { return QStringLiteral("매크로 점검 — ") + note; }
   static const QRegularExpression lRe(QStringLiteral("\\bL(\\d+)"));
   const QRegularExpressionMatch lm = lRe.match(note);
   if (lm.hasMatch()) {

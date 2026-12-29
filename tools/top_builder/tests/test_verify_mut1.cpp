@@ -10,7 +10,7 @@ using top::verify::VerifyResult;
 TEST(VerifyMutation, MissingConnectionIsCaught) {
   const top::BuildResult b = vtest::baseFixture();
   ASSERT_TRUE(b.errors.isEmpty());
-  const QString code = vtest::replaceOnce(b.code, ".d (din)", ".d ()");
+  const QString code = vtest::replaceOnce(b.code, ".d (din)", ".d (/*NC*/)");
   const VerifyResult v = vtest::verifyMutated(b, code);
   EXPECT_FALSE(v.ok);
   EXPECT_TRUE(vtest::hasPortStatus(v, Status::Missing, "d"))

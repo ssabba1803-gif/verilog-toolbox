@@ -40,9 +40,9 @@ TEST(MultiSlice, ExpandedSlicesFeedGeneratorSvgStubConstraints) {
   QString code, err;
   ASSERT_TRUE(top::generateTop("top", insts, chk.nets, chk.params, code, err))
       << err.toStdString();
-  EXPECT_TRUE(code.contains("  input  [7:0] data_0,"));
-  EXPECT_TRUE(code.contains("    .din (data_1[7:0]),"));
-  EXPECT_TRUE(code.contains("    .dout (out_1[7:0])\n"));
+  EXPECT_TRUE(testutil::hasCode(code, "  input  [7:0] data_0,"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .din (data_1[7:0]),"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .dout (out_1[7:0])"));
   const QString svg = top::buildBlockSvg("top", insts, chk.nets);
   EXPECT_TRUE(xmlOk(svg));
   EXPECT_TRUE(svg.contains("su1_lane_0"));

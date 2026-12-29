@@ -32,6 +32,7 @@ struct TopPortLink {
   std::string topType;  // input|output|inout|wire|reg|const|concat|""
   // wire/reg일 때 같은 넷에 물린 다른 인스턴스·Top 로직 표시(쉼표 구분).
   std::string connectedTo;
+  std::string useFpga;    // USE_FPGA 열 값(빈칸 · NO_PORT · NC · 넷 이름)
   std::string checkNote;  // Top 로직 연결 점검 문장(없으면 빈 값)
   TopCheckInfo checkInfo;  // 점검 위치 메타데이터(UI용)
   std::vector<TopConcatItem> concatItems;

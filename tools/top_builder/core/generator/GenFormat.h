@@ -22,7 +22,9 @@ QString headerComment(const QString& topName,
                       const QStringList& params);
 
 QString instanceBlock(const ModuleSource& module,
-                      const QHash<QString, QString>& catWires);
+                      const QHash<QString, QString>& catWires,
+                      const QHash<QString, QString>& netComments,
+                      QString& error);
 
 }  // namespace gen
 }  // namespace top

@@ -42,7 +42,7 @@ bool TemplateWriter::write(const QString& filePath, QString& error) {
 #else
 namespace apb {
 bool TemplateWriter::write(const QString&, QString& error) {
-  error = "libxlsxwriter v1.2.2가 반입되지 않아 이 빌드에서는 템플릿을 "
+  error = "Excel 쓰기 모듈이 반입되지 않아 이 빌드에서는 템플릿을 "
           "만들 수 없습니다.";
   return false;
 }

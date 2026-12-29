@@ -8,10 +8,10 @@
 
 namespace {
 void addAll(ToolRegistry& reg) {
-  reg.add("a", "Tool A", "sub", "qrc:/a.qml");
-  reg.add("b", "Tool B", "sub", "qrc:/b.qml");
-  reg.add("c", "Tool C", "sub", "qrc:/c.qml");
-  reg.add("d", "Tool D", "sub", "qrc:/d.qml");
+  reg.add("a", "Tool A", "qrc:/a.qml");
+  reg.add("b", "Tool B", "qrc:/b.qml");
+  reg.add("c", "Tool C", "qrc:/c.qml");
+  reg.add("d", "Tool D", "qrc:/d.qml");
 }
 QStringList ids(const ToolRegistry& reg) {
   QStringList out;
@@ -82,6 +82,6 @@ TEST(SidebarOrder, ResetRestoresDefaultAndNewToolMerges) {
   QSettings store2(file, QSettings::IniFormat);
   ToolRegistry reg2(&store2);
   addAll(reg2);
-  reg2.add("e", "Tool E", "sub", "qrc:/e.qml");
+  reg2.add("e", "Tool E", "qrc:/e.qml");
   EXPECT_EQ(ids(reg2), (QStringList{"a", "c", "b", "d", "e"}));
 }

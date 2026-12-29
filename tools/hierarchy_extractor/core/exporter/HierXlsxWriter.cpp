@@ -60,7 +60,7 @@ bool writeReportXlsx(const QString& path, const ReportBook& book,
 namespace hv {
 bool writeReportXlsx(const QString&, const ReportBook&, QString& error) {
   error = QStringLiteral(
-      "libxlsxwriter가 반입되지 않아 Excel을 저장할 수 없습니다.");
+      "Excel 쓰기 모듈이 반입되지 않아 Excel을 저장할 수 없습니다.");
   return false;
 }
 }  // namespace hv

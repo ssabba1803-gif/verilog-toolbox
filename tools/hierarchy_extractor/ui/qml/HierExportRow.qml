@@ -26,7 +26,7 @@ RowLayout {
   PillButton {
     text: "폴더 전체 문법 검사 → .txt"
     iconSource: "icons/doc.svg"
-    tip: "slang 문법 검사 결과 .txt 저장"
+    tip: "문법 검사 결과 .txt 저장"
     onClicked: row.syntaxRequested()
   }
   Item { Layout.fillWidth: true }

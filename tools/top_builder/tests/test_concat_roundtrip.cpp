@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "test_util.h"
 #include <QString>
 #include "builder/TopBuilder.h"
 
@@ -18,21 +19,21 @@ TEST(ConcatRoundTrip, PortExtractorExcelBuildsEquivalentTop) {
   }
   ASSERT_TRUE(res.ok);
   // 원본 top: leaf u_sub (.aa({bb,cc,dd}), .en(en_test), .y(y_out))
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign su1_leaf_aa_cat[15:8] = bb[7:0];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign su1_leaf_aa_cat[7:4]  = cc[3:0];\n"));
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign su1_leaf_aa_cat[3:0]  = dd[3:0];\n"));
-  EXPECT_TRUE(res.code.contains("    .aa (su1_leaf_aa_cat),\n"));
-  EXPECT_TRUE(res.code.contains("    .en (en_test),\n"));
-  EXPECT_TRUE(res.code.contains("    .y (y_out)\n"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .aa (su1_leaf_aa_cat),"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .en (en_test),"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .y (y_out)"));
   // 원본 top: src u_src (.clk(clk), .bb(bb), .cc(cc), .dd(dd))
-  EXPECT_TRUE(res.code.contains("    .clk (clk),\n"));
-  EXPECT_TRUE(res.code.contains("    .bb (bb),\n"));
-  EXPECT_TRUE(res.code.contains("    .cc (cc),\n"));
-  EXPECT_TRUE(res.code.contains("    .dd (dd)\n"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .clk (clk),"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .bb (bb),"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .cc (cc),"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .dd (dd)"));
   // 원본 top: assign en_test = regb[4] → L11 비차단 경고로 전달
   bool warned = false;
   for (const top::LintWarning& w : res.warnings) {

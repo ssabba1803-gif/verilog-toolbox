@@ -2,6 +2,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "MacroScan.h"
+#include "TopLinkFpga.h"
 #include "TopLinkPrepare.h"
 #include "TopLinkSlang.h"
 #include "../file_guard/PathUtil.h"
@@ -65,6 +67,9 @@ TopAnalysis analyzeTopLinks(const ExtractConfig& cfg,
   topCfg.extraIncludeDirs = topExtraDirs(cfg, prep);
   PreparedInputs topPrep = prepareInputs(topCfg, tempRoot);
   copyPrepWarnings(topPrep, out);
+  for (const SourceText& st : topPrep.sources) {
+    addMacroDirectiveWarnings(st.path, st.text, out.diagnostics);
+  }
   if (!topPrep.ok || topPrep.utf8Files.empty()) {
     cleanupPrepared(topPrep);
     return out;
@@ -78,7 +83,8 @@ TopAnalysis analyzeTopLinks(const ExtractConfig& cfg,
     }
   }
   const TopSlangRequest req = buildTopRequest(cfg, prep, topPrep, targets);
-  const TopSlangOutcome sl = collectTopLinks(req);
+  TopSlangOutcome sl = collectTopLinks(req);
+  runFpgaCompare(sl, req);
   for (PreparedInputs& sp : supports) { cleanupPrepared(sp); }
   cleanupPrepared(topPrep);
   mergeTopOutcome(sl, cfg, targets, out);

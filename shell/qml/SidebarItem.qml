@@ -3,7 +3,6 @@ import QtQuick
 Rectangle {
   id: item
   property string title: ""
-  property string subtitle: ""
   property string iconSource: ""
   property bool selected: false
   property bool canMoveUp: false

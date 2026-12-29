@@ -42,6 +42,7 @@ std::vector<PortsRow> buildPortsRows(const ModuleInfo& m) {
     r.topType = p.topType;
     r.connectedTo = p.connectedTo;
     r.checkNote = p.checkNote;
+    r.useFpga = p.useFpga;
     out.push_back(r);
   }
   return out;

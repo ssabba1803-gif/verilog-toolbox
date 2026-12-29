@@ -18,7 +18,7 @@ VerifyResult verifyTopCode(
   res.topName = topName;
   if (!slangAvailable()) {
     res.fatalError =
-        "Verilog 문법 분석 엔진(slang)이 포함되지 않은 빌드입니다.";
+        "Verilog 문법 분석 엔진이 포함되지 않은 빌드입니다.";
     res.elapsedMs = static_cast<int>(timer.elapsed());
     return res;
   }

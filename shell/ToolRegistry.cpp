@@ -54,11 +54,10 @@ void ToolRegistry::saveOrder() {
 }
 
 void ToolRegistry::add(const QString& id, const QString& title,
-                       const QString& subtitle, const QString& qmlUrl) {
+                       const QString& qmlUrl) {
   QVariantMap entry;
   entry.insert(QStringLiteral("id"), id);
   entry.insert(QStringLiteral("title"), title);
-  entry.insert(QStringLiteral("subtitle"), subtitle);
   entry.insert(QStringLiteral("qmlUrl"), qmlUrl);
   byId_.insert(id, entry);
   if (!defaultIds_.contains(id)) { defaultIds_ << id; }

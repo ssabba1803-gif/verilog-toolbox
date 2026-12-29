@@ -32,12 +32,12 @@ TEST(Instances, AutoNumberSuffixesNonClockNets) {
   QString code, errText;
   ASSERT_TRUE(top::generateTop("top", insts, chk.nets, chk.params, code,
                                errText)) << errText.toStdString();
-  EXPECT_TRUE(code.contains(".din (data_in_0),"));
-  EXPECT_TRUE(code.contains(".din (data_in_1),"));
-  EXPECT_TRUE(code.contains(".dout (data_out_0)"));
-  EXPECT_TRUE(code.contains(".clk (clk),"));
-  EXPECT_TRUE(code.contains("input  [7:0] data_in_0,"));
-  EXPECT_TRUE(code.contains("output [7:0] data_out_1"));
+  EXPECT_TRUE(testutil::hasCode(code, ".din (data_in_0),"));
+  EXPECT_TRUE(testutil::hasCode(code, ".din (data_in_1),"));
+  EXPECT_TRUE(testutil::hasCode(code, ".dout (data_out_0)"));
+  EXPECT_TRUE(testutil::hasCode(code, ".clk (clk),"));
+  EXPECT_TRUE(testutil::hasCode(code, "input  [7:0] data_in_0,"));
+  EXPECT_TRUE(testutil::hasCode(code, "output [7:0] data_out_1"));
 }
 
 TEST(Instances, PlaceholderWinsAndShareToggle) {
