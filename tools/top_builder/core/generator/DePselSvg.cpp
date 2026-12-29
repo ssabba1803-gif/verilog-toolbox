@@ -27,28 +27,44 @@ void emitBox(QString& o, const NodeBox& n, bool hl) {
   addText(o, cx, n.y + 40.0, "middle", 10.5, "#64748B", false, n.sub);
 }
 
+void emitDeEdge(QString& o, const EdgeLine& e, const QString& col) {
+  o += "  <path d=\"M " + num(e.x1) + " " + num(e.y1) + " C "
+      + num(e.c1x) + " " + num(e.c1y) + ", " + num(e.c2x) + " "
+      + num(e.c2y) + ", " + num(e.x2) + " " + num(e.y2)
+      + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"1.9\"/>\n";
+  o += "  <polygon points=\"" + num(e.x2) + "," + num(e.y2) + " "
+      + num(e.x2 - 4.2) + "," + num(e.y2 - 8.5) + " "
+      + num(e.x2 + 4.2) + "," + num(e.y2 - 8.5) + "\" fill=\"" + col
+      + "\"/>\n";
+}
+
+void emitApbEdge(QString& o, const EdgeLine& e, const QString& col) {
+  o += "  <path d=\"M " + num(e.x1) + " " + num(e.y1) + " L "
+      + num(e.laneX) + " " + num(e.y1) + " L " + num(e.laneX) + " "
+      + num(e.y2) + " L " + num(e.x2) + " " + num(e.y2)
+      + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"1.9\""
+      + " stroke-linejoin=\"round\"/>\n";
+  const double a = e.arrow > 0 ? 1.0 : -1.0;
+  o += "  <polygon points=\"" + num(e.x2) + "," + num(e.y2) + " "
+      + num(e.x2 - 8.5 * a) + "," + num(e.y2 - 4.2) + " "
+      + num(e.x2 - 8.5 * a) + "," + num(e.y2 + 4.2) + "\" fill=\""
+      + col + "\"/>\n";
+}
+
 void emitEdge(QString& o, const EdgeLine& e) {
   const QString col = e.apb ? "#7C3AED" : "#0284C7";
   const QString ink = e.apb ? "#5B21B6" : "#075985";
-  o += "  <path d=\"M " + num(e.x1) + " " + num(e.y1) + " C "
-      + num(e.c1x) + " " + num(e.y1) + ", " + num(e.c2x) + " "
-      + num(e.y2) + ", " + num(e.x2) + " " + num(e.y2)
-      + "\" fill=\"none\" stroke=\"" + col + "\" stroke-width=\"1.9\"/>\n";
-  o += "  <polygon points=\"" + num(e.x2) + "," + num(e.y2) + " "
-      + num(e.x2 - 8.5) + "," + num(e.y2 - 4.2) + " "
-      + num(e.x2 - 8.5) + "," + num(e.y2 + 4.2) + "\" fill=\"" + col
-      + "\"/>\n";
+  if (e.apb) { emitApbEdge(o, e, col); }
+  else { emitDeEdge(o, e, col); }
   QString label = e.label;
   if (e.multi) { label += " ×" + QString::number(e.fanout); }
-  const double mx = (e.x1 + 3.0 * e.c1x + 3.0 * e.c2x + e.x2) / 8.0;
-  const double my = (e.y1 + e.y2) / 2.0;
   const double w = std::max(28.0, textPx(label, 11.5) + 12.0);
   const double h = 19.0;
-  o += "  <rect x=\"" + num(mx - w / 2.0) + "\" y=\"" + num(my - h / 2.0)
+  o += "  <rect x=\"" + num(e.lx - w / 2.0) + "\" y=\"" + num(e.ly - h / 2.0)
       + "\" width=\"" + num(w) + "\" height=\"" + num(h)
       + "\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"" + col
       + "\" stroke-opacity=\"0.55\" stroke-width=\"1\"/>\n";
-  addText(o, mx, my + 4.1, "middle", 11.5, ink, true, label);
+  addText(o, e.lx, e.ly + 4.1, "middle", 11.5, ink, true, label);
 }
 
 QString joinedNotes(const QStringList& notes) {

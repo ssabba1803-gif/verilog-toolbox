@@ -10,6 +10,7 @@ set(TOP_TEST_SOURCES
   "test_generator_extra.cpp"
   "test_svg.cpp"
   "test_depsel_diagram.cpp"
+  "test_depsel_vertical.cpp"
   "test_stub.cpp"
   "test_clock_lint.cpp"
   "test_constraints.cpp"

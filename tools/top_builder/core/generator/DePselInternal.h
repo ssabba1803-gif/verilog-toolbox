@@ -9,17 +9,27 @@ namespace dsvg {
 
 constexpr double kW = 960.0;
 constexpr double kH = 720.0;
+constexpr double kTop = 84.0;
+constexpr double kBottom = 664.0;
+constexpr double kCenterX = 480.0;
+constexpr double kBoxH = 50.0;
+constexpr double kSpineW = 200.0;
+constexpr double kSideW = 180.0;
+constexpr double kLeftX = 78.0;
+constexpr double kRightX = 702.0;
 
 struct NodeBox {
   QString id;
   QString title;
   QString sub;
   bool top = false;
+  bool spine = false;
   int layer = 0;
+  int side = 0;  // 0 = center spine, -1 = left column, +1 = right
   double x = 0.0;
   double y = 0.0;
-  double w = 168.0;
-  double h = 46.0;
+  double w = kSpineW;
+  double h = kBoxH;
 };
 
 struct EdgeLine {
@@ -28,13 +38,20 @@ struct EdgeLine {
   QString label;
   bool apb = false;
   bool multi = false;
+  bool arc = false;
   int fanout = 1;
+  int arrow = 0;  // 0 = down, +1 = right, -1 = left
   double x1 = 0.0;
   double y1 = 0.0;
   double x2 = 0.0;
   double y2 = 0.0;
   double c1x = 0.0;
+  double c1y = 0.0;
   double c2x = 0.0;
+  double c2y = 0.0;
+  double laneX = 0.0;
+  double lx = 0.0;
+  double ly = 0.0;
 };
 
 struct Drawn {
@@ -44,6 +61,9 @@ struct Drawn {
 };
 
 Drawn layoutDrawn(const DePselDiagram& dg, const QString& topName);
+void placeSpine(Drawn& d);
+void placeSide(Drawn& d);
+void routeEdges(Drawn& d);
 
 QString num(double v);
 double textPx(const QString& text, double fontSize);
