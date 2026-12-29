@@ -42,6 +42,7 @@ class ApbDemuxAppController : public QObject {
   QString saveDir_;
   bool hasSaveDir_ = false;
   QString activeSubTop_;
+  QString filterSubTop_;
   int selectedRow_ = -1;
   bool hasFile_ = false;
   bool needFolder_ = false;

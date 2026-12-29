@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QSaveFile>
+#include "generator/TopGen.h"
 
 namespace apb_demux {
 
@@ -18,6 +19,17 @@ bool writeTextFile(const QString& path, const QString& text, QString& error) {
                 .arg(QDir::toNativeSeparators(path), f.errorString());
     return false;
   }
+  return true;
+}
+
+bool writeTopFile(const DemuxResult& res, QDir& d, QStringList& files,
+                  QString& error) {
+  if (res.topVerilog.isEmpty()) { return true; }
+  const QString topName = topFileName();
+  if (!writeTextFile(d.filePath(topName), res.topVerilog, error)) {
+    return false;
+  }
+  files << topName;
   return true;
 }
 
@@ -43,6 +55,9 @@ bool writeOutputs(const DemuxResult& res, const QString& dir,
     const QString path = d.filePath(unit.fileName);
     if (!writeTextFile(path, unit.verilog, error)) { return false; }
     files << unit.fileName;
+  }
+  if (!res.topVerilog.isEmpty()) {
+    return writeTopFile(res, d, files, error);
   }
   return true;
 }

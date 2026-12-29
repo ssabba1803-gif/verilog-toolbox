@@ -29,12 +29,16 @@ struct Issue {
 struct Row {
   int excelRow = 0;
   QString subTop, algorithm, baseText, endText, description;
+  QStringList targets;  // 쉼표로 나눈 명시 SubTop (ALL/* 제외)
+  bool all = false;     // ALL 또는 * 공통 슬레이브
   bool baseOk = false, endOk = false;
   quint16 base = 0, end = 0;
   QString defineBase, defineEnd;
   QStringList notes;
   int errorCount = 0;
   bool hasError() const { return errorCount > 0; }
+  bool common() const { return all; }
+  bool multi() const { return !all && targets.size() > 1; }
   QString baseHex() const;
   QString endHex() const;
   QString rangeText() const;
@@ -61,8 +65,10 @@ struct DemuxResult {
   QStringList subTops;
   QMap<QString, QVector<int>> groups;
   QString globalDefine;
+  QString topVerilog;
   QVector<ModuleUnit> modules;
   int errorCount() const;
+  int warningCount() const;
   int slaveCount(const QString& subTop) const;
   QString errorText() const;
   int moduleIndex(const QString& subTop) const;

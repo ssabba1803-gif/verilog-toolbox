@@ -71,7 +71,7 @@ bool ApbDemuxAppController::generate(const QString& folderUrlOrPath) {
     return true;
   }
   statusText_ = QString("저장했습니다: %1 (%2개 파일: global_define.vh + "
-                        "SubTop %3개)")
+                        "apb_demux_top.v + SubTop %3개)")
                     .arg(QDir::toNativeSeparators(saveDir_))
                     .arg(files.size()).arg(result_.modules.size());
   pushUi();
@@ -92,6 +92,7 @@ void ApbDemuxAppController::setSaveDir(const QString& folderUrlOrPath) {
 
 void ApbDemuxAppController::selectChip(const QString& subTop) {
   activeSubTop_ = subTop;
+  filterSubTop_ = subTop;
   selectedRow_ = -1;
   renderDiagram();
   pushUi();
@@ -101,10 +102,28 @@ void ApbDemuxAppController::toggleRow(int index) {
   if (index < 0 || index >= result_.rows.size()) { return; }
   if (selectedRow_ == index) {
     selectedRow_ = -1;
-  } else {
-    selectedRow_ = index;
-    activeSubTop_ = result_.rows.at(index).subTop;
+    renderDiagram();
+    pushUi();
+    return;
   }
+  selectedRow_ = index;
+  const bool keepActive = !activeSubTop_.isEmpty() &&
+      (activeSubTop_ == apb_demux::topDiagramKey() ||
+       result_.groups.value(activeSubTop_).contains(index));
+  if (keepActive) {
+    renderDiagram();
+    pushUi();
+    return;
+  }
+  const apb_demux::Row& row = result_.rows.at(index);
+  if (!row.targets.isEmpty()) { activeSubTop_ = row.targets.first(); }
+  if (row.targets.isEmpty() && !result_.subTops.isEmpty()) {
+    activeSubTop_ = result_.subTops.first();
+  }
+  if (row.targets.isEmpty() && result_.subTops.isEmpty()) {
+    activeSubTop_.clear();
+  }
+  filterSubTop_ = activeSubTop_;
   renderDiagram();
   pushUi();
 }

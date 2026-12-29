@@ -26,7 +26,8 @@ Item {
   }
   FolderDialog {
     id: folderDialog
-    title: "생성 파일 저장 폴더 (apb_demux_<SubTop>.v + global_define.vh)"
+    title: "생성 파일 저장 폴더 (apb_demux_<SubTop>.v + "
+           + "apb_demux_top.v + global_define.vh)"
     property bool thenSave: true
     onAccepted: {
       if (thenSave) { apbDemux.generate(selectedFolder) }

@@ -43,29 +43,59 @@ Rectangle {
         fillMode: Image.PreserveAspectFit
       }
     }
-    Text {
-      Layout.preferredWidth: 52
-      text: row.rowData.subTop || ""
-      color: Theme.textMain
-      font.pixelSize: 12
-      elide: Text.ElideRight
+    Item {
+      Layout.preferredWidth: 110
+      Layout.preferredHeight: 18
+      Rectangle {
+        id: badge
+        visible: row.rowData.common === true
+                 || row.rowData.multi === true
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: badgeText.implicitWidth + 8
+        height: 15
+        radius: 4
+        color: row.rowData.common === true ? "#3B2F63" : "#23324A"
+        Text {
+          id: badgeText
+          anchors.centerIn: parent
+          text: row.rowData.common === true ? "공통" : "다중"
+          color: row.rowData.common === true ? "#B69CFF" : "#7AA2F7"
+          font.pixelSize: 9
+          font.bold: true
+        }
+      }
+      Text {
+        anchors.left: badge.visible ? badge.right : parent.left
+        anchors.leftMargin: badge.visible ? 3 : 0
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: row.rowData.subTop || ""
+        color: Theme.textMain
+        font.pixelSize: 12
+        elide: Text.ElideRight
+      }
+      HoverHandler { id: subHover }
+      ToolTip.visible: subHover.hovered
+      ToolTip.delay: 400
+      ToolTip.text: row.rowData.scopeText || ""
     }
     Text {
-      Layout.preferredWidth: 78
+      Layout.preferredWidth: 66
       text: row.rowData.algorithm || ""
       color: Theme.textMain
       font.pixelSize: 12
       elide: Text.ElideRight
     }
     Text {
-      Layout.preferredWidth: 62
+      Layout.preferredWidth: 56
       text: row.rowData.base || ""
       color: "#7AA2F7"
       font.pixelSize: 12
       elide: Text.ElideRight
     }
     Text {
-      Layout.preferredWidth: 62
+      Layout.preferredWidth: 56
       text: row.rowData.end || ""
       color: "#7AA2F7"
       font.pixelSize: 12
@@ -81,7 +111,7 @@ Rectangle {
     }
     Text {
       visible: row.width > 470
-      Layout.preferredWidth: 72
+      Layout.preferredWidth: 58
       horizontalAlignment: Text.AlignLeft
       text: row.rowData.note || ""
       color: "#F59E0B"

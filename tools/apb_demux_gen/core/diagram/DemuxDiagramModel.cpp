@@ -1,4 +1,6 @@
 #include "diagram/DemuxDiagram.h"
+#include "generator/TopGen.h"
+#include "validator/SubTopRules.h"
 
 namespace apb_demux {
 namespace {
@@ -35,7 +37,30 @@ int selectedSlaveIndex(const QVector<DiagramSlave>& slaves,
   return -1;
 }
 
+void fillTopModel(DiagramModel& model, const DemuxResult& res,
+                  int selectedRowIndex) {
+  model.topModule = true;
+  model.moduleName = topModuleName();
+  for (const QString& sub : res.subTops) {
+    const int n = subrules::uniqueRows(res, sub).size();
+    DiagramSlave s;
+    s.algorithm = sub;
+    s.pselPort = QStringLiteral("PSEL_") + sub;
+    s.rangeText = n == 0 ? QStringLiteral("고유 0개")
+                         : QString("고유 %1개").arg(n);
+    model.slaves.append(s);
+  }
+  if (selectedRowIndex < 0 || selectedRowIndex >= res.rows.size()) {
+    return;
+  }
+  const Row& sel = res.rows.at(selectedRowIndex);
+  if (sel.all || sel.targets.size() != 1) { return; }
+  model.selectedIndex = res.subTops.indexOf(sel.targets.at(0));
+}
+
 }  // namespace
+
+QString topDiagramKey() { return QStringLiteral("__top__"); }
 
 DiagramModel buildDiagramModel(const DemuxResult& res, const QString& subTop,
                                int selectedRowIndex) {
@@ -48,6 +73,10 @@ DiagramModel buildDiagramModel(const DemuxResult& res, const QString& subTop,
       st.slaves.append(toSlave(res.rows.at(idx)));
     }
     model.subTops.append(st);
+  }
+  if (subTop == topDiagramKey()) {
+    fillTopModel(model, res, selectedRowIndex);
+    return model;
   }
   if (subTop.isEmpty()) {
     model.overview = !model.subTops.isEmpty();
@@ -62,7 +91,9 @@ DiagramModel buildDiagramModel(const DemuxResult& res, const QString& subTop,
   if (selectedRowIndex < 0 || selectedRowIndex >= res.rows.size()) {
     return model;
   }
-  if (res.rows.at(selectedRowIndex).subTop != model.subTop) { return model; }
+  if (!res.groups.value(model.subTop).contains(selectedRowIndex)) {
+    return model;
+  }
   model.selectedIndex =
       selectedSlaveIndex(model.slaves, res.rows, selectedRowIndex);
   return model;

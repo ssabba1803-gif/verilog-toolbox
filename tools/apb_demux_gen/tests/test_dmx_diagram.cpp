@@ -28,15 +28,15 @@ TEST(DmxDiagram, ModuleModelAndSvg) {
   const QString svg = apb_demux::buildDiagramSvg(model);
   EXPECT_TRUE(svg.startsWith(QStringLiteral("<svg")));
   EXPECT_TRUE(svg.contains(QStringLiteral("apb_demux_A1A")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PREADY=1")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PSLVERR=0")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PREADY_M=1")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PSLVERR_M=0")));
   EXPECT_TRUE(svg.contains(QStringLiteral(
-      "else: M_PREADY=1, M_PRDATA=0, M_PSLVERR=0")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PSEL")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PADDR[15:0]")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PREADY")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PRDATA[31:0]")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("M_PSLVERR")));
+      "else: PREADY_M=1, PRDATA_M=0, PSLVERR_M=0")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PSEL_M")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PADDR_M[15:0]")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PREADY_M")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PRDATA_M[31:0]")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PSLVERR_M")));
   EXPECT_TRUE(svg.contains(QStringLiteral(">AAA<")));
   EXPECT_TRUE(svg.contains(QStringLiteral(">BBB<")));
   EXPECT_TRUE(svg.contains(QStringLiteral(">CCC<")));

@@ -1,4 +1,5 @@
 #include "sim/StaticCheck.h"
+#include "sim/TopCheck.h"
 
 namespace apb_demux {
 namespace {
@@ -23,22 +24,38 @@ void checkDefines(const DemuxResult& res, QStringList& probs) {
   }
 }
 
+void checkPureAssign(const ModuleUnit& unit, QStringList& probs) {
+  const QString& v = unit.verilog;
+  if (v.contains(QStringLiteral("always"))) {
+    probs << unit.moduleName + ": always 블록 금지(순수 assign만)";
+  }
+  if (v.contains(QStringLiteral("output reg"))) {
+    probs << unit.moduleName + ": output reg 금지(assign-only)";
+  }
+  const QStringList starts = {
+      QStringLiteral("assign PREADY_M  = "),
+      QStringLiteral("assign PRDATA_M  = "),
+      QStringLiteral("assign PSLVERR_M = "),
+      QStringLiteral("PSEL_M,"),
+      QStringLiteral("PADDR_M,"),
+      QStringLiteral("output wire")};
+  for (const QString& s : starts) {
+    if (!v.contains(s)) {
+      probs << QString("%1: 필수 포트/assign 누락 (%2)").arg(unit.moduleName, s);
+    }
+  }
+}
+
 void checkPorts(const ModuleUnit& unit, const QVector<Row>& rows,
                 QStringList& probs) {
-  const QString v = unit.verilog;
+  const QString& v = unit.verilog;
   if (!v.contains(QStringLiteral("`include \"global_define.vh\""))) {
     probs << unit.moduleName + ": global_define.vh include 누락";
   }
   if (!v.contains(QString("module %1 (").arg(unit.moduleName))) {
     probs << unit.moduleName + ": module 선언 누락";
   }
-  const QStringList masters = {"M_PSEL", "M_PADDR", "M_PREADY",
-                               "M_PRDATA", "M_PSLVERR"};
-  for (const QString& mp : masters) {
-    if (!v.contains(mp)) {
-      probs << QString("%1: 마스터 포트 %2 누락").arg(unit.moduleName, mp);
-    }
-  }
+  checkPureAssign(unit, probs);
   for (const Row& r : rows) {
     const QString a = r.algorithm;
     const QStringList ports = {"PSEL_" + a, "PREADY_" + a, "PRDATA_" + a,
@@ -49,27 +66,27 @@ void checkPorts(const ModuleUnit& unit, const QVector<Row>& rows,
       }
     }
     const QString assign = QString(
-        "assign PSEL_%1 = M_PSEL && (M_PADDR >= `APB_%2_BASE) && "
-        "(M_PADDR <= `APB_%2_END);").arg(a, a.toUpper());
+        "assign PSEL_%1 = PSEL_M && (PADDR_M >= `APB_%2_BASE) && "
+        "(PADDR_M <= `APB_%2_END);").arg(a, a.toUpper());
     if (!v.contains(assign)) {
       probs << QString("%1: PSEL assign 불일치 (%2)")
                    .arg(unit.moduleName, a);
     }
-    const QString ready = QString("M_PREADY  = PREADY_%1;").arg(a);
-    const QString rdata = QString("M_PRDATA  = PRDATA_%1;").arg(a);
-    const QString slverr = QString("M_PSLVERR = PSLVERR_%1;").arg(a);
-    if (!v.contains(ready) || !v.contains(rdata) || !v.contains(slverr)) {
-      probs << QString("%1: 응답 먹스 연결 불일치 (%2)")
-                   .arg(unit.moduleName, a);
+    const QStringList mux = {
+        QString("PSEL_%1 ? PREADY_%1").arg(a),
+        QString("PSEL_%1 ? PRDATA_%1").arg(a),
+        QString("PSEL_%1 ? PSLVERR_%1").arg(a)};
+    for (const QString& m : mux) {
+      if (!v.contains(m)) {
+        probs << QString("%1: 응답 먹스 연결 불일치 (%2)")
+                     .arg(unit.moduleName, a);
+      }
     }
   }
-  const QStringList defaults = {
-      QStringLiteral("M_PREADY  = 1'b1;"),
-      QStringLiteral("M_PRDATA  = 32'h0;"),
-      QStringLiteral("M_PSLVERR = 1'b0;")};
+  const QStringList defaults = {" : 1'b1;", " : 32'h0;", " : 1'b0;"};
   for (const QString& d : defaults) {
     if (!v.contains(d)) {
-      probs << QString("%1: 미매핑 else 기본값 누락 (%2)")
+      probs << QString("%1: 미매핑 기본값 누락 (%2)")
                    .arg(unit.moduleName, d);
     }
   }
@@ -89,6 +106,7 @@ QStringList staticConsistencyProblems(const DemuxResult& res) {
     for (int idx : unit.rowIndexes) { rows.append(res.rows.at(idx)); }
     checkPorts(unit, rows, probs);
   }
+  probs << topConsistencyProblems(res);
   return probs;
 }
 

@@ -89,9 +89,9 @@ TEST(DmxParse, UpperCaseDefineKeepsPortCase) {
   EXPECT_TRUE(res.globalDefine.contains(
       QStringLiteral("`define APB_SPI_END  16'h00FF\n")));
   const QString& v = res.modules.at(0).verilog;
-  EXPECT_TRUE(v.contains(QStringLiteral("assign PSEL_spi = M_PSEL && "
-                                        "(M_PADDR >= `APB_SPI_BASE)")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PREADY  = PREADY_spi;")));
+  EXPECT_TRUE(v.contains(QStringLiteral("assign PSEL_spi = PSEL_M && "
+                                        "(PADDR_M >= `APB_SPI_BASE)")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PSEL_spi ? PREADY_spi")));
 }
 
 TEST(DmxParse, MissingFileIsEnvironmentError) {
