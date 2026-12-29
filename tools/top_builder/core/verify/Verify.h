@@ -19,4 +19,12 @@ VerifyResult verifyTopCode(
     const QString& topCode,
     const QHash<QString, QString>& stubOverrides = {});
 
+// 엑셀 폴더에서 읽은 기준표(excel)로 기존 외부 top.v를 L1 왕복 검증한다.
+VerifyResult verifyExternalTop(const QString& topName,
+                               const BuildResult& excel,
+                               const QString& topCode);
+
+// top.v 텍스트에서 첫 module 선언의 이름을 찾는다(주석 제외).
+QString detectTopModuleName(const QString& topCode);
+
 }  // namespace top::verify

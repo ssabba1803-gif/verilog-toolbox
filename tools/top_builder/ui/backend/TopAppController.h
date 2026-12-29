@@ -46,6 +46,8 @@ class TopAppController : public QObject {
   Q_INVOKABLE void verifyNow();
   Q_INVOKABLE void setVerifyFilter(const QString& filter);
   Q_INVOKABLE void saveVerifyReport(const QString& pathOrUrl);
+  Q_INVOKABLE void verifyExternalFile(const QString& pathOrUrl);
+  Q_INVOKABLE void emitL2Tb(const QString& pathOrUrl);
  signals:
   void uiChanged();
  private slots:
@@ -54,20 +56,17 @@ class TopAppController : public QObject {
   QString normalizePath(const QString& pathOrUrl) const;
   void loadFolder(const QString& folderPath);
   void applyBuild(const top::BuildResult& res);
-  bool canRegenerate() const;
-  QString suggestedSaveUrl() const;
+  bool canRegenerate() const;  QString suggestedSaveUrl() const;
   QString suggestedExportUrl(const QString& suffix) const;
   QVariantList filesToVariant() const;
   QVariantList errorsToVariant() const;
   QVariantList warningsToVariant() const;
-  void optionChanged(const QString& fileName);
-  void pruneOptions();
+  void optionChanged(const QString& fileName);  void pruneOptions();
   void pushUi();
   void fillCheckUi(QVariantMap& map) const;
   void rebuildForEdit();
   bool saveEditsFor(const QString& target, bool asCopy);
-  void runVerify();
-  void clearVerify();
+  void runVerify();  void clearVerify();
   void fillVerifyUi(QVariantMap& map) const;
   top::BuildResult last_;
   toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
@@ -80,11 +79,11 @@ class TopAppController : public QObject {
   QString topNameError_;
   QString code_;
   bool hasFolder_ = false;  bool errorDialogOpen_ = false;
-  bool autoReload_ = true;
-  QString statusText_;
+  bool autoReload_ = true;  QString statusText_;
   QString errorText_;  QString reloadNote_;
   top::verify::VerifyResult verifyResult_;
   QString verifyFilter_ = QStringLiteral("all");
+  QString verifyCode_;  QString verifyName_;
   bool verifyAfterBuild_ = true;
   QVariantMap ui_;
 };

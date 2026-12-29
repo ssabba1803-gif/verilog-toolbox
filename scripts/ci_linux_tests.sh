@@ -25,7 +25,7 @@ fi
 
 L=""
 if command -v ccache >/dev/null; then L=ccache; fi
-cmake -S . -B b -DTOOLBOX_BUILD_GUI=ON -DTOOLBOX_BUILD_CLI=OFF \
+cmake -S . -B b -DTOOLBOX_BUILD_GUI=ON -DTOOLBOX_BUILD_CLI=ON \
   -DVT_WARNINGS_AS_ERRORS=ON -DVT_UNITY_BUILD=ON \
   -DCMAKE_C_COMPILER_LAUNCHER=$L -DCMAKE_CXX_COMPILER_LAUNCHER=$L \
   -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
@@ -38,7 +38,7 @@ sudo mkswap /swapfile_vt
 sudo swapon /swapfile_vt
 
 cmake --build b --target apb_tests top_tests tb_tests mem_tests hier_tests \
-  st_tests vpe_tests qt_backend_tests --parallel 2
+  st_tests vpe_tests qt_backend_tests vpe_cli top_cli --parallel 2
 
 rm -rf lint-dump
 export QT_QPA_PLATFORM=offscreen

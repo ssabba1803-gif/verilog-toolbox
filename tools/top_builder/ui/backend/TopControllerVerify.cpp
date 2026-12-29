@@ -9,6 +9,8 @@ void TopAppController::runVerify() {
   clearVerify();
   if (!canRegenerate() || code_.isEmpty()) { return; }
   last_.code = code_;
+  verifyCode_ = code_;
+  verifyName_ = topName_;
   verifyResult_ = top::verify::verifyBuild(topName_, last_);
   const QString line = verifyui::summaryLine(verifyResult_);
   if (statusText_.isEmpty()) { statusText_ = line; }
@@ -17,6 +19,8 @@ void TopAppController::runVerify() {
 
 void TopAppController::clearVerify() {
   verifyResult_ = top::verify::VerifyResult();
+  verifyCode_.clear();
+  verifyName_.clear();
 }
 
 void TopAppController::setVerifyAfterBuild(bool enabled) {

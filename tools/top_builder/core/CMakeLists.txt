@@ -124,6 +124,10 @@ set(TOP_CORE_SOURCES
   "builder/InstanceExpand.cpp"
   "builder/RowEditApply.h"
   "builder/RowEditApply.cpp"
+  "builder/TopBuildFromFiles.h"
+  "builder/TopBuildFromFiles.cpp"
+  "builder/TopBuildFromFilesInternal.h"
+  "builder/TopBuildFromFilesScan.cpp"
 )
 
 add_library(top_core STATIC ${TOP_CORE_SOURCES})
@@ -181,6 +185,29 @@ set(TOP_VERIFY_SOURCES
   "verify/VerifyReportCsv.cpp"
   "verify/Verify.h"
   "verify/Verify.cpp"
+  "verify/VerifyExternal.cpp"
+  "verify/L2Verify.h"
+  "verify/L2Model.h"
+  "verify/L2Internal.h"
+  "verify/L2Stub.cpp"
+  "verify/L2Collect.cpp"
+  "verify/L2CollectPorts.cpp"
+  "verify/L2CollectSinks.cpp"
+  "verify/L2SinkUtil.cpp"
+  "verify/L2CollectLink.cpp"
+  "verify/L2TbText.cpp"
+  "verify/L2TbTasks.cpp"
+  "verify/L2TbSteps.cpp"
+  "verify/L2TbGen.cpp"
+  "verify/L2VerifyRun.cpp"
+  "verify/L2Run.cpp"
+  "verify/L2Report.cpp"
+  "verify/TopBuildCli.h"
+  "verify/TopBuildCliInternal.h"
+  "verify/TopBuildCliParse.cpp"
+  "verify/TopBuildCliUtil.cpp"
+  "verify/TopBuildCliRun.cpp"
+  "verify/TopBuildCliExec.cpp"
 )
 
 add_library(top_verify STATIC ${TOP_VERIFY_SOURCES})
