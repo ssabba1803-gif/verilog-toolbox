@@ -12,6 +12,8 @@ class BackendQtTest : public QObject {
   void previewFilterAndCounts();
   void previewCheckAndConcat();
   void snippetAroundCheckLine();
+  void snippetDecodesCp949Korean();
+  void snippetPartialReadEdgeCases();
   void hierDepthState();
   void signalTracerCodePicker();
 };

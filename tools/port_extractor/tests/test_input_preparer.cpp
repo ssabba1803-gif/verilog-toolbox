@@ -74,6 +74,10 @@ TEST(InputPreparer, Cp949CreatesTempCopyAndCleansIt) {
   std::string converted;
   ASSERT_TRUE(readAllBytes(prep.utf8Files[0], converted));
   EXPECT_NE(converted.find("module top"), std::string::npos);
+  // CP949 0xC7D1('한')이 UTF-8로 실제 보존되고 '?'로 치환되지 않아야 한다.
+  EXPECT_NE(converted.find("\xED\x95\x9C"), std::string::npos)
+      << converted;
+  EXPECT_EQ(converted.find('?'), std::string::npos);
   std::string tempDir = prep.tempDir;
   cleanupPrepared(prep);
   EXPECT_FALSE(fs::exists(tempDir));

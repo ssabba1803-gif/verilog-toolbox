@@ -2,7 +2,12 @@
 #include <QClipboard>
 #include <QGuiApplication>
 #include "ErrorHint.h"
+#include "backend/SimWorker.h"
 #include "sim/SimRunner.h"
+
+namespace {
+constexpr int kSimTimeoutMs = 60000;
+}  // namespace
 
 void ApbAppController::setSimEnabled(bool enabled) {
   simEnabled_ = enabled;
@@ -14,7 +19,9 @@ void ApbAppController::setSimEnabled(bool enabled) {
   if (enabled && codeReady_) { runSimCheck(); }
 }
 
+// UI 스레드를 막지 않도록 워커 스레드에서 시뮬레이션을 실행한다.
 void ApbAppController::runSimCheck() {
+  if (simRunning_) { return; }
   if (!codeReady_ || codeText_.isEmpty()) {
     simTitle_ = "시뮬레이션 실행 불가";
     simLog_ = "먼저 [RTL 생성]을 실행하세요.";
@@ -24,14 +31,40 @@ void ApbAppController::runSimCheck() {
     pushUi();
     return;
   }
-  const apb::sim::SimRunResult res =
-      apb::sim::runLocalSimulation(lastResult_.design, moduleName_, 60000);
+  simSerial_ += 1;
+  simCancel_ = std::make_shared<std::atomic<bool>>(false);
+  simRunning_ = true;
+  simPass_ = false;
+  simMissing_ = false;
+  simTitle_ = QStringLiteral("시뮬레이션 실행 중");
+  simLog_.clear();
+  statusText_ = QStringLiteral(
+      "시뮬레이션 실행 중… iverilog/vvp 검증 (중단 가능)");
+  pushUi();
+  simPool_.start(new SimWorkerTask(this, simSerial_, lastResult_.design,
+                                   moduleName_, simCancel_, kSimTimeoutMs));
+}
+
+void ApbAppController::cancelSimCheck() {
+  if (!simRunning_ || !simCancel_) { return; }
+  simCancel_->store(true);
+  statusText_ = QStringLiteral(
+      "시뮬레이션 중단 요청 — 프로세스를 종료하는 중…");
+  pushUi();
+}
+
+void ApbAppController::onSimFinished(quint64 serial,
+                                     const apb::sim::SimRunResult& res) {
+  if (serial != simSerial_) { return; }
+  simRunning_ = false;
   simMissing_ = !res.ran;
   simPass_ = res.pass;
   simTitle_ = res.title;
   simLog_ = res.log;
   simDialogOpen_ = true;
-  if (!res.ran) {
+  if (res.cancelled) {
+    statusText_ = QStringLiteral("시뮬레이션을 중단했습니다.");
+  } else if (!res.ran) {
     statusText_ = toolbox::formatError(
         toolbox::ErrorTarget::Environment, "시뮬레이션 검증",
         "로컬 iverilog/vvp가 설치되어 있지 않습니다.",
@@ -58,4 +91,3 @@ void ApbAppController::copySimLog() {
   statusText_ = "시뮬레이션 결과를 클립보드에 복사했습니다.";
   pushUi();
 }
-

@@ -30,6 +30,10 @@ SimProcResult runSimProcessCancelable(const QString& program,
     const QStringList& args, const QString& workDir, int timeoutMs,
     const std::atomic<bool>* cancel) {
   SimProcResult res;
+  if (cancel != nullptr && cancel->load()) {
+    res.cancelled = true;
+    return res;
+  }
   if (program.isEmpty()) {
     res.started = false;
     return res;

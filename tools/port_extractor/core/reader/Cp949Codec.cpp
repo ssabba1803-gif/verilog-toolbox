@@ -2,6 +2,9 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <cerrno>
+#include <iconv.h>
 #endif
 
 namespace vpe {
@@ -16,6 +19,33 @@ std::string asciiFallback(const std::string& bytes) {
   }
   return out;
 }
+
+#ifndef _WIN32
+// Linux/macOS: glibc/libiconv의 CP949 → UTF-8 변환. 잘못된 바이트는 '?'로 바꾼다.
+std::string iconvToUtf8(const std::string& bytes) {
+  iconv_t cd = iconv_open("UTF-8", "CP949");
+  if (cd == reinterpret_cast<iconv_t>(-1)) { return asciiFallback(bytes); }
+  std::string out;
+  out.reserve(bytes.size() * 2);
+  char* in = const_cast<char*>(bytes.data());
+  size_t inLeft = bytes.size();
+  char buf[512];
+  while (inLeft > 0) {
+    char* outPtr = buf;
+    size_t outLeft = sizeof(buf);
+    const size_t rc = iconv(cd, &in, &inLeft, &outPtr, &outLeft);
+    out.append(buf, sizeof(buf) - outLeft);
+    if (rc != static_cast<size_t>(-1)) { continue; }
+    if (errno == E2BIG) { continue; }
+    out.push_back('?');
+    ++in;
+    --inLeft;
+    iconv(cd, nullptr, nullptr, nullptr, nullptr);
+  }
+  iconv_close(cd);
+  return out;
+}
+#endif
 }  // namespace
 
 #ifdef _WIN32
@@ -36,8 +66,8 @@ std::string cp949ToUtf8(const std::string& bytes) {
 }
 #else
 std::string cp949ToUtf8(const std::string& bytes) {
-  // Linux: CP949 변환은 선택 의존성(iconv)이 없으면 ASCII만 보존한다.
-  return asciiFallback(bytes);
+  if (bytes.empty()) { return {}; }
+  return iconvToUtf8(bytes);
 }
 #endif
 }  // namespace vpe

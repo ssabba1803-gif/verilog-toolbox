@@ -5,7 +5,6 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <memory>
-#include "FileWatchGuard.h"
 #include "RecentFilesStore.h"
 #include "builder/InstanceOptions.h"
 #include "generator/DePselDiagram.h"
@@ -22,8 +21,6 @@ class TopAppController : public QObject {
   ~TopAppController() override;
   QVariantMap ui() const { return ui_; }
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
-  Q_INVOKABLE void openRecent(const QString& pathOrUrl);
-  Q_INVOKABLE void setAutoReload(bool enabled);
   Q_INVOKABLE void setTopName(const QString& name);
   Q_INVOKABLE void rebuild();
   Q_INVOKABLE void startPipeline();
@@ -61,7 +58,6 @@ class TopAppController : public QObject {
  signals:
   void uiChanged();
  private slots:
-  void onWatchedStable(const QString& path);
   void onPipelineChanged();
   void onPipelineFinished(quint64 serial);
  private:
@@ -86,7 +82,6 @@ class TopAppController : public QObject {
   void writeDiagramSvg();
   top::BuildResult last_;
   toolbox::RecentFilesStore recent_{QStringLiteral("top_builder")};
-  toolbox::FileWatchGuard watcher_;
   QMap<QString, top::InstanceOptions> instOpts_;
   top::RowEditMap rowEdits_;
   QString checkFilter_ = QStringLiteral("all");
@@ -95,7 +90,7 @@ class TopAppController : public QObject {
   QString topNameError_;
   QString code_;
   bool hasFolder_ = false;  bool errorDialogOpen_ = false;
-  bool autoReload_ = false;  QString statusText_;
+  QString statusText_;
   QString errorText_;  QString reloadNote_;
   top::verify::VerifyResult verifyResult_;
   QString verifyFilter_ = QStringLiteral("all");
