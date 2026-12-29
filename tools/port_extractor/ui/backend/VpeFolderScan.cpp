@@ -53,5 +53,9 @@ void VpeFolderController::applyScan(const QString& folder) {
       addHeaderDir(headerDirs_, it.path);
     }
   }
-  outputDir_ = folder;  // 기본 출력 폴더 = 선택한 폴더
+  // 기본 출력 폴더 = 마지막으로 저장한 폴더(있으면), 없으면 선택한 폴더.
+  const QString lastDir = settings_ != nullptr ? settings_->outputDir()
+                                               : QString();
+  outputDir_ = (!lastDir.isEmpty() && QFileInfo(lastDir).isDir())
+                   ? lastDir : folder;
 }

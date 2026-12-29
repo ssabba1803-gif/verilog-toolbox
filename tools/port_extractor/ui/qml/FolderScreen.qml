@@ -1,21 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Dialogs
 
 // 폴더 일괄 추출 미리보기: 왼쪽 파일 목록 + 오른쪽 4:3 블록도 / 포트 표.
 Item {
   id: screen
   property var ui: ({})
 
-  FolderDialog {
-    id: outDialog
-    title: "일괄 Excel 저장 폴더 선택"
-    onAccepted: portExtractor.folder.setOutputDir(selectedFolder)
-  }
-
   ColumnLayout {
     anchors.fill: parent
-    spacing: 10
+    spacing: 8
     FolderHeader { ui: screen.ui }
     RowLayout {
       Layout.fillWidth: true
@@ -25,7 +18,7 @@ Item {
         Layout.fillWidth: true
         Layout.preferredWidth: 500
         Layout.fillHeight: true
-        spacing: 8
+        spacing: 6
         ListView {
           id: list
           Layout.fillWidth: true
@@ -49,10 +42,6 @@ Item {
           text: "이 폴더에 .v/.sv 파일이 없습니다."
           color: Theme.textDim
           font.pixelSize: 13
-        }
-        FolderOutputBar {
-          ui: screen.ui
-          onChangeDirRequested: outDialog.open()
         }
       }
       BlockDiagramPanel {

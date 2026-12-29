@@ -25,7 +25,6 @@ class VpeFolderController : public QObject {
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
   Q_INVOKABLE void setItemChecked(int index, bool checked);
   Q_INVOKABLE void selectAll(bool checked);
-  Q_INVOKABLE void setOutputDir(const QString& pathOrUrl);
   Q_INVOKABLE void saveBatch();
   Q_INVOKABLE void reset();
   Q_INVOKABLE void setTopChoice(const QString& module);

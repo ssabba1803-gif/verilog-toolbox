@@ -14,6 +14,13 @@
 
 namespace vpe {
 namespace {
+std::string cellErrorText(int code) {
+  if (code == LXW_ERROR_MAX_STRING_LENGTH_EXCEEDED) {
+    return "Excel 셀 문자열이 Excel 한도(32,767자)를 넘어 저장할 수 "
+           "없습니다. 포트 이름·주석을 줄인 뒤 다시 시도하세요.";
+  }
+  return "Excel 셀 저장 실패(코드 " + std::to_string(code) + ")";
+}
 #ifdef _WIN32
 // libxlsxwriter는 Windows에서 UTF-8 경로를 받는다(ANSI path.string()은 한글에서 깨짐).
 std::string asciiTempPath(const std::string& finalPath) {
@@ -62,7 +69,7 @@ bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
   lxw_error closeErr = workbook_close(wb);
   if (err != LXW_NO_ERROR || closeErr != LXW_NO_ERROR) {
     int code = static_cast<int>(err != LXW_NO_ERROR ? err : closeErr);
-    error = "Excel 셀 저장 실패(코드 " + std::to_string(code) + "): " + path;
+    error = cellErrorText(code) + ": " + path;
 #ifdef _WIN32
     removeFile(writePath);
 #endif

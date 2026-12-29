@@ -21,6 +21,10 @@ void VpeAppController::startPath(const QString& path) {
   if (QFileInfo(local).isDir()) {
     folder_->openFolder(local);
     screen_ = "folder";
+    inputPath_.clear();
+    resetAutoTop();
+    top_.reset();
+    errorText_.clear();
     pushUi();
     return;
   }
@@ -30,7 +34,7 @@ void VpeAppController::startPath(const QString& path) {
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Settings, name,
         "Verilog(.v / .sv) 파일만 열 수 있습니다.",
-        "[파일 선택]으로 .v 파일을 고르거나 [폴더 열기]로 일괄 추출하세요.");
+        "상단 파일 열기 아이콘으로 .v 파일을 고르거나 폴더 열기 아이콘으로 일괄 추출하세요.");
     statusText_ = "파일을 읽지 못했습니다. 아래 오류 안내를 확인하세요.";
     appendLog(errorText_);
     pushUi();
@@ -39,9 +43,6 @@ void VpeAppController::startPath(const QString& path) {
   folder_->reset();
   inputPath_ = local;
   resetAutoTop();
-  reloadNote_.clear();
-  if (autoReload_) { watcher_.watchFile(local); }
-  else { watcher_.clear(); }
   settings_.setLastDir(QFileInfo(local).absolutePath());
   config_ = buildConfig(local);
   resetSteps();

@@ -2,19 +2,20 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// 결과 하단 오류·점검 목록: 최대 높이 제한 + 세로 스크롤, 클릭 = 소스 팝업.
-GlassPanel {
+// 결과 하단 점검 목록: 프레임 없이 행만 최대한 보여 주고, 클릭 = 소스 팝업.
+Item {
   id: panel
   property var issues: []
   property string details: ""
   signal issueClicked(int sourceIndex)
-  readonly property int rowH: 26
-  readonly property int shownRows: Math.min(panel.issues.length, 4)
+  readonly property int rowH: 24
+  readonly property int maxRows: 10
+  readonly property int shownRows: Math.min(panel.issues.length, panel.maxRows)
   readonly property bool hasDetails: panel.details.length > 0
   Layout.fillWidth: true
-  Layout.preferredHeight: 34 + shownRows * rowH + (hasDetails ? 24 : 0)
-  Layout.maximumHeight: 190
-  strong: true
+  Layout.preferredHeight: panel.issues.length === 0
+      ? (panel.hasDetails ? 48 : 24)
+      : panel.shownRows * panel.rowH + (panel.hasDetails ? 26 : 4)
 
   function locOf(it) {
     if (!it) { return "" }
@@ -25,102 +26,93 @@ GlassPanel {
     return (f.length > 0 ? f + ":" : "") + ln + end
   }
 
-  ColumnLayout {
+  Text {
+    visible: panel.issues.length === 0
+    anchors.left: parent.left
+    anchors.leftMargin: 4
+    anchors.top: parent.top
+    anchors.topMargin: 3
+    text: "점검 항목 없음"
+    color: Theme.textDim
+    font.pixelSize: 12
+  }
+  Text {
+    visible: panel.issues.length === 0 && panel.hasDetails
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    text: panel.details
+    color: Theme.warn
+    font.pixelSize: 12
+    wrapMode: Text.Wrap
+  }
+  ListView {
+    id: list
+    visible: panel.issues.length > 0
     anchors.fill: parent
-    anchors.leftMargin: 14; anchors.rightMargin: 10
-    anchors.topMargin: 8; anchors.bottomMargin: 8
-    spacing: 4
-
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: 7
-      Image {
-        width: 14; height: 14
-        source: panel.issues.length > 0 ? "icons/status_warn.svg"
-                                        : "icons/status_ok.svg"
-        sourceSize.width: 28; sourceSize.height: 28
-        smooth: true
-        Layout.alignment: Qt.AlignVCenter
-      }
-      Text {
-        text: "오류 · 점검 목록 (" + panel.issues.length + ")"
-        color: Theme.textMain; font.pixelSize: 13; font.bold: true
-      }
-      Item { Layout.fillWidth: true; height: 1 }
-      Text {
-        text: panel.issues.length > 0
-              ? "항목이 많으면 스크롤로 확인" : "점검할 항목이 없습니다"
-        color: Theme.textDim; font.pixelSize: 11
-      }
+    clip: true
+    spacing: 2
+    boundsBehavior: Flickable.StopAtBounds
+    model: panel.issues
+    ScrollBar.vertical: ScrollBar {
+      policy: ScrollBar.AsNeeded
+      width: 9
+      contentItem: Rectangle { implicitWidth: 6; radius: 3
+        color: Theme.borderTop }
+      background: Rectangle { implicitWidth: 9; color: "transparent" }
     }
-    ListView {
-      id: list
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-      clip: true
-      spacing: 2
-      boundsBehavior: Flickable.StopAtBounds
-      model: panel.issues
-      ScrollBar.vertical: ScrollBar {
-        policy: ScrollBar.AsNeeded
-        width: 9
-        contentItem: Rectangle { implicitWidth: 6; radius: 3
-          color: Theme.borderTop }
-        background: Rectangle { implicitWidth: 9; color: "transparent" }
-      }
-      delegate: Rectangle {
-        width: list.width
-        height: panel.rowH
-        radius: 6
-        color: itemArea.containsMouse ? "#14FFFFFF" : "transparent"
-        RowLayout {
-          anchors.fill: parent
-          anchors.leftMargin: 4; anchors.rightMargin: 12
-          spacing: 8
-          Image {
-            width: 13; height: 13
-            source: "icons/status_warn.svg"
-            sourceSize.width: 26; sourceSize.height: 26
-            smooth: true
-            Layout.alignment: Qt.AlignVCenter
-          }
-          Text {
-            text: modelData.name || ""
-            color: Theme.accent; font.pixelSize: 12; font.bold: true
-            Layout.preferredWidth: 92; elide: Text.ElideRight
-          }
-          Text {
-            text: panel.locOf(modelData)
-            color: Theme.textDim; font.pixelSize: 12
-            Layout.preferredWidth: 132; elide: Text.ElideRight
-          }
-          Text {
-            text: modelData.note || ""
-            color: Theme.textBody; font.pixelSize: 12
-            Layout.fillWidth: true; elide: Text.ElideRight
-          }
+    delegate: Rectangle {
+      width: list.width
+      height: panel.rowH
+      radius: 6
+      color: itemArea.containsMouse ? "#14FFFFFF" : "transparent"
+      RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 4; anchors.rightMargin: 12
+        spacing: 8
+        Image {
+          width: 13; height: 13
+          source: "icons/status_warn.svg"
+          sourceSize.width: 26; sourceSize.height: 26
+          smooth: true
+          Layout.alignment: Qt.AlignVCenter
         }
-        MouseArea {
-          id: itemArea
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: panel.issueClicked(modelData.index)
+        Text {
+          text: modelData.name || ""
+          color: Theme.accent; font.pixelSize: 12; font.bold: true
+          Layout.preferredWidth: 92; elide: Text.ElideRight
         }
-        ToolTip.visible: itemArea.containsMouse &&
-                           (modelData.note || "").length > 0
-        ToolTip.delay: 350
-        ToolTip.text: modelData.note || ""
+        Text {
+          text: panel.locOf(modelData)
+          color: Theme.textDim; font.pixelSize: 12
+          Layout.preferredWidth: 132; elide: Text.ElideRight
+        }
+        Text {
+          text: modelData.note || ""
+          color: Theme.textBody; font.pixelSize: 12
+          Layout.fillWidth: true; elide: Text.ElideRight
+        }
       }
-      footer: Text {
-        visible: panel.hasDetails
-        width: list.width
-        bottomPadding: 4
-        text: panel.details
-        color: Theme.warn
-        font.pixelSize: 12
-        wrapMode: Text.Wrap
+      MouseArea {
+        id: itemArea
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: panel.issueClicked(modelData.index)
       }
+      ToolTip.visible: itemArea.containsMouse &&
+                         (modelData.note || "").length > 0
+      ToolTip.delay: 350
+      ToolTip.text: modelData.note || ""
+    }
+    footer: Text {
+      visible: panel.hasDetails
+      width: list.width
+      bottomPadding: 4
+      text: panel.details
+      color: Theme.warn
+      font.pixelSize: 12
+      wrapMode: Text.Wrap
     }
   }
 }

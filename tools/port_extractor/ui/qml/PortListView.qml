@@ -4,10 +4,8 @@ import QtQuick.Controls
 // 포트 행 목록(고정 헤더 아래 스크롤 영역) + 빈 상태 문구.
 Item {
   id: view
-  property var selectedRows: []
   property int activeIndex: -1
   property int expandedIndex: -1
-  signal rowToggled(int idx)
   signal rowActivated(int idx)
   signal rowExpandToggled(int idx)
   signal rowCheckClicked(int idx)
@@ -33,10 +31,8 @@ Item {
     }
     delegate: PortRow {
       width: list.width
-      selected: view.selectedRows.indexOf(index) >= 0
       active: view.activeIndex === index
       expanded: view.expandedIndex === index
-      onToggled: view.rowToggled(index)
       onActivated: view.rowActivated(index)
       onExpandToggled: view.rowExpandToggled(index)
       onCheckClicked: view.rowCheckClicked(index)

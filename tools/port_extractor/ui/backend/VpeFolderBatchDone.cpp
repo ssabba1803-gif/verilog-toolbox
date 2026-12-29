@@ -1,13 +1,15 @@
 #include "backend/VpeFolderController.h"
 #include <QFileInfo>
 #include "ErrorHint.h"
+#include "SettingsStore.h"
 #include "backend/BatchWorker.h"
 
 void VpeFolderController::onBatchProgress(int done, int total,
                                           const QString& input) {
   if (!busy_) { return; }
   const QString name = QFileInfo(input).fileName();
-  progressText_ = QString("저장 중 %1/%2 · %3").arg(done).arg(total).arg(name);
+  progressText_ =
+      QString("저장 중 %1/%2 · %3").arg(done).arg(total).arg(name);
   pushUi();
 }
 
@@ -43,8 +45,11 @@ void VpeFolderController::onBatchDone() {
     failedText_ = toolbox::formatError(
         toolbox::ErrorTarget::Environment, folderName_,
         QString::fromStdString(res.error),
-        "다시 시도하거나 출력 폴더를 바꿔 보세요.");
+        "다시 시도하거나 출력 폴더를 확인해 보세요.");
     progressText_ = "일괄 추출을 마치지 못했습니다";
+  }
+  if (res.ok && res.success > 0 && settings_ != nullptr) {
+    settings_->setOutputDir(outputDir_);
   }
   pushUi();
 }

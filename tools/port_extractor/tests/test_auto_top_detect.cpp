@@ -68,3 +68,25 @@ TEST(AutoTopDetect, EmptyInputsReturnEmpty) {
   EXPECT_TRUE(findAutoTopCandidates("", "dma_core").empty());
   EXPECT_TRUE(findAutoTopCandidates("/no/such/dir/a.v", "").empty());
 }
+
+TEST(AutoTopDetect, IgnoresModuleTextAndCommentMarkersInStrings) {
+  const fs::path dir = tlink::freshDir("vpe_auto_top_string");
+  const std::string dma = writeText(dir, "dma_core.v",
+      "module dma_core (input wire clk, output wire y);\nendmodule\n");
+  const std::string logTop = writeText(dir, "log_top.v",
+      "module log_top (input wire clk, output wire y);\n"
+      "  initial $display(\"module dma_core // not a def\");\n"
+      "  dma_core u_dma (.clk(clk), .y(y));\n"
+      "endmodule\n");
+  const std::string slashTop = writeText(dir, "slash_top.v",
+      "module slash_top (input wire clk, output wire y);\n"
+      "  initial $display(\"/* not a comment\");\n"
+      "  dma_core u_dma2 (.clk(clk), .y(y));\n"
+      "endmodule\n");
+  const std::vector<std::string> got =
+      findAutoTopCandidates(dma, "dma_core");
+  ASSERT_EQ(got.size(), 2u);
+  EXPECT_EQ(pathKey(got[0]), pathKey(logTop));
+  EXPECT_EQ(pathKey(got[1]), pathKey(slashTop));
+  fs::remove_all(dir);
+}

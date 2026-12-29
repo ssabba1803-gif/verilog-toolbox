@@ -6,6 +6,7 @@
 #include "../../core/file_guard/TimeStamp.h"
 #include "ErrorHint.h"
 #include "ClipboardCopier.h"
+#include "VpeFolderController.h"
 
 void VpeAppController::saveNow() {
   if (busy_ || result_.status == "error" || result_.modules.empty()) { return; }
@@ -25,12 +26,21 @@ void VpeAppController::saveNow() {
   canSave_ = true;
   errorText_.clear();
   excelPath_ = QString::fromStdString(result_.outputs.xlsx);
-  folderPath_ = saveDir_.isEmpty() ? QFileInfo(inputPath_).absolutePath()
-                                   : saveDir_;
+  folderPath_ = QFileInfo(excelPath_).absolutePath();
+  // 다음 저장의 기본 폴더 = 마지막으로 Excel을 저장한 폴더.
+  config_.outputDir = folderPath_.toStdString();
+  settings_.setOutputDir(folderPath_);
   setStep(5, "done");
   appendLog((resave ? "다시 저장 완료: " : "저장 완료: ") + excelPath_);
   pushUi();
   emit stepsChanged();
+}
+
+// 상단 저장 아이콘: 현재 화면(단일 파일 결과 또는 폴더 일괄)에 맞게 저장한다.
+void VpeAppController::saveCurrent() {
+  if (busy_ || folder_->ui().value("busy").toBool()) { return; }
+  if (screen_ == "folder") { folder_->saveBatch(); return; }
+  saveNow();
 }
 
 void VpeAppController::selectRows(const QVariantList& rows) {
