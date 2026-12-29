@@ -1,5 +1,6 @@
 #include "backend/ApbDemuxAppController.h"
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -24,7 +25,8 @@ void ApbDemuxAppController::renderDiagram() {
   if (svg.isEmpty()) { return; }
   diagramSvg_ = svg;
   const QString dir = QDir::tempPath() +
-      QStringLiteral("/verilog-toolbox-apbdemux");
+      QStringLiteral("/verilog-toolbox-apbdemux-%1")
+          .arg(QCoreApplication::applicationPid());
   QDir().mkpath(dir);
   diagramSerial_ += 1;
   const QString path = dir + QString("/diagram_%1.svg").arg(diagramSerial_);

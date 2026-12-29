@@ -42,6 +42,16 @@ void checkAlgorithm(DemuxResult& res, int idx) {
         QStringLiteral("Algorithm 값이 비어 있습니다."));
     return;
   }
+  // PORT PSEL_<Algorithm>이 마스터 PSEL_M과 엇기지 않도록 M을 막는다.
+  if (row.algorithm.compare(QLatin1String("M"), Qt::CaseInsensitive) == 0) {
+    addSimple(res, idx, QStringLiteral("Algorithm"),
+        QString("%1 · %2: Algorithm에 'M'은 쓸 수 없습니다 (생성 차단)")
+            .arg(row.subTop, row.algorithm),
+        QStringLiteral("예약된 이름"),
+        QStringLiteral("Algorithm 'M'은 마스터 포트 PSEL_M·PADDR_M과 "
+                       "겹칩니다."));
+    return;
+  }
   if (isReservedWord(row.algorithm)) {
     addSimple(res, idx, QStringLiteral("Algorithm"),
         QString("%1 · %2: Algorithm이 Verilog 예약어입니다 (생성 차단)")

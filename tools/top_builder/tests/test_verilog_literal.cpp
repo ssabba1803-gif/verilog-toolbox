@@ -115,3 +115,15 @@ TEST(VerilogLiteral, BitsRejectMalformed) {
         << bad;
   }
 }
+
+TEST(VerilogLiteral, RejectsHugeWidthAndDigits) {
+  EXPECT_FALSE(toolbox::verilogLiteralBits(QStringLiteral("100000000'b0"))
+                   .ok);
+  EXPECT_FALSE(toolbox::isVerilogLiteral(QStringLiteral("100000000'b0")));
+  const QString huge =
+      QStringLiteral("'b") + QString(2000000, QLatin1Char('0'));
+  EXPECT_FALSE(toolbox::verilogLiteralBits(huge).ok);
+  const auto ok = toolbox::verilogLiteralBits(QStringLiteral("8'b101"));
+  EXPECT_TRUE(ok.ok);
+  EXPECT_EQ(ok.bits, QStringLiteral("00000101"));
+}

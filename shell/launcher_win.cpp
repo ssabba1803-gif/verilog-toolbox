@@ -7,10 +7,18 @@
 
 namespace {
 
+// MAX_PATH를 넘는 경로도 잘리지 않게 버퍼를 키워 다시 읽는다.
 std::wstring exeDir() {
-  wchar_t buf[MAX_PATH] = {0};
-  const DWORD n = GetModuleFileNameW(nullptr, buf, MAX_PATH);
-  std::wstring path(buf, n);
+  std::wstring path(MAX_PATH, L'\0');
+  DWORD n = 0;
+  while (true) {
+    n = GetModuleFileNameW(nullptr, path.data(),
+                           static_cast<DWORD>(path.size()));
+    if (n == 0) { return L"."; }
+    if (n < path.size()) { break; }
+    path.resize(path.size() * 2);
+  }
+  path.resize(n);
   const size_t pos = path.find_last_of(L"\\/");
   return pos == std::wstring::npos ? L"." : path.substr(0, pos);
 }
@@ -22,15 +30,39 @@ void showError(const std::wstring& detail) {
               MB_OK | MB_ICONERROR);
 }
 
+// Windows CommandLineToArgvW 인용 규칙: 인자를 큰따옴표로 감고,
+// 따옴표 앞의 백슬래시는 두 배로, 따옴표 자체는 \"로 이스케이프한다.
+std::wstring quoteArg(const wchar_t* arg) {
+  std::wstring out = L"\"";
+  size_t backslashes = 0;
+  for (const wchar_t* p = arg; p != nullptr && *p != L'\0'; ++p) {
+    if (*p == L'\\') {
+      ++backslashes;
+      continue;
+    }
+    if (*p == L'"') {
+      out.append(backslashes * 2 + 1, L'\\');
+      out += L'"';
+      backslashes = 0;
+      continue;
+    }
+    out.append(backslashes, L'\\');
+    backslashes = 0;
+    out += *p;
+  }
+  out.append(backslashes * 2, L'\\');
+  out += L'"';
+  return out;
+}
+
 std::wstring buildCommand(const std::wstring& exe) {
-  std::wstring cmd = L"\"" + exe + L"\"";
+  std::wstring cmd = quoteArg(exe.c_str());
   int argc = 0;
   LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   if (argv == nullptr) { return cmd; }
   for (int i = 1; i < argc; ++i) {
-    cmd += L" \"";
-    cmd += argv[i];
-    cmd += L"\"";
+    cmd += L' ';
+    cmd += quoteArg(argv[i]);
   }
   LocalFree(argv);
   return cmd;

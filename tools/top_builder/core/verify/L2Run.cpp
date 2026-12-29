@@ -29,12 +29,15 @@ void parseRunLog(const QString& log, L2Result& res) {
       res.netFail = c.captured(3).toInt();
     }
   }
-  res.pass = res.failChecks == 0 && log.contains("L2_RESULT: PASS");
+  res.pass = res.failChecks == 0 && res.passChecks > 0 &&
+             log.contains("L2_RESULT: PASS");
   res.statusText = QString("%1 — PASS %2 FAIL %3")
       .arg(res.pass ? "PASS" : "FAIL").arg(res.passChecks)
       .arg(res.failChecks);
   if (!res.pass) {
-    res.errorText = QString("L2 시뮬레이션 실패 %1건").arg(res.failChecks);
+    res.errorText = res.failChecks > 0
+        ? QString("L2 시뮬레이션 실패 %1건").arg(res.failChecks)
+        : QStringLiteral("L2 검사가 한 건도 실행되지 않았습니다");
   }
 }
 

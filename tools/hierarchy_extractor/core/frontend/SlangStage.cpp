@@ -37,13 +37,15 @@ void clearStagedPaths() {
 }
 
 Stage::Stage(Stage&& o) noexcept
-    : input(std::move(o.input)), stagedRoot(std::move(o.stagedRoot)) {
+    : input(std::move(o.input)), stagedRoot(std::move(o.stagedRoot)),
+      error(std::move(o.error)) {
   o.stagedRoot.clear();
 }
 
 Stage& Stage::operator=(Stage&& o) noexcept {
   input = std::move(o.input);
   stagedRoot = std::move(o.stagedRoot);
+  error = std::move(o.error);
   o.stagedRoot.clear();
   return *this;
 }
@@ -58,7 +60,12 @@ Stage stageForSlang(const SlangInput& in) {
   Stage st;
   st.input = in;
 #ifdef _WIN32
-  if (needsStage(in)) { buildStage(in, st.input, st.stagedRoot); }
+  if (needsStage(in) && !buildStage(in, st.input, st.stagedRoot)) {
+    st.input = in;
+    st.stagedRoot.clear();
+    st.error = "비ASCII 경로의 파일을 ASCII 임시 폴더로 복사하지 "
+               "못했습니다. 임시 폴더 권한과 디스크 공간을 확인하세요.";
+  }
 #endif
   return st;
 }

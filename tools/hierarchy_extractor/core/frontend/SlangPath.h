@@ -17,6 +17,7 @@ void clearStagedPaths();
 struct Stage {
   SlangInput input;
   std::string stagedRoot;  // 비어 있으면 비활성
+  std::string error;       // 무대 준비 실패 사유(비어 있으면 정상)
   Stage() = default;
   Stage(const Stage&) = delete;
   Stage& operator=(const Stage&) = delete;

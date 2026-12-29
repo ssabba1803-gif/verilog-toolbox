@@ -1,4 +1,5 @@
 #pragma once
+#include <QPointer>
 #include <QRunnable>
 #include <QString>
 #include <atomic>
@@ -16,7 +17,7 @@ class SimWorkerTask : public QRunnable {
                 std::shared_ptr<std::atomic<bool>> cancel, int timeoutMs);
   void run() override;
  private:
-  ApbAppController* owner_;
+  QPointer<ApbAppController> owner_;
   quint64 serial_;
   apb::RtlDesign design_;
   QString moduleName_;

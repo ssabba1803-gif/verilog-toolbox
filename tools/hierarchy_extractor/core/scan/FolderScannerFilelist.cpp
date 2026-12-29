@@ -62,9 +62,15 @@ bool handleFilelist(const std::string& absPath, const ScanConfig& cfg,
   walkHeaderOnly(pathToUtf8(parent), cfg, out, state);
   for (const std::string& f : data.files) {
     if (out.cancelled) { return true; }
-    if (isDirPath(f)) { walkFolder(f, cfg, out, state); continue; }
-    classifyPath(f, cfg, out);
-    maybeReportScan(out, state);
+    const bool dir = isDirPath(f);
+    bool ok = true;
+    if (dir) {
+      ok = walkFolder(f, cfg, out, err, state);
+    } else {
+      classifyPath(f, cfg, out);
+      maybeReportScan(out, state);
+    }
+    if (!ok) { return false; }
   }
   return true;
 }

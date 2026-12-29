@@ -5,6 +5,9 @@
 // Port Extractor(연접 분해)와 Top Builder(검증·생성)가 같은 규칙을 쓴다.
 namespace toolbox {
 
+// 리터럴 폭·자릿수 상한(비트). 100000000'b0 같은 입력의 대형 할당을 막는다.
+inline constexpr int kMaxVerilogLiteralWidth = 1 << 20;
+
 // 리터럴 모양 해석 결과. 크기 접두사는 10진 숫자 또는 파라미터 이름까지 읽는다.
 struct LiteralShape {
   bool ok = false;

@@ -1,7 +1,7 @@
 #include "exporter/OutputWriter.h"
 #include <QDir>
-#include <QFileInfo>
 #include <QSaveFile>
+#include "exporter/OutputStage.h"
 #include "generator/TopGen.h"
 
 namespace apb_demux {
@@ -22,17 +22,6 @@ bool writeTextFile(const QString& path, const QString& text, QString& error) {
   return true;
 }
 
-bool writeTopFile(const DemuxResult& res, QDir& d, QStringList& files,
-                  QString& error) {
-  if (res.topVerilog.isEmpty()) { return true; }
-  const QString topName = topFileName();
-  if (!writeTextFile(d.filePath(topName), res.topVerilog, error)) {
-    return false;
-  }
-  files << topName;
-  return true;
-}
-
 bool writeOutputs(const DemuxResult& res, const QString& dir,
                   QStringList& files, QString& error) {
   files.clear();
@@ -42,24 +31,21 @@ bool writeOutputs(const DemuxResult& res, const QString& dir,
                            "해결하세요.");
     return false;
   }
+  QVector<QPair<QString, QString>> items;
+  items.append(qMakePair(QStringLiteral("global_define.vh"), res.globalDefine));
+  for (const ModuleUnit& unit : res.modules) {
+    items.append(qMakePair(unit.fileName, unit.verilog));
+  }
+  if (!res.topVerilog.isEmpty()) {
+    items.append(qMakePair(topFileName(), res.topVerilog));
+  }
   QDir d(dir);
   if (!d.exists() && !QDir().mkpath(dir)) {
     error = QString("저장 폴더를 만들 수 없습니다: %1")
                 .arg(QDir::toNativeSeparators(dir));
     return false;
   }
-  const QString defPath = d.filePath(QStringLiteral("global_define.vh"));
-  if (!writeTextFile(defPath, res.globalDefine, error)) { return false; }
-  files << QStringLiteral("global_define.vh");
-  for (const ModuleUnit& unit : res.modules) {
-    const QString path = d.filePath(unit.fileName);
-    if (!writeTextFile(path, unit.verilog, error)) { return false; }
-    files << unit.fileName;
-  }
-  if (!res.topVerilog.isEmpty()) {
-    return writeTopFile(res, d, files, error);
-  }
-  return true;
+  return writeOutputsStaged(items, d, files, error);
 }
 
 }  // namespace apb_demux

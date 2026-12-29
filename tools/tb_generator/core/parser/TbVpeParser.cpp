@@ -1,4 +1,5 @@
 #include "parser/TbVpeParser.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include "ErrorHint.h"
@@ -35,7 +36,8 @@ bool parseVerilogFile(const QString& path, TbDesign& out, QString& error) {
   cfg.inputFiles.push_back(path.toStdString());
   cfg.outputDir = QDir::tempPath().toStdString();
   const std::string tempBase =
-      (QDir::tempPath() + "/verilog_toolbox_tb").toStdString();
+      (QDir::tempPath() + QString("/verilog_toolbox_tb_%1")
+      .arg(QCoreApplication::applicationPid())).toStdString();
   vpe::SlangFrontend frontend;
   const vpe::ExtractResult res = vpe::analyzeInputs(cfg, frontend, tempBase);
   if (res.needsModuleChoice || res.modules.size() > 1) {

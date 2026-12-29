@@ -3,6 +3,11 @@
 
 namespace mem {
 namespace initdetail {
+namespace {
+void markTooMany(bool* tooMany) {
+  if (tooMany != nullptr) { *tooMany = true; }
+}
+}  // namespace
 
 bool isHexDigits(const QString& t) {
   if (t.isEmpty()) { return false; }
@@ -15,9 +20,11 @@ bool isHexDigits(const QString& t) {
   return true;
 }
 
-QStringList hexTokens(const QString& body, bool& ok) {
+QStringList hexTokens(const QString& body, bool& ok, int maxWords,
+                      bool* tooMany) {
   QStringList out;
   ok = true;
+  if (tooMany != nullptr) { *tooMany = false; }
   QString cleaned = body;
   cleaned.replace(QLatin1Char(','), QLatin1Char(' '));
   for (QString t : cleaned.split(QRegularExpression("\\s+"),
@@ -26,6 +33,11 @@ QStringList hexTokens(const QString& body, bool& ok) {
     if (t.isEmpty()) { continue; }
     if (!isHexDigits(t)) { ok = false; return QStringList{t}; }
     out << t;
+    const bool over = maxWords > 0 && out.size() > maxWords;
+    if (over) {
+      markTooMany(tooMany);
+      return out;
+    }
   }
   return out;
 }

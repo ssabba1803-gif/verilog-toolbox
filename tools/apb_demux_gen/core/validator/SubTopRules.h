@@ -10,6 +10,9 @@ void parseSubTop(const QString& raw, bool& all, QStringList& targets);
 // 행의 SubTop 원문(쉼표 다중/ALL)을 펼쳐 식별자 규칙을 검사한다.
 void checkSubTopTokens(DemuxResult& res, int idx);
 
+// SubTop 토큰 1개(예약 이름·예약어·식별자)를 검사한다.
+bool checkSubTopToken(DemuxResult& res, int idx, const QString& token);
+
 // 펼쳐진 모든 SubTop 이름의 대소문자 충돌(Windows 파일 이름) 검사.
 void checkSubTopCase(DemuxResult& res);
 

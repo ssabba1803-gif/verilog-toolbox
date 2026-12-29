@@ -1,6 +1,5 @@
 #include "VerilogLiteral.h"
 #include <QChar>
-
 namespace toolbox {
 namespace {
 bool isDigitChar(QChar c) { return c >= '0' && c <= '9'; }
@@ -45,7 +44,7 @@ bool applyWidth(const QString& widthText, LiteralShape& out) {
   num.remove(QLatin1Char('_'));
   bool ok = false;
   const int w = num.toInt(&ok);
-  if (!ok || w < 1) { return false; }
+  if (!ok || w < 1 || w > kMaxVerilogLiteralWidth) { return false; }
   out.widthKnown = true; out.width = w;
   return true;
 }
@@ -89,7 +88,6 @@ QString digitsToBits(const LiteralShape& sh, bool& ok) {
   return out;
 }
 }  // namespace
-
 LiteralShape parseVerilogLiteral(const QString& text) {
   LiteralShape out;
   const QString s = text.trimmed();
@@ -136,9 +134,11 @@ LiteralBits verilogLiteralBits(const QString& text) {
   LiteralBits res;
   const LiteralShape sh = parseVerilogLiteral(text);
   if (!sh.ok || (sh.sized && !sh.widthKnown)) { return res; }
+  const int maxW = kMaxVerilogLiteralWidth;
+  if (sh.width > maxW || sh.digits.size() > maxW) { return res; }
   bool ok = false;
   QString bits = digitsToBits(sh, ok);
-  if (!ok) { return res; }
+  if (!ok || bits.size() > maxW) { return res; }
   if (sh.width > bits.size()) {
     bits = QString(sh.width - bits.size(), QLatin1Char('0')) + bits;
   }

@@ -6,6 +6,7 @@
 namespace vpe {
 class JsonParser {
  public:
+  static constexpr int kMaxDepth = 128;
   explicit JsonParser(const std::string& text) : t_(text) {}
   std::optional<JsonValue> parseDocument();
 
@@ -22,5 +23,6 @@ class JsonParser {
 
   const std::string& t_;
   size_t pos_ = 0;
+  int depth_ = 0;
 };
 }  // namespace vpe

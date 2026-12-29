@@ -61,10 +61,23 @@ def check(label, cmd, failures):
     print("[PASS] " + label)
 
 
+def require_targets(label, count, failures):
+    """빈 검사 초록불 방지: 덤프 대상이 0개면 실패로 처리한다."""
+    if count == 0:
+        failures.append("%s: lint 대상 0개" % label)
+        print("[FAIL] %s (대상 0개)" % label)
+        return False
+    return True
+
+
 def lint_apb(root, failures):
     apb_dir = os.path.join(root, "apb")
+    if not os.path.isdir(apb_dir):
+        failures.append("apb: 덤프 폴더 없음 (%s)" % apb_dir)
+        return
     names = sorted(n for n in os.listdir(apb_dir) if n.endswith(".v"))
     print("== APB Reg Generator generated files: %d ==" % len(names))
+    require_targets("apb", len(names), failures)
     for name in names:
         path = os.path.join(apb_dir, name)
         module = name[:-2]
@@ -87,8 +100,12 @@ def inject_params(text, top, params):
 
 def lint_top(root, failures):
     top_root = os.path.join(root, "top")
+    if not os.path.isdir(top_root):
+        failures.append("top: 덤프 폴더 없음 (%s)" % top_root)
+        return
     scenarios = sorted(os.listdir(top_root))
     print("\n== Top Builder generated scenarios: %d ==" % len(scenarios))
+    require_targets("top", len(scenarios), failures)
     for scenario in scenarios:
         src_dir = os.path.join(top_root, scenario)
         top_path = os.path.join(src_dir, scenario + ".v")
@@ -137,10 +154,12 @@ def lint_top(root, failures):
 def lint_tb(root, failures):
     tb_root = os.path.join(root, "tb")
     if not os.path.isdir(tb_root):
+        failures.append("tb: 덤프 폴더 없음 (%s)" % tb_root)
         return
     names = sorted(n for n in os.listdir(tb_root) if n.endswith(".v"))
     tops = [n for n in names if n.startswith("tb_")]
     print("\n== TB Generator testbenches: %d ==" % len(tops))
+    require_targets("tb", len(tops), failures)
     for name in tops:
         module = name[:-2]
         files = [os.path.join(tb_root, n) for n in names]
@@ -163,10 +182,12 @@ def first_module(path):
 def lint_mem(root, failures):
     mem_dir = os.path.join(root, "mem")
     if not os.path.isdir(mem_dir):
+        failures.append("mem: 덤프 폴더 없음 (%s)" % mem_dir)
         return
     names = sorted(n for n in os.listdir(mem_dir) if n.endswith(".v"))
     print("\n== Memory Wrapper Generator: %d (else branch) + fpga ==" %
           len(names))
+    require_targets("mem", len(names), failures)
     for name in names:
         path = os.path.join(mem_dir, name)
         module = name[:-2]
@@ -179,9 +200,11 @@ def lint_mem(root, failures):
                path], failures)
     fpga_dir = os.path.join(root, "mem_fpga")
     if not os.path.isdir(fpga_dir):
+        failures.append("mem_fpga: 덤프 폴더 없음 (%s)" % fpga_dir)
         return
-    for name in sorted(n for n in os.listdir(fpga_dir)
-                       if n.endswith(".v")):
+    fpga_names = sorted(n for n in os.listdir(fpga_dir) if n.endswith(".v"))
+    require_targets("mem_fpga", len(fpga_names), failures)
+    for name in fpga_names:
         path = os.path.join(fpga_dir, name)
         module = first_module(path)
         if module is None:

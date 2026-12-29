@@ -1,4 +1,5 @@
 #include "backend/StAppController.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -19,7 +20,9 @@ void StAppController::buildPreview() {
 }
 
 void StAppController::writePreview() {
-  const QString dir = QDir::tempPath() + QStringLiteral("/verilog-toolbox-st");
+  const QString dir = QDir::tempPath() +
+      QStringLiteral("/verilog-toolbox-st-%1")
+          .arg(QCoreApplication::applicationPid());
   QDir().mkpath(dir);
   previewSerial_++;
   const QString path =

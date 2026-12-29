@@ -1,4 +1,5 @@
 #include "exporter/TemplateInternal.h"
+#include "XlsxCellLimit.h"
 
 #ifdef MEM_HAS_XLSXWRITER
 namespace mem {
@@ -6,6 +7,10 @@ namespace tpldetail {
 
 lxw_error writeCell(lxw_worksheet* ws, uint32_t r, uint16_t c,
                     const QString& text, lxw_format* fmt) {
+  // 공통 Excel 셀 한도(32,767자) 검사.
+  if (!toolbox::xlsxCellTextFits(text)) {
+    return LXW_ERROR_MAX_STRING_LENGTH_EXCEEDED;
+  }
   return worksheet_write_string(ws, r, c, text.toUtf8().constData(), fmt);
 }
 

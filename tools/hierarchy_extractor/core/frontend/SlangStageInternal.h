@@ -10,11 +10,14 @@ void registerStagedPath(const std::string& stagedAbs,
 
 #ifdef _WIN32
 bool needsStage(const SlangInput& in);
-void buildStage(const SlangInput& in, SlangInput& out, std::string& stagedRoot);
+bool buildStage(const SlangInput& in, SlangInput& out,
+                std::string& stagedRoot);
 void removeStageDir(const std::string& stagedRoot);
 #else
 inline bool needsStage(const SlangInput&) { return false; }
-inline void buildStage(const SlangInput&, SlangInput&, std::string&) {}
+inline bool buildStage(const SlangInput&, SlangInput&, std::string&) {
+  return true;
+}
 inline void removeStageDir(const std::string&) {}
 #endif
 

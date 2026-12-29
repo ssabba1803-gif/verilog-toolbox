@@ -16,6 +16,8 @@ add_library(toolbox_shared STATIC
   "VerilogLiteral.h"
   "VerilogLiteral.cpp"
   "XlsxCellValue.h"
+  "XlsxCellLimit.h"
+  "XlsxCellLimit.cpp"
 )
 target_include_directories(toolbox_shared PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}")

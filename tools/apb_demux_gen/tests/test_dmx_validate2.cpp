@@ -83,3 +83,35 @@ TEST(DmxValidate2, ErrorCountMatchesIssues) {
   EXPECT_EQ(res.errorCount(), static_cast<int>(res.issues.size()));
   EXPECT_EQ(res.errorCount(), 2);
 }
+
+TEST(DmxValidate2, OverlapPairsCappedAndFast) {
+  QVector<apb_demux::RawRow> rows;
+  for (int i = 0; i < 120; ++i) {
+    rows << apb_demux_test::mkRow(
+        i + 2, "A1A", QString("ALG%1").arg(i), "0x0000", "0x00FF");
+  }
+  const auto res = build2(rows);
+  EXPECT_FALSE(res.ok);
+  EXPECT_LE(res.issues.size(), 1001);
+  bool capped = false;
+  for (const auto& is : res.issues) {
+    if (is.message.contains(QStringLiteral("넘어"))) { capped = true; }
+  }
+  EXPECT_TRUE(capped);
+}
+
+TEST(DmxValidate2, ReservedSubTopTopAndMBlocked) {
+  const auto rTop = build2(
+      {apb_demux_test::mkRow(2, "top", "AAA", "0x0000", "0x000F")});
+  EXPECT_FALSE(rTop.ok);
+  const auto rM = build2(
+      {apb_demux_test::mkRow(2, "m", "AAA", "0x0000", "0x000F")});
+  EXPECT_FALSE(rM.ok);
+}
+
+TEST(DmxValidate2, ReservedAlgorithmMBlocked) {
+  const auto res = build2(
+      {apb_demux_test::mkRow(2, "A1A", "m", "0x0000", "0x000F")});
+  EXPECT_FALSE(res.ok);
+  EXPECT_TRUE(res.errorText().contains(QStringLiteral("M")));
+}

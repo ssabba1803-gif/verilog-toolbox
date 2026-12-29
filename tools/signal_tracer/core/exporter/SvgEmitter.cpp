@@ -39,8 +39,14 @@ bool writeSvgFile(const std::string& path, const SlideSpec& spec,
     return false;
   }
   f << emitSvg(spec);
+  f.flush();
   if (!f.good()) {
     setErr(err, "SVG 쓰기 실패: " + path);
+    return false;
+  }
+  f.close();
+  if (f.fail()) {
+    setErr(err, "SVG 닫기 실패(버퍼 저장 오류): " + path);
     return false;
   }
   return true;

@@ -1,3 +1,4 @@
+#include "verify/L2Internal.h"
 #include <gtest/gtest.h>
 #include <QString>
 #include "verify/L2Verify.h"
@@ -59,4 +60,16 @@ TEST(L2Run, MissingSimulatorReportsSkipAndStillEmitsTb) {
   EXPECT_EQ(r.statusText, QString("SKIP (simulator not installed)"));
   EXPECT_TRUE(r.log.contains("Icarus Verilog"));
   EXPECT_TRUE(r.tbText.contains("L2_SUMMARY"));
+}
+
+TEST(L2Run, ZeroCheckSummaryIsFail) {
+  top::verify::L2Result r;
+  top::verify::l2detail::parseRunLog(
+      QStringLiteral("L2_SUMMARY: PASS 0 FAIL 0\nL2_RESULT: PASS\n"), r);
+  EXPECT_FALSE(r.pass);
+  EXPECT_TRUE(r.statusText.contains(QStringLiteral("FAIL")));
+  top::verify::L2Result r2;
+  top::verify::l2detail::parseRunLog(
+      QStringLiteral("L2_SUMMARY: PASS 4 FAIL 0\nL2_RESULT: PASS\n"), r2);
+  EXPECT_TRUE(r2.pass);
 }

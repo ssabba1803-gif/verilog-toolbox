@@ -4,7 +4,8 @@
 namespace mem {
 
 bool parseCoeText(const QString& text, InitValues& out,
-                  QString& cause, QString& action) {
+                  QString& cause, QString& action, int maxWords,
+                  bool* tooMany) {
   out = InitValues();
   out.fromCoe = true;
   const QString clean = initdetail::stripLineComments(text);
@@ -25,7 +26,8 @@ bool parseCoeText(const QString& text, InitValues& out,
   }
   bool ok = true;
   out.words = initdetail::hexTokens(
-      clean.mid(eq + 1, semi - eq - 1), ok);
+      clean.mid(eq + 1, semi - eq - 1), ok, maxWords, tooMany);
+  if (tooMany != nullptr && *tooMany) { return true; }
   if (!ok) {
     cause = QString(".coe 값 '%1'이(가) 16진수가 아닙니다.")
                 .arg(out.words.value(0));

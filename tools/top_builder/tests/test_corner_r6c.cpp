@@ -19,7 +19,7 @@ namespace {
 }
 }  // namespace
 
-TEST(TopCornerR6C, BackupFailureKeepsOriginalAndCleansTemp) {
+TEST(TopCornerR6C, ExistingBakKeptAndStampedBackupAdded) {
 #ifndef TOP_HAS_OPENXLSX_TEST
   GTEST_SKIP() << "OpenXLSX가 연결되지 않은 빌드";
 #else
@@ -32,17 +32,28 @@ TEST(TopCornerR6C, BackupFailureKeepsOriginalAndCleansTemp) {
   ASSERT_TRUE(f.open(QIODevice::ReadOnly));
   const QByteArray original = f.readAll();
   f.close();
-  ASSERT_TRUE(QDir().mkpath(src + ".bak"));
+  // 기존 .bak은 지우지 않고 시각이 붙은 백업을 추가한다.
+  const QString oldBak = src + ".bak";
+  QFile old(oldBak);
+  ASSERT_TRUE(old.open(QIODevice::WriteOnly));
+  old.write("first-original");
+  old.close();
   QString bak, err;
   const bool ok = top::saveEditedWorkbook(
       src, src, oneRow(4, "dout", "output"), true, bak, err);
-  EXPECT_FALSE(ok);
-  EXPECT_TRUE(err.contains("bak")) << err.toStdString();
-  ASSERT_TRUE(f.open(QIODevice::ReadOnly));
-  EXPECT_EQ(f.readAll(), original);
-  f.close();
+  EXPECT_TRUE(ok) << err.toStdString();
+  EXPECT_NE(bak, oldBak);
+  EXPECT_TRUE(bak.startsWith(oldBak + "_")) << bak.toStdString();
+  EXPECT_TRUE(QFileInfo::exists(oldBak));
+  ASSERT_TRUE(old.open(QIODevice::ReadOnly));
+  EXPECT_EQ(old.readAll(), QByteArray("first-original"));
+  old.close();
+  QFile stamped(bak);
+  ASSERT_TRUE(stamped.open(QIODevice::ReadOnly));
+  EXPECT_EQ(stamped.readAll(), original);
+  stamped.close();
   const QStringList leftovers =
-      QDir(dir).entryList({"top_edit_*"}, QDir::Files);
+      QDir(dir).entryList({"top_edit_*", "*.tmp_*"}, QDir::Files);
   EXPECT_TRUE(leftovers.isEmpty());
 #endif
 }

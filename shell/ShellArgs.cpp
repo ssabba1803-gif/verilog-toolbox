@@ -16,6 +16,8 @@ const char* kUsage =
     "          hierarchy_extractor | signal_tracer\n";
 }  // namespace
 
+const char* usageText() { return kUsage; }
+
 void enableUtf8Console() {
 #ifdef _WIN32
   SetConsoleOutputCP(CP_UTF8);

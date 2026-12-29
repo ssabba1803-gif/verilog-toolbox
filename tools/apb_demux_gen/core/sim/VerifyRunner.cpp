@@ -1,93 +1,17 @@
 #include "sim/VerifyRunner.h"
 #include <QDir>
-#include <QRegularExpression>
+#include <QTemporaryDir>
 #include "SimTools.h"
 #include "exporter/OutputWriter.h"
 #include "sim/StaticCheck.h"
-#include "sim/TbGen.h"
 #include "sim/TopVerify.h"
+#include "sim/VerifyCases.h"
 
 namespace apb_demux {
 namespace {
 
-VerifyCase skipped(const QString& name, const QString& why) {
-  VerifyCase c;
-  c.name = name;
-  c.skipped = true;
-  c.detail = why;
-  return c;
-}
-
-VerifyCase runCase(const QString& name, const QString& program,
-                   const QStringList& args, const QString& workDir) {
-  VerifyCase c;
-  c.name = name;
-  const toolbox::SimProcResult r =
-      toolbox::runSimProcess(program, args, workDir, 120000);
-  c.ok = r.started && !r.timedOut && r.ok;
-  c.detail = r.output.trimmed();
-  return c;
-}
-
-int parseCheckCount(const QString& text) {
-  const QRegularExpression re(
-      QStringLiteral("RESULT: PASS \\((\\d+) checks\\)"));
-  const auto m = re.match(text);
-  if (!m.hasMatch()) { return 0; }
-  return m.captured(1).toInt();
-}
-
-bool hasWarningText(const QString& text) {
-  return text.contains(QLatin1String("warning"), Qt::CaseInsensitive) ||
-         text.contains(QLatin1String("%Error"), Qt::CaseInsensitive);
-}
-
-void appendStaticTool(VerifyReport& rep, const QString& name,
-                      const QString& tool, const QStringList& args,
-                      const QString& outDir, const QString& label) {
-  if (tool.isEmpty()) {
-    rep.cases.append(skipped(name, label + QStringLiteral(" 없음")));
-    return;
-  }
-  VerifyCase c = runCase(name, tool, args, outDir);
-  if (c.ok && hasWarningText(c.detail)) { c.ok = false; }
-  if (c.ok) { rep.staticPass += 1; }
-  rep.cases.append(c);
-}
-
-void appendDynamic(VerifyReport& rep, const ModuleUnit& unit,
-                   const QVector<Row>& rows, const QString& outDir,
-                   const toolbox::SimTools& tools) {
-  const QDir dir(outDir);
-  const QString vpath = dir.filePath(unit.fileName);
-  if (!tools.ok) {
-    rep.cases.append(skipped(unit.moduleName + ":sim",
-                             QStringLiteral("iverilog/vvp 없음")));
-    return;
-  }
-  QString error;
-  const QString tbPath = dir.filePath(testbenchFileName(unit.subTop));
-  if (!writeTextFile(tbPath, buildTestbench(unit, rows), error)) {
-    VerifyCase c;
-    c.name = unit.moduleName + ":tb";
-    c.detail = error;
-    rep.cases.append(c);
-    return;
-  }
-  const QString vvp = dir.filePath(unit.moduleName + ".vvp");
-  VerifyCase cc = runCase(unit.moduleName + ":compile", tools.iverilog,
-      {"-g2012", "-Wall", "-o", vvp, tbPath, vpath}, outDir);
-  if (cc.ok && hasWarningText(cc.detail)) { cc.ok = false; }
-  rep.cases.append(cc);
-  if (!cc.ok) { return; }
-  VerifyCase cr = runCase(unit.moduleName + ":vvp", tools.vvp, {vvp},
-                          outDir);
-  cr.ok = cr.ok && cr.detail.contains(QLatin1String("RESULT: PASS")) &&
-          !cr.detail.contains(QLatin1String("RESULT: FAIL"));
-  rep.cases.append(cr);
-  if (!cr.ok) { return; }
-  rep.dynamicPass += 1;
-  rep.checkCount += parseCheckCount(cr.detail);
+bool cancelNow(const std::atomic<bool>* cancel) {
+  return cancel != nullptr && cancel->load();
 }
 
 }  // namespace
@@ -106,11 +30,22 @@ QString VerifyReport::summary() const {
 }
 
 VerifyReport runFullVerify(const DemuxResult& res, const QString& outDir) {
+  return runFullVerifyCancelable(res, outDir, nullptr);
+}
+
+VerifyReport runFullVerifyCancelable(const DemuxResult& res,
+                                     const QString& outDir,
+                                     const std::atomic<bool>* cancel) {
   VerifyReport rep;
   QString error;
   QStringList files;
   if (!writeOutputs(res, outDir, files, error)) {
     rep.log = error;
+    return rep;
+  }
+  QTemporaryDir work(QDir::tempPath() + "/apbdmx_verify_XXXXXX");
+  if (!work.isValid()) {
+    rep.log = QStringLiteral("임시 작업 폴더를 만들 수 없습니다.");
     return rep;
   }
   const QStringList probs = staticConsistencyProblems(res);
@@ -123,20 +58,26 @@ VerifyReport runFullVerify(const DemuxResult& res, const QString& outDir) {
   const toolbox::SimTools tools = toolbox::locateSimTools();
   const QDir dir(outDir);
   for (const ModuleUnit& unit : res.modules) {
+    if (cancelNow(cancel)) { rep.cancelled = true; break; }
     const QString vpath = dir.filePath(unit.fileName);
-    appendStaticTool(rep, unit.moduleName + ":iverilog", tools.iverilog,
+    vcases::appendStaticTool(rep, unit.moduleName + ":iverilog",
+        tools.iverilog,
         {"-g2001", "-Wall", "-tnull", "-s", unit.moduleName, vpath},
-        outDir, QStringLiteral("iverilog"));
-    appendStaticTool(rep, unit.moduleName + ":verilator", tools.verilator,
+        outDir, QStringLiteral("iverilog"), cancel);
+    vcases::appendStaticTool(rep, unit.moduleName + ":verilator",
+        tools.verilator,
         {"--lint-only", "-Wall", "-Wno-UNSIGNED", "-Wno-CMPCONST",
          "--top-module", unit.moduleName, vpath},
-        outDir, QStringLiteral("verilator"));
+        outDir, QStringLiteral("verilator"), cancel);
     QVector<Row> rows;
     for (int idx : unit.rowIndexes) { rows.append(res.rows.at(idx)); }
-    appendDynamic(rep, unit, rows, outDir, tools);
+    vcases::appendDynamic(rep, unit, rows, outDir, work.path(), tools,
+                          cancel);
   }
-  appendTopVerify(res, outDir, rep);
-  bool anyFail = false;
+  if (!rep.cancelled) {
+    appendTopVerify(res, outDir, work.path(), cancel, rep);
+  }
+  bool anyFail = rep.cancelled;
   for (const VerifyCase& c : rep.cases) {
     if (!c.skipped && !c.ok) { anyFail = true; }
     rep.log += QString("[%1] %2 %3\n")

@@ -1,4 +1,5 @@
 #include "VpeFolderPreview.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -48,7 +49,8 @@ QString folderBlockStats(int in, int out, int io, double ms, bool cached) {
 
 QString writeFolderBlockSvg(const QString& svg, int serial) {
   const QString dir =
-      QDir::tempPath() + QStringLiteral("/verilog-toolbox-vpe");
+      QDir::tempPath() + QStringLiteral("/verilog-toolbox-vpe-%1")
+          .arg(QCoreApplication::applicationPid());
   QDir().mkpath(dir);
   const QString path =
       dir + QStringLiteral("/folder_block_%1.svg").arg(serial);

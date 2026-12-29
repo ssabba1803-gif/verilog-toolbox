@@ -35,9 +35,7 @@ void collectDiags(ast::Compilation& comp, const SourceManager& sm,
   // 깊게 깨진 파일은 진단이 수만 건 나올 수 있다. 앞의 cap건만 남겨
   // 화면·저장이 멈추지 않게 하고, 전체 건수를 요약 진단으로 알린다.
   constexpr int kDiagCap = 200;
-  int kept = 0;
-  for (const Diagnostic& d : all) {
-    if (kept >= kDiagCap) { break; }
+  auto pushDiag = [&](const Diagnostic& d) {
     RawDiagnostic rd;
     rd.code = diagCodeText(d);
     rd.isWarning = !d.isError();
@@ -46,6 +44,19 @@ void collectDiags(ast::Compilation& comp, const SourceManager& sm,
     rd.file = std::string(sm.getFileName(d.location));
     rd.message = engine.formatMessage(d);
     res.diagnostics.push_back(rd);
+  };
+  // 오류를 먼저 채우고, 남는 자리에 경고를 채운다.
+  int kept = 0;
+  for (const Diagnostic& d : all) {
+    if (!d.isError()) { continue; }
+    if (kept >= kDiagCap) { break; }
+    pushDiag(d);
+    ++kept;
+  }
+  for (const Diagnostic& d : all) {
+    if (kept >= kDiagCap) { break; }
+    if (d.isError()) { continue; }
+    pushDiag(d);
     ++kept;
   }
   if (static_cast<int>(all.size()) > kDiagCap) {
