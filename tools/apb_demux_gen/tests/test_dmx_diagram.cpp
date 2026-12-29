@@ -11,6 +11,10 @@ apb_demux::DemuxResult templateResult() {
   return res;
 }
 
+int countOf(const QString& s, const QString& needle) {
+  return static_cast<int>(s.count(needle));
+}
+
 }  // namespace
 
 TEST(DmxDiagram, ModuleModelAndSvg) {
@@ -24,7 +28,10 @@ TEST(DmxDiagram, ModuleModelAndSvg) {
   const QString svg = apb_demux::buildDiagramSvg(model);
   EXPECT_TRUE(svg.startsWith(QStringLiteral("<svg")));
   EXPECT_TRUE(svg.contains(QStringLiteral("apb_demux_A1A")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("else: PSLVERR = 0")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("M_PREADY=1")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("M_PSLVERR=0")));
+  EXPECT_TRUE(svg.contains(QStringLiteral(
+      "else: M_PREADY=1, M_PRDATA=0, M_PSLVERR=0")));
   EXPECT_TRUE(svg.contains(QStringLiteral("M_PSEL")));
   EXPECT_TRUE(svg.contains(QStringLiteral("M_PADDR[15:0]")));
   EXPECT_TRUE(svg.contains(QStringLiteral("M_PREADY")));
@@ -35,17 +42,35 @@ TEST(DmxDiagram, ModuleModelAndSvg) {
   EXPECT_TRUE(svg.contains(QStringLiteral(">CCC<")));
   EXPECT_TRUE(svg.contains(QStringLiteral("PSEL_BBB")));
   EXPECT_TRUE(svg.contains(QStringLiteral("0x0400~0x07FF")));
-  EXPECT_TRUE(svg.contains(QStringLiteral("PREADY · PRDATA · PSLVERR")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PREADY/PRDATA/PSLVERR")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PREADY_&lt;ALG&gt;")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PRDATA_&lt;ALG&gt;")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("PSLVERR_&lt;ALG&gt;")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("#0D9488")));
+  EXPECT_TRUE(svg.contains(QStringLiteral("#7C3AED")));
+  EXPECT_FALSE(svg.contains(QStringLiteral("#2563EB")));
+  EXPECT_FALSE(svg.contains(QStringLiteral("#EA580C")));
+  // master 3 + slave 3 + 범례 1 리턴 화살촉, master 2 + slave 3 + 범례 1 정방향
+  EXPECT_EQ(countOf(svg, QStringLiteral("fill=\"#0D9488\"/>")), 7);
+  EXPECT_EQ(countOf(svg, QStringLiteral("fill=\"#7C3AED\"/>")), 6);
   EXPECT_FALSE(svg.contains(QStringLiteral("#F5F3FF")));
 }
 
-TEST(DmxDiagram, SelectedSlaveHighlighted) {
+TEST(DmxDiagram, SelectedSlaveHighlightsBothDirections) {
   const auto res = templateResult();
   const auto model = apb_demux::buildDiagramModel(res, "A1A", 1);
   EXPECT_EQ(model.selectedIndex, 1);
   const QString svg = apb_demux::buildDiagramSvg(model);
   EXPECT_TRUE(svg.contains(QStringLiteral("fill=\"#F5F3FF\"")));
   EXPECT_TRUE(svg.contains(QStringLiteral("stroke=\"#7C3AED\"")));
+  EXPECT_TRUE(svg.contains(QStringLiteral(
+      "stroke=\"#7C3AED\" stroke-width=\"4\"")));
+  EXPECT_TRUE(svg.contains(QStringLiteral(
+      "stroke=\"#0D9488\" stroke-width=\"4\"")));
+  const auto plain = apb_demux::buildDiagramModel(res, "A1A", -1);
+  const QString plainSvg = apb_demux::buildDiagramSvg(plain);
+  EXPECT_FALSE(plainSvg.contains(QStringLiteral(
+      "stroke=\"#0D9488\" stroke-width=\"4\"")));
 }
 
 TEST(DmxDiagram, SelectionIgnoredForOtherSubTop) {
@@ -86,6 +111,8 @@ TEST(DmxDiagram, ManySlavesStillRendered) {
   for (int i = 0; i < 12; ++i) {
     EXPECT_TRUE(svg.contains(QStringLiteral(">SL%1<").arg(i)));
   }
+  // master 3 + slave 12 + 강조 1 + 범례 1 리턴 화살촉
+  EXPECT_EQ(countOf(svg, QStringLiteral("fill=\"#0D9488\"/>")), 17);
 }
 
 TEST(DmxDiagram, UnknownSubTopFallsBackToFirst) {

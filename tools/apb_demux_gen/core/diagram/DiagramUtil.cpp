@@ -41,11 +41,14 @@ QString lineEl(double x1, double y1, double x2, double y2,
 }
 
 // dir=+1 이면 오른쪽(▶), -1 이면 왼쪽(◀)을 가리키는 삼각 화살촉.
-QString arrowEl(double tipX, double tipY, double dir, const QString& fill) {
-  const double baseX = tipX - dir * 12.0;
+QString arrowEl(double tipX, double tipY, double dir, const QString& fill,
+               double scale) {
+  const double len = 12.0 * scale;
+  const double half = 6.0 * scale;
+  const double baseX = tipX - dir * len;
   return QString("<polygon points=\"%1,%2 %3,%4 %3,%5\" fill=\"%6\"/>")
-      .arg(num(tipX), num(tipY), num(baseX), num(tipY - 6.0),
-           num(tipY + 6.0), fill);
+      .arg(num(tipX), num(tipY), num(baseX), num(tipY - half),
+           num(tipY + half), fill);
 }
 
 QString svgOpen(int w, int h) {

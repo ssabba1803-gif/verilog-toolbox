@@ -42,6 +42,7 @@ set(APB_DEMUX_CORE_SOURCES
   "diagram/DiagramUtil.cpp"
   "diagram/DemuxDiagramModel.cpp"
   "diagram/ModuleDiagramSvg.cpp"
+  "diagram/ModuleSlaveSvg.cpp"
   "diagram/OverviewDiagramSvg.cpp"
   "api/DemuxBuilder.h"
   "api/DemuxBuilder.cpp"
