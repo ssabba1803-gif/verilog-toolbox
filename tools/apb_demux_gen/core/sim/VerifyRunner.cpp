@@ -5,6 +5,7 @@
 #include "exporter/OutputWriter.h"
 #include "sim/StaticCheck.h"
 #include "sim/TbGen.h"
+#include "sim/TopVerify.h"
 
 namespace apb_demux {
 namespace {
@@ -134,6 +135,7 @@ VerifyReport runFullVerify(const DemuxResult& res, const QString& outDir) {
     for (int idx : unit.rowIndexes) { rows.append(res.rows.at(idx)); }
     appendDynamic(rep, unit, rows, outDir, tools);
   }
+  appendTopVerify(res, outDir, rep);
   bool anyFail = false;
   for (const VerifyCase& c : rep.cases) {
     if (!c.skipped && !c.ok) { anyFail = true; }

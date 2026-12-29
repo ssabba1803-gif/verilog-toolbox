@@ -29,17 +29,17 @@ Rectangle {
         spacing: 0
         Text { Layout.preferredWidth: 34; text: "상태"
                color: Theme.textDim; font.pixelSize: 11 }
-        Text { Layout.preferredWidth: 52; text: "SubTop"
+        Text { Layout.preferredWidth: 110; text: "SubTop"
                color: Theme.textDim; font.pixelSize: 11 }
-        Text { Layout.preferredWidth: 78; text: "Algorithm"
+        Text { Layout.preferredWidth: 66; text: "Algorithm"
                color: Theme.textDim; font.pixelSize: 11 }
-        Text { Layout.preferredWidth: 62; text: "BASE"
+        Text { Layout.preferredWidth: 56; text: "BASE"
                color: Theme.textDim; font.pixelSize: 11 }
-        Text { Layout.preferredWidth: 62; text: "END"
+        Text { Layout.preferredWidth: 56; text: "END"
                color: Theme.textDim; font.pixelSize: 11 }
         Text { Layout.fillWidth: true; text: "Define (자동)"
                color: Theme.textDim; font.pixelSize: 11 }
-        Item { visible: panel.width > 470; Layout.preferredWidth: 72
+        Item { visible: panel.width > 470; Layout.preferredWidth: 58
                height: 1 }
       }
       Rectangle {

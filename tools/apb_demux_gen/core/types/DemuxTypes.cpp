@@ -49,6 +49,14 @@ int DemuxResult::errorCount() const {
   return n;
 }
 
+int DemuxResult::warningCount() const {
+  int n = 0;
+  for (const Issue& it : issues) {
+    if (!it.error) { n += 1; }
+  }
+  return n;
+}
+
 int DemuxResult::slaveCount(const QString& subTop) const {
   const auto it = groups.constFind(subTop);
   return it == groups.constEnd() ? 0 : static_cast<int>(it->size());

@@ -13,11 +13,11 @@ void appendMaster(QStringList& out, const DiagramModel& m) {
   const double tsize = m.moduleName.size() > 14 ? 16.5 : 20.0;
   out << textEl(270, 356, m.moduleName, tsize, kInk, "middle", true);
   out << textEl(270, 388, "else (미매핑)", 12.5, kMuted, "middle");
-  out << textEl(270, 406, "M_PREADY=1, M_PRDATA=0,", 11.5, kMuted, "middle");
-  out << textEl(270, 422, "M_PSLVERR=0", 11.5, kMuted, "middle");
+  out << textEl(270, 406, "PREADY_M=1, PRDATA_M=0,", 11.5, kMuted, "middle");
+  out << textEl(270, 422, "PSLVERR_M=0", 11.5, kMuted, "middle");
   out << lineEl(184, 440, 356, 440, "#E2E8F0", 1.4);
-  const QString labels[5] = {"M_PSEL", "M_PADDR[15:0]", "M_PREADY",
-                             "M_PRDATA[31:0]", "M_PSLVERR"};
+  const QString labels[5] = {"PSEL_M", "PADDR_M[15:0]", "PREADY_M",
+                             "PRDATA_M[31:0]", "PSLVERR_M"};
   const double ys[5] = {300, 356, 582, 640, 696};
   const bool isInput[5] = {true, true, false, false, false};
   for (int i = 0; i < 5; ++i) {
@@ -37,17 +37,17 @@ void appendLegend(QStringList& out) {
   out << lineEl(32, 838, 56, 838, kPurple, 2.4);
   out << arrowEl(62, 838, 1.0, kPurple);
   out << textEl(72, 842,
-                "정방향(→): M_PSEL · M_PADDR[15:0]  →  PSEL_<ALG>",
+                "정방향(→): PSEL_M · PADDR_M[15:0]  →  PSEL_<ALG>",
                 11.0, kLabel);
   out << lineEl(58, 856, 32, 856, kTeal, 2.4);
   out << arrowEl(28, 856, -1.0, kTeal);
   out << textEl(72, 860,
                 "리턴(←): PREADY_<ALG> · PRDATA_<ALG> · PSLVERR_<ALG>  →  "
-                "M_PREADY · M_PRDATA[31:0] · M_PSLVERR", 11.0, kLabel);
+                "PREADY_M · PRDATA_M[31:0] · PSLVERR_M", 11.0, kLabel);
   out << textEl(72, 876,
                 "Slave 리턴 라벨: PREADY/PRDATA/PSLVERR = "
                 "PREADY_<ALG>/PRDATA_<ALG>/PSLVERR_<ALG>", 10.5, kTeal);
-  out << textEl(72, 891, "else: M_PREADY=1, M_PRDATA=0, M_PSLVERR=0",
+  out << textEl(72, 891, "else: PREADY_M=1, PRDATA_M=0, PSLVERR_M=0",
                 10.5, kMuted);
 }
 

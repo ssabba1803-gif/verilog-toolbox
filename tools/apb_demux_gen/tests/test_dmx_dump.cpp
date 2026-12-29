@@ -64,3 +64,20 @@ TEST(LintDump, ApbDemuxWide) {
   ASSERT_TRUE(apb_demux::buildFromRaw(rows, res));
   EXPECT_TRUE(dumpDesign(QStringLiteral("wide"), res));
 }
+
+TEST(LintDump, ApbDemuxAllMulti) {
+  if (dumpRoot().isEmpty()) { GTEST_SKIP() << "VERILOG_LINT_DUMP_DIR 미설정"; }
+  const QVector<apb_demux::RawRow> rows = {
+      apb_demux_test::mkRow(2, "A1A", "AAA", "0x0000", "0x03FF"),
+      apb_demux_test::mkRow(3, "A1B", "BBB", "0x0400", "0x07FF"),
+      apb_demux_test::mkRow(4, "A1A,A1C", "CCC", "0x0800", "0x0BFF"),
+      apb_demux_test::mkRow(5, "ALL", "GGG", "0x0C00", "0x0FFF"),
+      apb_demux_test::mkRow(6, "A1C", "EEE", "0x1000", "0x13FF"),
+      apb_demux_test::mkRow(7, "A1X,A1Y", "DDD", "0x1400", "0x17FF")};
+  apb_demux::DemuxResult res;
+  ASSERT_TRUE(apb_demux::buildFromRaw(rows, res))
+      << res.errorText().toStdString();
+  EXPECT_TRUE(dumpDesign(QStringLiteral("all_multi"), res));
+  EXPECT_TRUE(QFileInfo::exists(dumpRoot() +
+      QStringLiteral("/all_multi/apb_demux_top.v")));
+}

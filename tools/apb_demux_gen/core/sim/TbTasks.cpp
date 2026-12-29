@@ -21,7 +21,7 @@ void appendTasks(QStringList& out, const QVector<Row>& rows) {
   out << QStringLiteral("    input [15:0] addr;");
   out << QString("    input [%1:0] mask;").arg(n - 1);
   out << QStringLiteral("    begin");
-  out << QStringLiteral("      M_PSEL = 1'b1; M_PADDR = addr; #1;");
+  out << QStringLiteral("      PSEL_M = 1'b1; PADDR_M = addr; #1;");
   out << QStringLiteral("      checks = checks + 1;");
   out << QStringLiteral("      if (psel_bus !== mask) begin");
   out << QStringLiteral("        errors = errors + 1;");
@@ -38,16 +38,16 @@ void appendTasks(QStringList& out, const QVector<Row>& rows) {
   out << QStringLiteral("    input exp_ready;");
   out << QStringLiteral("    input exp_err;");
   out << QStringLiteral("    begin");
-  out << QStringLiteral("      M_PSEL = 1'b1; M_PADDR = addr; #1;");
+  out << QStringLiteral("      PSEL_M = 1'b1; PADDR_M = addr; #1;");
   out << QStringLiteral("      checks = checks + 1;");
   out << QStringLiteral("      if (psel_bus !== mask || "
-                        "M_PREADY !== exp_ready ||");
-  out << QStringLiteral("          M_PRDATA !== exp_rdata || "
-                        "M_PSLVERR !== exp_err) begin");
+                        "PREADY_M !== exp_ready ||");
+  out << QStringLiteral("          PRDATA_M !== exp_rdata || "
+                        "PSLVERR_M !== exp_err) begin");
   out << QStringLiteral("        errors = errors + 1;");
   out << QStringLiteral("        $display(\"FAIL RESP addr=0x%04h "
                         "psel=%b ready=%b rdata=%h err=%b\", addr, "
-                        "psel_bus, M_PREADY, M_PRDATA, M_PSLVERR);");
+                        "psel_bus, PREADY_M, PRDATA_M, PSLVERR_M);");
   out << QStringLiteral("      end");
   out << QStringLiteral("    end");
   out << QStringLiteral("  endtask");
@@ -55,16 +55,16 @@ void appendTasks(QStringList& out, const QVector<Row>& rows) {
   out << QStringLiteral("  task check_unmapped;");
   out << QStringLiteral("    input [15:0] addr;");
   out << QStringLiteral("    begin");
-  out << QStringLiteral("      M_PSEL = 1'b1; M_PADDR = addr; #1;");
+  out << QStringLiteral("      PSEL_M = 1'b1; PADDR_M = addr; #1;");
   out << QStringLiteral("      checks = checks + 1;");
   out << QString("      if (psel_bus !== {%1{1'b0}} || "
-                 "M_PREADY !== 1'b1 ||").arg(n);
-  out << QStringLiteral("          M_PRDATA !== 32'h0 || "
-                        "M_PSLVERR !== 1'b0) begin");
+                 "PREADY_M !== 1'b1 ||").arg(n);
+  out << QStringLiteral("          PRDATA_M !== 32'h0 || "
+                        "PSLVERR_M !== 1'b0) begin");
   out << QStringLiteral("        errors = errors + 1;");
   out << QStringLiteral("        $display(\"FAIL UNMAPPED addr=0x%04h "
                         "psel=%b ready=%b rdata=%h err=%b\", addr, "
-                        "psel_bus, M_PREADY, M_PRDATA, M_PSLVERR);");
+                        "psel_bus, PREADY_M, PRDATA_M, PSLVERR_M);");
   out << QStringLiteral("      end");
   out << QStringLiteral("    end");
   out << QStringLiteral("  endtask");
@@ -72,14 +72,14 @@ void appendTasks(QStringList& out, const QVector<Row>& rows) {
   out << QStringLiteral("  task check_nosel;");
   out << QStringLiteral("    input [15:0] addr;");
   out << QStringLiteral("    begin");
-  out << QStringLiteral("      M_PSEL = 1'b0; M_PADDR = addr; #1;");
+  out << QStringLiteral("      PSEL_M = 1'b0; PADDR_M = addr; #1;");
   out << QStringLiteral("      checks = checks + 1;");
   out << QString("      if (psel_bus !== {%1{1'b0}} || "
-                 "M_PREADY !== 1'b1 ||").arg(n);
-  out << QStringLiteral("          M_PRDATA !== 32'h0 || "
-                        "M_PSLVERR !== 1'b0) begin");
+                 "PREADY_M !== 1'b1 ||").arg(n);
+  out << QStringLiteral("          PRDATA_M !== 32'h0 || "
+                        "PSLVERR_M !== 1'b0) begin");
   out << QStringLiteral("        errors = errors + 1;");
-  out << QStringLiteral("        $display(\"FAIL M_PSEL=0 addr=0x%04h "
+  out << QStringLiteral("        $display(\"FAIL PSEL_M=0 addr=0x%04h "
                         "psel=%b\", addr, psel_bus);");
   out << QStringLiteral("      end");
   out << QStringLiteral("    end");

@@ -1,6 +1,7 @@
 #include "validator/RowChecks.h"
 #include "parser/Hex16.h"
 #include "parser/Ident.h"
+#include "validator/SubTopRules.h"
 
 namespace apb_demux {
 namespace vdetail {
@@ -29,32 +30,6 @@ Issue makeIssue(const Row& row, const QString& column, const QString& message,
   e.cause = cause;
   e.action = kTplAction;
   return e;
-}
-
-void checkSubTop(DemuxResult& res, int idx) {
-  const Row& row = res.rows.at(idx);
-  if (row.subTop.isEmpty()) {
-    addSimple(res, idx, QStringLiteral("SubTop"),
-        QString("행 %1: SubTop이 비어 있습니다 (생성 차단)").arg(row.excelRow),
-        QStringLiteral("빈 SubTop"),
-        QStringLiteral("SubTop 값이 비어 있습니다."));
-    return;
-  }
-  if (isReservedWord(row.subTop)) {
-    addSimple(res, idx, QStringLiteral("SubTop"),
-        QString("%1: SubTop이 Verilog 예약어입니다 (생성 차단)")
-            .arg(row.subTop),
-        QStringLiteral("예약어"),
-        QString("'%1'은 Verilog 예약어입니다.").arg(row.subTop));
-    return;
-  }
-  if (isSimpleIdentifier(row.subTop)) { return; }
-  addSimple(res, idx, QStringLiteral("SubTop"),
-      QString("%1: SubTop이 Verilog 식별자가 아닙니다 (생성 차단)")
-          .arg(row.subTop),
-      QStringLiteral("비식별자"),
-      QString("SubTop '%1'는 영문·숫자·밑줄만 쓰고 영문/밑줄로 시작해야 합니다.")
-          .arg(row.subTop));
 }
 
 void checkAlgorithm(DemuxResult& res, int idx) {
@@ -124,13 +99,14 @@ Row makeRow(const RawRow& raw) {
   r.baseText = raw.baseText;
   r.endText = raw.endText;
   r.description = raw.description;
+  subrules::parseSubTop(raw.subTop, r.all, r.targets);
   r.defineBase = definePrefix(r.algorithm) + QStringLiteral("_BASE");
   r.defineEnd = definePrefix(r.algorithm) + QStringLiteral("_END");
   return r;
 }
 
 void checkRowFields(DemuxResult& res, int rowIndex) {
-  checkSubTop(res, rowIndex);
+  subrules::checkSubTopTokens(res, rowIndex);
   checkAlgorithm(res, rowIndex);
   checkOneRange(res, rowIndex, true);
   checkOneRange(res, rowIndex, false);

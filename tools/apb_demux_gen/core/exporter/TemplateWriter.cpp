@@ -11,21 +11,22 @@ namespace apb_demux {
 namespace {
 
 lxw_error writeGuide(lxw_worksheet* ws, lxw_format* bold) {
-  const char* lines[10] = {
+  const char* lines[12] = {
       "APB Demux Gen 템플릿 사용법",
       "1) [APB Demux] 시트 2행부터 한 줄에 슬레이브 하나를 적습니다.",
-      "2) SubTop: apb_demux_<SubTop>.v 파일/모듈 이름 (예: A1A, A1B, A2B1)",
+      "2) SubTop: apb_demux_<SubTop>.v 파일/모듈 이름 (예: A1A, A2B1)",
+      "   쉼표 다중(A1A,A1B) 또는 전체 공통 ALL / * 도 사용합니다.",
       "3) Algorithm: 유효한 Verilog 식별자. 포트 PSEL_<Algorithm> 이 됩니다.",
-      "   Define 은 자동 생성: APB_<ALG>_BASE / APB_<ALG>_END (대문자)",
-      "4) BASE / END: 16비트 hex 0x0000~0xFFFF. 같은 SubTop 안에서 겹치면 "
-      "오류(생성 차단).",
+      "   Define 자동 생성: APB_<ALG>_BASE/END (여러 SubTop에 펼쳐도 1번)",
+      "4) BASE/END: 16비트 hex 0x0000~0xFFFF. 펼친 SubTop 안에서 겹치면 오류.",
       "5) Description: 선택 메모(생성 코드에는 쓰지 않습니다).",
-      "6) Define 열은 없습니다 - Algorithm 으로 100% 자동 생성됩니다.",
-      "7) 생성 결과: apb_demux_<SubTop>.v (SubTop별 1개) + global_define.vh",
-      "8) 미매핑 주소는 M_PREADY=1, M_PRDATA=32'h0, M_PSLVERR=1'b0 로 응답합니다."};
+      "6) 생성 결과: apb_demux_<SubTop>.v + apb_demux_top.v + global_define.vh",
+      "   apb_demux_top.v: SubTop별 PSEL_<SubTop> 원-핫 선택(ALL/다중 제외).",
+      "7) Master 포트: PSEL_M, PADDR_M[15:0], PREADY_M, PRDATA_M[31:0],",
+      "   PSLVERR_M; 미매핑: PREADY_M=1, PRDATA_M=0, PSLVERR_M=0 (assign)"};
   const lxw_error head = worksheet_write_string(ws, 0, 0, lines[0], bold);
   if (head != LXW_NO_ERROR) { return head; }
-  for (uint32_t i = 1; i < 10; ++i) {
+  for (uint32_t i = 1; i < 12; ++i) {
     const lxw_error e = worksheet_write_string(ws, i, 0, lines[i], nullptr);
     if (e != LXW_NO_ERROR) { return e; }
   }

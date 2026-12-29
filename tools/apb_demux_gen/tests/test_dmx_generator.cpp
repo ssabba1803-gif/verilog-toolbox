@@ -29,32 +29,35 @@ TEST(DmxGen, ModuleVerilogFormat) {
   const QString& v = res.modules.at(0).verilog;
   EXPECT_TRUE(v.contains(QStringLiteral("`include \"global_define.vh\"")));
   EXPECT_TRUE(v.contains(QStringLiteral("module apb_demux_A1A (")));
-  EXPECT_TRUE(v.contains(QStringLiteral("input             M_PSEL,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("input      [15:0] M_PADDR,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("output reg        M_PREADY,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("output reg [31:0] M_PRDATA,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("output reg        M_PSLVERR,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("output            PSEL_AAA,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("input             PREADY_AAA,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("input      [31:0] PRDATA_AAA,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("input             PSLVERR_AAA,")));
-  EXPECT_TRUE(v.contains(QStringLiteral("input             PSLVERR_BBB\n);")));
+  EXPECT_TRUE(v.contains(QStringLiteral("input")));
+  EXPECT_TRUE(v.contains(QStringLiteral("output wire")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PSEL_M,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PADDR_M,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PREADY_M,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PRDATA_M,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PSLVERR_M,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PSEL_AAA,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PREADY_AAA,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PRDATA_AAA,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PSLVERR_AAA,")));
+  EXPECT_TRUE(v.contains(QStringLiteral("PSLVERR_BBB\n);")));
   EXPECT_TRUE(v.contains(QStringLiteral(
-      "assign PSEL_AAA = M_PSEL && (M_PADDR >= `APB_AAA_BASE) && "
-      "(M_PADDR <= `APB_AAA_END);")));
+      "assign PSEL_AAA = PSEL_M && (PADDR_M >= `APB_AAA_BASE) && "
+      "(PADDR_M <= `APB_AAA_END);")));
   EXPECT_TRUE(v.contains(QStringLiteral(
-      "assign PSEL_BBB = M_PSEL && (M_PADDR >= `APB_BBB_BASE) && "
-      "(M_PADDR <= `APB_BBB_END);")));
-  EXPECT_TRUE(v.contains(QStringLiteral("always @(*) begin")));
-  EXPECT_TRUE(v.contains(QStringLiteral("if (PSEL_AAA) begin")));
-  EXPECT_TRUE(v.contains(QStringLiteral("end else if (PSEL_BBB) begin")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PREADY  = PREADY_AAA;")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PRDATA  = PRDATA_BBB;")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PSLVERR = PSLVERR_AAA;")));
-  EXPECT_TRUE(v.contains(QStringLiteral("end else begin")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PREADY  = 1'b1;")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PRDATA  = 32'h0;")));
-  EXPECT_TRUE(v.contains(QStringLiteral("M_PSLVERR = 1'b0;")));
+      "assign PSEL_BBB = PSEL_M && (PADDR_M >= `APB_BBB_BASE) && "
+      "(PADDR_M <= `APB_BBB_END);")));
+  EXPECT_TRUE(v.contains(QStringLiteral(
+      "assign PREADY_M  = PSEL_AAA ? PREADY_AAA : "
+      "PSEL_BBB ? PREADY_BBB : 1'b1;")));
+  EXPECT_TRUE(v.contains(QStringLiteral(
+      "assign PRDATA_M  = PSEL_AAA ? PRDATA_AAA : "
+      "PSEL_BBB ? PRDATA_BBB : 32'h0;")));
+  EXPECT_TRUE(v.contains(QStringLiteral(
+      "assign PSLVERR_M = PSEL_AAA ? PSLVERR_AAA : "
+      "PSEL_BBB ? PSLVERR_BBB : 1'b0;")));
+  EXPECT_FALSE(v.contains(QStringLiteral("always")));
+  EXPECT_FALSE(v.contains(QStringLiteral("output reg")));
   EXPECT_TRUE(v.contains(QStringLiteral("endmodule")));
 }
 
@@ -92,15 +95,16 @@ TEST(DmxGen, MultiSubTopSplitOneFileEach) {
   EXPECT_EQ(res.globalDefine.count(QStringLiteral("_END  16'h")), 4);
 }
 
-TEST(DmxGen, SingleSlaveHasNoElseIf) {
+TEST(DmxGen, SingleSlavePureAssignMux) {
   const QVector<apb_demux::RawRow> rows = {
       apb_demux_test::mkRow(2, "ONE", "SOLO", "0x1234", "0x1234")};
   apb_demux::DemuxResult res;
   ASSERT_TRUE(apb_demux::buildFromRaw(rows, res));
   const QString& v = res.modules.at(0).verilog;
-  EXPECT_TRUE(v.contains(QStringLiteral("if (PSEL_SOLO) begin")));
-  EXPECT_FALSE(v.contains(QStringLiteral("else if")));
-  EXPECT_TRUE(v.contains(QStringLiteral("end else begin")));
+  EXPECT_TRUE(v.contains(QStringLiteral(
+      "assign PREADY_M  = PSEL_SOLO ? PREADY_SOLO : 1'b1;")));
+  EXPECT_FALSE(v.contains(QStringLiteral("always")));
+  EXPECT_FALSE(v.contains(QStringLiteral("else")));
 }
 
 TEST(DmxGen, WriteOutputsCreatesAllFiles) {
@@ -112,11 +116,14 @@ TEST(DmxGen, WriteOutputsCreatesAllFiles) {
   QString error;
   ASSERT_TRUE(apb_demux::writeOutputs(res, dir.path(), files, error))
       << error.toStdString();
-  EXPECT_EQ(files, (QStringList{"global_define.vh", "apb_demux_A1A.v"}));
+  EXPECT_EQ(files, (QStringList{"global_define.vh", "apb_demux_A1A.v",
+                                "apb_demux_top.v"}));
   EXPECT_EQ(readText(dir.filePath(QStringLiteral("global_define.vh"))),
             res.globalDefine);
   EXPECT_EQ(readText(dir.filePath(QStringLiteral("apb_demux_A1A.v"))),
             res.modules.at(0).verilog);
+  EXPECT_EQ(readText(dir.filePath(QStringLiteral("apb_demux_top.v"))),
+            res.topVerilog);
 }
 
 TEST(DmxGen, WriteOutputsBlockedWhenInvalid) {

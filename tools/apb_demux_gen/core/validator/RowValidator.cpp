@@ -2,23 +2,10 @@
 #include "validator/DuplicateCheck.h"
 #include "validator/OverlapCheck.h"
 #include "validator/RowChecks.h"
+#include "validator/SubTopRules.h"
 
 namespace apb_demux {
 namespace {
-
-void buildGroups(DemuxResult& res) {
-  res.subTops.clear();
-  res.groups.clear();
-  for (int i = 0; i < res.rows.size(); ++i) {
-    const QString& sub = res.rows.at(i).subTop;
-    if (sub.isEmpty()) { continue; }
-    if (!res.groups.contains(sub)) {
-      res.subTops << sub;
-      res.groups.insert(sub, QVector<int>());
-    }
-    res.groups[sub].append(i);
-  }
-}
 
 Issue emptyRowsIssue() {
   Issue e;
@@ -36,6 +23,7 @@ bool validateRows(const QVector<RawRow>& raw, DemuxResult& res) {
   res.rows.clear();
   res.issues.clear();
   res.globalDefine.clear();
+  res.topVerilog.clear();
   res.modules.clear();
   res.subTops.clear();
   res.groups.clear();
@@ -44,7 +32,9 @@ bool validateRows(const QVector<RawRow>& raw, DemuxResult& res) {
     vdetail::checkRowFields(res, i);
   }
   markDuplicates(res);
-  buildGroups(res);
+  subrules::checkSubTopCase(res);
+  subrules::checkAllTargets(res);
+  subrules::buildExpandedGroups(res);
   markOverlaps(res);
   if (res.rows.isEmpty()) { res.issues.append(emptyRowsIssue()); }
   res.ok = !res.rows.isEmpty() && res.errorCount() == 0;

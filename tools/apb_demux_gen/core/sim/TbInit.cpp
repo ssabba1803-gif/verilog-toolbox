@@ -8,7 +8,7 @@ void appendInit(QStringList& out, const QVector<Row>& rows,
   const int n = rows.size();
   out << QStringLiteral("  initial begin");
   out << QStringLiteral("    errors = 0; checks = 0;");
-  out << QStringLiteral("    M_PSEL = 1'b0; M_PADDR = 16'h0000;");
+  out << QStringLiteral("    PSEL_M = 1'b0; PADDR_M = 16'h0000;");
   out << QStringLiteral("    set_idle();");
   out << QStringLiteral("    #1;");
   out << QStringLiteral("    // 1) one-hot select at BASE / mid / END");
@@ -51,7 +51,7 @@ void appendInit(QStringList& out, const QVector<Row>& rows,
   for (quint16 addr : unmapped) {
     out << QString("    check_unmapped(%1);").arg(addrLiteral(addr));
   }
-  out << QStringLiteral("    // 4) M_PSEL=0 -> every PSEL=0, default "
+  out << QStringLiteral("    // 4) PSEL_M=0 -> every PSEL=0, default "
                         "response");
   out << QStringLiteral("    set_idle();");
   for (const Row& r : rows) {

@@ -40,9 +40,9 @@ TEST(DmxTb, UnmappedAddressPlan) {
   EXPECT_EQ(unOne,
             (QVector<quint16>{0x0000, 0x1233, 0x1235, 0xFFFF}));
   const auto full = buildDmx(
-      {apb_demux_test::mkRow(2, "ALL", "FULL", "0x0000", "0xFFFF")});
+      {apb_demux_test::mkRow(2, "FULL", "ALLREG", "0x0000", "0xFFFF")});
   EXPECT_TRUE(apb_demux::collectUnmappedAddresses(
-      groupOf(full, "ALL")).isEmpty());
+      groupOf(full, "FULL")).isEmpty());
 }
 
 TEST(DmxTb, TestbenchTextHasEveryCheck) {
@@ -89,10 +89,10 @@ TEST(DmxVerify, FullVerifyTemplateDesign) {
   EXPECT_GE(rep.staticPass, 1);
   const toolbox::SimTools tools = toolbox::locateSimTools();
   if (tools.ok && tools.hasVerilator) {
-    EXPECT_EQ(rep.staticPass, 1 + 7 * 2);
-    EXPECT_EQ(rep.dynamicPass, 7);
+    EXPECT_EQ(rep.staticPass, 1 + 8 * 2);
+    EXPECT_EQ(rep.dynamicPass, 8);
     EXPECT_GT(rep.checkCount, 80);
-    EXPECT_EQ(rep.cases.size(), 1 + res.modules.size() * 4);
+    EXPECT_EQ(rep.cases.size(), 1 + (res.modules.size() + 1) * 4);
   }
 }
 
@@ -109,5 +109,5 @@ TEST(DmxVerify, FullVerifyEdgeDesign) {
       apb_demux::runFullVerify(res, dir.path());
   EXPECT_TRUE(rep.ok) << rep.log.toStdString();
   const toolbox::SimTools tools = toolbox::locateSimTools();
-  if (tools.ok) { EXPECT_EQ(rep.dynamicPass, 2); }
+  if (tools.ok) { EXPECT_EQ(rep.dynamicPass, 3); }
 }

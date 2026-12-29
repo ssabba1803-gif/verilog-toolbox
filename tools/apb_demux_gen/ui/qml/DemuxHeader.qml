@@ -44,7 +44,8 @@ RowLayout {
   HeaderIconButton {
     objectName: "dmxGenerateButton"
     iconSource: "icons/play_accent.svg"
-    tip: "생성 / 저장 (apb_demux_<SubTop>.v + global_define.vh)"
+    tip: "생성 / 저장 (apb_demux_<SubTop>.v + apb_demux_top.v + "
+         + "global_define.vh)"
     enabled: bar.ui.ok === true
     onClicked: bar.generateRequested()
   }
@@ -74,7 +75,8 @@ RowLayout {
         var p = bar.ui.savePath || ""
         var n = bar.ui.moduleCount || 0
         if (bar.ui.hasFile === true && bar.ui.ok === true) {
-          return "저장: " + p + " (" + n + "개 SubTop · global_define.vh)"
+          return "저장: " + p + " (" + n + "개 SubTop · global_define"
+              + ".vh · apb_demux_top.v)"
         }
         return "저장: " + p
       }

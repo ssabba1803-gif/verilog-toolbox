@@ -22,12 +22,16 @@ struct DiagramSubTop {
 
 struct DiagramModel {
   bool overview = false;
+  bool topModule = false;
   QString subTop;
   QString moduleName;
   QVector<DiagramSlave> slaves;
   int selectedIndex = -1;
   QVector<DiagramSubTop> subTops;
 };
+
+// 필터 칩/연결도에서 apb_demux_top을 가리키는 특수 키.
+QString topDiagramKey();
 
 // subTop가 비면 전체 SubTop 개요, 아니면 해당 apb_demux_<SubTop> 연결도.
 // selectedRowIndex는 Result::rows 인덱스(-1이면 강조 없음).

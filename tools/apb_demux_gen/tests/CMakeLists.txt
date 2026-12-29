@@ -6,6 +6,8 @@ set(APB_DEMUX_TEST_SOURCES
   "test_dmx_generator.cpp"
   "test_dmx_diagram.cpp"
   "test_dmx_verify.cpp"
+  "test_dmx_pr16.cpp"
+  "test_dmx_pr16_verify.cpp"
   "test_dmx_dump.cpp"
 )
 

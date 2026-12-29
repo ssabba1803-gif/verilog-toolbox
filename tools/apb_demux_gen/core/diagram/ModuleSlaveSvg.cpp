@@ -46,7 +46,8 @@ void drawReturn(QStringList& out, double y, double sw, double asc) {
                                  num(kRetBusY));
     out << polyEl(pts, kTeal, sw);
   }
-  out << arrowEl(kTipL, y, -1.0, kTeal, asc);
+  const double tipY = inBoxRange(y) ? y : kRetBusY;
+  out << arrowEl(kTipL, tipY, -1.0, kTeal, asc);
 }
 
 void appendSlaveText(QStringList& out, const DiagramSlave& s, double top,

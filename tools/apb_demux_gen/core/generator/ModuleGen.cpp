@@ -8,22 +8,22 @@ QString portLine(const QString& dir, const QString& range,
                  const QString& name, bool last) {
   const QString rng = range.isEmpty() ? QString(7, ' ')
                                       : range.leftJustified(7, ' ');
-  QString line = "  " + dir.leftJustified(10, ' ') + " " + rng + name;
+  QString line = "  " + dir.leftJustified(11, ' ') + " " + rng + name;
   if (!last) { line += ","; }
   return line;
 }
 
 void appendPorts(QStringList& lines, const QVector<Row>& rows) {
   lines << portLine(QStringLiteral("input"), QString(),
-                    QStringLiteral("M_PSEL"), false);
+                    QStringLiteral("PSEL_M"), false);
   lines << portLine(QStringLiteral("input"), QStringLiteral("[15:0]"),
-                    QStringLiteral("M_PADDR"), false);
-  lines << portLine(QStringLiteral("output reg"), QString(),
-                    QStringLiteral("M_PREADY"), false);
-  lines << portLine(QStringLiteral("output reg"), QStringLiteral("[31:0]"),
-                    QStringLiteral("M_PRDATA"), false);
-  lines << portLine(QStringLiteral("output reg"), QString(),
-                    QStringLiteral("M_PSLVERR"), false);
+                    QStringLiteral("PADDR_M"), false);
+  lines << portLine(QStringLiteral("output wire"), QString(),
+                    QStringLiteral("PREADY_M"), false);
+  lines << portLine(QStringLiteral("output wire"), QStringLiteral("[31:0]"),
+                    QStringLiteral("PRDATA_M"), false);
+  lines << portLine(QStringLiteral("output wire"), QString(),
+                    QStringLiteral("PSLVERR_M"), false);
   for (int i = 0; i < rows.size(); ++i) {
     const QString& a = rows.at(i).algorithm;
     lines << portLine(QStringLiteral("output"), QString(), "PSEL_" + a,
@@ -32,8 +32,8 @@ void appendPorts(QStringList& lines, const QVector<Row>& rows) {
                       false);
     lines << portLine(QStringLiteral("input"), QStringLiteral("[31:0]"),
                       "PRDATA_" + a, false);
-    lines << portLine(QStringLiteral("input"), QString(), "PSLVERR_" + a,
-                      i + 1 == rows.size());
+    lines << portLine(QStringLiteral("input"), QString(),
+                      "PSLVERR_" + a, i + 1 == rows.size());
   }
 }
 
@@ -41,30 +41,36 @@ void appendAssigns(QStringList& lines, const QVector<Row>& rows) {
   lines << QStringLiteral("  // Slave select (combinational)");
   for (const Row& row : rows) {
     const QString a = row.algorithm;
-    lines << QString("  assign PSEL_%1 = M_PSEL && (M_PADDR >= `APB_%2_BASE) "
-                     "&& (M_PADDR <= `APB_%2_END);")
+    lines << QString("  assign PSEL_%1 = PSEL_M && (PADDR_M >= `APB_%2_BASE) "
+                     "&& (PADDR_M <= `APB_%2_END);")
                  .arg(a, a.toUpper());
   }
 }
 
+QString muxExpr(const QString& signal, const QString& fallback,
+                const QVector<Row>& rows) {
+  QStringList parts;
+  for (const Row& row : rows) {
+    const QString a = row.algorithm;
+    parts << QString("PSEL_%1 ? %2_%1").arg(a, signal);
+  }
+  parts << fallback;
+  return parts.join(QStringLiteral(" : "));
+}
+
 void appendMux(QStringList& lines, const QVector<Row>& rows) {
   lines << QString();
-  lines << QStringLiteral("  // Response mux (combinational)");
-  lines << QStringLiteral("  always @(*) begin");
-  for (int i = 0; i < rows.size(); ++i) {
-    const QString a = rows.at(i).algorithm;
-    if (i == 0) { lines << QString("    if (PSEL_%1) begin").arg(a); }
-    else { lines << QString("    end else if (PSEL_%1) begin").arg(a); }
-    lines << QString("      M_PREADY  = PREADY_%1;").arg(a);
-    lines << QString("      M_PRDATA  = PRDATA_%1;").arg(a);
-    lines << QString("      M_PSLVERR = PSLVERR_%1;").arg(a);
-  }
-  lines << QStringLiteral("    end else begin");
-  lines << QStringLiteral("      M_PREADY  = 1'b1;");
-  lines << QStringLiteral("      M_PRDATA  = 32'h0;");
-  lines << QStringLiteral("      M_PSLVERR = 1'b0;");
-  lines << QStringLiteral("    end");
-  lines << QStringLiteral("  end");
+  lines << QStringLiteral("  // Response mux (pure assign ternary, "
+                          "combinational)");
+  lines << QString("  assign PREADY_M  = %1;")
+               .arg(muxExpr(QStringLiteral("PREADY"), QStringLiteral("1'b1"),
+                            rows));
+  lines << QString("  assign PRDATA_M  = %1;")
+               .arg(muxExpr(QStringLiteral("PRDATA"), QStringLiteral("32'h0"),
+                            rows));
+  lines << QString("  assign PSLVERR_M = %1;")
+               .arg(muxExpr(QStringLiteral("PSLVERR"),
+                            QStringLiteral("1'b0"), rows));
 }
 
 }  // namespace

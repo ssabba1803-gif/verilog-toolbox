@@ -47,6 +47,7 @@ void ApbDemuxAppController::loadFile(const QString& path) {
   inputPath_ = path;
   fileName_ = QFileInfo(path).fileName();
   selectedRow_ = -1;
+  filterSubTop_.clear();
   needFolder_ = false;
   fileErrorText_.clear();
   const bool ok = apb_demux::buildFromExcel(path, result_);

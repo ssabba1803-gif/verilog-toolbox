@@ -20,11 +20,11 @@ QString reg32(quint32 value) {
 
 void appendDecls(QStringList& out, const ModuleUnit& unit,
                  const QVector<Row>& rows) {
-  out << QStringLiteral("  reg          M_PSEL;");
-  out << QStringLiteral("  reg  [15:0]  M_PADDR;");
-  out << QStringLiteral("  wire         M_PREADY;");
-  out << QStringLiteral("  wire [31:0]  M_PRDATA;");
-  out << QStringLiteral("  wire         M_PSLVERR;");
+  out << QStringLiteral("  reg          PSEL_M;");
+  out << QStringLiteral("  reg  [15:0]  PADDR_M;");
+  out << QStringLiteral("  wire         PREADY_M;");
+  out << QStringLiteral("  wire [31:0]  PRDATA_M;");
+  out << QStringLiteral("  wire         PSLVERR_M;");
   for (const Row& r : rows) {
     const QString a = r.algorithm;
     out << QString("  wire PSEL_%1;").arg(a);
@@ -50,9 +50,9 @@ void appendDecls(QStringList& out, const ModuleUnit& unit,
   out << QString();
   out << QString("  %1 dut (").arg(unit.moduleName);
   QStringList conns;
-  conns << ".M_PSEL(M_PSEL)" << ".M_PADDR(M_PADDR)"
-        << ".M_PREADY(M_PREADY)" << ".M_PRDATA(M_PRDATA)"
-        << ".M_PSLVERR(M_PSLVERR)";
+  conns << ".PSEL_M(PSEL_M)" << ".PADDR_M(PADDR_M)"
+        << ".PREADY_M(PREADY_M)" << ".PRDATA_M(PRDATA_M)"
+        << ".PSLVERR_M(PSLVERR_M)";
   for (const Row& r : rows) {
     const QString a = r.algorithm;
     conns << QString(".PSEL_%1(PSEL_%1)").arg(a);
