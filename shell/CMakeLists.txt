@@ -47,6 +47,7 @@ qt_add_qml_module(verilog_toolbox
     resources/icons/top_gen_off.svg resources/icons/top_gen_on.svg
     resources/icons/tb_gen_off.svg resources/icons/tb_gen_on.svg
     resources/icons/apb_reg_off.svg resources/icons/apb_reg_on.svg
+    resources/icons/apb_demux_off.svg resources/icons/apb_demux_on.svg
     resources/icons/mem_wrap_off.svg resources/icons/mem_wrap_on.svg
     resources/icons/hier_tree_off.svg resources/icons/hier_tree_on.svg
     resources/icons/signal_trace_off.svg resources/icons/signal_trace_on.svg
@@ -57,16 +58,18 @@ set_target_properties(verilog_toolbox PROPERTIES WIN32_EXECUTABLE TRUE)
 # 정적 QML 모듈은 backing 타깃(vpe_ui)이 아니라 플러그인 타깃(vpe_uiplugin)을
 # 링크해야 Qt가 Q_IMPORT_PLUGIN 초기화 객체와 qrc 리소스를 실행 파일에 넣는다.
 if(NOT TARGET vpe_uiplugin OR NOT TARGET apb_uiplugin
+   OR NOT TARGET apb_demux_uiplugin
    OR NOT TARGET top_uiplugin OR NOT TARGET tb_uiplugin
    OR NOT TARGET mem_uiplugin OR NOT TARGET hier_uiplugin
    OR NOT TARGET st_uiplugin)
   message(FATAL_ERROR
-    "정적 QML 플러그인 타깃 누락: vpe/apb/top/tb/mem/hier/st_uiplugin")
+    "정적 QML 플러그인 타깃 누락: vpe/apb/apb_demux/top/tb/mem/hier/st_uiplugin")
 endif()
 target_link_libraries(verilog_toolbox PRIVATE
   toolbox_shared
   vpe_uiplugin vpe_backend vpe_core
   apb_uiplugin apb_backend apb_core
+  apb_demux_uiplugin apb_demux_backend apb_demux_core
   top_uiplugin top_backend top_core
   tb_uiplugin tb_backend tb_core
   mem_uiplugin mem_backend mem_core

@@ -13,6 +13,7 @@ Rectangle {
   function iconOf(id, sel) {
     var m = { "port_extractor": "port_ext", "top_builder": "top_gen",
               "tb_generator": "tb_gen", "apb_reg_generator": "apb_reg",
+              "apb_demux_gen": "apb_demux",
               "mem_wrapper": "mem_wrap",
               "hierarchy_extractor": "hier_tree",
               "signal_tracer": "signal_trace" }

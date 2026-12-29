@@ -161,6 +161,7 @@ endif()
 add_subdirectory(shared)
 add_subdirectory(tools/port_extractor)
 add_subdirectory(tools/apb_reg_generator)
+add_subdirectory(tools/apb_demux_gen)
 add_subdirectory(tools/top_builder)
 add_subdirectory(tools/tb_generator)
 add_subdirectory(tools/mem_wrapper)
@@ -172,8 +173,8 @@ endif()
 
 # 테스트 실행 파일은 파일별 익명 헬퍼 이름이 겹칠 수 있어 Unity로 묶지 않는다.
 if(VT_UNITY_BUILD)
-  set(_vt_no_unity_tests apb_tests top_tests tb_tests mem_tests hier_tests
-    st_tests vpe_tests qt_backend_tests)
+  set(_vt_no_unity_tests apb_tests apb_demux_tests top_tests tb_tests mem_tests
+    hier_tests st_tests vpe_tests qt_backend_tests)
   foreach(t IN LISTS _vt_no_unity_tests)
     if(TARGET ${t})
       set_target_properties(${t} PROPERTIES UNITY_BUILD FALSE)
@@ -187,6 +188,7 @@ if(VT_WARNINGS_AS_ERRORS)
     toolbox_shared
     vpe_core vpe_cli vpe_tests vpe_backend
     apb_core apb_backend apb_tests
+    apb_demux_core apb_demux_backend apb_demux_tests
     top_core top_verify top_backend top_tests top_cli
     tb_core tb_backend tb_tests
     mem_core mem_backend mem_tests
