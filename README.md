@@ -10,13 +10,11 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 | **Top Gen** | `TopBuilderPage.qml` (URI `TopUi`) | `top_core` | `su<숫자>_<모듈명>.xlsx` 폴더를 연결·검증해 하나의 순수 Verilog-2001 Top 모듈 생성 |
 | **TB Gen** | `TbGeneratorPage.qml` (URI `TbUi`) | `tb_core` (vpe_core 재사용) | `.v` 또는 5열 Ports `.xlsx`에서 테스트벤치 스켈레톤 `tb_<모듈>.v` 자동 생성 |
 | **APB Reg Gen** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
-| **Mem Wra Gen** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
+| **APB Demux Gen** | `ApbDemuxPage.qml` (URI `AdgUi`) | `apb_demux_core` | 주소 맵 Excel(`SubTop`·`Base`·`Size`)에서 APB4 Demux RTL(`apb_demux_<SubTop>.v`·`apb_demux_top.v`·`global_define.vh`) 생성 |
+| **Mem Wrap Gen** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
 | **Hier Tree** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 폴더 전체 문법 검사 `.txt` (진단은 GUI 목록 없이 저장 파일에 포함) |
 | **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기(Ctrl+휠 50~300% 줌) · `[코드에서 선택]`(원문에서 신호 클릭 추적) · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
 
-- 사용 설명서: [Verilog Toolbox Manual](docs/Verilog-Toolbox-Manual.pdf)
-- 설계 개념 문서: [Port Extractor](docs/Verilog-Port-Extractor-Concept.pdf) ·
-  [APB Reg Generator](docs/APB-Reg-Generator-Guide.pdf)
 - 빌드 안내: [README_BUILD.md](README_BUILD.md) · 의존성 고정: [deps/VERSIONS.md](deps/VERSIONS.md)
 - 새 도구 붙이기: [docs/ADD_NEW_TOOL.md](docs/ADD_NEW_TOOL.md)
 
@@ -31,13 +29,12 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - 도구별 컨트롤러는 서로 다른 컨텍스트 이름으로 등록된다 —
   `portExtractor`(VPE, 폴더 일괄 화면은 `portExtractor.folder`), `apbReg`(APB),
   `apbDiffer`(APB 맵 비교), `topBuilder`(Top Gen), `tbController`(TB Gen),
-  `memWrapper`(Mem Wra Gen),
+  `memWrapper`(Mem Wrap Gen), `apbDemux`(APB Demux Gen),
   `hierExtractor`(Hier Tree), `signalTracer`(Signal Tracer),
-  `workspace`(작업 상태 저장·불러오기),
   `toolRegistry`(도구 목록), `toolboxMeta`(버전).
-- **사이드바 메뉴는 간결한 영어 이름 + 모노라인 SVG 아이콘 7개**가 기본 순서다:
-  `Port Ext` · `Top Gen` · `TB Gen` · `APB Reg Gen` · `Mem Wra Gen` ·
-  `Hier Tree` · `Signal Tracer` (회색 부제 줄 없음). 아이콘은
+- **사이드바 메뉴는 간결한 영어 이름 + 모노라인 SVG 아이콘 8개**가 기본 순서다:
+  `Port Ext` · `Top Gen` · `TB Gen` · `APB Reg Gen` · `APB Demux Gen` ·
+  `Mem Wrap Gen` · `Hier Tree` · `Signal Tracer` (회색 부제 줄 없음). 아이콘은
   `shell/resources/icons/*.svg`(18px, 1.5px stroke, 비활성 `#9CA3AF` / 활성 `#E03E63`).
 - **커스텀 다크 타이틀바**: OS 기본 흰 타이틀바 없이(`Qt.FramelessWindowHint`) 창 맨 위에
   블랙 바 + 흰색 최소화 `—` · 최대화/복원 `□` · 종료 `×` 벡터 버튼만 둔다(호버 시 최소화·최대화는
@@ -332,21 +329,21 @@ verilog-toolbox/
 │   │                       #   ui/ (hier_backend + QML 모듈 HierUi), tests/ (hier_tests)
 │   └── signal_tracer/      # core/ (st_core: 추적기 + LG 4:3 SVG/PPTX 엔진 + hier 캐시 어댑터),
 │                           #   ui/ (st_backend + QML 모듈 StUi), tests/ (st_tests)
-├── docs/                   # ADD_NEW_TOOL.md, 사용자 매뉴얼·컨셉·가이드 PDF 3종
+├── docs/                   # ADD_NEW_TOOL.md
 └── scripts/                # verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
 ```
 
 ### 타깃·모듈 이름 (충돌 방지 규칙)
 
-| 종류 | Port Extractor | APB Reg Generator | Top Builder | TB Generator | Memory Wrapper Generator | Hierarchy Extractor | Signal Tracer | 셸 |
+| 종류 | Port Extractor | APB Reg Generator | APB Demux Gen | Top Builder | TB Generator | Memory Wrapper Generator | Hierarchy Extractor | Signal Tracer | 셸 |
 |---|---|---|---|---|---|---|---|---|
-| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `top_core` (`top`) | `tb_core` (`tb`) | `mem_core` (`mem`) | `hier_core` (`hv`) | `st_core` (`sig`) | — |
-| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `top_backend` | `tb_backend` | `mem_backend` | `hier_backend` | `st_backend` | — |
-| QML 모듈 URI | `VpeUi` | `ApbUi` | `TopUi` | `TbUi` | `MemUi` | `HierUi` | `StUi` | `ToolboxShell` |
-| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `mem_uiplugin` | `hier_uiplugin` | `st_uiplugin` | (실행 파일 모듈) |
-| Context property | `portExtractor` | `apbReg` | `topBuilder` | `tbController` | `memWrapper` | `hierExtractor` | `signalTracer` | `toolRegistry`, `toolboxMeta` |
-| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | — | `verilog_toolbox` |
-| 테스트 | `vpe_tests` | `apb_tests` | `top_tests` | `tb_tests` | `mem_tests` | `hier_tests` | `st_tests` | — |
+| 코어 라이브러리 | `vpe_core` (`vpe`) | `apb_core` (`apb`) | `apb_demux_core` (`dmx`) | `top_core` (`top`) | `tb_core` (`tb`) | `mem_core` (`mem`) | `hier_core` (`hv`) | `st_core` (`sig`) | — |
+| 백엔드 라이브러리 | `vpe_backend` | `apb_backend` | `apb_demux_backend` | `top_backend` | `tb_backend` | `mem_backend` | `hier_backend` | `st_backend` | — |
+| QML 모듈 URI | `VpeUi` | `ApbUi` | `AdgUi` | `TopUi` | `TbUi` | `MemUi` | `HierUi` | `StUi` | `ToolboxShell` |
+| QML 플러그인 타깃 | `vpe_uiplugin` | `apb_uiplugin` | `apb_demux_uiplugin` | `top_uiplugin` | `tb_uiplugin` | `mem_uiplugin` | `hier_uiplugin` | `st_uiplugin` | (실행 파일 모듈) |
+| Context property | `portExtractor` | `apbReg` | `apbDemux` | `topBuilder` | `tbController` | `memWrapper` | `hierExtractor` | `signalTracer` | `toolRegistry`, `toolboxMeta` |
+| 실행 파일 | `vpe_cli` → `port_extract` | — | — | — | — | — | — | — | `verilog_toolbox` |
+| 테스트 | `vpe_tests` | `apb_tests` | `apb_demux_tests` | `top_tests` | `tb_tests` | `mem_tests` | `hier_tests` | `st_tests` | — |
 
 공통 의존성(`slang`, `libxlsxwriter`, `OpenXLSX`, `GoogleTest`)은 루트 `CMakeLists.txt`가
 `third_party/`에서 **딱 한 번만** 로드하고, `TOOLBOX_HAS_SLANG` / `TOOLBOX_HAS_XLSXWRITER` /
@@ -377,7 +374,7 @@ ctest --preset msvc-release --output-on-failure
    이름(`xxController`), 고유 컨트롤러 클래스(`XxAppController`)를 쓴다.
 3. 페이지 루트는 `ApplicationWindow`가 아닌 `Item`으로 만든다(`XxPage.qml`).
 4. 루트 `CMakeLists.txt`에 `add_subdirectory(tools/<tool>)`를 한 줄 추가한다.
-5. `shell/main.cpp`에 컨트롤러 생성→`setContextProperty`→`registry.add(...)` 한 줄,
+5. `shell/main.cpp`에 컨트롤러 생성·`setContextProperty`, `shell/ToolSetup.cpp`에 `registry.add(...)` 한 줄,
    `shell/qml/Main.qml` 사이드바는 `toolRegistry.tools`를 그대로 그리므로 수정이 없다.
 6. `python3 scripts/verify_code_rules.py`가 PASS인지 확인한다.
 
@@ -389,7 +386,7 @@ ctest --preset msvc-release --output-on-failure
 python3 scripts/verify_code_rules.py
 ```
 
-파일당 90줄 이하·80칸 이하·`if` 중첩 0·expected JSON(26개)·fixture 짝·CMake 소스
+파일당 150줄 이하·80칸 이하·`if` 중첩 0·expected JSON(26개)·fixture 짝·CMake 소스
 등록 일치·폴더 구조·금지 네트워크 토큰 0·`.gitignore`의
 `/core` 규칙·`.gitattributes` PDF binary·QML 모듈 URI/컨텍스트/타깃 이름 충돌 0·
 정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`·Theme 속성/싱글턴·ToolHost `Loader.Error`
@@ -403,7 +400,7 @@ python3 scripts/verify_code_rules.py
 어디서나 돈다.
 
 - `windows-build.yml` — `ubuntu-latest` 정적 검사(`verify_code_rules.py`) + `windows-2022`
-  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/top/tb/mem/hier/st_tests 7개)·`windeployqt`(QML 8개 모듈)
+  MSVC 2022/Qt 6.8.0 Release 빌드·`ctest`(vpe/apb/apb_demux/top/tb/mem/hier/st_tests·qt_backend_tests 9개)·`windeployqt`(QML 8개 모듈)
   ·포터블 패키지(`VerilogToolbox-win64` 아티팩트, 최상위 `verilog_toolbox.exe` 런처 + `app\` 폴더).
 - `verilog-lint.yml` — Ubuntu GCC 13 빌드로 `hier_tests`·`st_tests`(slang v9.0 클론 빌드)도 빌드·실행하고,
   `LintDump.*` 테스트가 생성한 APB/Top/TB/Mem

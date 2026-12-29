@@ -18,7 +18,7 @@ std::string diagLine(const DiagnosticItem& d) {
 std::string buildSyntaxReportText(const SyntaxReport& report) {
   std::ostringstream os;
   os << "============================================================\n";
-  os << " Verilog 폴더 전체 문법 검사 리포트 (slang v9.0)\n";
+  os << " Verilog 폴더 전체 문법 검사 리포트 (Verilog 파서)\n";
   os << "============================================================\n";
   os << " 검사 파일 수 : " << report.filesChecked << "\n";
   os << " 에러 건수    : " << report.errorCount << "\n";

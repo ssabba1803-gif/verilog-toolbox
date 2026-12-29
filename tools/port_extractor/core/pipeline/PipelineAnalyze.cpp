@@ -3,7 +3,9 @@
 #include "../validator/PortDiagPolicy.h"
 #include "../validator/StructureValidator.h"
 #include "ExtractPipeline.h"
+#include "PipelineFpga.h"
 #include "PipelineInternal.h"
+#include "../parser/MacroScan.h"
 namespace vpe {
 using namespace pipeline;
 namespace {
@@ -74,7 +76,9 @@ ExtractResult analyzeInputs(const ExtractConfig& cfg, Frontend& frontend,
   // 3) 최상위 모듈 선택 → 포트 추출 → 검증 → 이전 결과 비교
   notify(progress, 2, "progress");
   extractSelectedPorts(cfg, prep, fr, res);
+  applyUseFpgaModulePass(prep, frontend, res);
   applyTopIntegration(cfg, prep, res, tempBase);
+  addMacroWarnings(prep, res.diagnostics);
   enrichDiagnostics(prep, res);
   cleanupPrepared(prep);
   finishStatus(res);

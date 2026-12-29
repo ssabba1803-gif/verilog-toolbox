@@ -14,6 +14,7 @@ target_link_libraries(tb_backend PUBLIC tb_core toolbox_shared Qt6::Core
 
 set(TB_QML_FILES
   "qml/Theme.qml"
+  "qml/HeaderIconButton.qml"
   "qml/Backdrop.qml"
   "qml/GlassPanel.qml"
   "qml/PillButton.qml"
@@ -42,6 +43,8 @@ set(UI_ICON_NAMES
   "play" "play_white" "refresh" "refresh_white" "rotate"
   "save" "save_white" "search" "search_white" "slides"
   "swap" "undo"
+  "excel_open" "excel_template" "play_accent" "status_warn" "status_ok"
+
 )
 set(UI_ICONS "")
 foreach(icon_name IN LISTS UI_ICON_NAMES)

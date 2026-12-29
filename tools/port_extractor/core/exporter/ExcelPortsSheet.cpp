@@ -25,7 +25,7 @@ lxw_error writeOptional(lxw_worksheet* ws, uint32_t r, lxw_col_t c,
   return worksheet_write_string(ws, r, c, text.c_str(), fmt);
 }
 lxw_error setPortsColumnWidths(lxw_worksheet* ws, int cols) {
-  const double widths[kTopCols] = {12, 12, 32, 24, 12, 24, 40};
+  const double widths[8] = {12, 12, 32, 24, 12, 24, 40, 14};
   lxw_error err = LXW_NO_ERROR;
   for (int i = 0; i < cols && err == LXW_NO_ERROR; ++i) {
     err = worksheet_set_column(ws, static_cast<lxw_col_t>(i),
@@ -51,14 +51,23 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
   format_set_bold(bold);
   const auto rows = buildPortsRows(module);
   const bool top = hasTopLinkColumns(rows);
-  const int cols = top ? kTopCols : kBaseCols;
-  const char* headers[kTopCols] = {"Direction", "Bit Depth", "Signal Name",
-      "Top Net Name", "Top Type", "Connected To", "점검"};
+  bool hasFpga = false;
+  for (const PortsRow& r : rows) {
+    if (!r.useFpga.empty()) { hasFpga = true; }
+  }
+  std::vector<std::string> headers = {"Direction", "Bit Depth",
+      "Signal Name", "Top Net Name", "Top Type", "Connected To"};
+  if (top) { headers.push_back("점검"); }
+  if (hasFpga) { headers.push_back("USE_FPGA"); }
+  const int cols = static_cast<int>(headers.size());
   for (int c = 0; c < cols; ++c) {
     lxw_error err = worksheet_write_string(ws, 0,
-        static_cast<lxw_col_t>(c), headers[c], bold);
+        static_cast<lxw_col_t>(c), headers[static_cast<size_t>(c)].c_str(),
+        bold);
     if (err != LXW_NO_ERROR) { return err; }
   }
+  const int checkCol = top ? 6 : -1;
+  const int fpgaCol = hasFpga ? cols - 1 : -1;
   lxw_format* hl = makeYellow(wb);
   for (size_t i = 0; i < rows.size(); ++i) {
     const uint32_t r = static_cast<uint32_t>(i) + 1;
@@ -77,7 +86,17 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
     if (err != LXW_NO_ERROR) { return err; }
     err = writeOptional(ws, r, 5, row.connectedTo, fmt);
     if (err != LXW_NO_ERROR) { return err; }
-    err = writeOptional(ws, r, 6, row.checkNote, fmt);
+    err = LXW_NO_ERROR;
+    if (checkCol >= 0) {
+      err = writeOptional(ws, r, static_cast<lxw_col_t>(checkCol),
+                          row.checkNote, fmt);
+    }
+    if (err != LXW_NO_ERROR) { return err; }
+    err = LXW_NO_ERROR;
+    if (fpgaCol >= 0) {
+      err = writeOptional(ws, r, static_cast<lxw_col_t>(fpgaCol),
+                          row.useFpga, fmt);
+    }
     if (err != LXW_NO_ERROR) { return err; }
   }
   lxw_error err = worksheet_autofilter(ws, 0, 0,

@@ -40,7 +40,7 @@ bool writeTemplateXlsx(const QString& path, QString& error) {
 #else
 namespace mem {
 bool writeTemplateXlsx(const QString&, QString& error) {
-  error = "libxlsxwriter가 반입되지 않아 템플릿을 저장할 수 없습니다.";
+  error = "Excel 쓰기 모듈이 반입되지 않아 템플릿을 저장할 수 없습니다.";
   return false;
 }
 }  // namespace mem

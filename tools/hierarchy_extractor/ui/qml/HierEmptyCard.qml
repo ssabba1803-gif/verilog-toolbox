@@ -25,7 +25,7 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
     }
     Text {
-      text: "내장 slang v9.0이 .v/.sv를 파싱해 4시트 Excel(전체 계층 표 · "
+      text: "내장 Verilog 파서가 .v/.sv를 파싱해 4시트 Excel(전체 계층 표 · "
             + "트리 보기 · 요약·점검 · 미연결 파일)과 문법 검사 .txt를 만듭니다. "
             + "헤더(.vh/.svh) 폴더는 자동 +incdir+, Top은 자동 탐색합니다."
       color: Theme.textBody

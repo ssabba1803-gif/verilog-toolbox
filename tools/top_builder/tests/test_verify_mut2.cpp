@@ -13,7 +13,7 @@ TEST(VerifyMutation, ExtraPortConnectionIsCaught) {
   const top::BuildResult b = vtest::baseFixture();
   ASSERT_TRUE(b.errors.isEmpty());
   const QString code = vtest::replaceOnce(
-      b.code, ".d (din),", ".d (din),\n    .xspare (en),");
+      b.code, ".d (din) ,", ".d (din),\n    .xspare (en),");
   const QString stub =
       top::verify::buildVerifyStubs(b.modules, b.params).value("leaf");
   QHash<QString, QString> stubs;
@@ -58,7 +58,7 @@ TEST(VerifyMutation, UndrivenNetIsCaught) {
   const top::BuildResult b = vtest::baseFixture();
   ASSERT_TRUE(b.errors.isEmpty());
   QString code = vtest::replaceOnce(
-      b.code, "  wire [7:0] bus;", "  wire [7:0] bus;\n  wire [7:0] free_net;");
+      b.code, "  wire [7:0] bus", "  wire [7:0] bus ;\n  wire [7:0] free_net");
   code = vtest::replaceOnce(code, ".d (din)", ".d (free_net)");
   const VerifyResult v = vtest::verifyMutated(b, code);
   EXPECT_FALSE(v.ok);

@@ -81,7 +81,7 @@ RawTop runSlangFiles(const QStringList& files, const QString& topName) {
   (void)topName;
   RawTop raw;
   raw.fatalError =
-      "Verilog 문법 분석 엔진(slang)이 포함되지 않은 빌드입니다.";
+      "Verilog 문법 분석 엔진이 포함되지 않은 빌드입니다.";
   return raw;
 }
 

@@ -26,9 +26,9 @@ TEST(ConcatBuild, WireNameCollisionAddsSuffix) {
   const top::BuildResult res = top::buildFromFolder(dir, "top");
   expectNoErrors(res);
   ASSERT_TRUE(res.ok);
-  EXPECT_TRUE(res.code.contains("  wire [15:0] su1_sub_aa_cat_2;\n"))
+  EXPECT_TRUE(testutil::hasCode(res.code, "  wire [15:0] su1_sub_aa_cat_2;"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains("    .aa (su1_sub_aa_cat_2)\n"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .aa (su1_sub_aa_cat_2)"));
 }
 
 TEST(ConcatBuild, ConcatRowWithoutSheetIsUnconnected) {

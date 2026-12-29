@@ -1,54 +1,75 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Memory Wrapper Generator 상단: 제목 + 부제 + 최근 파일 + 열기/템플릿 버튼.
+// 상단 한 줄: Mem Wrap Gen · *.xlsx → *.v / *.tcl · 아이콘 3종 ·
+// 최근 파일 · 연 파일 경로. (Port Ext / Top Gen 헤더 패밀리룩)
 RowLayout {
   id: bar
   property var recentFiles: []
+  property string pathText: ""
   signal openExcelRequested()
   signal templateRequested()
   signal convertRequested()
   signal recentChosen(string path)
 
   z: 50
-  spacing: 8
+  spacing: 6
 
-  ColumnLayout {
-    spacing: 1
-    Text {
-      text: "Mem Wrap Gen"
-      color: Theme.textMain
-      font.pixelSize: 20
-      font.bold: true
-    }
-    Text {
-      text: "`ifdef FPGA_MEM · Xilinx IP ↔ Verilog 래퍼 생성"
-      color: Theme.accent
-      font.pixelSize: 12
-    }
+  Text {
+    text: "Mem Wrap Gen"
+    color: Theme.textMain
+    font.pixelSize: 18
+    font.bold: true
   }
-  Item { Layout.fillWidth: true }
+  Text {
+    text: "*.xlsx → *.v / *.tcl"
+    color: Theme.textDim
+    font.pixelSize: 11
+    Layout.alignment: Qt.AlignBottom
+    Layout.bottomMargin: 2
+    Layout.rightMargin: 4
+  }
+  HeaderIconButton {
+    objectName: "memTemplateButton"
+    iconSource: "icons/excel_template.svg"
+    tip: "5종 메모리 예시 Excel 템플릿 다운로드"
+    onClicked: bar.templateRequested()
+  }
+  HeaderIconButton {
+    objectName: "memOpenButton"
+    iconSource: "icons/excel_open.svg"
+    tip: "메모리 설정 Excel(.xlsx) 열기"
+    onClicked: bar.openExcelRequested()
+  }
+  HeaderIconButton {
+    objectName: "memConvertButton"
+    iconSource: "icons/swap.svg"
+    tip: "초기값 파일 .hex ↔ .coe 변환"
+    onClicked: bar.convertRequested()
+  }
+  Rectangle {
+    width: 1
+    height: 18
+    color: Theme.borderMid
+    Layout.leftMargin: 2
+    Layout.rightMargin: 2
+  }
   RecentMenu {
     entries: bar.recentFiles
     onChosen: function (path) { bar.recentChosen(path) }
   }
-  PillButton {
-    text: "Excel(.xlsx) 열기"
-    iconSource: "icons/excel.svg"
-    tip: "메모리 설정 Excel(.xlsx) 열기"
-    highlight: true
-    onClicked: bar.openExcelRequested()
-  }
-  PillButton {
-    text: "템플릿 다운로드"
-    iconSource: "icons/download.svg"
-    tip: "5종 메모리 예시 Excel 템플릿 받기"
-    onClicked: bar.templateRequested()
-  }
-  PillButton {
-    text: ".hex ↔ .coe 변환"
-    iconSource: "icons/swap.svg"
-    tip: "초기값 파일 .hex ↔ .coe 변환"
-    onClicked: bar.convertRequested()
+  Item {
+    Layout.fillWidth: true
+    Layout.minimumWidth: 40
+    Layout.preferredHeight: 24
+    Text {
+      anchors.fill: parent
+      horizontalAlignment: Text.AlignRight
+      verticalAlignment: Text.AlignVCenter
+      text: bar.pathText
+      color: Theme.textDim
+      font.pixelSize: 11
+      elide: Text.ElideMiddle
+    }
   }
 }

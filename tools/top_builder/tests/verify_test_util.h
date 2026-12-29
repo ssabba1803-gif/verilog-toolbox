@@ -1,5 +1,6 @@
 #pragma once
 #include <gtest/gtest.h>
+#include <QRegularExpression>
 #include <QString>
 #include <QVector>
 #include "generator/TopGenerator.h"
@@ -66,13 +67,21 @@ inline int rowBits(const top::verify::VerifyResult& r,
   return 0;
 }
 
+// 생성 코드는 컬럼 정렬로 공백 수가 달라지므로 from의 공백을 \s*로 맞춘다.
 inline QString replaceOnce(QString text, const QString& from,
                            const QString& to) {
-  if (!text.contains(from)) {
+  const QStringList parts = from.split(QLatin1Char(' '));
+  QString pat;
+  for (int i = 0; i < parts.size(); ++i) {
+    if (i > 0) { pat += QStringLiteral("\\s*"); }
+    pat += QRegularExpression::escape(parts.at(i));
+  }
+  const QRegularExpression re(pat);
+  if (!re.match(text).hasMatch()) {
     ADD_FAILURE() << "missing text: " << from.toStdString();
     return text;
   }
-  return text.replace(from, to);
+  return text.replace(re, to);
 }
 
 inline top::verify::VerifyResult verifyMutated(

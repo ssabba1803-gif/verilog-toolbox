@@ -1,4 +1,5 @@
 #include "validator/NetValidator.h"
+#include "validator/CondNetCheck.h"
 #include "validator/NetInternal.h"
 
 namespace top {
@@ -33,6 +34,7 @@ NetCheckOutput validateNets(const QVector<ModuleSource>& modules,
   }
   checkNetNameClashes(collected.nets, modules, errors);
   checkParamNameClashes(collected.nets, collected.params, errors);
+  checkCondNets(modules, out.nets, errors);
   return out;
 }
 

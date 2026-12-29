@@ -10,8 +10,14 @@ namespace top {
 namespace gen {
 
 // concat 행들로 만들 자동 wire 선언·assign 줄과 인스턴스별 wire 이름 표.
+struct CatWireDecl {
+  QString bitDepth;
+  QString name;
+};
+
 struct ConcatOutput {
   QStringList wireLines;
+  QVector<CatWireDecl> wireItems;     // 정렬 출력용 wire 선언 항목
   QStringList assignLines;
   QHash<QString, QString> wireByRow;  // key: instanceName#excelRow
 };

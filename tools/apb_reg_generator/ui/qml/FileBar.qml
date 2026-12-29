@@ -1,59 +1,33 @@
 import QtQuick
 import QtQuick.Layouts
 
-GlassPanel {
+// 연 파일 이름(강조) + 검증 상태 한 줄(프레임 없는 컴팩트 행).
+Item {
   id: bar
   property string fileName: ""
   property string statusText: ""
   property bool validationOk: false
-  signal openRequested()
-  signal validateRequested()
-  signal generateRequested()
 
-  implicitHeight: 64
+  implicitHeight: 22
 
   RowLayout {
     anchors.fill: parent
-    anchors.margins: 12
-    spacing: 12
-    ColumnLayout {
+    anchors.leftMargin: 2
+    spacing: 10
+    Text {
+      text: bar.fileName
+      color: Theme.textMain
+      font.pixelSize: 12
+      font.bold: true
+      elide: Text.ElideMiddle
+      Layout.maximumWidth: 260
+    }
+    Text {
+      text: bar.statusText
+      color: bar.validationOk ? Theme.success : Theme.textDim
+      font.pixelSize: 11
+      elide: Text.ElideRight
       Layout.fillWidth: true
-      spacing: 2
-      Text {
-        text: bar.fileName
-        color: Theme.textMain
-        font.pixelSize: 14
-        font.bold: true
-        elide: Text.ElideMiddle
-        Layout.fillWidth: true
-      }
-      Text {
-        text: bar.statusText
-        color: bar.validationOk ? Theme.success : Theme.textDim
-        font.pixelSize: 12
-        elide: Text.ElideRight
-        Layout.fillWidth: true
-      }
-    }
-    PillButton {
-      text: "파일 열기"
-      iconSource: "icons/file.svg"
-      tip: "Address Map Excel(.xlsx) 열기"
-      onClicked: bar.openRequested()
-    }
-    PillButton {
-      text: "검증 실행"
-      iconSource: "icons/refresh.svg"
-      tip: "Excel 내용 검증"
-      highlight: true
-      onClicked: bar.validateRequested()
-    }
-    PillButton {
-      text: "RTL 생성"
-      iconSource: "icons/code_white.svg"
-      tip: "APB4 Verilog-2001 RTL 생성"
-      primary: true
-      onClicked: bar.generateRequested()
     }
   }
 }

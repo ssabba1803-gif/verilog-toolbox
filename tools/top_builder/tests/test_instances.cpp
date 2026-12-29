@@ -54,5 +54,5 @@ TEST(Instances, SharedClockResetFansOutToBothInstances) {
                                errText)) << errText.toStdString();
   EXPECT_TRUE(code.contains("fifo su1_fifo_0 ("));
   EXPECT_TRUE(code.contains("fifo su1_fifo_1 ("));
-  EXPECT_EQ(code.count("  input  clk,"), 1);
+  EXPECT_EQ(testutil::squeeze(code).count("input clk,"), 1);
 }

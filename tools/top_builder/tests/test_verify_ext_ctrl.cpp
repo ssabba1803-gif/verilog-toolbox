@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <QRegularExpression>
 #ifdef TOP_TEST_HAS_GUI
 #include <QFile>
 #include <QString>
@@ -36,7 +37,8 @@ TEST(TopVerifyExtQt, ExternalVerifyAndEmitL2Tb) {
   const QString bad = tmp.filePath("bad.v");
   QFile c(bad);
   ASSERT_TRUE(c.open(QIODevice::WriteOnly));
-  c.write(QString(code).replace(".y (y_out)", ".y (bb)").toUtf8());
+  const QRegularExpression yRe(".y\\s*\\(y_out\\)");
+  c.write(QString(code).replace(yRe, ".y (bb)").toUtf8());
   c.close();
   ctl.verifyExternalFile(bad);
   EXPECT_FALSE(ctl.ui().value("verifyOk").toBool());

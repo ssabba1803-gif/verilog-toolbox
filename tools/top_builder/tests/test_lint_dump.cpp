@@ -40,7 +40,7 @@ TEST(LintDump, SingleSubmoduleWithNcAndConst) {
   const QString code = generateDump("top_single", mods);
   ASSERT_FALSE(code.isEmpty());
   EXPECT_TRUE(code.contains("module top_single ("));
-  EXPECT_TRUE(code.contains(".flag ()"));
+  EXPECT_TRUE(testutil::hasCode(code, ".flag (/*NC*/)"));
   EXPECT_TRUE(code.contains(".mode (4'hF)"));
 }
 
@@ -82,7 +82,7 @@ TEST(LintDump, ParameterWidthExpressions) {
   ASSERT_TRUE(errors.isEmpty()) << errors.first().toText().toStdString();
   const QString code = generateDump("top_params", mods);
   ASSERT_FALSE(code.isEmpty());
-  EXPECT_TRUE(code.contains("[WIDTH-1:0] cfg_bus"));
-  EXPECT_TRUE(code.contains("[(WIDTH+OFFSET)-1:0] wide_bus"));
+  EXPECT_TRUE(testutil::hasCode(code, "[WIDTH-1:0] cfg_bus"));
+  EXPECT_TRUE(testutil::hasCode(code, "[(WIDTH+OFFSET)-1:0] wide_bus"));
   EXPECT_TRUE(code.contains("// Parameters used: WIDTH, OFFSET"));
 }

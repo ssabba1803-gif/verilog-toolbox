@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 
+// 공통 Pickle Purple 다크 테마 토큰(모든 도구가 같은 값을 쓴다).
 QtObject {
   readonly property color bg: "#0E0F12"
   readonly property color panel: "#1A1C26"
@@ -28,9 +29,18 @@ QtObject {
   readonly property int radiusDialog: 14
   readonly property int radiusWindow: 18
   readonly property int pill: 999
+  readonly property string mono:
+      Qt.platform.os === "windows" ? "Consolas" : "Monospace"
   readonly property color memFpga: "#8B5CF6"
   readonly property color memBehav: "#5AC8FA"
   readonly property color memInit: "#F5C451"
-  readonly property string mono:
-      Qt.platform.os === "windows" ? "Consolas" : "Monospace"
+  readonly property color dirInput: "#38BDF8"
+  readonly property color dirOutput: "#34D399"
+  readonly property color dirInout: "#94A3B8"
+  readonly property var dirColor: function (d) {
+    if (d === "input") { return dirInput }
+    if (d === "output") { return dirOutput }
+    if (d === "inout") { return dirInout }
+    return textBody
+  }
 }

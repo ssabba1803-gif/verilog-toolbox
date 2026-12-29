@@ -1,4 +1,5 @@
 #include "parser/RowValidator.h"
+#include "parser/RowCond.h"
 #include "parser/RowInternal.h"
 
 namespace top {
@@ -25,6 +26,7 @@ void validateRow(InputRow& row, const QString& fileName,
   ok = rowdetail::checkBitDepth(row, fileName, errors) && ok;
   ok = rowdetail::checkSignal(row, fileName, errors) && ok;
   ok = rowdetail::checkTopSide(row, fileName, errors) && ok;
+  ok = checkCond(row, fileName, errors) && ok;
   row.valid = ok;
 }
 

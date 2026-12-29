@@ -12,6 +12,7 @@ struct PortsRow {
   std::string topType;
   std::string connectedTo;
   std::string checkNote;
+  std::string useFpga;
 };
 
 struct DetailsRow {

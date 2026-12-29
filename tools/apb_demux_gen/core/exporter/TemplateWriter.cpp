@@ -122,7 +122,7 @@ bool writeTemplateXlsx(const QString& path, QString& error) {
 #else
 namespace apb_demux {
 bool writeTemplateXlsx(const QString&, QString& error) {
-  error = QStringLiteral("libxlsxwriter가 없어 템플릿을 저장할 수 없습니다.");
+  error = QStringLiteral("Excel 쓰기 모듈이 없어 템플릿을 저장할 수 없습니다.");
   return false;
 }
 }  // namespace apb_demux

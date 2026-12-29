@@ -30,6 +30,14 @@ int main(int argc, char** argv) {
   const int argCode = (argc > 1)
       ? toolbox_shell::handleArgs(QString::fromLocal8Bit(argv[1])) : -1;
   if (argCode >= 0) { return argCode; }
+  toolbox_shell::PopupRequest popup;
+  QString popupErr;
+  const bool hasPopup = toolbox_shell::parsePopupArgs(
+      QCoreApplication::arguments(), popup, popupErr);
+  if (!popupErr.isEmpty()) {
+    fprintf(stderr, "%s\n", popupErr.toLocal8Bit().constData());
+    return 2;
+  }
   QCoreApplication::setOrganizationName(toolbox::kOrgName);
   QCoreApplication::setApplicationName("VerilogToolbox");
   VpeAppController portExtractor;
@@ -57,6 +65,9 @@ int main(int argc, char** argv) {
   QVariantMap meta;
   meta.insert("version", QString::fromLatin1(toolbox::kVersion));
   engine.rootContext()->setContextProperty("toolboxMeta", meta);
+  engine.rootContext()->setContextProperty("popupMode", hasPopup);
+  engine.rootContext()->setContextProperty("popupToolId", popup.toolId);
+  engine.rootContext()->setContextProperty("popupPath", popup.path);
   engine.loadFromModule("ToolboxShell", "Main");
   if (engine.rootObjects().isEmpty()) { return 1; }
   return app.exec();

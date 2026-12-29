@@ -1,3 +1,4 @@
+#include "parser/RowCond.h"
 #include "parser/RowInternal.h"
 #include "parser/NetSlice.h"
 #include "parser/TokenRules.h"
@@ -6,6 +7,21 @@
 namespace top {
 namespace rowdetail {
 namespace {
+
+bool isValidTopTypeText(const QString& t) {
+  return t == "input" || t == "output" || t == "wire" || t == "reg";
+}
+
+bool checkNoPortBase(InputRow& row, const QString& file,
+                     QVector<SourceError>& errors) {
+  row.isBaseAbsent = true;
+  if (isValidTopTypeText(row.topType)) { return true; }
+  addRowError(errors, file, row.excelRow, "E",
+              QString("Top Net Name이 NO_PORT인데 Top Type이 '%1'입니다.")
+                  .arg(row.topType),
+              "input/output/wire/reg 중 하나를 적으세요.");
+  return false;
+}
 
 bool checkNcType(const InputRow& row, const QString& file,
                  QVector<SourceError>& errors) {
@@ -45,6 +61,9 @@ bool checkTopSide(InputRow& row, const QString& file,
     return false;
   }
   row.topType = row.topType.toLower();
+  if (isNoPortToken(row.topNet)) {
+    return checkNoPortBase(row, file, errors);
+  }
   if (isNcName(row.topNet)) {
     row.isNc = true;
     return checkNcType(row, file, errors);

@@ -43,15 +43,15 @@ TEST(SliceWidths, DeclarationSpanIsInferredAndGenerated) {
   QString code, err;
   ASSERT_TRUE(top::generateTop("top", mods, chk.nets, chk.params, code, err))
       << err.toStdString();
-  EXPECT_TRUE(code.contains("  input  [15:0] din,"));
-  EXPECT_TRUE(code.contains("  output [15:0] dout"));
-  EXPECT_TRUE(code.contains("  wire [15:0] bus;"));
-  EXPECT_TRUE(code.contains("    .y (bus[15:8])\n"));
-  EXPECT_TRUE(code.contains("    .y (bus[7:0])\n"));
-  EXPECT_TRUE(code.contains("    .d (bus[7:0]),"));
-  EXPECT_TRUE(code.contains("    .e (bus[15:8]),"));
-  EXPECT_TRUE(code.contains("    .q (dout[7:0])"));
-  EXPECT_TRUE(code.contains("    .q (dout[15:8])"));
+  EXPECT_TRUE(testutil::hasCode(code, "  input  [15:0] din,"));
+  EXPECT_TRUE(testutil::hasCode(code, "  output [15:0] dout"));
+  EXPECT_TRUE(testutil::hasCode(code, "  wire [15:0] bus;"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .y (bus[15:8])"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .y (bus[7:0])"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .d (bus[7:0]),"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .e (bus[15:8]),"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .q (dout[7:0])"));
+  EXPECT_TRUE(testutil::hasCode(code, "    .q (dout[15:8])"));
 }
 
 TEST(SliceWidths, MismatchReportsPortVersusSlice) {

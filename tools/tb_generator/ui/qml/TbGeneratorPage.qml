@@ -8,12 +8,13 @@ Item {
   Backdrop { anchors.fill: parent }
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 20
-    spacing: 10
+    anchors.margins: 10
+    spacing: 6
     TbHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       recentFiles: page.ui.recentFiles || []
+      pathText: page.ui.inputPath || ""
       onOpenVerilogRequested: dialogs.openVerilog()
       onOpenExcelRequested: dialogs.openExcel()
       onRecentChosen: function (path) { tbController.openRecent(path) }

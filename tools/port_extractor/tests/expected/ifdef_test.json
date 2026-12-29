@@ -1,6 +1,6 @@
 {
   "module": "ifdef_test",
-  "severity": "ok",
+  "severity": "warning",
   "defines": {
     "WIDE": "1"
   },

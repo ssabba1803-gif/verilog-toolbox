@@ -36,6 +36,30 @@ inline top::ModuleSource makeModule(int index, const QString& name,
   return mod;
 }
 
+// 컬럼 정렬 공백 차이를 무시하고 토큰·줄 내용이 들어 있는지 본다.
+inline QString squeeze(const QString& s) {
+  QString out;
+  bool space = false;
+  for (int i = 0; i < s.size(); ++i) {
+    const QChar c = s.at(i);
+    if (c == QLatin1Char(' ') || c == QLatin1Char('\t')) {
+      space = true;
+      continue;
+    }
+    if (space && c != QLatin1Char(',') && c != QLatin1Char(';') &&
+        c != QLatin1Char(')') && !out.isEmpty()) {
+      out += QLatin1Char(' ');
+    }
+    space = false;
+    out += c;
+  }
+  return out;
+}
+
+inline bool hasCode(const QString& code, const QString& needle) {
+  return squeeze(code).contains(squeeze(needle));
+}
+
 inline bool hasErrorContaining(const QVector<top::SourceError>& errors,
                                const QString& needle) {
   for (const top::SourceError& e : errors) {

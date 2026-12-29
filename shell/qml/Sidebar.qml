@@ -54,7 +54,7 @@ Rectangle {
         model: sidebar.tools
         delegate: SidebarItem {
           width: parent ? parent.width : 0
-          title: modelData.title; subtitle: modelData.subtitle
+          title: modelData.title
           selected: modelData.id === sidebar.currentId
           iconSource: sidebar.iconOf(modelData.id,
                                      modelData.id === sidebar.currentId)

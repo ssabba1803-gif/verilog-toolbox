@@ -25,19 +25,19 @@ TEST(ConcatBuild, InputConcatWireAssignAndInstance) {
   const top::BuildResult res = top::buildFromFolder(dir, "top");
   expectNoErrors(res);
   ASSERT_TRUE(res.ok);
-  EXPECT_TRUE(res.code.contains("  wire [15:0] su1_sub_aa_cat;\n"))
+  EXPECT_TRUE(testutil::hasCode(res.code, "  wire [15:0] su1_sub_aa_cat;"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign su1_sub_aa_cat[15:8] = bb[7:0];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign su1_sub_aa_cat[7:4]  = cc[3:0];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign su1_sub_aa_cat[3:0]  = dd[3:0];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains("    .aa (su1_sub_aa_cat),\n"));
-  EXPECT_TRUE(res.code.contains("    .y (y_out)\n"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .aa (su1_sub_aa_cat),"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .y (y_out)"));
 }
 
 TEST(ConcatBuild, OutputConcatReversesDirection) {
@@ -56,18 +56,18 @@ TEST(ConcatBuild, OutputConcatReversesDirection) {
   const top::BuildResult res = top::buildFromFolder(dir, "top");
   expectNoErrors(res);
   ASSERT_TRUE(res.ok);
-  EXPECT_TRUE(res.code.contains("  wire [15:0] su1_out_o_cat;\n"))
+  EXPECT_TRUE(testutil::hasCode(res.code, "  wire [15:0] su1_out_o_cat;"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign ob[7:0] = su1_out_o_cat[15:8];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign oc[3:0] = su1_out_o_cat[7:4];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains(
+  EXPECT_TRUE(testutil::hasCode(res.code, 
       "  assign od[3:0] = su1_out_o_cat[3:0];\n"))
       << res.code.toStdString();
-  EXPECT_TRUE(res.code.contains("    .o (su1_out_o_cat)\n"));
+  EXPECT_TRUE(testutil::hasCode(res.code, "    .o (su1_out_o_cat)"));
 }
 
 #endif

@@ -14,7 +14,7 @@ TEST(CompatLegacy, ReadsSixColumnWorkbookAndIgnoresExtraColumn) {
   }
   ASSERT_TRUE(res.ok);
   EXPECT_EQ(res.modules.size(), 2);
-  EXPECT_TRUE(res.code.contains(".mode (4'hF)"));
-  EXPECT_TRUE(res.code.contains(".nc_o ()"));
+  EXPECT_TRUE(testutil::hasCode(res.code, ".mode (4'hF)"));
+  EXPECT_TRUE(testutil::hasCode(res.code, ".nc_o (/*NC*/)"));
 #endif
 }

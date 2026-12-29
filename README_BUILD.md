@@ -10,7 +10,7 @@ QuickDialogs2·Svg)만 사용하며 네트워크 모듈과 런타임 DLL은 필�
 verilog-toolbox/
   CMakeLists.txt / CMakePresets.json / README_BUILD.md
   README.md / SECURITY.md / LICENSE
-  docs/ADD_NEW_TOOL.md, docs/*.pdf
+  docs/ADD_NEW_TOOL.md
   deps/VERSIONS.md
   scripts/verify_code_rules.py, run_verilog_lint.py, run_apb_bit_tb.py
   shell/          main.cpp, ToolRegistry.h/.cpp,
@@ -180,7 +180,7 @@ QT_QPA_PLATFORM=offscreen ./build/linux-gcc-release/shell/verilog_toolbox
 python3 scripts/verify_code_rules.py
 ```
 
-줄 수 분포(90줄 이하), 80칸 초과, `if` 중첩 의심, expected JSON, CMake 소스 등록 일치,
+줄 수 분포(150줄 이하), 80칸 초과, `if` 중첩 의심, expected JSON, CMake 소스 등록 일치,
 폴더 구조, 금지 네트워크 토큰, `.gitignore` `/core` 규칙,
 QML 모듈 URI/등록 URL, 컨텍스트 이름, CMake 타깃 이름, 전역 심볼 충돌, 창 루트 QML
 단일성, 정적 QML 플러그인 링크·`RESOURCE_PREFIX /qt/qml`, Theme 속성/싱글턴, ToolHost
@@ -198,7 +198,7 @@ GitHub Actions 워크플로 두 개가 저장소에 있다. 앱 토큰에 `workf
   - `windows-build`(windows-2022): MSVC 2022 x64, Qt 6.8.0(`msvc2022_64`), `third_party/`
     캐시·반입(slang v9.0·libxlsxwriter v1.2.2·OpenXLSX v0.3.2·GoogleTest v1.15.2),
     zlib v1.3.1 정적 빌드 → `cmake --preset msvc-release` → 빌드 → `ctest --preset
-    msvc-release`(4/4) → `windeployqt`(QML 5개 모듈, `tools/tb_generator/ui/qml` 포함) →
+    msvc-release`(9/9) → `windeployqt`(QML 5개 모듈, `tools/tb_generator/ui/qml` 포함) →
     `VerilogToolbox-win64` zip 아티팩트 업로드
 - `verilog-lint.yml`
   - Ubuntu GCC 13, `TOOLBOX_BUILD_GUI=OFF`로 `apb_tests`·`top_tests`·`tb_tests` 빌드 →

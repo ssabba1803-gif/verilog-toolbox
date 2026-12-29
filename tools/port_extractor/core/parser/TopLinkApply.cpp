@@ -53,6 +53,7 @@ void applyTopLink(const ModuleTopLink& link, ModuleInfo& module) {
       p.checkNote = tp.checkNote;
       p.checkInfo = tp.checkInfo;
       p.concatItems = tp.concatItems;
+      if (!tp.useFpga.empty()) { p.useFpga = tp.useFpga; }
       break;
     }
   }
