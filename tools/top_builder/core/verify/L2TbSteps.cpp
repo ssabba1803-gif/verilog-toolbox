@@ -27,7 +27,7 @@ void emitGroup(const Model& m, const QVector<int>& netIdx,
                const QString& key, QStringList& out) {
   const Driver& d = m.drivers.at(m.driverIndex.value(key));
   const QVector<int> sinkIdx = m.groups.value(key);
-  const QString exp1 = expectedVec(m, netIdx, sinkIdx);
+  const QString exp1 = expectedVec(netIdx, sinkIdx);
   out << QString("    %1 = 1'b1;").arg(d.ref);
   out << "    #1;";
   out << "    sample_vec;";
@@ -49,7 +49,7 @@ QVector<int> netSinkOrder(const Model& m) {
 }
 
 // netIdx 순서(0=LSB)의 기대 벡터. oneSinks에 든 싱크 비트만 1이다.
-QString expectedVec(const Model& m, const QVector<int>& netIdx,
+QString expectedVec(const QVector<int>& netIdx,
                     const QVector<int>& oneSinks) {
   QString bits;
   for (int j = netIdx.size() - 1; j >= 0; --j) {

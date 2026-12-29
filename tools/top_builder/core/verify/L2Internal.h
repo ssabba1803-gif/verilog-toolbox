@@ -83,7 +83,7 @@ QString tbStepText(const Model& m);
 // 상수가 아닌 싱크(네트 구동 확인 대상)의 m.sinks 인덱스를 순서대로.
 QVector<int> netSinkOrder(const Model& m);
 // netIdx 순서(0=LSB) 기대 벡터. oneSinks에 든 싱크 비트만 1.
-QString expectedVec(const Model& m, const QVector<int>& netIdx,
+QString expectedVec(const QVector<int>& netIdx,
                     const QVector<int>& oneSinks);
 
 // 실행 로그에서 L2_CLASS·L2_SUMMARY 값을 읽어 결과에 반영한다.
