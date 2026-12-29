@@ -13,10 +13,10 @@ Rectangle {
   signal moveUp()
   signal moveDown()
 
-  implicitHeight: 46; radius: 11
+  implicitHeight: 46; radius: Theme.radiusButton
   color: selected ? Theme.accentTint
-                  : (hover.hovered ? "#12FFFFFF" : "transparent")
-  border.color: selected ? "#80E03E63" : "transparent"; border.width: 1
+                  : (hover.hovered ? "#14FFFFFF" : "transparent")
+  border.color: selected ? "#998B5CF6" : "transparent"; border.width: 1
 
   HoverHandler { id: hover }
 

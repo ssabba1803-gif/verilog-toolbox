@@ -38,13 +38,13 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "Verilog(.v) 열기"
-        primary: true
+        text: "Verilog(.v) 열기"; primary: true
+        iconSource: "icons/file_white.svg"; tip: "Verilog(.v/.sv) 파일 열기"
         onClicked: card.openVerilogRequested()
       }
       PillButton {
-        text: "Excel(.xlsx) 열기"
-        highlight: true
+        text: "Excel(.xlsx) 열기"; highlight: true
+        iconSource: "icons/excel.svg"; tip: "Port Extractor 5열 Excel 열기"
         onClicked: card.openExcelRequested()
       }
     }

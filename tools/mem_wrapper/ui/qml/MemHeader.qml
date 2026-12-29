@@ -34,15 +34,21 @@ RowLayout {
   }
   PillButton {
     text: "Excel(.xlsx) 열기"
+    iconSource: "icons/excel.svg"
+    tip: "메모리 설정 Excel(.xlsx) 열기"
     highlight: true
     onClicked: bar.openExcelRequested()
   }
   PillButton {
     text: "템플릿 다운로드"
+    iconSource: "icons/download.svg"
+    tip: "5종 메모리 예시 Excel 템플릿 받기"
     onClicked: bar.templateRequested()
   }
   PillButton {
     text: ".hex ↔ .coe 변환"
+    iconSource: "icons/swap.svg"
+    tip: "초기값 파일 .hex ↔ .coe 변환"
     onClicked: bar.convertRequested()
   }
 }

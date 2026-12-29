@@ -20,7 +20,7 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    radius: 8
+    radius: Theme.radiusInput
     color: "#0AFFFFFF"
     border.width: 1
     border.color: popup.opened ? Theme.accent : "#30FFFFFF"
@@ -29,6 +29,7 @@ Item {
       anchors.right: arrow.left; anchors.rightMargin: 6
       anchors.verticalCenter: parent.verticalCenter
       text: picker.options.length > 0 && picker.curIndex >= 0
+            && picker.options[picker.curIndex] !== undefined
             ? "Top: " + picker.options[picker.curIndex].label
             : "Top: 미사용"
       color: Theme.textMain; font.pixelSize: 12; elide: Text.ElideRight
@@ -54,7 +55,7 @@ Item {
     padding: 6; modal: false; focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: Rectangle {
-      color: "#F2141014"; radius: 10; border.width: 1
+      color: "#F21A1C26"; radius: 10; border.width: 1
       border.color: Theme.accent
     }
     ListView {
@@ -65,7 +66,7 @@ Item {
       ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
       delegate: Rectangle {
         width: list.width; height: 30; radius: 6
-        color: index === picker.curIndex ? "#22E03E63" : "transparent"
+        color: index === picker.curIndex ? "#228B5CF6" : "transparent"
         Text {
           anchors.left: parent.left; anchors.leftMargin: 10
           anchors.verticalCenter: parent.verticalCenter

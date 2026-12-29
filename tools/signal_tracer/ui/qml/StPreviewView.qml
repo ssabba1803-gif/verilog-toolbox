@@ -1,17 +1,14 @@
 import QtQuick
 import QtQuick.Controls
 
-// 연결도 SVG 미리보기 창: Ctrl+휠 50~300% 확대·축소, 확대 시 드래그/스크롤 이동.
+// 흰 연결도 캔버스: 테두리 없이 흰 바탕에 맞추고 Ctrl+휠 50~300% 확대.
 Rectangle {
   id: viewport
   property string source: ""
   property real zoom: 1.0
   signal zoomChangedByUser()
 
-  radius: 10
   color: "#FFFFFF"
-  border.width: 1
-  border.color: "#30FFFFFF"
   clip: true
 
   onSourceChanged: viewport.zoom = 1.0
@@ -59,7 +56,7 @@ Rectangle {
     anchors.centerIn: parent
     visible: previewImg.status !== Image.Ready
     text: "신호를 검색하고 [추적]을 누르면 여기에 4:3 연결도가 표시됩니다."
-    color: "#667085"
+    color: "#64748B"
     font.pixelSize: 13
   }
 }

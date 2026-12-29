@@ -36,9 +36,8 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "폴더 열기"
-        primary: true
-        onClicked: card.folderRequested()
+        text: "폴더 열기"; primary: true; iconSource: "icons/folder_open_white.svg"
+        tip: "su*.xlsx 폴더 열기"; onClicked: card.folderRequested()
       }
     }
     Text {

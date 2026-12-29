@@ -1,16 +1,13 @@
 import QtQuick
 import QtQuick.Controls
 
-// 4:3 블록도 SVG 미리보기: Ctrl+휠 50~300% 확대·축소, 확대 시 드래그/스크롤.
+// 흰 4:3 블록도 캔버스: 테두리 없이 흰 바탕에 맞추고 Ctrl+휠 50~300% 확대.
 Rectangle {
   id: viewport
   property string source: ""
   property real zoom: 1.0
 
-  radius: 10
-  color: "#0AFFFFFF"
-  border.width: 1
-  border.color: "#22FFFFFF"
+  color: "#FFFFFF"
   clip: true
 
   onSourceChanged: viewport.zoom = 1.0
@@ -25,7 +22,7 @@ Rectangle {
   Flickable {
     id: flick
     anchors.fill: parent
-    anchors.margins: 6
+    anchors.margins: 8
     contentWidth: Math.max(width, width * viewport.zoom)
     contentHeight: Math.max(height, height * viewport.zoom)
     interactive: viewport.zoom > 1.0
@@ -60,7 +57,7 @@ Rectangle {
     horizontalAlignment: Text.AlignHCenter
     visible: viewport.source.length === 0
     text: "포트를 추출하거나 파일을 선택하면 여기에 4:3 블록도가 표시됩니다."
-    color: "#667085"
+    color: "#64748B"
     font.pixelSize: 13
     wrapMode: Text.Wrap
   }

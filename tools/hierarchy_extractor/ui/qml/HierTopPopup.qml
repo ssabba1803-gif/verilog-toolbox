@@ -18,7 +18,7 @@ Popup {
   focus: true
   closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
   background: Rectangle {
-    color: "#F2141014"
+    color: "#F21A1C26"
     radius: 10
     border.width: 1
     border.color: Theme.accent

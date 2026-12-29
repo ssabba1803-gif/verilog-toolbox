@@ -55,21 +55,21 @@ GlassPanel {
       }
       Text {
         text: view.currentName()
-        color: Theme.textDim
-        font.family: Theme.mono
-        font.pixelSize: 11
-        elide: Text.ElideMiddle
+        color: Theme.textDim; font.family: Theme.mono
+        font.pixelSize: 11; elide: Text.ElideMiddle
         Layout.fillWidth: true
       }
       PillButton {
-        text: "복사"
+        text: "복사"; iconSource: "icons/copy.svg"
+        tip: "현재 탭 코드 전체 복사"
         enabled: view.codeReady
         onClicked: codeArea.copyAll()
       }
       PillButton {
         text: "④ 래퍼 + TCL + 초기값 저장"
-        primary: true
-        enabled: view.codeReady
+        iconSource: "icons/save_white.svg"
+        tip: "래퍼·TCL·초기값 파일 한 번에 저장"
+        primary: true; enabled: view.codeReady
         onClicked: view.saveRequested()
       }
     }

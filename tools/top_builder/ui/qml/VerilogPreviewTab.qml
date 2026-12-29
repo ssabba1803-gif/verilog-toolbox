@@ -25,6 +25,8 @@ ColumnLayout {
     }
     PillButton {
       text: "복사"
+      iconSource: "icons/copy.svg"
+      tip: "Top Verilog 전체 복사"
       enabled: tab.codeReady
       onClicked: {
         codeEdit.selectAll()
@@ -34,6 +36,8 @@ ColumnLayout {
     }
     PillButton {
       text: ".v 저장"
+      iconSource: "icons/save_white.svg"
+      tip: "Top Verilog .v 파일로 저장"
       primary: true
       enabled: tab.codeReady
       onClicked: tab.saveRequested()

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 
 // 신호명 검색 + 자동완성 후보 + 그래프 요약.
@@ -9,7 +8,7 @@ GlassPanel {
   property bool pickerOpen: false
   signal togglePicker()
 
-  implicitHeight: 84
+  implicitHeight: 88
 
   ColumnLayout {
     anchors.fill: parent
@@ -22,32 +21,25 @@ GlassPanel {
     RowLayout {
       Layout.fillWidth: true
       spacing: 8
-      TextField {
-        id: queryField
+      StQueryField {
         Layout.fillWidth: true
-        placeholderText: "신호명 검색 (비트 슬라이스 포함 예: irq_pending[3:0])"
-        placeholderTextColor: "#8A8A93"
         text: bar.ui.query || ""
-        color: Theme.textMain
-        font.pixelSize: 13
-        background: Rectangle {
-          color: "#0AFFFFFF"
-          radius: 8
-          border.width: 1
-          border.color: "#30FFFFFF"
-        }
-        onTextEdited: signalTracer.setQuery(queryField.text)
-        onAccepted: signalTracer.trace(queryField.text)
+        onEdited: function (v) { signalTracer.setQuery(v) }
+        onAccepted: function (v) { signalTracer.trace(v) }
       }
       PillButton {
         text: "추적"
+        iconSource: "icons/search_white.svg"
+        tip: "입력한 신호의 Driver·Load 추적"
         primary: true
-        enabled: (queryField.text || "").trim().length > 0
-        onClicked: signalTracer.trace(queryField.text)
+        enabled: (bar.ui.query || "").trim().length > 0
+        onClicked: signalTracer.trace(bar.ui.query || "")
       }
       PillButton {
         objectName: "codePickerToggle"
         text: "코드에서 선택"
+        iconSource: "icons/code.svg"
+        tip: "원문 코드에서 신호를 클릭해 추적"
         highlight: bar.pickerOpen
         enabled: bar.ui.hasGraph === true
         onClicked: bar.togglePicker()

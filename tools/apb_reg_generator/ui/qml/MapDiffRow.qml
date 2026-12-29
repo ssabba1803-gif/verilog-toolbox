@@ -56,7 +56,7 @@ Rectangle {
       }
       Rectangle {
         visible: row.entry ? row.entry.headerImpact === true : false
-        radius: 6; color: "#33E03E63"
+        radius: 6; color: "#338B5CF6"
         implicitWidth: hdrText.implicitWidth + 14; implicitHeight: 22
         Text {
           id: hdrText

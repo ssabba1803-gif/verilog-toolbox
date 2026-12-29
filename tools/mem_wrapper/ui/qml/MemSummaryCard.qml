@@ -29,9 +29,9 @@ GlassPanel {
           radius: 8
           implicitHeight: 24
           implicitWidth: mapText.implicitWidth + 16
-          color: modelData.auto === true ? "#18E03E63" : "#0AFFFFFF"
+          color: modelData.auto === true ? "#188B5CF6" : "#0AFFFFFF"
           border.width: 1
-          border.color: modelData.auto === true ? "#55E03E63"
+          border.color: modelData.auto === true ? "#558B5CF6"
                                                 : "#18FFFFFF"
           Text {
             id: mapText

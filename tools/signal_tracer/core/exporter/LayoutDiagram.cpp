@@ -53,7 +53,7 @@ void buildDiagram(LayoutPlan& plan, const SlideSpec& spec) {
   bool hasL = !lbox.empty();
   bool hasR = !rbox.empty();
   bool topOnly = r.drivers.empty() && !r.topIns.empty();
-  std::string trunk = topOnly ? theme::kDriver : theme::kLgRed;
+  std::string trunk = topOnly ? theme::kDriver : theme::kAccent;
   for (const Box& b : lbox) {
     plan.addLine(b.x + b.w, b.y + b.h / 2, lay::kJunctionX, b.y + b.h / 2,
                  trunk, 2.0);

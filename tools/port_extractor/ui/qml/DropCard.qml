@@ -49,13 +49,12 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "파일 선택"
-        primary: true
-        onClicked: dialog.open()
+        text: "파일 선택"; primary: true; iconSource: "icons/file_white.svg"
+        tip: "Verilog(.v/.sv) 파일 고르기"; onClicked: dialog.open()
       }
       PillButton {
-        text: "폴더 열기"
-        onClicked: folderDialog.open()
+        text: "폴더 열기"; iconSource: "icons/folder_open.svg"
+        tip: "폴더 일괄 추출"; onClicked: folderDialog.open()
       }
     }
     Text {

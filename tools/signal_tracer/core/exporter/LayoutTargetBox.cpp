@@ -12,7 +12,7 @@ void drawTopOut(LayoutPlan& plan, const Box& b, const TraceNode& n,
   std::string title = "Top Output: " + portTight(n);
   if (b.h >= 56) {
     plan.addText(b.x + 4, b.y + 20, b.w - 8, 15, title, 10.5, true,
-                 theme::kLgRed, LAlign::Center);
+                 theme::kAccent, LAlign::Center);
     plan.addText(b.x + 4, b.y + b.h - 21, b.w - 8, 13,
                  fileLineText(n) + " (외부 핀 출력)", 7.5, false,
                  theme::kMuted, LAlign::Center);
@@ -20,12 +20,12 @@ void drawTopOut(LayoutPlan& plan, const Box& b, const TraceNode& n,
   }
   if (b.h >= 44) {
     plan.addText(b.x + 4, b.y + 19, b.w - 8, 13, title, 9.5, true,
-                 theme::kLgRed, LAlign::Center);
+                 theme::kAccent, LAlign::Center);
     return;
   }
   double tx = b.x + 8 + tw + 4;
   plan.addText(tx, b.y + 3, b.x + b.w - tx - 4, 12, title, 8.5, true,
-               theme::kLgRed);
+               theme::kAccent);
 }
 
 // LOAD: in: 포트 라벨을 왼쪽(화살표 진입점) 세로 중앙에 왼쪽 정렬로 붙이고,
@@ -71,7 +71,7 @@ void drawTargetBox(LayoutPlan& plan, const Box& b, const TraceNode& n,
 }
 
 std::string branchColor(const TraceNode& n, const std::string& trunk) {
-  if (n.role == TraceRole::TopOut) { return theme::kLgRed; }
+  if (n.role == TraceRole::TopOut) { return theme::kAccent; }
   if (n.role == TraceRole::Load && !n.fullBus) { return theme::kAmber; }
   return trunk;
 }

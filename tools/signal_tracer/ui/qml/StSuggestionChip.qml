@@ -8,7 +8,7 @@ Rectangle {
 
   height: 24
   radius: 8
-  color: area.containsMouse ? "#26E03E63" : "#14FFFFFF"
+  color: area.containsMouse ? "#268B5CF6" : "#14FFFFFF"
   border.width: 1
   border.color: "#28FFFFFF"
 

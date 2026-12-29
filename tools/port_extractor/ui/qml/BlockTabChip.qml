@@ -1,6 +1,6 @@
 import QtQuick
 
-// 블록도/포트 표 전환 탭 칩.
+// 흰 캔버스 위 블록도/포트 표 전환 탭 칩.
 Rectangle {
   id: chip
   property string label: ""
@@ -8,17 +8,18 @@ Rectangle {
   signal tapped()
 
   width: 62
-  height: 24
-  radius: 7
-  color: chip.active ? "#33A50034" : "#1AFFFFFF"
+  height: 26
+  radius: Theme.radiusChip
+  color: chip.active ? "#EDE9FE" : "#F1F5F9"
   border.width: 1
-  border.color: chip.active ? "#99E03E63" : "#44FFFFFF"
+  border.color: chip.active ? Theme.accentStrong : "#E2E8F0"
 
   Text {
     anchors.centerIn: parent
     text: chip.label
     font.pixelSize: 11
-    color: chip.active ? Theme.textMain : "#E5E7EB"
+    font.bold: chip.active
+    color: chip.active ? "#5B21B6" : "#475569"
   }
   MouseArea {
     anchors.fill: parent

@@ -24,9 +24,9 @@ void appendHeader(std::string& o, const ModuleInfo& m,
   o += "<rect x=\"0\" y=\"0\" width=\"720\" height=\"540\" rx=\"14\" "
        "fill=\"#FFFFFF\"/>\n";
   o += "<rect x=\"0\" y=\"0\" width=\"720\" height=\"64\" rx=\"14\" "
-       "fill=\"#A50034\"/>\n";
+       "fill=\"#8B5CF6\"/>\n";
   o += "<rect x=\"0\" y=\"34\" width=\"720\" height=\"30\" "
-       "fill=\"#A50034\"/>\n";
+       "fill=\"#8B5CF6\"/>\n";
   const double len = static_cast<double>(m.name.size());
   const double fs = std::max(12.0, std::min(22.0, 22.0 - (len - 26.0)));
   text(o, 24, 40.5, "start", fs, "#FFFFFF", true, m.name);
@@ -39,7 +39,7 @@ void appendHeader(std::string& o, const ModuleInfo& m,
 
 void appendBox(std::string& o, const ModuleInfo& m) {
   o += "<rect x=\"240\" y=\"96\" width=\"240\" height=\"300\" rx=\"12\" "
-       "fill=\"#F8FAFC\" stroke=\"#A50034\" stroke-width=\"2.5\"/>\n";
+       "fill=\"#F5F3FF\" stroke=\"#8B5CF6\" stroke-width=\"2.5\"/>\n";
   if (m.ports.empty()) {
     text(o, 360, 252, "middle", 13, "#64748B", false, "No ports");
   }

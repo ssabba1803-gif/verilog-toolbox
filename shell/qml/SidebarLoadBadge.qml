@@ -1,6 +1,6 @@
 import QtQuick
 
-// 사이드바 메뉴 옆 작은 로딩 표시: 맥동하는 LG 레드 점 + 진행 퍼센트.
+// 사이드바 메뉴 옆 작은 로딩 표시: 맥동하는 퍼플 점 + 진행 퍼센트.
 Row {
   id: badge
   property var load: ({})

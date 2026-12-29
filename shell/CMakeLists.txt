@@ -25,6 +25,8 @@ set(SHELL_APP_SOURCES
   "main.cpp"
   "ShellArgs.h"
   "ShellArgs.cpp"
+  "FontSetup.h"
+  "FontSetup.cpp"
   "ToolSetup.h"
   "ToolSetup.cpp"
   "ToolRegistry.h"

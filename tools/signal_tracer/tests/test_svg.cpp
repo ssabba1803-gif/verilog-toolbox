@@ -17,8 +17,8 @@ TEST(Svg, BasicStructureAndPalette) {
   EXPECT_NE(svg.find("width=\"1280\""), std::string::npos);
   EXPECT_NE(svg.find("height=\"960\""), std::string::npos);
   EXPECT_NE(svg.find("viewBox=\"0 0 720 540\""), std::string::npos);
-  const char* colors[] = {"#FFFFFF", "#A50034", "#F5F6F8",
-                          "#1D5B9B", "#1F7A4C", "#B45309"};
+  const char* colors[] = {"#FFFFFF", "#8B5CF6", "#F5F3FF",
+                          "#5B21B6", "#1F7A4C", "#B45309"};
   for (const char* c : colors) {
     EXPECT_NE(svg.find(c), std::string::npos) << c;
   }

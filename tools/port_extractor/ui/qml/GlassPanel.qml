@@ -8,10 +8,11 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Theme.radius
+    color: Theme.borderMid
     gradient: Gradient {
       GradientStop { position: 0.0; color: Theme.borderTop }
       GradientStop { position: 0.45; color: Theme.borderMid }
-      GradientStop { position: 1.0; color: "#06FFFFFF" }
+      GradientStop { position: 1.0; color: Theme.borderSoft }
     }
   }
   Rectangle {
@@ -19,6 +20,7 @@ Item {
     anchors.fill: parent
     anchors.margins: 1
     radius: Theme.radius - 1
-    color: panel.strong ? Theme.panelStrong : Theme.panel
+    color: panel.solid ? Theme.panelStrong
+         : (panel.strong ? Theme.panelStrong : Theme.panel)
   }
 }

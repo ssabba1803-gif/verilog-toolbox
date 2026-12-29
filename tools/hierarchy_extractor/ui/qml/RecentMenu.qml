@@ -28,7 +28,7 @@ Item {
     width: 360
     height: Math.min(root.entries.length * 46 + 12, 300)
     radius: 12
-    color: "#FF18181C"
+    color: "#FF1E202C"
     border.width: 1
     border.color: "#40FFFFFF"
 

@@ -32,16 +32,22 @@ GlassPanel {
     }
     PillButton {
       text: "출력 폴더 변경"
+      iconSource: "icons/folder.svg"
+      tip: "일괄 Excel 저장 폴더 선택"
       onClicked: bar.changeDirRequested()
     }
     PillButton {
-      text: "일괄 Excel 저장"
+      text: "일괄 Excel 내보내기"
+      iconSource: "icons/excel_white.svg"
+      tip: "체크한 파일을 한꺼번에 Excel로 저장"
       primary: true
       enabled: (bar.ui.selectedCount || 0) > 0 && bar.ui.busy !== true
       onClicked: portExtractor.folder.saveBatch()
     }
     PillButton {
       text: "새로 선택"
+      iconSource: "icons/file_plus.svg"
+      tip: "다른 파일·폴더 선택"
       onClicked: portExtractor.reset()
     }
   }

@@ -70,6 +70,8 @@ GlassPanel {
     }
     PillButton {
       text: "다시 추출"
+      iconSource: "icons/refresh.svg"
+      tip: "옵션을 적용해 다시 추출"
       onClicked: bar.applyRequested(exField.text, defField.text)
     }
   }

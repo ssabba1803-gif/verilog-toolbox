@@ -33,10 +33,14 @@ RowLayout {
   }
   PillButton {
     text: "Verilog(.v) 열기"
+    iconSource: "icons/file.svg"
+    tip: "Verilog(.v/.sv) 파일 열기"
     onClicked: bar.openVerilogRequested()
   }
   PillButton {
     text: "Excel(.xlsx) 열기"
+    iconSource: "icons/excel.svg"
+    tip: "Port Extractor 5열 Excel 열기"
     highlight: true
     onClicked: bar.openExcelRequested()
   }

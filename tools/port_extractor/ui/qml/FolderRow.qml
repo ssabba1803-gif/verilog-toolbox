@@ -11,11 +11,11 @@ Rectangle {
   signal toggled(bool checked)
   signal previewRequested()
   implicitHeight: 42; radius: 10
-  color: row.selected && recognized ? "#26E03E63"
-       : (recognized ? (checked ? "#33A50034" : "#12FFFFFF") : "#08FFFFFF")
+  color: row.selected && recognized ? "#268B5CF6"
+       : (recognized ? (checked ? "#338B5CF6" : "#12FFFFFF") : "#08FFFFFF")
   border.width: row.selected && recognized ? 2 : 1
-  border.color: row.selected && recognized ? "#FFE03E63"
-              : (recognized ? (checked ? "#99A50034" : "#30FFFFFF")
+  border.color: row.selected && recognized ? "#FF8B5CF6"
+              : (recognized ? (checked ? "#998B5CF6" : "#30FFFFFF")
                             : "#18FFFFFF")
   opacity: recognized && !isTop ? 1.0 : 0.55
   Rectangle {
@@ -46,8 +46,8 @@ Rectangle {
     Rectangle {
       visible: row.recognized
       Layout.preferredWidth: 132; Layout.preferredHeight: 22; radius: 11
-      color: row.isTop ? "#22FFFFFF" : "#33A50034"
-      border.color: row.isTop ? "#40FFFFFF" : "#80A50034"; border.width: 1
+      color: row.isTop ? "#22FFFFFF" : "#338B5CF6"
+      border.color: row.isTop ? "#40FFFFFF" : "#808B5CF6"; border.width: 1
       Text {
         anchors.centerIn: parent
         text: row.entry.topBadge

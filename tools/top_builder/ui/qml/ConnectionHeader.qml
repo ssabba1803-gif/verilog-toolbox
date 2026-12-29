@@ -58,12 +58,16 @@ ColumnLayout {
     PillButton {
       visible: (topBuilder.ui.editCount || 0) > 0
       text: "되돌리기"
+      iconSource: "icons/undo.svg"
+      tip: "편집한 연결을 모두 되돌리기"
       implicitHeight: 28
       onClicked: topBuilder.discardEdits()
     }
     PillButton {
       visible: (topBuilder.ui.editCount || 0) > 0
       text: "수정 Excel 저장 (" + (topBuilder.ui.editCount || 0) + ")"
+      iconSource: "icons/excel_white.svg"
+      tip: "편집 내용을 원본 Excel에 반영"
       primary: true
       implicitHeight: 28
       onClicked: head.saveRequested()

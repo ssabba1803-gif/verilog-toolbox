@@ -37,13 +37,13 @@ GlassPanel {
       Layout.alignment: Qt.AlignHCenter
       spacing: 12
       PillButton {
-        text: "템플릿 다운로드"
-        highlight: true
+        text: "템플릿 다운로드"; highlight: true
+        iconSource: "icons/download.svg"; tip: "2시트 Excel 템플릿 받기"
         onClicked: card.templateRequested()
       }
       PillButton {
-        text: "엑셀 파일 열기"
-        primary: true
+        text: "엑셀 파일 열기"; primary: true
+        iconSource: "icons/excel_white.svg"; tip: "Address Map Excel(.xlsx) 열기"
         onClicked: card.openRequested()
       }
     }

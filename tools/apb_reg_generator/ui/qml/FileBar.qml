@@ -37,15 +37,21 @@ GlassPanel {
     }
     PillButton {
       text: "파일 열기"
+      iconSource: "icons/file.svg"
+      tip: "Address Map Excel(.xlsx) 열기"
       onClicked: bar.openRequested()
     }
     PillButton {
       text: "검증 실행"
+      iconSource: "icons/refresh.svg"
+      tip: "Excel 내용 검증"
       highlight: true
       onClicked: bar.validateRequested()
     }
     PillButton {
       text: "RTL 생성"
+      iconSource: "icons/code_white.svg"
+      tip: "APB4 Verilog-2001 RTL 생성"
       primary: true
       onClicked: bar.generateRequested()
     }

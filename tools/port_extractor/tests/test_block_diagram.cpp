@@ -45,12 +45,12 @@ TEST(BlockDiagram, SingleModule4x3Palette) {
   EXPECT_TRUE(has(svg, "viewBox=\"0 0 720 540\""));
   EXPECT_TRUE(has(svg, "width=\"720\" height=\"540\""));
   EXPECT_TRUE(has(svg, "fill=\"#FFFFFF\""));
-  EXPECT_TRUE(has(svg, "fill=\"#A50034\""));
+  EXPECT_TRUE(has(svg, "fill=\"#8B5CF6\""));
   EXPECT_TRUE(has(svg, "isp_core"));
   EXPECT_TRUE(has(svg, "in 2 \xC2\xB7 out 1 \xC2\xB7 io 1"));
   EXPECT_TRUE(has(svg, "data_in[7:0]"));
-  EXPECT_TRUE(has(svg, "#2563EB"));
-  EXPECT_TRUE(has(svg, "#0F766E"));
+  EXPECT_TRUE(has(svg, "#8B5CF6"));
+  EXPECT_TRUE(has(svg, "#059669"));
   EXPECT_TRUE(has(svg, "#B45309"));
   EXPECT_FALSE(has(svg, "Top In"));
   EXPECT_EQ(svg.find("nan"), std::string::npos);

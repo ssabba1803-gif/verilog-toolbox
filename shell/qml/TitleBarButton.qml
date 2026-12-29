@@ -1,7 +1,7 @@
 import QtQuick
 
 // 타이틀바 우측 버튼 1개 — 흰색 벡터 아이콘(최소화 · 최대화/복원 · 종료).
-// 호버 색은 최소화·최대화는 은은한 다크 그레이, 종료는 LG 레드다.
+// 호버 색은 최소화·최대화는 은은한 다크 그레이, 종료는 빨강이다.
 Rectangle {
   id: btn
   property string kind: "min"
@@ -10,7 +10,7 @@ Rectangle {
   width: 44
   height: 32
   color: mouse.containsMouse
-         ? (btn.kind === "close" ? Theme.accent : "#26FFFFFF")
+         ? (btn.kind === "close" ? Theme.danger : "#26FFFFFF")
          : "transparent"
   Behavior on color { ColorAnimation { duration: 90 } }
 

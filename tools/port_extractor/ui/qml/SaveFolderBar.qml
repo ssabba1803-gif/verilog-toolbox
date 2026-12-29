@@ -38,10 +38,14 @@ GlassPanel {
     }
     PillButton {
       text: "저장 폴더 변경"
+      iconSource: "icons/folder.svg"
+      tip: "Excel을 저장할 폴더 선택"
       onClicked: dirDialog.open()
     }
     PillButton {
       text: "기본 폴더"
+      iconSource: "icons/rotate.svg"
+      tip: "기본 저장 폴더로 되돌리기"
       enabled: bar.ui.saveDirDefault !== true
       onClicked: portExtractor.resetSaveDir()
     }

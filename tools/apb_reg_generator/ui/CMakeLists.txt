@@ -56,6 +56,24 @@ set(APB_QML_FILES
   "qml/ApbRegGeneratorPage.qml"
 )
 
+set(UI_ICON_DIR "${CMAKE_SOURCE_DIR}/shared/icons/ui")
+set(UI_ICON_NAMES
+  "check" "check_green" "check_white" "close" "close_white"
+  "code" "code_white" "compare" "copy" "copy_dark"
+  "copy_white" "doc" "download" "download_white" "excel"
+  "excel_green" "excel_white" "external" "file" "file_plus"
+  "file_white" "folder" "folder_open" "folder_open_white" "image"
+  "play" "play_white" "refresh" "refresh_white" "rotate"
+  "save" "save_white" "search" "search_white" "slides"
+  "swap" "undo"
+)
+set(UI_ICONS "")
+foreach(icon_name IN LISTS UI_ICON_NAMES)
+  list(APPEND UI_ICONS "${UI_ICON_DIR}/${icon_name}.svg")
+  set_source_files_properties("${UI_ICON_DIR}/${icon_name}.svg"
+    PROPERTIES QT_RESOURCE_ALIAS "icons/${icon_name}.svg")
+endforeach()
+
 foreach(qml_file IN LISTS APB_QML_FILES)
   get_filename_component(qml_name "${qml_file}" NAME)
   set_source_files_properties("${qml_file}"
@@ -71,6 +89,7 @@ qt_add_qml_module(apb_ui
   VERSION 1.0
   RESOURCE_PREFIX /qt/qml
   QML_FILES ${APB_QML_FILES}
+  RESOURCES ${UI_ICONS}
 )
 target_link_libraries(apb_ui PUBLIC Qt6::Quick apb_backend)
 if(TARGET Qt6::QuickControls2)

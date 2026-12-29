@@ -11,7 +11,7 @@ Rectangle {
   implicitHeight: 24
   implicitWidth: label.implicitWidth + 18
   radius: 12
-  color: chip.checked ? "#26E03E63" : "#10FFFFFF"
+  color: chip.checked ? "#268B5CF6" : "#10FFFFFF"
   border.width: 1
   border.color: chip.checked ? Theme.accent : "#30FFFFFF"
   opacity: chip.dimmed ? 0.45 : 1.0

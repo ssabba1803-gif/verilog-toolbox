@@ -61,11 +61,15 @@ GlassPanel {
     Item { Layout.fillWidth: true; height: 1; visible: bar.linked }
     PillButton {
       text: bar.linked ? "Top 파일 변경" : "Top 파일 선택"
+      iconSource: "icons/folder_open.svg"
+      tip: "Top Verilog 파일 고르기"
       onClicked: topDialog.open()
     }
     PillButton {
       visible: bar.linked
       text: "해제"
+      iconSource: "icons/close.svg"
+      tip: "연결한 Top 파일 해제"
       onClicked: bar.topCleared()
     }
   }
