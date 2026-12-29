@@ -1,3 +1,4 @@
+#ifdef VPE_HAS_SLANG
 #include <string>
 #include "TopLinkLogicInternal.h"
 #include <slang/ast/TimingControl.h>
@@ -130,3 +131,4 @@ void collectTopPorts(const InstanceSymbol& root, Db& db,
 }
 }  // namespace toplogic
 }  // namespace vpe
+#endif  // VPE_HAS_SLANG

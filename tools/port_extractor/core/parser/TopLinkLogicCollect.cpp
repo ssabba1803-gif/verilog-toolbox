@@ -1,3 +1,4 @@
+#ifdef VPE_HAS_SLANG
 #include <string>
 #include "TopLinkLogicInternal.h"
 #include <slang/ast/ASTVisitor.h>
@@ -78,3 +79,4 @@ Db collectLogic(const InstanceSymbol& root, const SourceManager& sm,
 
 }  // namespace toplogic
 }  // namespace vpe
+#endif  // VPE_HAS_SLANG

@@ -1,3 +1,4 @@
+#ifdef VPE_HAS_SLANG
 #include <string>
 #include "TopLinkLogicInternal.h"
 #include "TopLinkSlangInternal.h"
@@ -104,3 +105,4 @@ TopCheckInfo checkInfoOf(const Finding& f) {
 
 }  // namespace toplogic
 }  // namespace vpe
+#endif  // VPE_HAS_SLANG

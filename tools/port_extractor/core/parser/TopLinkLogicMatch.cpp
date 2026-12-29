@@ -1,3 +1,4 @@
+#ifdef VPE_HAS_SLANG
 #include <string>
 #include <vector>
 #include "TopLinkLogicInternal.h"
@@ -71,3 +72,4 @@ std::string aliasText(const Finding& f, const NetList& all,
 
 }  // namespace toplogic
 }  // namespace vpe
+#endif  // VPE_HAS_SLANG

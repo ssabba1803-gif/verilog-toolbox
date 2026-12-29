@@ -1,3 +1,4 @@
+#ifdef VPE_HAS_SLANG
 #include <string>
 #include <vector>
 #include "TopLinkLogicInternal.h"
@@ -110,3 +111,4 @@ std::string spacedAssign(const std::string& s) {
 
 }  // namespace toplogic
 }  // namespace vpe
+#endif  // VPE_HAS_SLANG

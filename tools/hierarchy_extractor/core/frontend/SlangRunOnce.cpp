@@ -51,4 +51,16 @@ RunOnceResult runSlangOnce(const SlangInput& in,
 }
 
 }  // namespace hv
+#else
+namespace hv {
+
+RunOnceResult runSlangOnce(const SlangInput&, const std::string&, bool,
+                           const ExtractCallbacks*) {
+  RunOnceResult res;
+  res.fatalError =
+      "slang 파서가 없는 빌드입니다 (third_party/slang 미반입).";
+  return res;
+}
+
+}  // namespace hv
 #endif
