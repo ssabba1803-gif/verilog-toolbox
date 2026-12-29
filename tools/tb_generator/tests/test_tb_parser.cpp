@@ -75,3 +75,19 @@ TEST(TbDepth, ParsesRangeAndExpression) {
   EXPECT_EQ(expr, QStringLiteral("WIDTH*2"));
   EXPECT_FALSE(tb::parseBitDepth("", w, known, expr));
 }
+
+TEST(TbBitDepth, ExpressionSyntaxIsValidated) {
+  int w = 0;
+  bool known = false;
+  QString expr;
+  EXPECT_TRUE(tb::parseBitDepth(QStringLiteral("WIDTH*2"), w, known, expr));
+  EXPECT_EQ(expr, QStringLiteral("WIDTH*2"));
+  EXPECT_TRUE(tb::parseBitDepth(QStringLiteral("(A + 1) / 2"), w, known,
+                                expr));
+  EXPECT_FALSE(tb::parseBitDepth(QStringLiteral("WIDTH *"), w, known, expr));
+  EXPECT_FALSE(tb::parseBitDepth(QStringLiteral("WIDTH foo"), w, known,
+                                 expr));
+  EXPECT_FALSE(tb::parseBitDepth(QStringLiteral("1+"), w, known, expr));
+  EXPECT_FALSE(tb::parseBitDepth(QStringLiteral("WIDTH..2"), w, known,
+                                 expr));
+}

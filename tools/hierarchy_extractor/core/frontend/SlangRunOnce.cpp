@@ -24,6 +24,10 @@ RunOnceResult runSlangOnce(const SlangInput& in,
   }
   // Windows의 비ASCII 경로라면 slang이 읽을 ASCII 임시 무대를 거친다.
   slangstage::Stage stage = slangstage::stageForSlang(in);
+  if (!stage.error.empty()) {
+    res.fatalError = stage.error;
+    return res;
+  }
   const SlangInput& src = stage.input;
   slang::driver::Driver driver;
   driver.addStandardArgs();

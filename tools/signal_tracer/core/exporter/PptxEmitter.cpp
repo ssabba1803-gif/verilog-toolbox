@@ -58,8 +58,14 @@ bool writePptx(const std::string& path, const std::vector<SlideSpec>& slides,
     return false;
   }
   f.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+  f.flush();
   if (!f.good()) {
     setErr(err, "PPTX 쓰기 실패: " + path);
+    return false;
+  }
+  f.close();
+  if (f.fail()) {
+    setErr(err, "PPTX 닫기 실패(버퍼 저장 오류): " + path);
     return false;
   }
   return true;

@@ -80,5 +80,6 @@ void ApbAppController::pushUi() {
 
 ApbAppController::~ApbAppController() {
   if (simCancel_) { simCancel_->store(true); }
-  simPool_.waitForDone(5000);
+  // 워커가 끝날 때까지 기다린다(취소 플래그를 주기적으로 확인함).
+  simPool_.waitForDone(-1);
 }

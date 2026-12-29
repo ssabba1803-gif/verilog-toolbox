@@ -4,12 +4,14 @@
 namespace mem {
 
 bool parseHexText(const QString& text, InitValues& out,
-                  QString& cause, QString& action) {
+                  QString& cause, QString& action, int maxWords,
+                  bool* tooMany) {
   out = InitValues();
   out.fromCoe = false;
   bool ok = true;
   out.words = initdetail::hexTokens(
-      initdetail::stripLineComments(text), ok);
+      initdetail::stripLineComments(text), ok, maxWords, tooMany);
+  if (tooMany != nullptr && *tooMany) { return true; }
   if (!ok) {
     cause = QString(".hex 값 '%1'이(가) 16진수가 아닙니다.")
                 .arg(out.words.value(0));

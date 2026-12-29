@@ -8,6 +8,8 @@ namespace toolbox_shell {
 void enableUtf8Console();
 // --version/--help 같은 단일 인자를 처리하면 0, 아니면 -1.
 int handleArgs(const QString& arg);
+// --help 출력에 쓰는 사용법 문구.
+const char* usageText();
 
 // Sol Editor 우클릭 연동: verilog_toolbox --popup <tool> <path>
 struct PopupRequest {

@@ -1,4 +1,5 @@
 #include "parser/TbPortDepth.h"
+#include <QChar>
 #include <QStringList>
 
 namespace tb {
@@ -37,6 +38,88 @@ bool parseNumber(const QString& t, int& width) {
   return true;
 }
 
+bool isIdentStart(QChar c) {
+  return (c >= QLatin1Char('A') && c <= QLatin1Char('Z')) ||
+         (c >= QLatin1Char('a') && c <= QLatin1Char('z')) ||
+         c == QLatin1Char('_');
+}
+bool isIdentChar(QChar c) {
+  return isIdentStart(c) ||
+         (c >= QLatin1Char('0') && c <= QLatin1Char('9')) ||
+         c == QLatin1Char('$');
+}
+
+// 폭 식 문법: 항(term)을 +,-로, 인자(factor)를 *,/로 이은 식.
+// 인자는 괄호 식, 식별자, 10진 숫자만 허용한다.
+class ExprParser {
+ public:
+  explicit ExprParser(const QString& s) : s_(s) {}
+  bool parse() {
+    if (!expr()) { return false; }
+    skipWs();
+    return pos_ == s_.size();
+  }
+
+ private:
+  void skipWs() {
+    while (pos_ < s_.size() && s_.at(pos_).isSpace()) { ++pos_; }
+  }
+  bool expr() {
+    if (!term()) { return false; }
+    while (true) {
+      skipWs();
+      const bool op = pos_ < s_.size() &&
+          (s_.at(pos_) == QLatin1Char('+') || s_.at(pos_) == QLatin1Char('-'));
+      if (!op) { return true; }
+      ++pos_;
+      if (!term()) { return false; }
+    }
+  }
+  bool term() {
+    if (!factor()) { return false; }
+    while (true) {
+      skipWs();
+      const bool op = pos_ < s_.size() &&
+          (s_.at(pos_) == QLatin1Char('*') || s_.at(pos_) == QLatin1Char('/'));
+      if (!op) { return true; }
+      ++pos_;
+      if (!factor()) { return false; }
+    }
+  }
+  bool factor() {
+    skipWs();
+    if (pos_ >= s_.size()) { return false; }
+    const QChar c = s_.at(pos_);
+    if (c == QLatin1Char('(')) { return paren(); }
+    if (isIdentStart(c)) { return ident(); }
+    if (c >= QLatin1Char('0') && c <= QLatin1Char('9')) { return number(); }
+    return false;
+  }
+  bool paren() {
+    ++pos_;
+    if (!expr()) { return false; }
+    skipWs();
+    if (pos_ >= s_.size() || s_.at(pos_) != QLatin1Char(')')) { return false; }
+    ++pos_;
+    return true;
+  }
+  bool ident() {
+    ++pos_;
+    while (pos_ < s_.size() && isIdentChar(s_.at(pos_))) { ++pos_; }
+    return true;
+  }
+  bool number() {
+    const int start = pos_;
+    while (pos_ < s_.size() && s_.at(pos_) >= QLatin1Char('0') &&
+           s_.at(pos_) <= QLatin1Char('9')) {
+      ++pos_;
+    }
+    return pos_ > start;
+  }
+  const QString& s_;
+  int pos_ = 0;
+};
+
 }  // namespace
 
 bool parseBitDepth(const QString& text, int& width, bool& widthKnown,
@@ -47,6 +130,7 @@ bool parseBitDepth(const QString& text, int& width, bool& widthKnown,
   if (t.isEmpty()) { return false; }
   if (digitsOnly(t)) { return parseNumber(t, width); }
   if (parseRange(t, width)) { return true; }
+  if (!ExprParser(t).parse()) { return false; }
   widthKnown = false;
   widthExpr = t;
   return true;

@@ -38,6 +38,12 @@ int main(int argc, char** argv) {
     fprintf(stderr, "%s\n", popupErr.toLocal8Bit().constData());
     return 2;
   }
+  // 알 수 없는 인자는 조용히 무시하지 않고 사용법을 알리고 종료 코드 2.
+  if (argc > 1 && !hasPopup) {
+    fprintf(stderr, "알 수 없는 인자입니다: %s\n%s",
+            argv[1], toolbox_shell::usageText());
+    return 2;
+  }
   QCoreApplication::setOrganizationName(toolbox::kOrgName);
   QCoreApplication::setApplicationName("VerilogToolbox");
   VpeAppController portExtractor;

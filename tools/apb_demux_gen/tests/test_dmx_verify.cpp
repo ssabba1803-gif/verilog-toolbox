@@ -111,3 +111,23 @@ TEST(DmxVerify, FullVerifyEdgeDesign) {
   const toolbox::SimTools tools = toolbox::locateSimTools();
   if (tools.ok) { EXPECT_EQ(rep.dynamicPass, 3); }
 }
+
+TEST(DmxVerify, SimOutputIsCapped) {
+  const toolbox::SimTools tools = toolbox::locateSimTools();
+  if (!tools.ok) { GTEST_SKIP() << "iverilog/vvp 없음"; }
+  QTemporaryDir dir;
+  const QString tb = dir.filePath(QStringLiteral("big.v"));
+  QFile f(tb);
+  ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+  f.write("module big; integer i; initial begin for (i=0;i<200000;i=i+1) "
+          "$display(\"line %0d padding text\", i); $finish; end endmodule\n");
+  f.close();
+  const QString vvp = dir.filePath(QStringLiteral("big.vvp"));
+  const auto c = toolbox::runSimProcess(tools.iverilog, {"-o", vvp, tb},
+                                        dir.path(), 60000);
+  ASSERT_TRUE(c.ok) << c.output.toStdString();
+  const auto r = toolbox::runSimProcess(tools.vvp, {vvp}, dir.path(), 60000);
+  EXPECT_TRUE(r.ok);
+  EXPECT_TRUE(r.output.contains(QStringLiteral("생략")));
+  EXPECT_LT(r.output.size(), 1200000);
+}

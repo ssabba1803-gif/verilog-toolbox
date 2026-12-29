@@ -17,8 +17,8 @@ bool scanCancelled(const ScanState& state);
 void maybeReportScan(ScannedFiles& out, ScanState& state);
 bool handleInput(const std::string& absPath, const ScanConfig& cfg,
                  ScannedFiles& out, std::string& err, ScanState& state);
-void walkFolder(const std::string& absDir, const ScanConfig& cfg,
-                ScannedFiles& out, ScanState& state);
+bool walkFolder(const std::string& absDir, const ScanConfig& cfg,
+                ScannedFiles& out, std::string& err, ScanState& state);
 void classifyPath(const std::string& absPath, const ScanConfig& cfg,
                   ScannedFiles& out);
 bool handleFilelist(const std::string& absPath, const ScanConfig& cfg,

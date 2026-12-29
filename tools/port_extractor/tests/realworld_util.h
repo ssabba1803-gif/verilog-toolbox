@@ -1,7 +1,12 @@
 #pragma once
 #include <gtest/gtest.h>
+#include <QDir>
+#include <QTemporaryDir>
 #include <filesystem>
+#include <memory>
+#include <mutex>
 #include <string>
+#include <vector>
 #include "file_guard/PathUtil.h"
 #include "file_guard/TextFile.h"
 #include "parser/SlangFrontend.h"
@@ -11,11 +16,17 @@ namespace rw {
 namespace fs = std::filesystem;
 using namespace vpe;
 
+// QTemporaryDir가 만든 고유 임시 폴더를 테스트가 끝날 때까지 유지한다.
 inline fs::path freshDir(const std::string& name) {
-  fs::path d = fs::temp_directory_path() / name;
-  fs::remove_all(d);
-  fs::create_directories(d);
-  return d;
+  static std::mutex mu;
+  static std::vector<std::unique_ptr<QTemporaryDir>> keep;
+  std::lock_guard<std::mutex> lk(mu);
+  const QString tmpl = QDir::tempPath() + "/" +
+      QString::fromStdString(name) + "_XXXXXX";
+  auto dir = std::make_unique<QTemporaryDir>(tmpl);
+  const QString path = dir->isValid() ? dir->path() : QDir::tempPath();
+  keep.push_back(std::move(dir));
+  return vpe::pathFromUtf8(path.toUtf8().toStdString());
 }
 
 inline std::string writeFile(const fs::path& p, const std::string& t) {

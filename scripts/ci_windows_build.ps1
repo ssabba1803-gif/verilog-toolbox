@@ -7,16 +7,24 @@ function CheckExit {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-if (-not (Test-Path 'third_party/OpenXLSX/CMakeLists.txt')) {
-  New-Item -ItemType Directory -Force third_party | Out-Null
-  git clone --depth 1 --branch v9.0 https://github.com/MikePopoloski/slang.git third_party/slang
-  CheckExit
-  git clone --depth 1 --branch v1.2.2 https://github.com/jmcnamara/libxlsxwriter.git third_party/libxlsxwriter
-  CheckExit
-  git clone --depth 1 --branch v0.3.2 https://github.com/troldal/OpenXLSX.git third_party/OpenXLSX
-  CheckExit
-  git clone --depth 1 --branch v1.15.2 https://github.com/google/googletest.git third_party/googletest
-  CheckExit
+New-Item -ItemType Directory -Force third_party | Out-Null
+# 의존성 4종을 하나씩 따로 확인해 빠진 것만 받는다.
+$deps = @(
+  @{ Dir = 'third_party/slang'; Branch = 'v9.0'; Url = 'https://github.com/MikePopoloski/slang.git' },
+  @{ Dir = 'third_party/libxlsxwriter'; Branch = 'v1.2.2'; Url = 'https://github.com/jmcnamara/libxlsxwriter.git' },
+  @{ Dir = 'third_party/OpenXLSX'; Branch = 'v0.3.2'; Url = 'https://github.com/troldal/OpenXLSX.git' },
+  @{ Dir = 'third_party/googletest'; Branch = 'v1.15.2'; Url = 'https://github.com/google/googletest.git' }
+)
+foreach ($d in $deps) {
+  $marker = Join-Path $d.Dir 'CMakeLists.txt'
+  if (-not (Test-Path $marker)) {
+    if (Test-Path $d.Dir) { Remove-Item $d.Dir -Recurse -Force }
+    Write-Host "deps: cloning $($d.Dir) ($($d.Branch))"
+    git clone --depth 1 --branch $d.Branch $d.Url $d.Dir
+    CheckExit
+  } else {
+    Write-Host "deps: $($d.Dir) ok"
+  }
 }
 
 if (-not (Test-Path 'deps_build/zlib-prefix/include/zlib.h')) {
@@ -34,8 +42,12 @@ cmake --preset msvc-release -DZLIB_ROOT="$zlibPrefix" -DZLIB_USE_STATIC_LIBS=ON 
 CheckExit
 cmake --build --preset msvc-release --parallel
 CheckExit
-ctest --preset msvc-release --output-on-failure
+$ctestLog = Join-Path $PWD 'ctest-output.log'
+ctest --preset msvc-release --output-on-failure --verbose 2>&1 | Tee-Object -FilePath $ctestLog
 CheckExit
+$skipHits = Select-String -Path $ctestLog -Pattern '\[  SKIPPED \]|GTEST_SKIP' -AllMatches
+$skipCount = ($skipHits | Measure-Object).Count
+Write-Host "CI 요약: GTEST_SKIP $skipCount 건"
 if (Get-Command sccache -ErrorAction SilentlyContinue) { sccache --show-stats }
 
 $shellDir = "build/msvc-release/shell/Release"

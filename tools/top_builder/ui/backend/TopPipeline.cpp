@@ -23,7 +23,8 @@ void TopPipelineRunner::shutdown() {
   if (!active_) { return; }
   blockSignals(true);
   if (cancel_) { cancel_->store(true); }
-  pool_.waitForDone(15000);
+  // 워커가 완전히 끝날 때까지 기다린 뒤에 파괴한다(QPointer 통지 포함).
+  pool_.waitForDone(-1);
   active_ = false;
 }
 

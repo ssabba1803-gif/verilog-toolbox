@@ -24,23 +24,6 @@ void addSubTopError(DemuxResult& res, int idx, const QString& column,
   vdetail::addRowError(res, idx, column, message, note, cause, action);
 }
 
-bool checkOneToken(DemuxResult& res, int idx, const QString& token) {
-  if (isReservedWord(token)) {
-    addSubTopError(res, idx, QStringLiteral("SubTop"),
-        QString("%1: SubTop이 Verilog 예약어입니다 (생성 차단)").arg(token),
-        QStringLiteral("예약어"),
-        QString("'%1'은 Verilog 예약어입니다.").arg(token), kSubTplAction);
-    return false;
-  }
-  if (isSimpleIdentifier(token)) { return true; }
-  addSubTopError(res, idx, QStringLiteral("SubTop"),
-      QString("%1: SubTop이 Verilog 식별자가 아닙니다 (생성 차단)").arg(token),
-      QStringLiteral("비식별자"),
-      QString("SubTop '%1'는 영문·숫자·밑줄만 쓰고 영문/밑줄로 "
-              "시작해야 합니다.").arg(token),
-      kSubTplAction);
-  return false;
-}
 
 }  // namespace
 
@@ -66,7 +49,7 @@ void checkSubTopTokens(DemuxResult& res, int idx) {
     return;
   }
   for (const QString& token : row.targets) {
-    checkOneToken(res, idx, token);
+    checkSubTopToken(res, idx, token);
   }
 }
 

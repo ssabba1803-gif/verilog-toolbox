@@ -3,7 +3,6 @@
 #include "builder/TopBuilder.h"
 #include "verify/L2Verify.h"
 #include "verify/TopBuildCli.h"
-#include "verify/TopBuildCli.h"
 #include "verify/Verify.h"
 namespace top::verify {
 
@@ -73,7 +72,9 @@ TopBuildRun runTopBuild(const TopBuildOptions& opt) {
   bool l2Fail = false, toolMissing = false;
   if (needL2) {
     toolMissing = opt.sim && l2.skipped && !l2.widthUnresolved;
-    l2Fail = opt.sim && l2.ran && !l2.pass;
+    // 임시 폴더·파일 쓰기 실패처럼 ran=false여도 건너뜀(skipped)이 아닌
+    // 비통과는 모두 실패로 계산한다.
+    l2Fail = opt.sim && !l2.skipped && !l2.pass;
     lines << "L2 검증: " + l2.statusText;
   }
   const L2Result* l2Ptr = needL2 ? &l2 : nullptr;

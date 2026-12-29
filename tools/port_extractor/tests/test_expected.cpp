@@ -68,3 +68,12 @@ TEST(ExpectedFixtures, MatchSlangPipeline) {
   }
   EXPECT_GT(checked, 0);
 }
+
+TEST(JsonParserLimits, RejectsDeepNestingAndMalformedNumbers) {
+  std::string deep(200, '[');
+  deep += std::string(200, ']');
+  EXPECT_FALSE(parseJson(deep).has_value());
+  EXPECT_FALSE(parseJson("[1-2]").has_value());
+  EXPECT_FALSE(parseJson("[1e+]").has_value());
+  EXPECT_TRUE(parseJson("[1, -2.5, 3e4, \"ok\"]").has_value());
+}

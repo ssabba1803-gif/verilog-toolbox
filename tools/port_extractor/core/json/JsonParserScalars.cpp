@@ -16,6 +16,29 @@ void appendUtf8(std::string& out, unsigned cp) {
   out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
   out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
 }
+size_t skipDigits(const std::string& t, size_t p) {
+  while (p < t.size() &&
+         std::isdigit(static_cast<unsigned char>(t[p]))) {
+    ++p;
+  }
+  return p;
+}
+bool consumeFrac(const std::string& t, size_t& p) {
+  if (p >= t.size() || t[p] != '.') { return true; }
+  const size_t end = skipDigits(t, p + 1);
+  if (end == p + 1) { return false; }
+  p = end;
+  return true;
+}
+bool consumeExp(const std::string& t, size_t& p) {
+  if (p >= t.size() || (t[p] != 'e' && t[p] != 'E')) { return true; }
+  size_t q = p + 1;
+  if (q < t.size() && (t[q] == '+' || t[q] == '-')) { ++q; }
+  const size_t end = skipDigits(t, q);
+  if (end == q) { return false; }
+  p = end;
+  return true;
+}
 }  // namespace
 
 std::optional<std::string> JsonParser::parseString() {
@@ -63,16 +86,16 @@ bool JsonParser::parseHex4(std::string& out) {
 }
 
 std::optional<double> JsonParser::parseNumber() {
-  size_t start = pos_;
-  if (pos_ < t_.size() && t_[pos_] == '-') { ++pos_; }
-  while (pos_ < t_.size()) {
-    char c = t_[pos_];
-    bool part = std::isdigit(static_cast<unsigned char>(c)) || c == '.' ||
-                c == 'e' || c == 'E' || c == '+' || c == '-';
-    if (!part) { break; }
-    ++pos_;
-  }
-  if (pos_ == start) { return std::nullopt; }
+  const size_t start = pos_;
+  size_t p = pos_;
+  if (p < t_.size() && t_[p] == '-') { ++p; }
+  const size_t intStart = p;
+  p = skipDigits(t_, p);
+  if (p == intStart) { return std::nullopt; }
+  if (p - intStart > 1 && t_[intStart] == '0') { return std::nullopt; }
+  if (!consumeFrac(t_, p)) { return std::nullopt; }
+  if (!consumeExp(t_, p)) { return std::nullopt; }
+  pos_ = p;
   try {
     return std::stod(t_.substr(start, pos_ - start));
   } catch (...) {

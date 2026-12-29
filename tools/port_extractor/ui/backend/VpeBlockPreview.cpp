@@ -1,4 +1,5 @@
 #include "VpeBlockPreview.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -56,7 +57,8 @@ void VpeBlockPreview::rebuild() {
 
 bool VpeBlockPreview::writeSvg(const QString& svg) {
   const QString dir =
-      QDir::tempPath() + QStringLiteral("/verilog-toolbox-vpe");
+      QDir::tempPath() + QStringLiteral("/verilog-toolbox-vpe-%1")
+          .arg(QCoreApplication::applicationPid());
   QDir().mkpath(dir);
   serial_ += 1;
   const QString path = dir + QStringLiteral("/block_%1.svg").arg(serial_);

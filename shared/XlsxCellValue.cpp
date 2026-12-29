@@ -41,10 +41,11 @@ std::vector<std::string> xlsxRowStdTexts(OpenXLSX::XLRow& row,
                                          const XlsxCellOptions& opt) {
   std::vector<std::string> out;
   if (row.cellCount() == 0 || maxCol == 0) { return out; }
-  out.resize(maxCol);
-  for (auto cell : row.cells(1, maxCol)) {
+  const uint16_t last = qMin<uint16_t>(maxCol, 16384);
+  out.resize(last);
+  for (auto cell : row.cells(1, last)) {
     const uint16_t col = cell.cellReference().column();
-    if (col == 0 || col > maxCol) { continue; }
+    if (col == 0 || col > last) { continue; }
     OpenXLSX::XLCellValue value = cell.value();
     if (value.type() == OpenXLSX::XLValueType::Empty) { continue; }
     out[col - 1] = valueStdText(value, opt);
@@ -62,7 +63,8 @@ QStringList xlsxRowTexts(OpenXLSX::XLRow& row, int maxCol,
                          const XlsxCellOptions& opt) {
   QStringList out;
   if (row.cellCount() == 0 || maxCol < 1) { return out; }
-  const uint16_t last = static_cast<uint16_t>(maxCol);
+  // Excel 최대 열(16,384)을 넘지 않게 한다(uint16 캐스팅 오버플로 방지).
+  const uint16_t last = static_cast<uint16_t>(qMin(maxCol, 16384));
   for (auto cell : row.cells(1, last)) {
     const uint16_t col = cell.cellReference().column();
     if (col == 0 || col > last) { continue; }
@@ -82,6 +84,7 @@ uint32_t xlsxSheetRowCount(OpenXLSX::XLWorksheet& sheet) {
 }
 
 int xlsxSheetLastRow(OpenXLSX::XLWorksheet& sheet, int cap) {
+  if (cap <= 0) { return 0; }
   const uint32_t rows = xlsxSheetRowCount(sheet);
   if (rows > static_cast<uint32_t>(cap)) { return cap; }
   return static_cast<int>(rows);

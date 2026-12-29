@@ -49,14 +49,14 @@ bool needsStage(const SlangInput& in) {
   return false;
 }
 
-void buildStage(const SlangInput& in, SlangInput& out,
+bool buildStage(const SlangInput& in, SlangInput& out,
                 std::string& stagedRoot) {
   const QString base = win::asciiTempBase();
-  if (base.isEmpty()) { return; }
+  if (base.isEmpty()) { return false; }
   const QString rootQ = base + "/vt_hier_" +
       QString::number(QDateTime::currentMSecsSinceEpoch()) + "_" +
       QString::number(QCoreApplication::applicationPid());
-  if (!QDir().mkpath(rootQ)) { return; }
+  if (!QDir().mkpath(rootQ)) { return false; }
   stagedRoot = win::toPosix(rootQ);
   out.sourceFiles.clear();
   out.includeDirs.clear();
@@ -67,7 +67,11 @@ void buildStage(const SlangInput& in, SlangInput& out,
     const QString dirQ = dirFor(dirs, rootQ, QFileInfo(origQ).absolutePath());
     const QString dstQ = dirQ + "/" + utf8Q(win::sourceName(origQ, idx++));
     const bool copied = win::copyFileTo(origQ, dstQ);
-    if (!copied) { out.sourceFiles.clear(); return; }
+    if (!copied) {
+      out.sourceFiles.clear();
+      stagedRoot.clear();
+      return false;
+    }
     registerStagedPath(normalizeAbs(win::toPosix(dstQ)), normalizeAbs(f));
     out.sourceFiles.push_back(win::toPosix(dstQ));
   }
@@ -78,6 +82,7 @@ void buildStage(const SlangInput& in, SlangInput& out,
   for (const DirEntry& d : dirs) {
     win::copyHeaderFiles(d.origQ, d.stagedQ, true);
   }
+  return true;
 }
 
 void removeStageDir(const std::string& stagedRoot) {

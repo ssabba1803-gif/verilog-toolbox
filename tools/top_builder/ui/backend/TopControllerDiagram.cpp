@@ -1,4 +1,5 @@
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -29,7 +30,9 @@ void TopAppController::writeDiagramSvg() {
   if (svg == diagramSvg_) { return; }
   diagramSvg_ = svg;
   if (svg.isEmpty()) { diagramUrl_.clear(); return; }
-  const QString dir = QDir::tempPath() + QStringLiteral("/verilog-toolbox-top");
+  const QString dir = QDir::tempPath() +
+      QStringLiteral("/verilog-toolbox-top-%1")
+          .arg(QCoreApplication::applicationPid());
   QDir().mkpath(dir);
   diagramSerial_ += 1;
   const QString path = dir + QStringLiteral("/depsel_%1.svg")

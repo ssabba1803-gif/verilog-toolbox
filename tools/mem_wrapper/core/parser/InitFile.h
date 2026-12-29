@@ -10,12 +10,15 @@ struct InitValues {
 };
 
 // .hex 본문($readmemh: 16진수 토큰, // 주석 허용)을 읽는다.
+// maxWords>0이면 값을 그 수를 넘는 순간 중단하고 tooMany=true.
 bool parseHexText(const QString& text, InitValues& out,
-                  QString& cause, QString& action);
+                  QString& cause, QString& action, int maxWords = -1,
+                  bool* tooMany = nullptr);
 
 // .coe 본문(memory_initialization_radix=16)을 읽는다.
 bool parseCoeText(const QString& text, InitValues& out,
-                  QString& cause, QString& action);
+                  QString& cause, QString& action, int maxWords = -1,
+                  bool* tooMany = nullptr);
 
 QString formatHex(const QStringList& words);
 QString formatCoe(const QStringList& words);

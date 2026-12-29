@@ -44,20 +44,27 @@ cmake --build b --target apb_tests apb_demux_tests top_tests tb_tests \
 rm -rf lint-dump
 export QT_QPA_PLATFORM=offscreen
 export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+TEST_LOG="$PWD/ctest-output.log"
+: > "$TEST_LOG"
+run_logged() {
+  "$@" 2>&1 | tee -a "$TEST_LOG"
+}
 VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/apb \
-  ./b/tools/apb_reg_generator/tests/apb_tests
+  run_logged ./b/tools/apb_reg_generator/tests/apb_tests
 VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/top \
-  ./b/tools/top_builder/tests/top_tests
+  run_logged ./b/tools/top_builder/tests/top_tests
 VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/tb \
-  ./b/tools/tb_generator/tests/tb_tests
+  run_logged ./b/tools/tb_generator/tests/tb_tests
 VERILOG_LINT_DUMP_DIR=$PWD/lint-dump \
-  ./b/tools/mem_wrapper/tests/mem_tests
-./b/tools/hierarchy_extractor/tests/hier_tests
-./b/tools/signal_tracer/tests/st_tests
+  run_logged ./b/tools/mem_wrapper/tests/mem_tests
+run_logged ./b/tools/hierarchy_extractor/tests/hier_tests
+run_logged ./b/tools/signal_tracer/tests/st_tests
 VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/apb_demux \
-  ./b/tools/apb_demux_gen/tests/apb_demux_tests
-./b/tools/port_extractor/tests/vpe_tests
-./b/tools/signal_tracer/tests/qt_backend_tests
+  run_logged ./b/tools/apb_demux_gen/tests/apb_demux_tests
+run_logged ./b/tools/port_extractor/tests/vpe_tests
+run_logged ./b/tools/signal_tracer/tests/qt_backend_tests
+SKIP_COUNT=$(grep -cE '\[  SKIPPED \]|GTEST_SKIP' "$TEST_LOG" || true)
+echo "CI 요약: GTEST_SKIP ${SKIP_COUNT} 건"
 
 python3 scripts/run_verilog_lint.py lint-dump
 python3 scripts/run_apb_bit_tb.py lint-dump/apb

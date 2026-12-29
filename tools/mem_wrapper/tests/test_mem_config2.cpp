@@ -1,3 +1,5 @@
+#include <QTemporaryDir>
+#include <QFile>
 #include <gtest/gtest.h>
 #include "api/MemBuilder.h"
 #include "mem_designs.h"
@@ -62,4 +64,21 @@ TEST(MemConfig, InitFileOnlyAllowedForRom) {
   set(r0, "init file", "rom_init.txt");
   EXPECT_FALSE(mem::buildFromDesign(r0, r));
   EXPECT_TRUE(hasError(r, ".hex 또는 .coe"));
+}
+
+TEST(MemConfig, InitFileTooManyValuesStopsEarly) {
+  QTemporaryDir tmp;
+  ASSERT_TRUE(tmp.isValid());
+  const QString hex = tmp.filePath(QStringLiteral("too_many.hex"));
+  QFile f(hex);
+  ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+  QString body;
+  for (int i = 0; i < 40; ++i) { body += "AB\n"; }
+  f.write(body.toUtf8());
+  f.close();
+  mem::Design r0 = base("ROM", "rom_y", 16, 8);
+  set(r0, "init file", hex);
+  mem::MemResult r;
+  EXPECT_FALSE(mem::buildFromDesign(r0, r));
+  EXPECT_TRUE(hasError(r, "많습니다")) << memtest::errorCauses(r).toStdString();
 }

@@ -4,6 +4,7 @@ set(APB_DEMUX_TEST_SOURCES
   "test_dmx_validate.cpp"
   "test_dmx_validate2.cpp"
   "test_dmx_generator.cpp"
+  "test_dmx_stage.cpp"
   "test_dmx_diagram.cpp"
   "test_dmx_verify.cpp"
   "test_dmx_pr16.cpp"

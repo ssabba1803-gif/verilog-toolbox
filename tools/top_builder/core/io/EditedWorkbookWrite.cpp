@@ -2,6 +2,7 @@
 #ifdef TOP_HAS_OPENXLSX
 #include <OpenXLSX.hpp>
 #include <exception>
+#include "XlsxCellLimit.h"
 #include "parser/SheetPick.h"
 #include "parser/XlsxCell.h"
 
@@ -63,8 +64,18 @@ bool writeCells(const QString& workPath, const QMap<int, RowEdit>& edits,
                     .arg(it.key());
         return false;
       }
-      setCell(ws, it.key(), 4, it.value().topNet.trimmed());
-      setCell(ws, it.key(), 5, it.value().topType.trimmed());
+      const QString net = it.value().topNet.trimmed();
+      const QString type = it.value().topType.trimmed();
+      // 공통 Excel 셀 한도(32,767자) 검사.
+      if (!toolbox::xlsxCellTextFits(net) ||
+          !toolbox::xlsxCellTextFits(type)) {
+        doc.close();
+        error = toolbox::xlsxCellLimitMessage(
+            QString("행 %1").arg(it.key()), qMax(net.size(), type.size()));
+        return false;
+      }
+      setCell(ws, it.key(), 4, net);
+      setCell(ws, it.key(), 5, type);
     }
     doc.save();
     doc.close();

@@ -52,7 +52,8 @@ std::vector<std::string> GraphIndex::collectWires(
   std::vector<std::string> queue{start};
   std::unordered_set<std::string> seen{start};
   for (size_t qi = 0; qi < queue.size(); ++qi) {
-    const std::string& net = queue[qi];
+    // queue가 push_back으로 재할당되면 참조가 무효화되므로 복사한다.
+    const std::string net = queue[qi];
     order.push_back(net);
     auto it = aliasAdj_.find(net);
     if (it == aliasAdj_.end()) { continue; }

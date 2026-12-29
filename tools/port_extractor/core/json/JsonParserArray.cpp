@@ -2,7 +2,20 @@
 #include <optional>
 
 namespace vpe {
+namespace {
+// 중첩 구문을 하나 들어갈 때마다 깊이를 세고, 상한을 넘으면 파싱을 멈춘다.
+struct DepthGuard {
+  int& d;
+  bool ok;
+  explicit DepthGuard(int& depth)
+      : d(depth), ok(++depth <= JsonParser::kMaxDepth) {}
+  ~DepthGuard() { --d; }
+};
+}  // namespace
+
 std::optional<JsonValue> JsonParser::parseArray() {
+  DepthGuard g(depth_);
+  if (!g.ok) { return std::nullopt; }
   JsonValue arr;
   arr.type = JsonType::Array;
   ++pos_;
@@ -23,6 +36,8 @@ std::optional<JsonValue> JsonParser::parseArray() {
 }
 
 std::optional<JsonValue> JsonParser::parseObject() {
+  DepthGuard g(depth_);
+  if (!g.ok) { return std::nullopt; }
   JsonValue obj;
   obj.type = JsonType::Object;
   ++pos_;

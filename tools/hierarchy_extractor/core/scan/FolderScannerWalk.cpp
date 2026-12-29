@@ -17,37 +17,44 @@ bool walkHiddenDirOf(const fs::directory_entry& entry, std::error_code& ec) {
 
 }  // namespace
 
-void walkFolder(const std::string& absDir, const ScanConfig& cfg,
-                ScannedFiles& out, ScanState& state) {
+bool walkFolder(const std::string& absDir, const ScanConfig& cfg,
+                ScannedFiles& out, std::string& err, ScanState& state) {
   std::error_code ec;
   fs::recursive_directory_iterator it(
       pathFromUtf8(absDir), fs::directory_options::skip_permission_denied,
       ec);
+  if (ec) {
+    err = "폴더를 읽을 수 없습니다: " + absDir;
+    return false;
+  }
   const fs::recursive_directory_iterator end;
-  while (!ec && it != end) {
+  while (it != end) {
     const fs::directory_entry& entry = *it;
     if (((++state.steps) & 255) == 0 && scanCancelled(state)) {
       out.cancelled = true;
-      return;
+      return true;
     }
-    if (walkHiddenDirOf(entry, ec)) {
+    std::error_code entryEc;
+    const bool hidden = walkHiddenDirOf(entry, entryEc);
+    if (hidden) {
       it.disable_recursion_pending();
-      it.increment(ec);
-      continue;
-    }
-    if (entry.is_regular_file(ec)) {
+    } else if (entry.is_regular_file(entryEc)) {
       classifyPath(pathToUtf8(entry.path()), cfg, out);
       maybeReportScan(out, state);
     }
     it.increment(ec);
+    if (ec) {
+      err = "폴더를 읽지 못했습니다: " + absDir;
+      return false;
+    }
   }
+  return true;
 }
 
 bool handleInput(const std::string& absPath, const ScanConfig& cfg,
                  ScannedFiles& out, std::string& err, ScanState& state) {
   if (walkIsDirPath(absPath)) {
-    walkFolder(absPath, cfg, out, state);
-    return true;
+    return walkFolder(absPath, cfg, out, err, state);
   }
   if (isFilelistExt(absPath)) {
     return handleFilelist(absPath, cfg, out, err, state);

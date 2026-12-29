@@ -1,6 +1,8 @@
 #include "parser/TbXlsxInternal.h"
 #include <QFileInfo>
+#include <QSet>
 #include "ErrorHint.h"
+#include "ReservedKeywords.h"
 #include "parser/TbPortDepth.h"
 #include "parser/TbXlsxCells.h"
 #ifdef TG_HAS_OPENXLSX
@@ -15,6 +17,25 @@ QString rowError(const QString& fileName, int row, const QString& col,
       toolbox::ErrorTarget::ExcelFile,
       QString("%1 %2행 %3열").arg(fileName).arg(row).arg(col),
       cause, solution);
+}
+
+bool validPortName(const QString& name) {
+  if (name.isEmpty()) { return false; }
+  const QChar first = name.at(0);
+  const bool firstOk =
+      (first >= QLatin1Char('A') && first <= QLatin1Char('Z')) ||
+      (first >= QLatin1Char('a') && first <= QLatin1Char('z')) ||
+      first == QLatin1Char('_');
+  if (!firstOk) { return false; }
+  for (const QChar c : name) {
+    const bool okChar =
+        (c >= QLatin1Char('A') && c <= QLatin1Char('Z')) ||
+        (c >= QLatin1Char('a') && c <= QLatin1Char('z')) ||
+        (c >= QLatin1Char('0') && c <= QLatin1Char('9')) ||
+        c == QLatin1Char('_') || c == QLatin1Char('$');
+    if (!okChar) { return false; }
+  }
+  return true;
 }
 
 }  // namespace
@@ -47,6 +68,7 @@ bool readPorts(OpenXLSX::XLWorksheet& ws, const QString& fileName,
         "Ports 시트는 20,000행 이하만 읽습니다.");
     return false;
   }
+  QSet<QString> seen;
   for (auto& row : ws.rows()) {
     const int r = static_cast<int>(row.rowNumber());
     if (r == 1) { continue; }
@@ -55,6 +77,28 @@ bool readPorts(OpenXLSX::XLWorksheet& ws, const QString& fileName,
     const QString depth = tbCellAt(cells, 2).trimmed();
     const QString name = tbCellAt(cells, 3).trimmed();
     if (name.isEmpty()) { continue; }
+    if (!validPortName(name)) {
+      error = rowError(fileName, r, "C",
+                       QString("Signal Name '%1'이(가) Verilog 식별자가 "
+                               "아닙니다.").arg(name),
+                       "영문·밑줄로 시작하고 영문·숫자·밑줄·$만 쓰세요.");
+      return false;
+    }
+    if (toolbox::isVerilogKeyword(name.toStdString())) {
+      error = rowError(fileName, r, "C",
+                       QString("Signal Name '%1'이(가) Verilog "
+                               "예약어입니다.").arg(name),
+                       "예약어가 아닌 포트 이름으로 고치세요.");
+      return false;
+    }
+    if (seen.contains(name)) {
+      error = rowError(fileName, r, "C",
+                       QString("Signal Name '%1'이(가) 중복입니다.")
+                           .arg(name),
+                       "포트 이름은 서로 달라야 합니다.");
+      return false;
+    }
+    seen.insert(name);
     TbPort port;
     port.name = name;
     port.direction = dir;

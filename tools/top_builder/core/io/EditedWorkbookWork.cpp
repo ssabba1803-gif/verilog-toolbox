@@ -56,22 +56,49 @@ bool makeWorkCopy(const QString& sourcePath, const QString& targetPath,
   return true;
 }
 
+bool copyViaTemp(const QString& sourcePath, const QString& destPath,
+                 QString& error) {
+  const QString tmpPath = destPath + QStringLiteral(".tmp_") +
+      QString::number(QCoreApplication::applicationPid()) + "_" +
+      QString::number(QDateTime::currentMSecsSinceEpoch());
+  if (!QFile::copy(sourcePath, tmpPath)) {
+    error = "원본 Excel 백업 파일을 만들지 못했습니다. "
+            "폴더 권한과 디스크 공간을 확인하세요.";
+    return false;
+  }
+#ifdef _WIN32
+  QFile::remove(destPath);
+#endif
+  if (!QFile::rename(tmpPath, destPath)) {
+    QFile::remove(tmpPath);
+    error = "백업 파일을 최종 이름으로 바꾸지 못했습니다. "
+            "Excel에서 백업 파일을 열고 있지 않은지 확인하세요.";
+    return false;
+  }
+  return true;
+}
+
+QString uniqueBackupName(const QString& targetPath) {
+  const QString stamp =
+      QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss"));
+  QString path = targetPath + ".bak_" + stamp;
+  int n = 1;
+  while (QFileInfo::exists(path)) {
+    path = targetPath + ".bak_" + stamp + "_" + QString::number(n++);
+  }
+  return path;
+}
+
 bool makeBackup(const QString& targetPath, QString& backupPath,
                 QString& error) {
   backupPath.clear();
   if (!QFileInfo::exists(targetPath)) { return true; }
   const QString bak = targetPath + ".bak";
-  if (QFileInfo::exists(bak) && !QFile::remove(bak)) {
-    error = "이전 백업 파일(.bak)을 지우지 못했습니다. "
-            "Excel에서 백업 파일을 열고 있지 않은지 확인하세요.";
-    return false;
-  }
-  if (!QFile::copy(targetPath, bak)) {
-    error = "원본 Excel의 백업 파일(.bak)을 만들지 못했습니다. "
-            "폴더 권한과 디스크 공간을 확인하세요.";
-    return false;
-  }
-  backupPath = bak;
+  // 최초 원본 .bak은 지우지 않는다. 이미 있으면 시각이 붙은 백업을 추가한다.
+  const QString dest = QFileInfo::exists(bak) ? uniqueBackupName(targetPath)
+                                              : bak;
+  if (!copyViaTemp(targetPath, dest, error)) { return false; }
+  backupPath = dest;
   return true;
 }
 
