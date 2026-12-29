@@ -37,8 +37,8 @@ TEST(BlockDiagram, LargePortCountFastAndValid) {
   const double ms = std::chrono::duration<double, std::milli>(
       std::chrono::steady_clock::now() - t0).count();
   EXPECT_LT(ms, 10.0);
-  EXPECT_TRUE(svg.find("in 120 \xC2\xB7 out 120 \xC2\xB7 io 10") !=
-              std::string::npos);
+  EXPECT_TRUE(svg.find(">u_huge<") != std::string::npos);
+  EXPECT_TRUE(svg.find(">huge_mod<") != std::string::npos);
   EXPECT_TRUE(svg.find("in_0") != std::string::npos);
   EXPECT_TRUE(svg.find("out_119") != std::string::npos);
   EXPECT_TRUE(svg.find("io_9") != std::string::npos);

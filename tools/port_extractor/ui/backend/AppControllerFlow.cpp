@@ -5,6 +5,7 @@
 void VpeAppController::chooseModule(const QString& name) {
   if (busy_) { return; }
   moduleChoiceOpen_ = false;
+  resetAutoTop();
   config_ = buildConfig(inputPath_);
   config_.topModules = {name.toStdString()};
   resetSteps();
@@ -38,7 +39,8 @@ void VpeAppController::reset() {
   warningDetails_.clear();
   moduleLabel_.clear(); moduleNames_.clear();
   moduleChoiceOpen_ = false;
-  top_.reset();
+  resetAutoTop();
+  top_.choice.clear();
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;

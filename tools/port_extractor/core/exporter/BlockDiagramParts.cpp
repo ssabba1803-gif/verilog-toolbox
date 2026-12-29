@@ -4,42 +4,32 @@
 namespace vpe {
 namespace bd {
 namespace {
-std::string countsText(const ModuleInfo& m) {
-  int in = 0;
-  int out = 0;
-  int io = 0;
-  for (const PortInfo& p : m.ports) {
-    const int s = sideOf(p);
-    if (s == 1) { ++out; }
-    else if (s == 2) { ++io; }
-    else { ++in; }
-  }
-  return "in " + std::to_string(in) + " \xC2\xB7 out " +
-         std::to_string(out) + " \xC2\xB7 io " + std::to_string(io);
+double titleFont(double len) {
+  if (len <= 16.0) { return 20.0; }
+  return std::max(11.0, 20.0 - (len - 16.0) * 0.55);
 }
 }  // namespace
 
-void appendHeader(std::string& o, const ModuleInfo& m,
-                  const std::string& inst) {
+// 흰 4:3 캔버스만 남긴다(상단 네이비 헤더 바 없음).
+void appendBackdrop(std::string& o) {
   o += "<rect x=\"0\" y=\"0\" width=\"720\" height=\"540\" rx=\"14\" "
        "fill=\"#FFFFFF\"/>\n";
-  o += "<rect x=\"0\" y=\"0\" width=\"720\" height=\"64\" rx=\"14\" "
-       "fill=\"#1E293B\"/>\n";
-  o += "<rect x=\"0\" y=\"34\" width=\"720\" height=\"30\" "
-       "fill=\"#1E293B\"/>\n";
-  const double len = static_cast<double>(m.name.size());
-  const double fs = std::max(12.0, std::min(22.0, 22.0 - (len - 26.0)));
-  text(o, 24, 40.5, "start", fs, "#FFFFFF", true, m.name);
-  text(o, 696, inst.empty() ? 38.0 : 48.0, "end", 11.5, "#FFFFFF", false,
-       countsText(m), 0.92);
-  if (!inst.empty()) {
-    text(o, 696, 24, "end", 10.5, "#FFFFFF", false, "inst: " + inst, 0.8);
-  }
 }
 
-void appendBox(std::string& o, const ModuleInfo& m) {
-  o += "<rect x=\"240\" y=\"96\" width=\"240\" height=\"300\" rx=\"12\" "
+// 모듈 도형 안쪽 윗부분: 인스턴스명(크고 진하게) + 아래 작게 모듈명.
+// Top 미연동(단일 파일)이면 모듈명을 크게 표기한다.
+void appendBox(std::string& o, const ModuleInfo& m,
+               const std::string& inst) {
+  o += "<rect x=\"240\" y=\"24\" width=\"240\" height=\"416\" rx=\"12\" "
        "fill=\"#F8FAFC\" stroke=\"#334155\" stroke-width=\"2.5\"/>\n";
+  const std::string title = cutText(inst.empty() ? m.name : inst, 24);
+  text(o, 360, 52, "middle", titleFont(static_cast<double>(title.size())),
+       "#0F172A", true, title);
+  if (!inst.empty()) {
+    text(o, 360, 71, "middle", 11, "#64748B", false, cutText(m.name, 30));
+  }
+  o += "<line x1=\"258\" y1=\"82\" x2=\"462\" y2=\"82\" "
+       "stroke=\"#E2E8F0\" stroke-width=\"1\"/>\n";
   if (m.ports.empty()) {
     text(o, 360, 252, "middle", 13, "#64748B", false, "No ports");
   }

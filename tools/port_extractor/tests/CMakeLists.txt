@@ -59,6 +59,7 @@ set(VPE_TEST_SOURCES
   "test_top_link_save.cpp"
   "test_top_link_cli.cpp"
   "test_folder_top_plan.cpp"
+  "test_auto_top_detect.cpp"
   "test_folder_top_batch.cpp"
   "top_link_wire_fixture.h"
   "top_link_util.h"

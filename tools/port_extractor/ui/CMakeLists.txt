@@ -84,6 +84,7 @@ set(VPE_QML_FILES
   "qml/PortFilters.qml"
   "qml/FilterChip.qml"
   "qml/ConcatDetail.qml"
+  "qml/CheckListPanel.qml"
   "qml/SourceSnippetPopup.qml"
   "qml/SourceCodeView.qml"
   "qml/CanvasFitButton.qml"
@@ -117,6 +118,7 @@ set(UI_ICON_NAMES
   "file_white" "fit" "folder" "folder_open" "folder_open_white" "image"
   "play" "play_white" "refresh" "refresh_white" "rotate"
   "save" "save_white" "search" "search_white" "slides"
+  "status_ok" "status_warn"
   "swap" "undo"
 )
 set(UI_ICONS "")

@@ -26,9 +26,11 @@ GlassPanel {
       Layout.fillWidth: true
       visibleCount: table.pm ? table.pm.visibleCount : 0
       totalCount: table.pm ? table.pm.totalCount : 0
-      concatCount: table.pm ? table.pm.concatCount : 0
-      checkCount: table.pm ? table.pm.checkCount : 0
+      abnormalCount: table.pm ? table.pm.abnormalCount : 0
       normalCount: table.pm ? table.pm.normalCount : 0
+      inputCount: table.pm ? table.pm.inputCount : 0
+      outputCount: table.pm ? table.pm.outputCount : 0
+      inoutCount: table.pm ? table.pm.inoutCount : 0
       category: table.category
       direction: table.direction
       onSearchEdited: function (value) { portExtractor.searchPorts(value) }
@@ -71,6 +73,9 @@ GlassPanel {
     portExtractor.focusPort(-1)
   }
   function activateRow(idx) {
+    if (activeIndex === idx) {
+      activeIndex = -1; portExtractor.focusPort(-1); return
+    }
     activeIndex = idx; portExtractor.focusPort(idx)
   }
   function toggleExpand(idx) {
@@ -78,6 +83,10 @@ GlassPanel {
   }
   function openCheckAt(idx) {
     snippetPopup.snippet = portExtractor.checkSnippet(idx)
+    snippetPopup.shown = true
+  }
+  function openCheckBySource(src) {
+    snippetPopup.snippet = portExtractor.checkSnippetForPort(src)
     snippetPopup.shown = true
   }
   function scrollToRow(idx) { portList.revealRow(idx) }

@@ -8,11 +8,11 @@ namespace bd {
 
 constexpr double kW = 720.0;
 constexpr double kH = 540.0;
-constexpr double kHead = 64.0;
 constexpr double kBoxX = 240.0;
-constexpr double kBoxY = 96.0;
+constexpr double kBoxY = 24.0;
 constexpr double kBoxW = 240.0;
-constexpr double kBoxH = 300.0;
+constexpr double kBoxH = 416.0;
+constexpr double kTitleH = 66.0;
 constexpr double kPillW = 120.0;
 constexpr double kPillH = 22.0;
 constexpr double kLeftX = 36.0;
@@ -44,7 +44,8 @@ const char* arrowColor(int side);
 const char* pillFill(int side);
 const char* pillStroke(int side);
 const char* pillInk(int side);
-SideLayout layoutSide(const std::vector<const PortInfo*>& ports);
+SideLayout layoutSide(const std::vector<const PortInfo*>& ports,
+                      double top, double height);
 std::vector<const PortInfo*> portsOfSide(const ModuleInfo& m, int side);
 const PortInfo* activeOf(const ModuleInfo& m, const BlockDiagramOptions& opt);
 bool isBus(const PortInfo& p);
@@ -56,8 +57,8 @@ void haloV(std::string& o, double x, double y1, double y2, double w);
 void slashH(std::string& o, double x, double cy, const char* c);
 void slashV(std::string& o, double x, double y, const char* c);
 void warnBadge(std::string& o, double x, double cy);
-void appendHeader(std::string& o, const ModuleInfo& m, const std::string& inst);
-void appendBox(std::string& o, const ModuleInfo& m);
+void appendBackdrop(std::string& o);
+void appendBox(std::string& o, const ModuleInfo& m, const std::string& inst);
 void appendSides(std::string& o, const ModuleInfo& m,
                  const BlockDiagramOptions& opt);
 void appendSide(std::string& o, const ModuleInfo& m, int side,

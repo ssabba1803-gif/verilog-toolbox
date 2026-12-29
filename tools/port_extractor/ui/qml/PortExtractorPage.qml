@@ -30,8 +30,6 @@ Item {
       visible: page.ui.hasInput === true
       Layout.fillWidth: true
       ui: page.ui
-      onTopFileChosen: function (path) { portExtractor.chooseTopFile(path) }
-      onTopCleared: portExtractor.clearTopFile()
       onInstanceChosen: function (index) {
         portExtractor.chooseTopInstance(index)
       }

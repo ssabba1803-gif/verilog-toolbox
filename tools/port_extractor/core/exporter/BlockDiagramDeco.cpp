@@ -54,11 +54,23 @@ void slashV(std::string& o, double x, double y, const char* c) {
        "\" stroke=\"" + c + "\" stroke-width=\"1.6\"/>\n";
 }
 
+// VS Code 스타일 얇은 선형 삼각 느낌표(앰버 #D97706).
 void warnBadge(std::string& o, double x, double cy) {
-  o += "<circle cx=\"" + fmt(x) + "\" cy=\"" + fmt(cy) +
-       "\" r=\"6.5\" fill=\"#D97706\" stroke=\"#FFFFFF\" "
-       "stroke-width=\"1.2\"/>\n";
-  text(o, x, cy + 2.8, "middle", 8.5, "#FFFFFF", true, "!");
+  const std::string xs = fmt(x);
+  const std::string top = fmt(cy - 5.9);
+  const std::string bot = fmt(cy + 5.9);
+  const std::string lx = fmt(x - 6.8);
+  const std::string rx = fmt(x + 6.8);
+  o += "<path d=\"M " + xs + " " + top + " L " + rx + " " + bot +
+       " L " + lx + " " + bot +
+       " Z\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"1.4\" "
+       "stroke-linejoin=\"round\"/>\n";
+  o += "<line x1=\"" + xs + "\" y1=\"" + fmt(cy - 1.6) + "\" x2=\"" + xs +
+       "\" y2=\"" + fmt(cy + 1.8) +
+       "\" stroke=\"#D97706\" stroke-width=\"1.4\" "
+       "stroke-linecap=\"round\"/>\n";
+  o += "<circle cx=\"" + xs + "\" cy=\"" + fmt(cy + 3.8) +
+       "\" r=\"0.75\" fill=\"#D97706\"/>\n";
 }
 
 }  // namespace bd

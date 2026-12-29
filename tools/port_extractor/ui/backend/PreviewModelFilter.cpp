@@ -1,20 +1,19 @@
 #include "PreviewModel.h"
+#include <QVariantMap>
 #include "PortCheckLabel.h"
 
 namespace {
-bool isConcat(const vpe::PortInfo& p) { return p.topType == "concat"; }
-
 bool matchDir(const vpe::PortInfo& p, const QString& d) {
   if (d.isEmpty() || d == "all") { return true; }
   const QString dir = QString::fromStdString(p.direction);
   return dir.compare(d, Qt::CaseInsensitive) == 0;
 }
 
+// 상태 요약은 전체 / 정상 / 비정상(점검·경고·폭 미상)만 둔다.
 bool matchCat(const vpe::PortInfo& p, const QString& c) {
   if (c.isEmpty() || c == "all") { return true; }
-  if (c == "concat") { return isConcat(p); }
-  if (c == "check") { return portHasIssue(p); }
-  if (c == "normal") { return !portHasIssue(p) && !isConcat(p); }
+  if (c == "abnormal" || c == "check") { return portHasIssue(p); }
+  if (c == "normal") { return !portHasIssue(p); }
   return true;
 }
 }  // namespace
@@ -30,18 +29,42 @@ bool PreviewModel::matchesRow(const vpe::PortInfo& p) const {
 }
 
 void PreviewModel::recomputeCounts() {
-  concatCount_ = 0;
-  checkCount_ = 0;
   normalCount_ = 0;
+  abnormalCount_ = 0;
+  inputCount_ = 0;
+  outputCount_ = 0;
+  inoutCount_ = 0;
   for (const vpe::PortInfo& p : ports_) {
-    if (p.topType == "concat") { ++concatCount_; }
-    if (portHasIssue(p)) {
-      ++checkCount_;
-      continue;
-    }
-    if (p.topType == "concat") { continue; }
-    ++normalCount_;
+    if (p.direction == "output") { ++outputCount_; }
+    else if (p.direction == "inout") { ++inoutCount_; }
+    else { ++inputCount_; }
+    if (portHasIssue(p)) { ++abnormalCount_; } else { ++normalCount_; }
   }
+}
+
+// 하단 오류·점검 목록: 원본 포트 순서(index)를 그대로 담는다.
+QVariantList PreviewModel::issues() const {
+  QVariantList out;
+  for (size_t i = 0; i < ports_.size(); ++i) {
+    const vpe::PortInfo& p = ports_[i];
+    if (!portHasIssue(p)) { continue; }
+    QVariantMap m;
+    m.insert("index", static_cast<int>(i));
+    m.insert("name", QString::fromStdString(p.name));
+    m.insert("direction", QString::fromStdString(p.direction));
+    m.insert("label", portCheckLabel(p));
+    QString note = QString::fromStdString(p.checkNote);
+    if (note.isEmpty()) { note = QString::fromStdString(p.warning); }
+    if (note.isEmpty() && !p.widthKnown) {
+      note = QStringLiteral("비트 폭을 확정하지 못했습니다.");
+    }
+    m.insert("note", note);
+    m.insert("file", QString::fromStdString(p.checkInfo.fileBase));
+    m.insert("line", p.checkInfo.line);
+    m.insert("endLine", p.checkInfo.endLine);
+    out << m;
+  }
+  return out;
 }
 
 void PreviewModel::setDirectionFilter(const QString& dir) {

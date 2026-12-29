@@ -38,10 +38,9 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void copyBlockSvg();
   Q_INVOKABLE void focusPort(int visibleRow);
   Q_INVOKABLE QVariantMap checkSnippet(int visibleRow) const;
+  Q_INVOKABLE QVariantMap checkSnippetForPort(int portIndex) const;
   Q_INVOKABLE void openPath(const QString& kind);
   Q_INVOKABLE void setOption(const QString& key, const QVariant& value);
-  Q_INVOKABLE void chooseTopFile(const QString& path);
-  Q_INVOKABLE void clearTopFile();
   Q_INVOKABLE void chooseTopInstance(int index);
   Q_INVOKABLE void setSaveDir(const QString& path);
   Q_INVOKABLE void resetSaveDir();
@@ -64,7 +63,8 @@ class VpeAppController : public QObject {
   void appendLog(const QString& line);
   void setStep(int index, const QString& state);
   void notifyReloadDone();
-  void refreshTopUi();
+  void resetAutoTop();
+  bool advanceAutoTop();
   SettingsStore settings_;
   VpeFolderController* folder_ = nullptr;
   toolbox::FileWatchGuard watcher_;
@@ -84,6 +84,9 @@ class VpeAppController : public QObject {
   bool autoReload_ = true, pendingReloadNote_ = false;
   QString reloadNote_;
   int currentModule_ = 0, progressPercent_ = 0;
+  bool autoTopDone_ = false, autoTopTried_ = false;
+  int autoTopIndex_ = -1;
+  QStringList autoTopCandidates_;
   VpeTopLinkUi top_;
   VpeBlockPreview block_;
 };

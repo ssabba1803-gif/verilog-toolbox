@@ -30,7 +30,10 @@ void drawNet(std::string& o, const SideRow& row, double start, double end) {
 
 void appendSide(std::string& o, const ModuleInfo& m, int side,
                 const BlockDiagramOptions& opt) {
-  const SideLayout lay = layoutSide(portsOfSide(m, side));
+  const bool hasInout = !portsOfSide(m, 2).empty();
+  const double top = kBoxY + kTitleH;
+  const double bottom = kBoxY + kBoxH - (hasInout ? 22.0 : 8.0);
+  const SideLayout lay = layoutSide(portsOfSide(m, side), top, bottom - top);
   const PortInfo* act = activeOf(m, opt);
   const double edge = side == 0 ? kBoxX : kBoxX + kBoxW;
   const double start = side == 0 ? kLeftStart : edge;
