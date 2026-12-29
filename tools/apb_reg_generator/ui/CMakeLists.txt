@@ -8,6 +8,8 @@ set(APB_BACKEND_SOURCES
   "backend/AppControllerExports.cpp"
   "backend/AppControllerSpec.cpp"
   "backend/AppControllerSim.cpp"
+  "backend/SimWorker.h"
+  "backend/SimWorker.cpp"
   "backend/PreviewTableModel.h"
   "backend/PreviewTableModel.cpp"
   "backend/ErrorListModel.h"

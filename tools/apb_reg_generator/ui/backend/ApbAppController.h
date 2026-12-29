@@ -1,14 +1,20 @@
 #pragma once
 #include <QObject>
 #include <QString>
+#include <QThreadPool>
 #include <QVariantList>
 #include <QVariantMap>
+#include <atomic>
+#include <memory>
 #include "FileWatchGuard.h"
 #include "RecentFilesStore.h"
 #include "backend/ErrorListModel.h"
 #include "backend/PreviewTableModel.h"
+#include "sim/SimRunner.h"
 #include "types/MapDocument.h"
 #include "types/ValidationResult.h"
+
+class SimWorkerTask;
 
 class ApbAppController : public QObject {
   Q_OBJECT
@@ -17,6 +23,7 @@ class ApbAppController : public QObject {
   Q_PROPERTY(QObject* errorModel READ errorModel CONSTANT)
  public:
   explicit ApbAppController(QObject* parent = nullptr);
+  ~ApbAppController() override;
   QVariantMap ui() const { return ui_; }
   QObject* previewModel() const;
   QObject* errorModel() const;
@@ -33,6 +40,7 @@ class ApbAppController : public QObject {
   Q_INVOKABLE void saveSpecDoc(const QString& pathOrUrl);
   Q_INVOKABLE void setSimEnabled(bool enabled);
   Q_INVOKABLE void runSimCheck();
+  Q_INVOKABLE void cancelSimCheck();
   Q_INVOKABLE void closeSimDialog();
   Q_INVOKABLE void copySimLog();
   Q_INVOKABLE void closeErrors();
@@ -45,6 +53,8 @@ class ApbAppController : public QObject {
   void onWatchedFileStable(const QString& path);
 
  private:
+  friend class SimWorkerTask;
+  void onSimFinished(quint64 serial, const apb::sim::SimRunResult& res);
   QString normalizePath(const QString& pathOrUrl) const;
   QString suggestedBaseUrl(const QString& suffix) const;
   bool writeTextSafely(const QString& path, const QString& text,
@@ -77,5 +87,9 @@ class ApbAppController : public QObject {
   bool autoReload_ = true;   // 엑셀 외부 저장 시 자동 다시 읽기 기본 ON
   QString simTitle_;
   QString simLog_;
+  bool simRunning_ = false;
+  quint64 simSerial_ = 0;
+  QThreadPool simPool_;
+  std::shared_ptr<std::atomic<bool>> simCancel_;
   QVariantMap ui_;
 };

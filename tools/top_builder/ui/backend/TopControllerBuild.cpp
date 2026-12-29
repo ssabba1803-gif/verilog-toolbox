@@ -40,8 +40,6 @@ void TopAppController::loadFolder(const QString& folderPath) {
   hasFolder_ = true;
   reloadNote_.clear();
   recent_.add(folderPath);
-  if (autoReload_) { watcher_.watchFile(folderPath); }
-  else { watcher_.clear(); }
   applyBuild(top::buildFromFolder(folderPath, topName_, instOpts_,
                                   rowEdits_));
   pruneOptions();

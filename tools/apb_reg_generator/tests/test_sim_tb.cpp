@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <atomic>
 #include "sim/SimRunner.h"
 #include "sim/SimTbGenerator.h"
 #include "test_util.h"
@@ -64,4 +65,21 @@ TEST(SimRunner, LocalSimulationPassesWhenToolsInstalled) {
   EXPECT_TRUE(res.pass) << res.log.toStdString();
   EXPECT_GT(res.checks, 30);
   EXPECT_EQ(res.errors, 0);
+}
+
+TEST(SimRunner, CancelledSimulationReturnsCancelledWithoutPass) {
+  const apb::sim::SimTools tools = apb::sim::locateSimTools();
+  if (!tools.ok) {
+    GTEST_SKIP() << "iverilog/vvp 없음 — 취소 테스트 생략";
+  }
+  apb::MapDocument doc = testutil::baseDoc();
+  const apb::ValidationResult result = testutil::validate(doc, "apb_reg_map");
+  ASSERT_TRUE(result.ok());
+  std::atomic<bool> cancel{true};
+  const apb::sim::SimRunResult res = apb::sim::runLocalSimulation(
+      result.design, "apb_reg_map", 60000, &cancel);
+  EXPECT_TRUE(res.ran);
+  EXPECT_TRUE(res.cancelled);
+  EXPECT_FALSE(res.pass);
+  EXPECT_TRUE(res.title.contains("중단"));
 }

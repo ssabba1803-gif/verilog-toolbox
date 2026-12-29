@@ -13,8 +13,6 @@ TopAppController::TopAppController(QObject* parent) : QObject(parent) {
           this, &TopAppController::onPipelineChanged);
   connect(pipeline_.get(), &TopPipelineRunner::finished,
           this, &TopAppController::onPipelineFinished);
-  connect(&watcher_, &toolbox::FileWatchGuard::fileStable,
-          this, &TopAppController::onWatchedStable);
   pushUi();
 }
 

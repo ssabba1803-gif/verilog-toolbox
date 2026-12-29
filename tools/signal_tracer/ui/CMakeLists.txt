@@ -27,7 +27,6 @@ set(ST_QML_FILES
   "qml/GlassPanel.qml"
   "qml/PillButton.qml"
   "qml/ToggleSwitch.qml"
-  "qml/RecentMenu.qml"
   "qml/StCodeArea.qml"
   "qml/StHeader.qml"
   "qml/StEmptyCard.qml"

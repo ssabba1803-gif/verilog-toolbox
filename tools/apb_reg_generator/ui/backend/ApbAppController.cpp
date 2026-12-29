@@ -66,6 +66,7 @@ void ApbAppController::pushUi() {
   map.insert("simDialogOpen", simDialogOpen_);
   map.insert("simPass", simPass_);
   map.insert("simMissing", simMissing_);
+  map.insert("simRunning", simRunning_);
   map.insert("simTitle", simTitle_);
   map.insert("simLog", simLog_);
   map.insert("suggestedHeaderUrl", suggestedBaseUrl(".h"));
@@ -75,4 +76,9 @@ void ApbAppController::pushUi() {
   map.insert("reloadNote", reloadNote_);
   ui_ = map;
   emit uiChanged();
+}
+
+ApbAppController::~ApbAppController() {
+  if (simCancel_) { simCancel_->store(true); }
+  simPool_.waitForDone(5000);
 }

@@ -42,8 +42,12 @@ Item {
       visible: page.ui.hasFile === true
       Layout.fillWidth: true
       simEnabled: page.ui.simEnabled === true
+      simRunning: page.ui.simRunning === true
       onSimToggled: function (v) { apbReg.setSimEnabled(v) }
-      onRunRequested: apbReg.runSimCheck()
+      onRunRequested: {
+        if (page.ui.simRunning === true) { apbReg.cancelSimCheck() }
+        else { apbReg.runSimCheck() }
+      }
     }
     EmptyState {
       visible: page.ui.hasFile !== true

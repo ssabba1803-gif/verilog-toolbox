@@ -14,7 +14,7 @@ set(VPE_BACKEND_SOURCES
   "backend/AppControllerDiag.cpp"
   "backend/AppControllerExport.cpp"
   "backend/AppControllerOptions.cpp"
-  "backend/AppControllerRecent.cpp"
+  "backend/AppControllerRefresh.cpp"
   "backend/AppControllerSaveDir.cpp"
   "backend/PreviewModel.h"
   "backend/PreviewModel.cpp"

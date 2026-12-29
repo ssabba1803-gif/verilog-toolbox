@@ -1,5 +1,6 @@
 #pragma once
 #include <QString>
+#include <atomic>
 #include "types/RtlDesign.h"
 
 namespace apb {
@@ -15,6 +16,7 @@ struct SimRunResult {
   bool ran = false;     // 도구가 있어 실제로 실행했는지
   bool pass = false;
   bool timedOut = false;
+  bool cancelled = false;  // 취소 플래그로 중간 종료함
   int checks = 0;
   int errors = 0;
   QString title;        // 팝업 제목
@@ -31,11 +33,13 @@ QString missingToolsMessage();
 SimRunResult missingToolsResult();
 
 // 임시 폴더에 RTL + 자동 TB를 쓰고 iverilog -g2001로 컴파일한 뒤
-// vvp로 실행한다(타임아웃 가드 포함). 도구가 없으면 ran=false,
-// log=missingToolsMessage()로 돌려준다.
+// vvp로 실행한다(타임아웃 가드 포함). cancel이 true가 되면 실행 중인
+// 프로세스를 종료하고 cancelled=true로 돌려준다. 도구가 없으면
+// ran=false, log=missingToolsMessage()로 돌려준다.
 SimRunResult runLocalSimulation(const RtlDesign& design,
                                 const QString& moduleName,
-                                int timeoutMs = 60000);
+                                int timeoutMs = 60000,
+                                const std::atomic<bool>* cancel = nullptr);
 
 }  // namespace sim
 }  // namespace apb
