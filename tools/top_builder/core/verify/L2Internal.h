@@ -92,6 +92,7 @@ bool writeTextFile(const QString& path, const QString& text);
 L2Result runL2FromTemp(L2Result res, const QString& topPath,
                        const QString& tbPath, const QString& simPath,
                        const QString& workDir,
-                       const toolbox::SimTools& tools, int timeoutMs);
+                       const toolbox::SimTools& tools, int timeoutMs,
+                       const std::atomic<bool>* cancel);
 
 }  // namespace top::verify::l2detail

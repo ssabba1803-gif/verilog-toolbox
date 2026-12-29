@@ -12,7 +12,7 @@ void TopAppController::saveStubs(const QString& folderUrl) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "서브모듈 스텁 저장",
         "오류 없이 조립된 뒤에만 스텁 .v를 저장할 수 있습니다.",
-        "오류를 고친 뒤 [다시 조립]을 누르세요.");
+        "오류를 고친 뒤 [▶ 실행]을 누르세요.");
     pushUi();
     return;
   }

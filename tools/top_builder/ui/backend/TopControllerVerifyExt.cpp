@@ -47,7 +47,7 @@ void TopAppController::emitL2Tb(const QString& pathOrUrl) {
   if (!ready) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "L2 TB 생성", "먼저 폴더를 열어 Top 코드나 검증 대상 top.v를 준비하세요.",
-        "[검증만 다시] 또는 [외부 top.v 검증] 뒤 다시 시도하세요.");
+        "[▶ 실행]으로 자동 검증한 뒤 다시 시도하세요.");
     pushUi();
     return;
   }

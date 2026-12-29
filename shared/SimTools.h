@@ -1,6 +1,7 @@
 #pragma once
 #include <QString>
 #include <QStringList>
+#include <atomic>
 
 namespace toolbox {
 
@@ -17,6 +18,7 @@ struct SimTools {
 struct SimProcResult {
   bool started = true;
   bool timedOut = false;
+  bool cancelled = false;  // 취소 플래그로 중간 종료시킴
   bool ok = false;      // 정상 종료 + 종료 코드 0
   int exitCode = -1;
   QString output;       // stdout + stderr 합침
@@ -32,5 +34,10 @@ QString missingToolsMessage();
 // 시간 초과면 프로세스를 종료하고 timedOut=true로 표시한다.
 SimProcResult runSimProcess(const QString& program, const QStringList& args,
                             const QString& workDir, int timeoutMs);
+
+// cancel이 true가 되면 실행 중인 프로세스를 강제 종료하고 cancelled=true.
+SimProcResult runSimProcessCancelable(const QString& program,
+    const QStringList& args, const QString& workDir, int timeoutMs,
+    const std::atomic<bool>* cancel);
 
 }  // namespace toolbox

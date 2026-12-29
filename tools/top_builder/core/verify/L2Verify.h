@@ -3,6 +3,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <atomic>
 #include "SimTools.h"
 #include "types/BuildResult.h"
 
@@ -14,6 +15,7 @@ struct L2Result {
   bool ran = false;
   bool skipped = false;
   bool pass = false;
+  bool cancelled = false;
   bool widthUnresolved = false;
   int passChecks = 0;
   int failChecks = 0;
@@ -51,6 +53,14 @@ L2Result runL2VerifyWithTools(const QString& topName,
                               const QString& topCode,
                               const toolbox::SimTools& tools,
                               int timeoutMs = 60000);
+
+// cancel이 true가 되면 실행 중인 시뮬레이터 프로세스를 종료한다.
+L2Result runL2VerifyCancelable(const QString& topName,
+                               const BuildResult& excel,
+                               const QString& topCode,
+                               const toolbox::SimTools& tools,
+                               const std::atomic<bool>* cancel,
+                               int timeoutMs = 60000);
 
 QString l2ReportText(const L2Result& r);
 QString l2TbFileName(const QString& topName);

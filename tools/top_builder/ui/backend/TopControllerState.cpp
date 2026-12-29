@@ -42,11 +42,13 @@ void TopAppController::pushUi() {
   map.insert("suggestedSvgUrl", suggestedExportUrl(".svg"));
   map.insert("suggestedConstraintUrl", suggestedExportUrl(".sdc"));
   map.insert("recentFiles", recent_.entries());
-  map.insert("autoReload", autoReload_);
-  map.insert("reloadNote", reloadNote_);
   fillCheckUi(map);
   fillVerifyUi(map);
   fillDiagramUi(map);
+  const QVariantMap pm = pipeline_->toVariantMap();
+  for (auto it = pm.constBegin(); it != pm.constEnd(); ++it) {
+    map.insert(it.key(), it.value());
+  }
   map.insert("stubFolderUrl",
              folderPath_.isEmpty() ? QString()
                  : QUrl::fromLocalFile(folderPath_).toString());

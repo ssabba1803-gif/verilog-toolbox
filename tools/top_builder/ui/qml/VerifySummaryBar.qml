@@ -15,6 +15,8 @@ Rectangle {
   border.color: Theme.borderSoft
 
   function tone() {
+    if (card.ui.pipelineState === "running") { return Theme.accent }
+    if (card.ui.pipelineState === "cancelled") { return Theme.warn }
     if ((card.ui.errorCount || 0) > 0) { return Theme.danger }
     if (card.ui.verifyRan !== true) { return Theme.textDim }
     if ((card.ui.verifyFailCount || 0) > 0) { return Theme.danger }
@@ -23,6 +25,12 @@ Rectangle {
     return Theme.warn
   }
   function headline() {
+    if (card.ui.pipelineState === "running") {
+      return "파이프라인 실행 중"
+    }
+    if (card.ui.pipelineState === "cancelled") {
+      return "중단됨 (CANCELLED)"
+    }
     if ((card.ui.errorCount || 0) > 0) {
       return "차단 오류 " + card.ui.errorCount
     }
@@ -30,11 +38,17 @@ Rectangle {
     return "L1 " + (card.ui.verifyBadgeShort || "")
   }
   function detail() {
+    if (card.ui.pipelineState === "running") {
+      return card.ui.pipelineProgressText || "실행 중"
+    }
+    if (card.ui.pipelineState === "cancelled") {
+      return "▶를 누르면 현재 경로 엑셀을 다시 불러와 재실행합니다"
+    }
     if ((card.ui.errorCount || 0) > 0) {
-      return "오류를 고친 뒤 다시 조립하세요"
+      return "오류를 고친 뒤 ▶ 실행을 누르세요"
     }
     if (card.ui.verifyRan !== true) {
-      return "폴더를 열고 생성을 거치면 자동 검증"
+      return "폴더를 열고 ▶를 누르면 ①~⑤ 자동 실행"
     }
     if ((card.ui.verifyErrorText || "").length > 0) {
       return card.ui.verifyErrorText
@@ -80,6 +94,14 @@ Rectangle {
       text: card.detail()
       color: Theme.textBody
       font.pixelSize: 11
+    }
+    Text {
+      visible: (card.ui.pipelineSummary || "").length > 0
+      Layout.fillWidth: true
+      elide: Text.ElideRight
+      font.pixelSize: 10
+      color: card.tone()
+      text: card.ui.pipelineSummary || ""
     }
     Text {
       Layout.fillWidth: true

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // 결과 화면: 왼쪽 = 검증 요약 + 연결된 모듈,
-// 오른쪽 = 연결도 / Verilog / 저장 전 확인 / 연결 검증 / 모듈·연결.
+// 오른쪽 = 연결도 / Verilog / 연결 검증 / 모듈·연결.
 RowLayout {
   id: space
   property string codeText: ""
@@ -25,7 +25,7 @@ RowLayout {
     spacing: 5
     VerifySummaryBar {
       Layout.fillWidth: true
-      onDetailRequested: space.view = 3
+      onDetailRequested: space.view = 2
     }
     ConnectedModulesPanel {
       Layout.fillWidth: true
@@ -56,25 +56,18 @@ RowLayout {
         onClicked: space.view = 1
       }
       PillButton {
-        text: "저장 전 확인"
+        text: "연결 검증"
         primary: space.view === 2
         implicitHeight: 26
-        tip: "저장 전 차단 오류·요약"
+        tip: "L1 정적 왕복 검증 · 파이프라인 로그"
         onClicked: space.view = 2
       }
       PillButton {
-        text: "연결 검증"
+        text: "모듈 · 연결"
         primary: space.view === 3
         implicitHeight: 26
-        tip: "L1 정적 왕복 검증 상세"
-        onClicked: space.view = 3
-      }
-      PillButton {
-        text: "모듈 · 연결"
-        primary: space.view === 4
-        implicitHeight: 26
         tip: "모듈·인스턴스 편집 · 연결 점검"
-        onClicked: space.view = 4
+        onClicked: space.view = 3
       }
       Item { Layout.fillWidth: true }
     }
@@ -106,17 +99,6 @@ RowLayout {
       GlassPanel {
         visible: space.view === 2; anchors.fill: parent
         ColumnLayout {
-          anchors.fill: parent; anchors.margins: 10
-          PreviewSummary {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            onEditSaveRequested: space.editSaveRequested()
-          }
-        }
-      }
-      GlassPanel {
-        visible: space.view === 3; anchors.fill: parent
-        ColumnLayout {
           anchors.fill: parent; anchors.margins: 8
           VerifyPanel {
             Layout.fillWidth: true
@@ -126,7 +108,7 @@ RowLayout {
         }
       }
       RowLayout {
-        visible: space.view === 4; anchors.fill: parent
+        visible: space.view === 3; anchors.fill: parent
         spacing: 8
         FileList {
           Layout.fillWidth: true; Layout.preferredWidth: 560

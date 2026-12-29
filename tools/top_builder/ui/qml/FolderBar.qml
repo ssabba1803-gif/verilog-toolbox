@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 컴팩트 상태 한 줄: 폴더 이름 · 상태/오류 · 자동 다시 읽기 토글.
+// 컴팩트 상태 한 줄: 폴더 이름 · 상태/오류 · 경고 수.
 RowLayout {
   id: bar
   property var ui: ({})
@@ -37,14 +37,5 @@ RowLayout {
     color: Theme.warn
     font.pixelSize: 11
     font.bold: true
-  }
-  Text {
-    text: "엑셀 자동 다시 읽기"
-    color: Theme.textDim
-    font.pixelSize: 11
-  }
-  ToggleSwitch {
-    checked: bar.ui.autoReload === true
-    onToggled: function (v) { topBuilder.setAutoReload(v) }
   }
 }

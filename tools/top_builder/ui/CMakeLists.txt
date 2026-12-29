@@ -28,6 +28,14 @@ set(TOP_BACKEND_SOURCES
   "backend/TopControllerVerify.cpp"
   "backend/TopControllerVerifyExt.cpp"
   "backend/TopControllerDiagram.cpp"
+  "backend/TopPipeline.h"
+  "backend/TopPipelineInternal.h"
+  "backend/TopPipeline.cpp"
+  "backend/TopPipelineState.cpp"
+  "backend/TopPipelineUi.cpp"
+  "backend/TopPipelineTask.cpp"
+  "backend/TopPipelineSteps.cpp"
+  "backend/TopControllerPipeline.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
@@ -50,6 +58,8 @@ set(TOP_QML_FILES
   "qml/ConnectedModulesPanel.qml"
   "qml/ConnectedModuleRow.qml"
   "qml/VerifySummaryBar.qml"
+  "qml/PipelineLog.qml"
+  "qml/RunStopButton.qml"
   "qml/DropCard.qml"
   "qml/EmptyState.qml"
   "qml/FolderBar.qml"
@@ -71,9 +81,6 @@ set(TOP_QML_FILES
   "qml/ConnectionHeader.qml"
   "qml/ConnectionFilterRow.qml"
   "qml/ConnectionPanel.qml"
-  "qml/PreviewSummary.qml"
-  "qml/PreviewSummaryChips.qml"
-  "qml/EditExcelPreview.qml"
   "qml/VerilogPreviewTab.qml"
   "qml/EditSaveDialog.qml"
   "qml/VerifyBadge.qml"
@@ -82,7 +89,6 @@ set(TOP_QML_FILES
   "qml/VerifyRow.qml"
   "qml/VerifyDetail.qml"
   "qml/VerifyPanel.qml"
-  "qml/VerifyL2Bar.qml"
 )
 
 set(UI_ICON_DIR "${CMAKE_SOURCE_DIR}/shared/icons/ui")
@@ -94,7 +100,7 @@ set(UI_ICON_NAMES
   "file_white" "folder" "folder_open" "folder_open_white" "image"
   "play" "play_white" "refresh" "refresh_white" "rotate"
   "save" "save_white" "search" "search_white" "slides"
-  "swap" "undo"
+  "stop_white" "swap" "undo"
 )
 set(UI_ICONS "")
 foreach(icon_name IN LISTS UI_ICON_NAMES)

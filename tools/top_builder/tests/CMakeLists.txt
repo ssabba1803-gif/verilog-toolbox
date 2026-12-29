@@ -77,6 +77,8 @@ set(TOP_TEST_SOURCES
   "test_top_cli_run.cpp"
   "test_top_cli_l2.cpp"
   "test_top_cli_process.cpp"
+  "test_pipeline.cpp"
+  "test_pipeline_gui.cpp"
   "top_cli_util.h"
 )
 

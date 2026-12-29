@@ -1,4 +1,5 @@
 #include "SimTools.h"
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QStandardPaths>
 
@@ -22,6 +23,12 @@ QString missingToolsMessage() {
 
 SimProcResult runSimProcess(const QString& program, const QStringList& args,
                             const QString& workDir, int timeoutMs) {
+  return runSimProcessCancelable(program, args, workDir, timeoutMs, nullptr);
+}
+
+SimProcResult runSimProcessCancelable(const QString& program,
+    const QStringList& args, const QString& workDir, int timeoutMs,
+    const std::atomic<bool>* cancel) {
   SimProcResult res;
   if (program.isEmpty()) {
     res.started = false;
@@ -36,15 +43,27 @@ SimProcResult runSimProcess(const QString& program, const QStringList& args,
     res.output = proc.errorString();
     return res;
   }
-  const bool finished = proc.waitForFinished(qMax(timeoutMs, 1));
-  if (!finished) {
-    res.timedOut = true;
+  const int limit = qMax(timeoutMs, 1);
+  QElapsedTimer timer;
+  timer.start();
+  bool finished = false;
+  bool timedOut = false;
+  bool cancelled = false;
+  while (!finished) {
+    finished = proc.waitForFinished(20);
+    if (finished) { break; }
+    cancelled = cancel != nullptr && cancel->load();
+    timedOut = timer.elapsed() >= limit;
+    if (!cancelled && !timedOut) { continue; }
     proc.kill();
     proc.waitForFinished(2000);
+    break;
   }
+  res.timedOut = timedOut;
+  res.cancelled = cancelled;
   res.output = QString::fromUtf8(proc.readAll());
   res.exitCode = proc.exitCode();
-  res.ok = finished && !res.timedOut &&
+  res.ok = finished && !res.timedOut && !res.cancelled &&
       proc.exitStatus() == QProcess::NormalExit && res.exitCode == 0;
   return res;
 }

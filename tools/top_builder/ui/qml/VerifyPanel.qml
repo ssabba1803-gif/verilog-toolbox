@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// L1 정적 왕복 검증 결과 패널: 요약·필터·결과 목록·행 클릭 상세.
+// 검증 탭: L1 요약·파이프라인 로그·필터·결과 목록·행 클릭 상세.
 ColumnLayout {
   id: panel
   property var selected: null
@@ -14,7 +14,7 @@ ColumnLayout {
     Layout.fillWidth: true
     onReportRequested: panel.reportRequested()
   }
-  VerifyL2Bar { Layout.fillWidth: true }
+  PipelineLog { Layout.fillWidth: true }
   VerifyFilterRow { Layout.fillWidth: true }
   ListView {
     id: list
@@ -39,8 +39,8 @@ ColumnLayout {
     color: Theme.textDim
     text: topBuilder.ui.verifyRan === true
           ? "이 필터에 표시할 L1 검증 행이 없습니다."
-          : "폴더를 열고 [검증만 다시]를 누르거나 생성을 거치면 "
-            + "L1 정적 왕복 검증 결과가 표시됩니다."
+          : "폴더를 열거나 ▶ 실행을 누르면 L1 정적 왕복 검증 결과와 "
+            + "단계별 로그가 표시됩니다."
   }
   VerifyDetail { entry: panel.selected }
 }

@@ -53,7 +53,7 @@ ColumnLayout {
   Text {
     visible: !tab.codeReady
     text: "오류 없이 조립되면 여기에 Top Verilog-2001 코드가 나타납니다. "
-          + "오류가 있으면 [저장 전 확인] 탭과 [연결 점검]을 보세요."
+          + "오류가 있으면 [모듈 · 연결] 탭과 상단 상태를 보세요."
     color: Theme.textDim
     font.pixelSize: 12
     wrapMode: Text.WordWrap
