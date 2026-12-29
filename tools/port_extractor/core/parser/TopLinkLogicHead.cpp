@@ -2,6 +2,7 @@
 #include "TopLinkLogicInternal.h"
 #include <slang/ast/TimingControl.h>
 #include <slang/ast/symbols/PortSymbols.h>
+#include <slang/syntax/AllSyntax.h>
 #include <slang/syntax/SyntaxPrinter.h>
 
 namespace vpe {
