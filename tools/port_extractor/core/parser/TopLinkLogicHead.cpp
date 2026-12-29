@@ -11,7 +11,7 @@ namespace {
 
 std::string exprTextOf(const Expression& e) {
   if (e.syntax != nullptr) {
-    syntax::SyntaxPrinter p;
+    slang::syntax::SyntaxPrinter p;
     p.setIncludeTrivia(false);
     p.setIncludeComments(false);
     p.print(*e.syntax);
