@@ -43,7 +43,7 @@ struct ConcatRow {
 // Port Bits가 비었거나 '분해 불가' 표시인 행. 이 포트는 연접을 만들지 않는다.
 inline bool concatRowUndecomposable(const ConcatRow& c) {
   if (c.portBits.trimmed().isEmpty()) { return true; }
-  return c.portBits == QLatin1String(toolbox::kConcatUndecomposable);
+  return c.portBits == QString::fromUtf8(toolbox::kConcatUndecomposable);
 }
 
 // su<숫자>_<모듈명>.xlsx 파일 하나에서 읽은 모듈 정보.
