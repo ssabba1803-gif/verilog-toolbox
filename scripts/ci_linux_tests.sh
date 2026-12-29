@@ -38,7 +38,7 @@ sudo mkswap /swapfile_vt
 sudo swapon /swapfile_vt
 
 cmake --build b --target apb_tests top_tests tb_tests mem_tests hier_tests \
-  st_tests vpe_tests qt_backend_tests top_cli --parallel 2
+  st_tests vpe_tests qt_backend_tests vpe_cli top_cli --parallel 2
 
 rm -rf lint-dump
 export QT_QPA_PLATFORM=offscreen
