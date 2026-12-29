@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Dialogs
-
 Item {
   id: dialogs
   function openFolder() { folderDialog.open() }
@@ -20,6 +19,11 @@ Item {
     if (url.length > 0) { constraintDialog.currentFile = url }
     constraintDialog.open()
   }
+  function saveVerifyReport() {
+    var url = topBuilder.ui.suggestedVerifyUrl || ""
+    if (url.length > 0) { verifyDialog.currentFile = url }
+    verifyDialog.open()
+  }
   function saveEditsAs() {
     if ((topBuilder.ui.editedFileCount || 0) > 1) {
       saveEditsFolder.open()
@@ -29,7 +33,6 @@ Item {
     if (url.length > 0) { saveEditsFile.currentFile = url }
     saveEditsFile.open()
   }
-
   FolderDialog {
     id: folderDialog
     title: "su<숫자>_<모듈명>.xlsx 폴더 선택"
@@ -71,6 +74,13 @@ Item {
     defaultSuffix: "xlsx"
     nameFilters: ["Excel (*.xlsx)"]
     onAccepted: topBuilder.saveEditedExcelAs(selectedFile)
+  }
+  FileDialog {
+    id: verifyDialog
+    title: "L1 검증 보고서 저장"
+    fileMode: FileDialog.SaveFile; defaultSuffix: "txt"
+    nameFilters: ["Text (*.txt)", "CSV (*.csv)"]
+    onAccepted: topBuilder.saveVerifyReport(selectedFile)
   }
   FolderDialog {
     id: saveEditsFolder

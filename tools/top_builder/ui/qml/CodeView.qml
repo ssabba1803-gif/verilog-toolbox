@@ -12,6 +12,7 @@ GlassPanel {
   signal stubRequested()
   signal constraintRequested()
   signal editSaveRequested()
+  signal verifyReportRequested()
   strong: true
 
   ColumnLayout {
@@ -32,6 +33,13 @@ GlassPanel {
         primary: view.tab === 1
         implicitHeight: 30
         onClicked: view.tab = 1
+      }
+      PillButton {
+        text: "연결 검증" + (topBuilder.ui.verifyBadgeShort
+              ? " · " + topBuilder.ui.verifyBadgeShort : "")
+        primary: view.tab === 2
+        implicitHeight: 30
+        onClicked: view.tab = 2
       }
       Item { Layout.fillWidth: true }
       Text {
@@ -56,6 +64,12 @@ GlassPanel {
       Layout.fillWidth: true
       Layout.fillHeight: true
       onEditSaveRequested: view.editSaveRequested()
+    }
+    VerifyPanel {
+      visible: view.tab === 2
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      onReportRequested: view.verifyReportRequested()
     }
   }
 }

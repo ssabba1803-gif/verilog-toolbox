@@ -43,8 +43,7 @@ Item {
     }
     EmptyState {
       visible: page.ui.hasFolder !== true
-      Layout.fillWidth: true
-      Layout.fillHeight: true
+      Layout.fillWidth: true; Layout.fillHeight: true
       statusText: page.ui.statusText || ""
       errorText: page.ui.errorText || ""
       onFolderChosen: function (path) { topBuilder.openFolder(path) }
@@ -61,6 +60,7 @@ Item {
       onStubRequested: dialogs.saveStubs()
       onConstraintRequested: dialogs.saveConstraints()
       onEditSaveRequested: editSaveDialog.opened = true
+      onVerifyReportRequested: dialogs.saveVerifyReport()
     }
     StatusBadge {
       visible: page.ui.hasFolder === true

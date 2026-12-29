@@ -22,12 +22,16 @@ set(TOP_BACKEND_SOURCES
   "backend/TopExcelSaveUtil.cpp"
   "backend/TopExcelSaveInternal.h"
   "backend/TopExcelSaveRun.cpp"
+  "backend/TopVerifyUtil.h"
+  "backend/TopVerifyUtil.cpp"
+  "backend/TopVerifyUi.cpp"
+  "backend/TopControllerVerify.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
 target_include_directories(top_backend PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(top_backend PUBLIC top_core toolbox_shared Qt6::Core
-                      Qt6::Quick)
+target_link_libraries(top_backend PUBLIC top_core top_verify toolbox_shared
+                      Qt6::Core Qt6::Quick)
 
 set(TOP_QML_FILES
   "qml/Theme.qml"
@@ -66,6 +70,12 @@ set(TOP_QML_FILES
   "qml/EditExcelPreview.qml"
   "qml/VerilogPreviewTab.qml"
   "qml/EditSaveDialog.qml"
+  "qml/VerifyBadge.qml"
+  "qml/VerifyHeader.qml"
+  "qml/VerifyFilterRow.qml"
+  "qml/VerifyRow.qml"
+  "qml/VerifyDetail.qml"
+  "qml/VerifyPanel.qml"
 )
 
 foreach(qml_file IN LISTS TOP_QML_FILES)

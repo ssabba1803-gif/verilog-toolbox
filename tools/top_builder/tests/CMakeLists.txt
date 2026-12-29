@@ -56,6 +56,13 @@ set(TOP_TEST_SOURCES
   "test_concat_roundtrip.cpp"
   "xlsx_make_util.h"
   "lint_dump_util.h"
+  "verify_test_util.h"
+  "verify_fixture.h"
+  "test_verify_stub.cpp"
+  "test_verify_l1.cpp"
+  "test_verify_mut1.cpp"
+  "test_verify_mut2.cpp"
+  "test_verify_perf.cpp"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)
@@ -64,7 +71,7 @@ if(NOT TOOLBOX_GTEST_TARGETS)
 endif()
 
 add_executable(top_tests ${TOP_TEST_SOURCES})
-target_link_libraries(top_tests PRIVATE top_core toolbox_shared
+target_link_libraries(top_tests PRIVATE top_core top_verify toolbox_shared
                       ${TOOLBOX_GTEST_TARGETS})
 target_compile_definitions(top_tests PRIVATE
   TOP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
@@ -76,5 +83,14 @@ if(TOOLBOX_HAS_OPENXLSX)
   elseif(TARGET OpenXLSX::OpenXLSX)
     target_link_libraries(top_tests PRIVATE OpenXLSX::OpenXLSX)
   endif()
+endif()
+if(TARGET top_uiplugin AND TARGET top_backend AND TARGET Qt6::Quick)
+  target_sources(top_tests PRIVATE
+    "verify_gui_util.h"
+    "test_verify_ctrl.cpp"
+    "test_verify_qml.cpp"
+  )
+  target_link_libraries(top_tests PRIVATE top_uiplugin top_backend Qt6::Quick)
+  target_compile_definitions(top_tests PRIVATE TOP_TEST_HAS_GUI=1)
 endif()
 add_test(NAME top_tests COMMAND top_tests)

@@ -142,3 +142,55 @@ if(TOOLBOX_HAS_OPENXLSX)
     target_compile_options(top_core PRIVATE -include cstdint)
   endif()
 endif()
+
+# --- L1 정적 왕복 검증(Stage 1): 별도 라이브러리에서만 slang을 링크한다 ---
+set(TOP_VERIFY_SOURCES
+  "verify/VerifyTypes.h"
+  "verify/VerifyTypes.cpp"
+  "verify/VerifyStub.h"
+  "verify/VerifyStub.cpp"
+  "verify/ConstLiteral.h"
+  "verify/ConstLiteral.cpp"
+  "verify/ExpectedTable.h"
+  "verify/ExpectedBits.h"
+  "verify/ExpectedTable.cpp"
+  "verify/ExpectedBits.cpp"
+  "verify/ActualTypes.h"
+  "verify/ActualExtract.h"
+  "verify/ActualExtract.cpp"
+  "verify/SlangShared.h"
+  "verify/ExprBits.cpp"
+  "verify/ExprConst.cpp"
+  "verify/ExprSelect.cpp"
+  "verify/Resolve.cpp"
+  "verify/SlangAssign.cpp"
+  "verify/SlangPort.cpp"
+  "verify/SlangCollect.cpp"
+  "verify/SlangDriver.cpp"
+  "verify/VerifyCompare.h"
+  "verify/CompareShared.h"
+  "verify/CompareText.cpp"
+  "verify/CompareBits.cpp"
+  "verify/ComparePort.cpp"
+  "verify/CompareInst.cpp"
+  "verify/CompareTop.cpp"
+  "verify/CompareMain.cpp"
+  "verify/CompareGraph.cpp"
+  "verify/VerifyReport.h"
+  "verify/VerifyReportText.cpp"
+  "verify/VerifyReportCsv.cpp"
+  "verify/Verify.h"
+  "verify/Verify.cpp"
+)
+
+add_library(top_verify STATIC ${TOP_VERIFY_SOURCES})
+target_include_directories(top_verify PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(top_verify PUBLIC top_core toolbox_shared Qt6::Core)
+if(TOOLBOX_HAS_SLANG)
+  target_compile_definitions(top_verify PRIVATE TOP_VERIFY_HAS_SLANG)
+  if(TARGET slang::slang)
+    target_link_libraries(top_verify PUBLIC slang::slang)
+  else()
+    target_link_libraries(top_verify PUBLIC slang)
+  endif()
+endif()

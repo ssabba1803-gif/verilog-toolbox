@@ -1,0 +1,90 @@
+#include <gtest/gtest.h>
+#include <QString>
+#include "builder/TopBuilder.h"
+#include "verify_fixture.h"
+namespace {
+using top::verify::Status;
+using top::verify::VerifyResult;
+}  // namespace
+TEST(VerifyL1, BaseFixturePassesWithManualAndSkip) {
+  const top::BuildResult b = vtest::baseFixture();
+  ASSERT_TRUE(b.errors.isEmpty())
+      << (b.errors.isEmpty() ? std::string()
+                             : b.errors.first().toText().toStdString());
+  const VerifyResult v = top::verify::verifyBuild("top_v", b);
+  EXPECT_TRUE(v.ok) << vtest::dumpRows(v);
+  EXPECT_TRUE(v.fatalError.isEmpty());
+  EXPECT_EQ(v.failCount, 0);
+  EXPECT_EQ(v.manualCount, 1);
+  EXPECT_EQ(v.skipCount, 1);
+  EXPECT_EQ(v.passBits, 38);
+  EXPECT_EQ(v.checkedBits, 38);
+  EXPECT_EQ(v.instanceCount, 2);
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "d"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "hi"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "lo"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "q"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "mode"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "flag"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Manual, "note_in"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Skip, "pw"));
+}
+TEST(VerifyL1, ConcatRoundTripPasses) {
+  const top::BuildResult b = vtest::concatFixture();
+  ASSERT_TRUE(b.errors.isEmpty())
+      << (b.errors.isEmpty() ? std::string()
+                             : b.errors.first().toText().toStdString());
+  const VerifyResult v = top::verify::verifyBuild("top_v", b);
+  EXPECT_TRUE(v.ok) << vtest::dumpRows(v) << b.code.toStdString();
+  EXPECT_EQ(v.failCount, 0);
+  EXPECT_EQ(v.passBits, 68);
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "aa"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "zz"));
+  EXPECT_EQ(vtest::count(v, Status::Bit), 0);
+}
+TEST(VerifyL1, ReportTextAndCsvContainSummary) {
+  const top::BuildResult b = vtest::baseFixture();
+  const VerifyResult v = top::verify::verifyBuild("top_v", b);
+  const QString text = top::verify::verifyReportText(v);
+  EXPECT_TRUE(text.contains("Top Builder L1 정적 왕복 검증 보고서"));
+  EXPECT_TRUE(text.contains("Top: top_v"));
+  EXPECT_TRUE(text.contains("판정: PASS"));
+  EXPECT_TRUE(text.contains("[MANUAL]"));
+  EXPECT_TRUE(text.contains("[SKIP]"));
+  const QString csv = top::verify::verifyReportCsv(v);
+  EXPECT_TRUE(csv.startsWith(
+      "status,instance,module,port,dir,port_bits,expected,actual,"));
+  EXPECT_TRUE(csv.contains("\"MANUAL\",\"su1_leaf\""));
+  EXPECT_TRUE(csv.endsWith("\n"));
+}
+TEST(VerifyL1, WorkbookFixtureConcatRoundTripPasses) {
+#ifndef TOP_HAS_OPENXLSX_TEST
+  GTEST_SKIP() << "OpenXLSX가 연결되지 않은 빌드";
+#else
+  const QString dir = QString::fromUtf8(TOP_FIXTURE_DIR) +
+      "/concat_roundtrip";
+  const top::BuildResult b = top::buildFromFolder(dir, "concat_top");
+  ASSERT_TRUE(b.ok) << b.errors.first().toText().toStdString();
+  const VerifyResult v = top::verify::verifyBuild("concat_top", b);
+  EXPECT_TRUE(v.ok) << vtest::dumpRows(v);
+  EXPECT_EQ(v.failCount, 0);
+  EXPECT_EQ(v.manualCount, 1);
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "aa"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "y"));
+#endif
+}
+TEST(VerifyL1, WorkbookFixtureBasicPasses) {
+#ifndef TOP_HAS_OPENXLSX_TEST
+  GTEST_SKIP() << "OpenXLSX가 연결되지 않은 빌드";
+#else
+  const QString dir = QString::fromUtf8(TOP_FIXTURE_DIR) + "/basic";
+  const top::BuildResult b = top::buildFromFolder(dir, "basic_top");
+  ASSERT_TRUE(b.ok) << b.errors.first().toText().toStdString();
+  const VerifyResult v = top::verify::verifyBuild("basic_top", b);
+  EXPECT_TRUE(v.ok) << vtest::dumpRows(v);
+  EXPECT_EQ(v.failCount, 0);
+  EXPECT_EQ(v.skipCount, 2);
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "a"));
+  EXPECT_TRUE(vtest::hasPortStatus(v, Status::Pass, "q"));
+#endif
+}

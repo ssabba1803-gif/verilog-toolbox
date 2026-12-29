@@ -10,6 +10,7 @@ RowLayout {
   signal stubRequested()
   signal constraintRequested()
   signal editSaveRequested()
+  signal verifyReportRequested()
 
   spacing: 14
   ColumnLayout {
@@ -42,5 +43,6 @@ RowLayout {
     onStubRequested: space.stubRequested()
     onConstraintRequested: space.constraintRequested()
     onEditSaveRequested: space.editSaveRequested()
+    onVerifyReportRequested: space.verifyReportRequested()
   }
 }
