@@ -67,13 +67,13 @@ ColumnLayout {
     visible: (screen.ui.copyNote || "").length > 0
     Layout.fillWidth: true
     text: screen.ui.copyNote || ""
-    color: Theme.accent; font.pixelSize: 12; elide: Text.ElideRight
+    color: Theme.success; font.pixelSize: 12; elide: Text.ElideRight
   }
   Text {
     Layout.fillWidth: true; Layout.maximumHeight: 140
     visible: (screen.ui.warningDetails || "").length > 0
     text: screen.ui.warningDetails || ""
-    color: Theme.warn; font.pixelSize: 11; wrapMode: Text.Wrap
+    color: Theme.warn; font.pixelSize: 12; wrapMode: Text.Wrap
   }
   Text {
     visible: (screen.ui.errorText || "").length > 0

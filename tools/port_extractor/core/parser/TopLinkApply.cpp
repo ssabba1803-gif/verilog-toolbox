@@ -42,6 +42,7 @@ void applyTopLink(const ModuleTopLink& link, ModuleInfo& module) {
     p.topType.clear();
     p.connectedTo.clear();
     p.checkNote.clear();
+    p.checkInfo = TopCheckInfo();
     p.concatItems.clear();
     if (inst == nullptr) { continue; }
     for (const TopPortLink& tp : inst->ports) {
@@ -50,6 +51,7 @@ void applyTopLink(const ModuleTopLink& link, ModuleInfo& module) {
       p.topType = tp.topType;
       p.connectedTo = tp.connectedTo;
       p.checkNote = tp.checkNote;
+      p.checkInfo = tp.checkInfo;
       p.concatItems = tp.concatItems;
       break;
     }

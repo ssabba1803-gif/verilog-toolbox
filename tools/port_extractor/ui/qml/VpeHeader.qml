@@ -18,8 +18,8 @@ RowLayout {
     }
     Text {
       text: "Verilog → Excel 포트 추출"
-      color: Theme.accent
-      font.pixelSize: 11
+      color: Theme.textBody
+      font.pixelSize: 12
     }
   }
   Item { Layout.fillWidth: true }

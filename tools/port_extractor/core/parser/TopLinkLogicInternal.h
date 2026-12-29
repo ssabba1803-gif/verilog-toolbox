@@ -7,6 +7,7 @@
 #include <slang/ast/statements/MiscStatements.h>
 #include <slang/ast/symbols/BlockSymbols.h>
 #include <slang/text/SourceManager.h>
+#include "../types/TopLinkTypes.h"
 #include "TopLinkConnect.h"
 #include "TopLinkLogic.h"
 #include "TopLinkSlang.h"
@@ -56,6 +57,7 @@ std::string locRangeText(const Finding& f);
 std::string logicTag(const Finding& f);
 std::string driverNote(const Finding& f, const std::string& alias);
 std::string readOnlyNote(const Finding& f);
+TopCheckInfo checkInfoOf(const Finding& f);
 
 bool underRoot(const std::string& path, const std::string& root);
 bool sameFinding(const Finding& a, const Finding& b);

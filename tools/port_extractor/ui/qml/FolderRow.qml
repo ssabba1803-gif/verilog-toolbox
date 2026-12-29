@@ -46,13 +46,13 @@ Rectangle {
     Rectangle {
       visible: row.recognized
       Layout.preferredWidth: 132; Layout.preferredHeight: 22; radius: 11
-      color: row.isTop ? "#22FFFFFF" : "#338B5CF6"
-      border.color: row.isTop ? "#40FFFFFF" : "#808B5CF6"; border.width: 1
+      color: row.isTop ? "#22FFFFFF" : "#1F34D399"
+      border.color: row.isTop ? "#40FFFFFF" : "#8034D399"; border.width: 1
       Text {
         anchors.centerIn: parent
         text: row.entry.topBadge
               || ("✔ " + (row.entry.ext || ".v") + " 인식")
-        color: row.isTop ? Theme.textDim : Theme.accent
+        color: row.isTop ? Theme.textDim : Theme.success
         font.pixelSize: 11
       }
     }

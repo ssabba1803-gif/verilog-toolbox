@@ -16,7 +16,7 @@ RowLayout {
   ColumnLayout {
     spacing: 1
     Text {
-      text: "Mem Wra Gen"
+      text: "Mem Wrap Gen"
       color: Theme.textMain
       font.pixelSize: 20
       font.bold: true

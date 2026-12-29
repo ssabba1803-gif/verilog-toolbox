@@ -45,18 +45,20 @@ TEST(BlockDiagram, SingleModule4x3Palette) {
   EXPECT_TRUE(has(svg, "viewBox=\"0 0 720 540\""));
   EXPECT_TRUE(has(svg, "width=\"720\" height=\"540\""));
   EXPECT_TRUE(has(svg, "fill=\"#FFFFFF\""));
-  EXPECT_TRUE(has(svg, "fill=\"#8B5CF6\""));
+  EXPECT_TRUE(has(svg, "fill=\"#1E293B\""));
   EXPECT_TRUE(has(svg, "isp_core"));
   EXPECT_TRUE(has(svg, "in 2 \xC2\xB7 out 1 \xC2\xB7 io 1"));
   EXPECT_TRUE(has(svg, "data_in[7:0]"));
-  EXPECT_TRUE(has(svg, "#8B5CF6"));
+  EXPECT_FALSE(has(svg, "#8B5CF6"));
+  EXPECT_TRUE(has(svg, "#0284C7"));
   EXPECT_TRUE(has(svg, "#059669"));
-  EXPECT_TRUE(has(svg, "#B45309"));
+  EXPECT_TRUE(has(svg, "#64748B"));
+  EXPECT_TRUE(has(svg, "stroke-width=\"3.4\""));
+  EXPECT_TRUE(has(svg, ">[7:0]<"));
   EXPECT_FALSE(has(svg, "Top In"));
   EXPECT_EQ(svg.find("nan"), std::string::npos);
   EXPECT_EQ(svg.find("inf"), std::string::npos);
 }
-
 TEST(BlockDiagram, TopLinkedNetsPillsAndInstance) {
   const std::string svg = buildBlockDiagramSvg(demoModule(), "u_isp_core");
   EXPECT_TRUE(has(svg, "inst: u_isp_core"));
@@ -67,7 +69,6 @@ TEST(BlockDiagram, TopLinkedNetsPillsAndInstance) {
     EXPECT_TRUE(has(svg, s)) << s;
   }
 }
-
 TEST(BlockDiagram, EmptyPortsStillValid) {
   ModuleInfo m;
   m.name = "empty_mod";
@@ -76,7 +77,6 @@ TEST(BlockDiagram, EmptyPortsStillValid) {
   EXPECT_TRUE(has(svg, "</svg>"));
   EXPECT_TRUE(has(svg, "in 0 \xC2\xB7 out 0 \xC2\xB7 io 0"));
 }
-
 TEST(BlockDiagram, EscapesXmlSpecialChars) {
   ModuleInfo m;
   m.name = "a&b<c>";

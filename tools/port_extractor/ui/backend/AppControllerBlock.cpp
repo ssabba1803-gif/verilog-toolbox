@@ -28,6 +28,12 @@ void VpeAppController::updateBlock() {
   block_.update(m, selectedInst(result_, top_, m.name));
 }
 
+void VpeAppController::focusPort(int visibleRow) {
+  const int src = visibleRow < 0 ? -1 : preview_->sourceRow(visibleRow);
+  block_.setActivePort(src);
+  pushUi();
+}
+
 void VpeAppController::copyBlockSvg() {
   if (block_.copySvg(copyNote_)) {
     errorText_.clear();

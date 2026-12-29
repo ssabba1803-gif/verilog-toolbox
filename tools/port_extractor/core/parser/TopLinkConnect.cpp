@@ -22,6 +22,7 @@ void fillConnectedTo(const std::vector<InstanceNets>& all,
   for (TopPortLink& p : link.ports) {
     p.connectedTo.clear();
     p.checkNote.clear();
+    p.checkInfo = TopCheckInfo();
     if (isTopPortType(p.topType)) {
       p.connectedTo = "Top 포트";
       continue;

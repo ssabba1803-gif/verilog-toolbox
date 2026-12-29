@@ -8,16 +8,17 @@ class VpeBlockPreview {
  public:
   void update(const vpe::ModuleInfo& module, const QString& instanceName);
   void clear();
+  void setActivePort(int index);
   QVariantMap ui() const;
   bool copySvg(QString& note) const;
   const QString& svg() const { return svg_; }
 
  private:
-  QString svg_;
-  QString url_;
-  QString lastPath_;
-  QString stats_;
-  QString inst_;
-  QString module_;
+  void rebuild();
+  bool writeSvg(const QString& svg);
+  vpe::ModuleInfo module_;
+  QString inst_, moduleName_, stats_, svg_, url_, lastPath_;
+  int active_ = -1;
   int serial_ = 0;
+  bool hasModule_ = false;
 };

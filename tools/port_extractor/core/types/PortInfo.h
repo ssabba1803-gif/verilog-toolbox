@@ -30,6 +30,7 @@ struct PortInfo {
   std::string connectedTo;
   // Top 로직 연결 점검 문장(노란색 표시 대상).
   std::string checkNote;
+  TopCheckInfo checkInfo;
   // Top Type이 concat일 때의 연접 분해 항목.
   std::vector<TopConcatItem> concatItems;
 };

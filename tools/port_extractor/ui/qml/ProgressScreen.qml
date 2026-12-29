@@ -29,7 +29,7 @@ GlassPanel {
         width: parent.width * (screen.ui.progressPercent || 0) / 100
         height: parent.height
         radius: 5
-        color: Theme.accent
+        color: Theme.dirInput
         Behavior on width { NumberAnimation { duration: 180 } }
       }
     }

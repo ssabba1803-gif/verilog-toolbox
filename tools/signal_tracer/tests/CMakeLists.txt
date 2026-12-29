@@ -48,6 +48,9 @@ if(TARGET Qt6::Test AND TARGET vpe_backend AND TARGET st_backend
   add_executable(qt_backend_tests
     "backend_qt_tests.h"
     "test_backend_vpe_qt.cpp"
+    "test_backend_vpe_filter_qt.cpp"
+    "test_backend_vpe_check_qt.cpp"
+    "test_backend_vpe_snippet_qt.cpp"
     "test_backend_hier_st_qt.cpp"
   )
   target_link_libraries(qt_backend_tests PRIVATE vpe_backend st_backend

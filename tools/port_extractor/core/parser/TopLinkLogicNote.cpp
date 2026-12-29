@@ -52,5 +52,18 @@ std::string readOnlyNote(const Finding& f) {
          "에서 읽기만 함";
 }
 
+TopCheckInfo checkInfoOf(const Finding& f) {
+  TopCheckInfo c;
+  c.kind = f.kind;
+  c.srcKind = f.srcKind;
+  c.file = f.file;
+  c.fileBase = f.fileBase;
+  c.topFile = f.topFile;
+  c.line = f.line;
+  c.endLine = f.endLine;
+  c.expr = f.exprText;
+  return c;
+}
+
 }  // namespace toplogic
 }  // namespace vpe

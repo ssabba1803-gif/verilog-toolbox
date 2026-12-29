@@ -15,12 +15,15 @@ QtObject {
   readonly property color accentPressed: "#6D28D9"
   readonly property color accentTint: "#2E2448"
   readonly property color accentDark: "#FFFFFF"
+  readonly property color dirInput: "#38BDF8"
+  readonly property color dirOutput: "#34D399"
+  readonly property color dirInout: "#94A3B8"
   readonly property color textMain: "#F3F4F6"
-  readonly property color textBody: "#ACB0C2"
-  readonly property color textDim: "#7C8094"
-  readonly property color warn: "#F5C451"
+  readonly property color textBody: "#C6CADA"
+  readonly property color textDim: "#9AA0B5"
+  readonly property color warn: "#FBBF24"
   readonly property color danger: "#EF4444"
-  readonly property color success: "#2DD4BF"
+  readonly property color success: "#34D399"
   readonly property int radius: 16
   readonly property int radiusButton: 12
   readonly property int radiusInput: 10
@@ -28,4 +31,10 @@ QtObject {
   readonly property int radiusDialog: 14
   readonly property int radiusWindow: 18
   readonly property int pill: 999
+  readonly property var dirColor: function (d) {
+    if (d === "input") { return dirInput }
+    if (d === "output") { return dirOutput }
+    if (d === "inout") { return dirInout }
+    return textBody
+  }
 }

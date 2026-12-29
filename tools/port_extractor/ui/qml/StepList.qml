@@ -42,7 +42,7 @@ ColumnLayout {
     if (state === "error") { return Theme.danger }
     if (state === "warning") { return Theme.warn }
     if (state === "done") { return Theme.success }
-    if (state === "progress") { return Theme.accent }
+    if (state === "progress") { return Theme.dirInput }
     return Theme.textDim
   }
   function labelFor(state) {

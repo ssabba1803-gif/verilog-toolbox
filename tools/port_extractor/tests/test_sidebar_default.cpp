@@ -31,6 +31,6 @@ TEST(SidebarOrder, DefaultToolOrderTitles) {
     titles << v.toMap().value("title").toString();
   }
   EXPECT_EQ(titles, (QStringList{"Port Ext", "Top Gen", "TB Gen",
-                                 "APB Reg Gen", "Mem Wra Gen",
+                                 "APB Reg Gen", "Mem Wrap Gen",
                                  "Hier Tree", "Signal Tracer"}));
 }

@@ -28,6 +28,7 @@ set(VPE_TEST_SOURCES
   "test_folder_batch.cpp"
   "test_sidebar_order.cpp"
   "test_block_diagram.cpp"
+  "test_block_diagram_deco.cpp"
   "test_block_diagram_more.cpp"
   "test_sidebar_default.cpp"
   "test_realworld_include.cpp"

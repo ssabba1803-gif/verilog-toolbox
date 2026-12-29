@@ -12,7 +12,7 @@ void registerAllTools(ToolRegistry& registry) {
   registry.add("apb_reg_generator", "APB Reg Gen",
                "레지스터 맵 엑셀 → RTL 생성",
                "qrc:/qt/qml/ApbUi/ApbRegGeneratorPage.qml");
-  registry.add("mem_wrapper", "Mem Wra Gen",
+  registry.add("mem_wrapper", "Mem Wrap Gen",
                "`ifdef FPGA_MEM · Xilinx IP ↔ Verilog 래퍼 생성",
                "qrc:/qt/qml/MemUi/MemPage.qml");
   registry.add("hierarchy_extractor", "Hier Tree",
