@@ -63,6 +63,17 @@ set(TOP_TEST_SOURCES
   "test_verify_mut1.cpp"
   "test_verify_mut2.cpp"
   "test_verify_perf.cpp"
+  "test_verify_external.cpp"
+  "test_sim_tools.cpp"
+  "verify_l2_fixture.h"
+  "test_l2_tb.cpp"
+  "test_l2_sim.cpp"
+  "test_l2_mut.cpp"
+  "test_top_cli_parse.cpp"
+  "test_top_cli_run.cpp"
+  "test_top_cli_l2.cpp"
+  "test_top_cli_process.cpp"
+  "top_cli_util.h"
 )
 
 if(NOT TOOLBOX_GTEST_TARGETS)
@@ -88,9 +99,13 @@ if(TARGET top_uiplugin AND TARGET top_backend AND TARGET Qt6::Quick)
   target_sources(top_tests PRIVATE
     "verify_gui_util.h"
     "test_verify_ctrl.cpp"
+    "test_verify_ext_ctrl.cpp"
     "test_verify_qml.cpp"
   )
   target_link_libraries(top_tests PRIVATE top_uiplugin top_backend Qt6::Quick)
   target_compile_definitions(top_tests PRIVATE TOP_TEST_HAS_GUI=1)
+endif()
+if(TARGET top_cli)
+  target_compile_definitions(top_tests PRIVATE TOP_CLI_AVAILABLE)
 endif()
 add_test(NAME top_tests COMMAND top_tests)

@@ -26,6 +26,7 @@ set(TOP_BACKEND_SOURCES
   "backend/TopVerifyUtil.cpp"
   "backend/TopVerifyUi.cpp"
   "backend/TopControllerVerify.cpp"
+  "backend/TopControllerVerifyExt.cpp"
 )
 
 add_library(top_backend STATIC ${TOP_BACKEND_SOURCES})
@@ -76,6 +77,7 @@ set(TOP_QML_FILES
   "qml/VerifyRow.qml"
   "qml/VerifyDetail.qml"
   "qml/VerifyPanel.qml"
+  "qml/VerifyL2Bar.qml"
 )
 
 set(UI_ICON_DIR "${CMAKE_SOURCE_DIR}/shared/icons/ui")

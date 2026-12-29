@@ -14,6 +14,7 @@ ColumnLayout {
     Layout.fillWidth: true
     onReportRequested: panel.reportRequested()
   }
+  VerifyL2Bar { Layout.fillWidth: true }
   VerifyFilterRow { Layout.fillWidth: true }
   ListView {
     id: list

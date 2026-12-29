@@ -11,6 +11,8 @@ add_library(toolbox_shared STATIC
   "FileWatchGuard.cpp"
   "FileWatchGuardStable.cpp"
   "ReservedKeywords.h"
+  "SimTools.h"
+  "SimTools.cpp"
   "XlsxCellValue.h"
 )
 target_include_directories(toolbox_shared PUBLIC
