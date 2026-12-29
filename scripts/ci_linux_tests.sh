@@ -37,8 +37,9 @@ sudo chmod 600 /swapfile_vt
 sudo mkswap /swapfile_vt
 sudo swapon /swapfile_vt
 
-cmake --build b --target apb_tests top_tests tb_tests mem_tests hier_tests \
-  st_tests vpe_tests qt_backend_tests vpe_cli top_cli --parallel 2
+cmake --build b --target apb_tests apb_demux_tests top_tests tb_tests \
+  mem_tests hier_tests st_tests vpe_tests qt_backend_tests vpe_cli top_cli \
+  --parallel 2
 
 rm -rf lint-dump
 export QT_QPA_PLATFORM=offscreen
@@ -53,8 +54,11 @@ VERILOG_LINT_DUMP_DIR=$PWD/lint-dump \
   ./b/tools/mem_wrapper/tests/mem_tests
 ./b/tools/hierarchy_extractor/tests/hier_tests
 ./b/tools/signal_tracer/tests/st_tests
+VERILOG_LINT_DUMP_DIR=$PWD/lint-dump/apb_demux \
+  ./b/tools/apb_demux_gen/tests/apb_demux_tests
 ./b/tools/port_extractor/tests/vpe_tests
 ./b/tools/signal_tracer/tests/qt_backend_tests
 
 python3 scripts/run_verilog_lint.py lint-dump
 python3 scripts/run_apb_bit_tb.py lint-dump/apb
+python3 scripts/run_apb_demux_verify.py lint-dump/apb_demux

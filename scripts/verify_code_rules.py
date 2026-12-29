@@ -24,6 +24,10 @@ REQUIRED_TARGETS = (
     "vpe_tests",
     "apb_core",
     "apb_tests",
+    "apb_demux_core",
+    "apb_demux_backend",
+    "apb_demux_tests",
+    "apb_demux_ui",
     "vpe_backend",
     "apb_backend",
     "top_core",
@@ -333,7 +337,9 @@ def include_check():
     roots = {
         "shell": ["shell", "shared", "tools/port_extractor/core",
                   "tools/port_extractor/ui", "tools/apb_reg_generator/core",
-                  "tools/apb_reg_generator/ui", "tools/top_builder/core",
+                  "tools/apb_reg_generator/ui",
+                  "tools/apb_demux_gen/core", "tools/apb_demux_gen/ui",
+                  "tools/top_builder/core",
                   "tools/top_builder/ui", "tools/tb_generator/core",
                   "tools/tb_generator/ui", "tools/mem_wrapper/core",
                   "tools/mem_wrapper/ui", "tools/hierarchy_extractor/core",
@@ -345,6 +351,9 @@ def include_check():
                 "shared"],
         "apb": ["tools/apb_reg_generator/core", "tools/apb_reg_generator",
                 "tools/apb_reg_generator/ui", "shared"],
+        "adg": ["tools/apb_demux_gen/core", "tools/apb_demux_gen",
+                "tools/apb_demux_gen/ui", "tools/apb_demux_gen/tests",
+                "shared"],
         "top": ["tools/top_builder/core", "tools/top_builder",
                 "tools/top_builder/ui", "tools/top_builder/tests",
                 "shared"],
@@ -370,12 +379,13 @@ def include_check():
         r = rel(p)
         key = "vpe" if r.startswith("tools/port_extractor/") else (
             "apb" if r.startswith("tools/apb_reg_generator/") else (
-                "top" if r.startswith("tools/top_builder/") else (
+                "adg" if r.startswith("tools/apb_demux_gen/") else (
+                    "top" if r.startswith("tools/top_builder/") else (
                     "tb" if r.startswith("tools/tb_generator/") else (
                     "mem" if r.startswith("tools/mem_wrapper/") else (
                     "hier" if r.startswith("tools/hierarchy_extractor/") else (
                     "st" if r.startswith("tools/signal_tracer/")
-                    else "shell"))))))
+                    else "shell")))))))
         text = open(p, encoding="utf-8").read()
         for i, line in enumerate(text.splitlines(), 1):
             m = re.match(r'\s*#\s*include\s*"([^"]+)"', line)
@@ -480,7 +490,7 @@ def context_property_check():
             problems.append("generic context property name: %s" % name)
     if "toolRegistry" not in props:
         problems.append("toolRegistry context property missing")
-    for name in ("portExtractor", "apbReg", "apbDiffer",
+    for name in ("portExtractor", "apbReg", "apbDiffer", "apbDemux",
                  "topBuilder", "tbController", "memWrapper",
                  "hierExtractor", "signalTracer",
                  "toolRegistry", "toolboxMeta"):
@@ -686,23 +696,25 @@ def main():
     print("\n== 도구 간 전역 심볼 충돌 ==")
     vpe_syms = global_symbols(os.path.join(ROOT, "tools", "port_extractor"))
     apb_syms = global_symbols(os.path.join(ROOT, "tools", "apb_reg_generator"))
+    adg_syms = global_symbols(os.path.join(ROOT, "tools", "apb_demux_gen"))
     top_syms = global_symbols(os.path.join(ROOT, "tools", "top_builder"))
     tb_syms = global_symbols(os.path.join(ROOT, "tools", "tb_generator"))
     mem_syms = global_symbols(os.path.join(ROOT, "tools", "mem_wrapper"))
     hier_syms = global_symbols(os.path.join(ROOT, "tools",
                                             "hierarchy_extractor"))
     st_syms = global_symbols(os.path.join(ROOT, "tools", "signal_tracer"))
-    all_syms = [vpe_syms, apb_syms, top_syms, tb_syms, mem_syms,
+    all_syms = [vpe_syms, apb_syms, adg_syms, top_syms, tb_syms, mem_syms,
                 hier_syms, st_syms]
     shared_syms = set()
     for a in range(len(all_syms)):
         for b in range(a + 1, len(all_syms)):
             shared_syms |= all_syms[a] & all_syms[b]
     shared_syms = sorted(shared_syms)
-    print("  vpe 전역 %d개, apb 전역 %d개, top 전역 %d개, "
+    print("  vpe 전역 %d개, apb 전역 %d개, adg 전역 %d개, top 전역 %d개, "
           "tb 전역 %d개, mem 전역 %d개, "
           "hier 전역 %d개, st 전역 %d개, 겹침 %d건 %s" % (
-              len(vpe_syms), len(apb_syms), len(top_syms), len(tb_syms),
+              len(vpe_syms), len(apb_syms), len(adg_syms), len(top_syms),
+              len(tb_syms),
               len(mem_syms), len(hier_syms), len(st_syms),
               len(shared_syms), shared_syms[:10]))
 
