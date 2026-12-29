@@ -13,7 +13,7 @@ Rectangle {
   signal moveUp()
   signal moveDown()
 
-  implicitHeight: 46; radius: Theme.radiusButton
+  implicitHeight: 40; radius: Theme.radiusButton
   color: selected ? Theme.accentTint
                   : (hover.hovered ? "#14FFFFFF" : "transparent")
   border.color: selected ? "#998B5CF6" : "transparent"; border.width: 1
@@ -28,7 +28,7 @@ Rectangle {
   Image {
     id: icon
     anchors.left: parent.left
-    anchors.leftMargin: 14
+    anchors.leftMargin: 10
     anchors.verticalCenter: parent.verticalCenter
     width: 18
     height: 18
@@ -40,9 +40,9 @@ Rectangle {
   }
   Text {
     anchors.left: icon.right
-    anchors.leftMargin: 10
+    anchors.leftMargin: 8
     anchors.right: parent.right
-    anchors.rightMargin: (hover.hovered || item.load.active) ? 66 : 12
+    anchors.rightMargin: (hover.hovered || item.load.active) ? 60 : 8
     anchors.verticalCenter: parent.verticalCenter
     text: item.title
     elide: Text.ElideRight
@@ -61,14 +61,14 @@ Rectangle {
     visible: item.load.active === true
     load: item.load
     anchors.right: parent.right
-    anchors.rightMargin: hover.hovered ? 66 : 12
+    anchors.rightMargin: hover.hovered ? 60 : 8
     anchors.verticalCenter: parent.verticalCenter
   }
   // 호버 시에만 보이는 순서 이동 버튼(offscreen·Windows 모두 확실한 클릭 방식).
   Row {
     visible: hover.hovered
     anchors.right: parent.right
-    anchors.rightMargin: 8
+    anchors.rightMargin: 6
     anchors.verticalCenter: parent.verticalCenter
     spacing: 4
     MoveButton {

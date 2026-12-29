@@ -18,8 +18,8 @@ GlassPanel {
 
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 12
-    spacing: 8
+    anchors.margins: 8
+    spacing: 5
     PortFilters {
       Layout.fillWidth: true
       visibleCount: table.pm ? table.pm.visibleCount : 0

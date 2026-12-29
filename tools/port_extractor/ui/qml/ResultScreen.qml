@@ -5,19 +5,19 @@ import QtQuick.Layouts
 ColumnLayout {
   id: screen
   property var ui: ({})
-  spacing: 8
+  spacing: 5
   RowLayout {
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: 12
+    spacing: 8
     PortTable {
       id: table
-      Layout.fillWidth: true; Layout.preferredWidth: 590
+      Layout.fillWidth: true; Layout.preferredWidth: 560
       Layout.fillHeight: true
     }
     BlockDiagramPanel {
-      Layout.fillWidth: true; Layout.preferredWidth: 430
-      Layout.minimumWidth: 340; Layout.fillHeight: true
+      Layout.fillWidth: true; Layout.preferredWidth: 480
+      Layout.minimumWidth: 360; Layout.fillHeight: true
       info: screen.ui
       onPptCopyRequested: portExtractor.copyBlockSvg()
     }

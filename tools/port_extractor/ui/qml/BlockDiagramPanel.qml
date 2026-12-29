@@ -24,15 +24,15 @@ Rectangle {
   BlockPortTable {
     visible: panel.tab === 1
     anchors.fill: parent
-    anchors.margins: 14
-    anchors.topMargin: panel.showTableTab ? 46 : 14
+    anchors.margins: 8
+    anchors.topMargin: panel.showTableTab ? 38 : 8
     rows: panel.info.ports || []
   }
   Row {
     visible: panel.showTableTab
     anchors.left: parent.left
     anchors.top: parent.top
-    anchors.margins: 12
+    anchors.margins: 8
     spacing: 4
     BlockTabChip { label: "블록도"; active: panel.tab === 0
       onTapped: panel.tab = 0 }
@@ -42,7 +42,7 @@ Rectangle {
   Row {
     anchors.right: parent.right
     anchors.top: parent.top
-    anchors.margins: 12
+    anchors.margins: 8
     spacing: 6
     CanvasFitButton {
       visible: panel.tab === 0 && panel.hasBlock
@@ -58,7 +58,7 @@ Rectangle {
     visible: panel.tab === 0 && panel.hasBlock
     anchors.left: parent.left
     anchors.bottom: parent.bottom
-    anchors.margins: 12
+    anchors.margins: 8
     spacing: 4
     VpeZoomChip { label: "−"; tip: "축소"; active: view.zoom > 0.5
       onTapped: view.zoomBy(-0.1) }
@@ -71,9 +71,9 @@ Rectangle {
     visible: panel.tab === 0 && (panel.info.note || "").length > 0
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    anchors.rightMargin: 14
-    anchors.bottomMargin: 14
-    width: Math.max(0, parent.width - 210)
+    anchors.rightMargin: 10
+    anchors.bottomMargin: 10
+    width: Math.max(0, parent.width - 190)
     horizontalAlignment: Text.AlignRight
     text: panel.info.note || ""
     color: "#475569"

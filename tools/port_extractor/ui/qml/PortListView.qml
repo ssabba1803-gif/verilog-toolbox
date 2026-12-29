@@ -19,7 +19,7 @@ Item {
     anchors.fill: parent
     visible: count > 0
     clip: true
-    spacing: 2
+    spacing: 1
     model: portExtractor.portsModel
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {

@@ -8,17 +8,17 @@ Item {
 
   ColumnLayout {
     anchors.fill: parent
-    spacing: 8
+    spacing: 5
     FolderHeader { ui: screen.ui }
     RowLayout {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      spacing: 12
+      spacing: 8
       ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredWidth: 500
         Layout.fillHeight: true
-        spacing: 6
+        spacing: 4
         ListView {
           id: list
           Layout.fillWidth: true

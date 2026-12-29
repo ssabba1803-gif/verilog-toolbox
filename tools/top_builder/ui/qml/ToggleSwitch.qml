@@ -5,15 +5,15 @@ Rectangle {
   property bool checked: false
   signal toggled(bool value)
 
-  width: 46
-  height: 26
-  radius: 13
+  width: 40
+  height: 22
+  radius: 11
   color: checked ? Theme.accentStrong : "#26FFFFFF"
 
   Rectangle {
-    width: 20
-    height: 20
-    radius: 10
+    width: 16
+    height: 16
+    radius: 8
     y: 3
     x: sw.checked ? sw.width - width - 3 : 3
     color: sw.checked ? Theme.accentDark : Theme.textMain

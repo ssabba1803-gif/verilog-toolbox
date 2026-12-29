@@ -25,7 +25,7 @@ Item {
   signal expandToggled()
   signal checkClicked()
 
-  height: 31 + (expanded ? detail.implicitHeight + 2 : 0)
+  height: 28 + (expanded ? detail.implicitHeight + 2 : 0)
   function tipText() {
     if (row.checkNote.length > 0) { return row.checkNote }
     if (row.status.length > 0) { return row.status }
@@ -35,7 +35,7 @@ Item {
   Rectangle {
     id: body
     width: row.width
-    height: 31
+    height: 28
     radius: 8
     color: row.active ? Theme.accentTint
         : (row.issue ? "#1AFBBF24"
@@ -58,7 +58,7 @@ Item {
   ConcatDetail {
     id: detail
     visible: row.expanded
-    x: 0; y: 33
+    x: 0; y: 30
     width: row.width
     items: row.concatItems
   }

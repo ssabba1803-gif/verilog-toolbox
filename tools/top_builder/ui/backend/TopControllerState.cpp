@@ -4,6 +4,7 @@
 #include <QUrl>
 
 void TopAppController::pushUi() {
+  rebuildDiagram();
   int recognized = 0;
   for (const top::FoundFile& f : last_.files) {
     if (f.recognized) { recognized += 1; }
@@ -45,6 +46,7 @@ void TopAppController::pushUi() {
   map.insert("reloadNote", reloadNote_);
   fillCheckUi(map);
   fillVerifyUi(map);
+  fillDiagramUi(map);
   map.insert("stubFolderUrl",
              folderPath_.isEmpty() ? QString()
                  : QUrl::fromLocalFile(folderPath_).toString());

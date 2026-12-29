@@ -36,7 +36,7 @@ ApplicationWindow {
     id: sidebar
     anchors.top: parent.top; anchors.bottom: parent.bottom
     anchors.left: parent.left
-    width: 248
+    width: 224
     tools: win.tools
     currentId: win.currentId
     onToolSelected: function (id) { win.currentId = id }
@@ -48,13 +48,13 @@ ApplicationWindow {
     tools: win.tools
     currentId: win.currentId
   }
-  // 도구 헤더 위 여백(맨 위 16px)만 덮는 투명 이동 띠.
+  // 도구 헤더 위 여백(맨 위 10px)만 덮는 투명 이동 띠.
   MouseArea {
     id: topDrag
     anchors.left: sidebar.right
     anchors.right: parent.right
     anchors.top: parent.top
-    height: 16
+    height: 10
     z: 100
     property bool moving: false
     onPressed: topDrag.moving = false

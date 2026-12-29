@@ -24,7 +24,7 @@ Rectangle {
   Flickable {
     id: flick
     anchors.fill: parent
-    anchors.margins: 8
+    anchors.margins: 4
     contentWidth: Math.max(width, width * viewport.zoom)
     contentHeight: Math.max(height, height * viewport.zoom)
     interactive: viewport.zoom > 1.0

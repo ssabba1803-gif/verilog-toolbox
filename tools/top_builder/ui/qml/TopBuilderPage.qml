@@ -5,36 +5,30 @@ import QtQuick.Layouts
 Item {
   id: page
   property var ui: topBuilder.ui
+
   Backdrop { anchors.fill: parent }
+
   ColumnLayout {
     anchors.fill: parent
-    anchors.margins: 20
-    spacing: 12
+    anchors.margins: 10
+    spacing: 6
+
     TopHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140
-      topName: page.ui.topName || ""
-      topNameError: page.ui.topNameError || ""
-      recentFiles: page.ui.recentFiles || []
-      onTopNameEdited: function (value) { topBuilder.setTopName(value) }
       onFolderRequested: dialogs.openFolder()
-      onRecentChosen: function (path) { topBuilder.openRecent(path) }
+      onExternalRequested: dialogs.openExternalVerify()
+      onL2TbRequested: dialogs.saveL2Tb()
+      onSaveRequested: dialogs.saveVerilog()
+      onSvgRequested: dialogs.saveSvg()
+      onStubRequested: dialogs.saveStubs()
+      onConstraintRequested: dialogs.saveConstraints()
+      onEditSaveRequested: editSaveDialog.opened = true
     }
     FolderBar {
-      visible: page.ui.hasFolder === true
       Layout.fillWidth: true
-      folderName: page.ui.folderName || ""
-      statusText: page.ui.statusText || ""
-      errorText: page.ui.errorText || ""
-      onFolderRequested: dialogs.openFolder()
-      onRebuildRequested: topBuilder.rebuild()
-    }
-    AutoReloadBar {
       visible: page.ui.hasFolder === true
-      Layout.fillWidth: true
-      autoReload: page.ui.autoReload === true
-      reloadNote: page.ui.reloadNote || ""
-      onToggled: function (v) { topBuilder.setAutoReload(v) }
+      ui: page.ui
     }
     WarningPanel {
       Layout.fillWidth: true
@@ -43,7 +37,8 @@ Item {
     }
     EmptyState {
       visible: page.ui.hasFolder !== true
-      Layout.fillWidth: true; Layout.fillHeight: true
+      Layout.fillWidth: true
+      Layout.fillHeight: true
       statusText: page.ui.statusText || ""
       errorText: page.ui.errorText || ""
       onFolderChosen: function (path) { topBuilder.openFolder(path) }
@@ -65,17 +60,20 @@ Item {
     StatusBadge {
       visible: page.ui.hasFolder === true
                && (page.ui.errorText || "").length > 0
-      kind: "error"; label: page.ui.errorText || ""
+      kind: "error"
+      label: page.ui.errorText || ""
       Layout.fillWidth: true
     }
   }
   AppDialogs { id: dialogs }
   ErrorDialog {
-    anchors.fill: parent; visible: page.ui.errorDialogOpen === true
+    anchors.fill: parent
+    visible: page.ui.errorDialogOpen === true
     onClosed: topBuilder.closeErrors()
   }
   EditSaveDialog {
-    id: editSaveDialog; anchors.fill: parent
+    id: editSaveDialog
+    anchors.fill: parent
     onSaveAsRequested: dialogs.saveEditsAs()
     onClosed: editSaveDialog.opened = false
   }

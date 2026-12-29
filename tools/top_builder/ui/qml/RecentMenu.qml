@@ -15,6 +15,7 @@ Item {
 
   PillButton {
     id: btn
+    implicitHeight: 28
     text: root.entries.length > 0 ? root.buttonText + " ▾" : root.buttonText
     enabled: root.entries.length > 0
     highlight: pop.visible

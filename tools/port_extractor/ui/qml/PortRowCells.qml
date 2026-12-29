@@ -6,9 +6,9 @@ RowLayout {
   id: cells
   property var host: null
 
-  anchors.leftMargin: 4
-  anchors.rightMargin: 6
-  spacing: 5
+  anchors.leftMargin: 2
+  anchors.rightMargin: 4
+  spacing: 4
 
   Item {
     Layout.preferredWidth: 14; Layout.preferredHeight: 18

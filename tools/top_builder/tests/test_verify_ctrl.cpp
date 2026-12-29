@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 #ifdef TOP_TEST_HAS_GUI
 #include <QFile>
+#include <QFileInfo>
 #include <QString>
 #include <QTemporaryDir>
+#include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
 #include "backend/TopAppController.h"
@@ -42,6 +44,27 @@ TEST(TopVerifyQt, ControllerRunsVerifyAndSavesReport) {
   QFile g(csv);
   ASSERT_TRUE(g.open(QIODevice::ReadOnly));
   EXPECT_TRUE(QString::fromUtf8(g.readAll()).startsWith("status,"));
+#endif
+}
+
+TEST(TopVerifyQt, ControllerBuildsDePselDiagramUi) {
+  vtest::ensureGuiApp();
+  TopAppController ctl;
+#ifndef TOP_HAS_OPENXLSX_TEST
+  GTEST_SKIP() << "OpenXLSX가 연결되지 않은 빌드";
+#else
+  ctl.openFolder(QString::fromUtf8(TOP_FIXTURE_DIR) + "/basic");
+  const QVariantMap ui = ctl.ui();
+  EXPECT_TRUE(ui.value("diagramHas").toBool());
+  EXPECT_EQ(ui.value("diagramUnconn").toInt(), 2);
+  const QString url = ui.value("diagramUrl").toString();
+  EXPECT_TRUE(QFileInfo::exists(QUrl(url).toLocalFile()));
+  EXPECT_TRUE(ui.value("diagramKey").toString().contains("|"));
+  ctl.toggleDiagramModule("su1_src");
+  EXPECT_EQ(ctl.ui().value("diagramSelected").toString(), "su1_src");
+  ctl.toggleDiagramModule("su1_src");
+  EXPECT_TRUE(ctl.ui().value("diagramSelected").toString().isEmpty());
+  ctl.copyDiagramSvg();
 #endif
 }
 #endif
