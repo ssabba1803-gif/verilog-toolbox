@@ -25,6 +25,7 @@ class VpeAppController : public QObject {
   QVariantList steps() const { return steps_; }
   QObject* portsModel() const; QObject* folder() const;
   Q_INVOKABLE void startPath(const QString& path);
+  Q_INVOKABLE void dropPath(const QString& path);
   Q_INVOKABLE void refresh();
   Q_INVOKABLE void chooseModule(const QString& name);
   Q_INVOKABLE void saveNow();

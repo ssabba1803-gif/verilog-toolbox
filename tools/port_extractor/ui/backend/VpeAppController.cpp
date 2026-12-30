@@ -11,7 +11,7 @@ VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   resetSteps();
   definesText_ = settings_.definesText();
   paramsText_ = settings_.paramsText();
-  statusText_ = "Verilog(.v) 파일을 선택하거나 끌어다 놓으세요";
+  statusText_ = "RTL 폴더를 열면 하위 .v/.sv 파일을 일괄 추출합니다";
 }
 
 VpeAppController::~VpeAppController() {

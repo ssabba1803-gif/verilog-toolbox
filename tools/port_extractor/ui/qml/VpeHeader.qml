@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// 상단 한 줄: 제목 · *.v → *.xlsx · 열기 · ▶ 실행(Excel 저장) · 새로고침 · Top · 저장 경로 · 설정.
+// 상단 한 줄: 제목 · *.v → *.xlsx · 폴더 열기 · ▶ 실행(Excel 저장) · 새로고침 · Top · 저장 경로 · 설정.
 RowLayout {
   id: bar
   property var ui: ({})
@@ -31,12 +31,6 @@ RowLayout {
   z: 50
   spacing: 6
 
-  FileDialog {
-    id: fileDialog
-    title: "Verilog 파일 선택"
-    nameFilters: ["Verilog (*.v *.sv)", "모든 파일 (*)"]
-    onAccepted: portExtractor.startPath(selectedFile)
-  }
   FolderDialog {
     id: folderDialog
     title: "일괄 추출할 Verilog 폴더 선택"
@@ -58,13 +52,9 @@ RowLayout {
     Layout.bottomMargin: 2
   }
   HeaderIconButton {
-    iconSource: "icons/file.svg"
-    tip: "파일 열기"
-    onClicked: fileDialog.open()
-  }
-  HeaderIconButton {
+    objectName: "headerFolderButton"
     iconSource: "icons/folder_open.svg"
-    tip: "폴더 열기"
+    tip: "폴더 열기 (RTL 폴더 일괄 추출)"
     onClicked: folderDialog.open()
   }
   RunButton {

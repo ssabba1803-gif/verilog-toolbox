@@ -47,7 +47,7 @@ void VpeAppController::reset() {
   selectedRows_.clear();
   copyNote_.clear();
   resetSteps();
-  statusText_ = "파일을 선택하거나 끌어다 놓으세요";
+  statusText_ = "RTL 폴더를 열면 하위 .v/.sv 파일을 일괄 추출합니다";
   pushUi();
   emit stepsChanged();
 }
