@@ -20,6 +20,35 @@ int ensureNode(Drawn& d, QHash<QString, int>& idx, const QString& id,
   return at;
 }
 
+void addEdges(Drawn& d, const QHash<QString, int>& idx,
+              const DePselSignal& s) {
+  QStringList fromIds;
+  QStringList toIds;
+  if (s.topType == QLatin1String("input")) { fromIds << "@TOP_IN"; }
+  else { fromIds = s.drivers; }
+  if (s.topType == QLatin1String("output")) { toIds << "@TOP_OUT"; }
+  else { toIds = s.loads; }
+  if (s.unconnected || fromIds.isEmpty() || toIds.isEmpty()) {
+    d.unconnNotes << s.name;
+    return;
+  }
+  for (const QString& f : fromIds) {
+    for (const QString& t : toIds) {
+      const int fi = idx.value(f, -1);
+      const int ti = idx.value(t, -1);
+      if (fi < 0 || ti < 0) { continue; }
+      EdgeLine e;
+      e.from = fi;
+      e.to = ti;
+      e.label = s.name;
+      e.apb = s.apb;
+      e.multi = s.multi;
+      e.fanout = s.fanout;
+      d.edges.append(e);
+    }
+  }
+}
+
 }  // namespace
 
 Drawn layoutDrawn(const DePselDiagram& dg, const QString& topName) {
@@ -28,8 +57,8 @@ Drawn layoutDrawn(const DePselDiagram& dg, const QString& topName) {
   bool needIn = false;
   bool needOut = false;
   for (const DePselSignal& s : dg.links) {
-    if (s.topType == "input") { needIn = true; }
-    if (s.topType == "output") { needOut = true; }
+    if (s.topType == QLatin1String("input")) { needIn = true; }
+    if (s.topType == QLatin1String("output")) { needOut = true; }
   }
   if (needIn) { ensureNode(d, idx, "@TOP_IN", "TOP In", topName, true); }
   for (const DePselModule& m : dg.modules) {
@@ -37,37 +66,12 @@ Drawn layoutDrawn(const DePselDiagram& dg, const QString& topName) {
     ensureNode(d, idx, m.instance, m.instance, m.moduleName, false);
   }
   if (needOut) { ensureNode(d, idx, "@TOP_OUT", "TOP Out", topName, true); }
-
-  for (const DePselSignal& s : dg.links) {
-    QStringList fromIds;
-    QStringList toIds;
-    if (s.topType == "input") { fromIds << "@TOP_IN"; }
-    else { fromIds = s.drivers; }
-    if (s.topType == "output") { toIds << "@TOP_OUT"; }
-    else { toIds = s.loads; }
-    const bool dangling = s.unconnected || fromIds.isEmpty() ||
-        toIds.isEmpty();
-    if (dangling) { d.unconnNotes << s.name; continue; }
-    for (const QString& f : fromIds) {
-      for (const QString& t : toIds) {
-        const int fi = idx.value(f, -1);
-        const int ti = idx.value(t, -1);
-        if (fi < 0 || ti < 0) { continue; }
-        EdgeLine e;
-        e.from = fi;
-        e.to = ti;
-        e.label = s.name;
-        e.apb = s.apb;
-        e.multi = s.multi;
-        e.fanout = s.fanout;
-        d.edges.append(e);
-      }
-    }
-  }
+  for (const DePselSignal& s : dg.links) { addEdges(d, idx, s); }
   for (const QString& u : dg.unconnected) { d.unconnNotes << u; }
-  placeSpine(d);
-  placeSide(d);
+  placeColumns(d);
+  placeBusZones(d);
   routeEdges(d);
+  placeLabels(d);
   return d;
 }
 

@@ -1,52 +1,58 @@
 #include <algorithm>
-#include <QList>
+#include <cmath>
 #include "generator/DePselInternal.h"
 
 namespace top {
 namespace dsvg {
 namespace {
 
-constexpr double kLaneLeft = 286.0;
-constexpr double kLaneRight = 611.0;
-constexpr double kLaneStep = 9.0;
-constexpr int kLanes = 8;
-constexpr double kGutterLeft = 319.0;
-constexpr double kGutterRight = 641.0;
-
-double arcSign(double x1, bool leftUsed, bool rightUsed) {
-  double sign = x1 <= kCenterX ? -1.0 : 1.0;
-  if (sign < 0.0 && leftUsed && !rightUsed) { sign = 1.0; }
-  if (sign > 0.0 && rightUsed && !leftUsed) { sign = -1.0; }
-  return sign;
+double slotY(const NodeBox& b, int total, int idx) {
+  if (total <= 1) { return b.y + b.h / 2.0; }
+  const double step = std::min(14.0, (b.h - 22.0) / (total - 1));
+  return b.y + b.h / 2.0 + (idx - (total - 1) / 2.0) * step;
 }
 
-double nudgeY(double y, QList<double>& used) {
-  double out = y;
-  bool hit = true;
-  int guard = 0;
-  while (hit && guard < 40) {
-    hit = false;
-    for (double v : used) {
-      if (std::abs(out - v) < 20.0) { out += 22.0; hit = true; }
-    }
-    guard += 1;
+// 인접 열: 열 사이 통로 안에서만 꺾는 직교(ㄱ자) Z 배선.
+void routeAdjacent(Drawn& d, EdgeLine& e, double x1, double x2, double y1,
+                   double y2, const QVector<int>& gapN, QVector<int>& gapI) {
+  const int g = d.nodes[e.from].layer;
+  const int lanes = std::max(1, gapN[g]);
+  const int li = gapI[g]++;
+  const double mid = (x1 + x2) / 2.0 +
+      (li - (lanes - 1) / 2.0) * 6.0;
+  const double m = std::max(x1 + 16.0, std::min(x2 - 16.0, mid));
+  if (std::abs(y1 - y2) < 0.8) {
+    e.pts.append(QPointF(x2, y2));
+    return;
   }
-  used.append(out);
-  return out;
+  e.pts.append(QPointF(m, y1));
+  e.pts.append(QPointF(m, y2));
+  e.pts.append(QPointF(x2, y2));
 }
 
-double slotOnSide(const NodeBox& b, int count, int i) {
-  if (count <= 1) { return b.y + b.h / 2.0; }
-  const double step = (b.h - 24.0) / (count - 1);
-  return b.y + 12.0 + step * i;
+// 여러 열을 건너뛰는 DE: 파이프라인 위쪽 통로(lane)로 우회한다.
+void routeSkip(Drawn& d, EdgeLine& e, double x1, double x2, double y1,
+               double y2, int lane) {
+  const double laneY = d.pipeTop - 14.0 - lane * kLaneStep;
+  e.pts.append(QPointF(x1 + 24.0, y1));
+  e.pts.append(QPointF(x1 + 24.0, laneY));
+  e.pts.append(QPointF(x2 - 24.0, laneY));
+  e.pts.append(QPointF(x2 - 24.0, y2));
+  e.pts.append(QPointF(x2, y2));
 }
 
-double anchorX(const NodeBox& b, bool useLeft) {
-  if (b.side < 0) { return b.x + b.w; }
-  if (b.side > 0) { return b.x; }
-  if (useLeft) { return b.x; }
-  return b.x + b.w;
+// 순환 등 뒤로 가는 예외 연결: 파이프라인 아래 통로로 우회한다.
+void routeBack(Drawn& d, EdgeLine& e, double x1, double x2, double y1,
+               double y2, int lane) {
+  const double laneY = d.pipeBottom + 12.0 + lane * 7.0;
+  e.pts.append(QPointF(x1 + 24.0, y1));
+  e.pts.append(QPointF(x1 + 24.0, laneY));
+  e.pts.append(QPointF(x2 - 24.0, laneY));
+  e.pts.append(QPointF(x2 - 24.0, y2));
+  e.pts.append(QPointF(x2, y2));
 }
+
+}  // namespace
 
 void routeDe(Drawn& d) {
   const int n = d.nodes.size();
@@ -54,95 +60,43 @@ void routeDe(Drawn& d) {
   QVector<int> inN = depFill(n, 0);
   QVector<int> outI = depFill(n, 0);
   QVector<int> inI = depFill(n, 0);
-  bool leftUsed = false;
-  bool rightUsed = false;
-  for (const NodeBox& b : d.nodes) {
-    if (b.side < 0) { leftUsed = true; }
-    if (b.side > 0) { rightUsed = true; }
-  }
+  QVector<int> gapN = depFill(n + 2, 0);
+  QVector<int> gapI = depFill(n + 2, 0);
   for (const EdgeLine& e : d.edges) {
     if (e.apb) { continue; }
     outN[e.from] += 1;
     inN[e.to] += 1;
+    if (d.nodes[e.to].layer - d.nodes[e.from].layer == 1) {
+      gapN[d.nodes[e.from].layer] += 1;
+    }
   }
+  int longI = 0;
+  int backI = 0;
   for (EdgeLine& e : d.edges) {
     if (e.apb) { continue; }
     const NodeBox& a = d.nodes[e.from];
     const NodeBox& b = d.nodes[e.to];
-    const int oi = outI[e.from]++;
-    const int ii = inI[e.to]++;
-    e.x1 = a.x + a.w * (oi + 1.0) / (outN[e.from] + 1.0);
-    e.y1 = a.y + a.h;
-    e.x2 = b.x + b.w * (ii + 1.0) / (inN[e.to] + 1.0);
-    e.y2 = b.y;
+    const double x1 = a.x + a.w;
+    const double x2 = b.x;
+    const double y1 = slotY(a, outN[e.from], outI[e.from]++);
+    const double y2 = slotY(b, inN[e.to], inI[e.to]++);
+    const int span = b.layer - a.layer;
+    e.pts.clear();
+    e.pts.append(QPointF(x1, y1));
     e.arrow = 0;
-    const double span = e.y2 - e.y1;
-    const int jump = b.layer - a.layer;
-    if (jump > 1) {
-      const double bulge = a.w / 2.0 + 46.0;
-      const double sign = arcSign(e.x1, leftUsed, rightUsed);
-      e.arc = true;
-      e.c1x = e.x1 + sign * bulge;
-      e.c1y = e.y1 + span * 0.35;
-      e.c2x = e.x2 + sign * bulge;
-      e.c2y = e.y2 - span * 0.35;
-    } else {
-      const double dy = std::max(20.0, std::min(52.0, span * 0.42));
-      e.c1x = e.x1;
-      e.c1y = e.y1 + dy;
-      e.c2x = e.x2;
-      e.c2y = e.y2 - dy;
+    if (span == 1) {
+      routeAdjacent(d, e, x1, x2, y1, y2, gapN, gapI);
+      continue;
     }
-    e.lx = (e.x1 + 3.0 * e.c1x + 3.0 * e.c2x + e.x2) / 8.0;
-    e.ly = (e.y1 + 3.0 * e.c1y + 3.0 * e.c2y + e.y2) / 8.0;
+    if (span > 1) {
+      routeSkip(d, e, x1, x2, y1, y2, longI % 6);
+      longI += 1;
+      continue;
+    }
+    routeBack(d, e, x1, x2, y1, y2, backI % 3);
+    backI += 1;
   }
 }
-
-void routeApb(Drawn& d) {
-  const int n = d.nodes.size();
-  QVector<int> outN = depFill(n, 0);
-  QVector<int> inN = depFill(n, 0);
-  QVector<int> outI = depFill(n, 0);
-  QVector<int> inI = depFill(n, 0);
-  for (const EdgeLine& e : d.edges) {
-    if (!e.apb) { continue; }
-    outN[e.from] += 1;
-    inN[e.to] += 1;
-  }
-  int seqL = 0;
-  int seqR = 0;
-  int both = 0;
-  QList<double> labL;
-  QList<double> labR;
-  for (EdgeLine& e : d.edges) {
-    if (!e.apb) { continue; }
-    const NodeBox& a = d.nodes[e.from];
-    const NodeBox& b = d.nodes[e.to];
-    bool useLeft = a.side <= 0 && b.side <= 0;
-    if (a.side > 0 || b.side > 0) { useLeft = false; }
-    if (a.side == 0 && b.side == 0) {
-      useLeft = (both % 2) == 0;
-      both += 1;
-    }
-    const int oi = outI[e.from]++;
-    const int ii = inI[e.to]++;
-    e.y1 = slotOnSide(a, outN[e.from], oi);
-    e.y2 = slotOnSide(b, inN[e.to], ii);
-    e.x1 = anchorX(a, useLeft);
-    e.x2 = anchorX(b, useLeft);
-    e.arrow = (e.x2 <= b.x + 0.5) ? 1 : -1;
-    const int seq = useLeft ? seqL++ : seqR++;
-    const double base = useLeft ? kLaneLeft : kLaneRight;
-    e.laneX = base + (seq % kLanes) * kLaneStep;
-    e.lx = useLeft ? kGutterLeft : kGutterRight;
-    if (useLeft) { e.ly = nudgeY(e.y2, labL); }
-    else { e.ly = nudgeY(e.y2, labR); }
-  }
-}
-
-}  // namespace
-
-void routeEdges(Drawn& d) { routeDe(d); routeApb(d); }
 
 }  // namespace dsvg
 }  // namespace top
