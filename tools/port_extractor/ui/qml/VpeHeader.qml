@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// 상단 한 줄: 제목 · *.v → *.xlsx · 열기/저장/새로고침 아이콘 · Top · 저장 경로 · 설정.
+// 상단 한 줄: 제목 · *.v → *.xlsx · 열기 · ▶ 실행(Excel 저장) · 새로고침 · Top · 저장 경로 · 설정.
 RowLayout {
   id: bar
   property var ui: ({})
@@ -67,11 +67,12 @@ RowLayout {
     tip: "폴더 열기"
     onClicked: folderDialog.open()
   }
-  HeaderIconButton {
+  RunButton {
     objectName: "headerExportButton"
-    iconSource: "icons/excel_save.svg"
-    tip: "Excel 저장"
-    enabled: bar.canSave
+    canRun: bar.canSave
+    tipText: bar.folderMode
+        ? "▶ 실행: 체크한 파일 일괄 추출 · Excel 저장"
+        : "▶ 실행: 포트 추출 · Excel 저장"
     onClicked: portExtractor.saveCurrent()
   }
   HeaderIconButton {
