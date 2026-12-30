@@ -8,6 +8,7 @@ class BackendQtTest : public QObject {
   Q_OBJECT
  private slots:
   void vpeControllerState();
+  void vpeFolderOutputDir();
   void previewModelSearch();
   void previewFilterAndCounts();
   void previewCheckAndConcat();

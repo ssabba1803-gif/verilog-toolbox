@@ -6,6 +6,9 @@ SettingsStore::SettingsStore()
     : s_(QSettings::NativeFormat, QSettings::UserScope, "SolSol",
          "VerilogPortExtractor") {}
 
+SettingsStore::SettingsStore(const QString& iniPath)
+    : s_(iniPath, QSettings::IniFormat) {}
+
 QString SettingsStore::definesText() const {
   return s_.value("advanced/defines").toString();
 }
@@ -20,14 +23,6 @@ QString SettingsStore::lastDir() const {
 
 QString SettingsStore::outputDir() const {
   return s_.value("outputDir").toString();
-}
-
-void SettingsStore::setDefinesText(const QString& v) {
-  s_.setValue("advanced/defines", v);
-}
-
-void SettingsStore::setParamsText(const QString& v) {
-  s_.setValue("advanced/parameters", v);
 }
 
 void SettingsStore::setLastDir(const QString& v) { s_.setValue("lastDir", v); }

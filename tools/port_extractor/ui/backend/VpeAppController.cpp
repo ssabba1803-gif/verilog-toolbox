@@ -9,8 +9,6 @@ VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   preview_ = new PreviewModel(this);
   folder_ = new VpeFolderController(&settings_, this);
   resetSteps();
-  definesText_ = settings_.definesText();
-  paramsText_ = settings_.paramsText();
   statusText_ = "RTL 폴더를 열면 하위 .v/.sv 파일을 일괄 추출합니다";
 }
 
@@ -37,8 +35,6 @@ QVariantMap VpeAppController::ui() const {
   m["copyNote"] = copyNote_;
   m["moduleChoiceOpen"] = moduleChoiceOpen_;
   m["candidates"] = candidates_;
-  m["definesText"] = definesText_;
-  m["paramsText"] = paramsText_;
   m["hasInput"] = !inputPath_.isEmpty();
   m["inputPath"] = inputPath_;
   m["canRefresh"] = !inputPath_.isEmpty() || screen_ == "folder";
@@ -67,8 +63,8 @@ vpe::ExtractConfig VpeAppController::buildConfig(const QString& path) const {
   vpe::ExtractConfig cfg;
   cfg.inputFiles = {path.toStdString()};
   cfg.allowSvExtension = true;  // 단일 선택에서도 .v/.sv 모두 허용
-  cfg.defines = vpe::parseDefineItems(definesText_);
-  cfg.parameterOverrides = vpe::parseParamItems(paramsText_);
+  cfg.defines = vpe::parseDefineItems(settings_.definesText());
+  cfg.parameterOverrides = vpe::parseParamItems(settings_.paramsText());
   const QString lastDir = settings_.outputDir();
   if (!lastDir.isEmpty() && QFileInfo(lastDir).isDir()) {
     cfg.outputDir = lastDir.toStdString();

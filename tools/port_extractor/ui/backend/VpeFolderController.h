@@ -23,8 +23,10 @@ class VpeFolderController : public QObject {
   QVariantMap ui() const { return ui_; }
 
   Q_INVOKABLE void openFolder(const QString& pathOrUrl);
+  void reloadFolder();  // 새로고침: 수동으로 바꿔 둔 출력 폴더 유지
   Q_INVOKABLE void setItemChecked(int index, bool checked);
   Q_INVOKABLE void selectAll(bool checked);
+  Q_INVOKABLE void setOutputDir(const QString& pathOrUrl);
   Q_INVOKABLE void saveBatch();
   Q_INVOKABLE void reset();
   Q_INVOKABLE void setTopChoice(const QString& module);
@@ -50,6 +52,7 @@ class VpeFolderController : public QObject {
   vpe::ExtractConfig baseConfig() const;
   void clearState();
   void pushUi();
+  void openFolderRescan(const QString& pathOrUrl, bool keepOutput);
   void applyScan(const QString& folder);
   QString shortReason(const std::string& code, const std::string& msg,
                       int line) const;

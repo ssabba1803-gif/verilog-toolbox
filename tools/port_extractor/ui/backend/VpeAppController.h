@@ -30,6 +30,7 @@ class VpeAppController : public QObject {
   Q_INVOKABLE void chooseModule(const QString& name);
   Q_INVOKABLE void saveNow();
   Q_INVOKABLE void saveCurrent();
+  Q_INVOKABLE void setSaveDir(const QString& pathOrUrl);
   Q_INVOKABLE void recompute();
   Q_INVOKABLE void reset();
   Q_INVOKABLE void showModule(int index);
@@ -41,7 +42,6 @@ class VpeAppController : public QObject {
   Q_INVOKABLE QVariantMap checkSnippet(int visibleRow) const;
   Q_INVOKABLE QVariantMap checkSnippetForPort(int portIndex) const;
   Q_INVOKABLE void openPath(const QString& kind);
-  Q_INVOKABLE void setOption(const QString& key, const QVariant& value);
   Q_INVOKABLE void chooseTopInstance(int index);
  signals:
   void uiChanged();
@@ -72,7 +72,6 @@ class VpeAppController : public QObject {
   QString warningDetails_;
   QString logText_, moduleLabel_, copyNote_;
   QString excelPath_, folderPath_, inputPath_;
-  QString definesText_, paramsText_;
   QStringList candidates_, moduleNames_, logLines_;
   QList<int> selectedRows_;
   QVariantList steps_;
