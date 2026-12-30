@@ -29,6 +29,15 @@ TEST(FpgaCode, FourStatesAndResetReplication) {
   EXPECT_TRUE(c.contains("(* dont_touch = \"true\" *) reg PRESETn1;"));
   EXPECT_TRUE(c.contains("always @(posedge clk or negedge rstn)"));
   EXPECT_TRUE(c.contains("always @(posedge clk or negedge PRESETn)"));
+  // 해제 분기는 상수 1'b1이 아니라 각 base(rstn/PRESETn)를 대입한다.
+  EXPECT_TRUE(c.contains("rstn1 <= rstn;")) << c.toStdString();
+  EXPECT_TRUE(c.contains("rstn4 <= rstn;")) << c.toStdString();
+  EXPECT_TRUE(c.contains("PRESETn1 <= PRESETn;")) << c.toStdString();
+  EXPECT_TRUE(c.contains("PRESETn4 <= PRESETn;")) << c.toStdString();
+  EXPECT_FALSE(c.contains("rstn1 <= 1'b1;"));
+  EXPECT_FALSE(c.contains("rstn4 <= 1'b1;"));
+  EXPECT_FALSE(c.contains("PRESETn1 <= 1'b1;"));
+  EXPECT_FALSE(c.contains("PRESETn4 <= 1'b1;"));
   // 3) MS_ctrl|NO_PORT: 포트 선언과 연결이 `ifndef USE_FPGA로 생략.
   EXPECT_TRUE(c.contains("`ifndef USE_FPGA"));
   EXPECT_TRUE(hasCode(c, ", input  [7:0] MS_ctrl") ||
