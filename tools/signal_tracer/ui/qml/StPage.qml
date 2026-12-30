@@ -6,10 +6,29 @@ Item {
   property var ui: signalTracer.ui
   property var load: signalTracer.load
   property bool codeOpen: false
-  function toggleCode() {
-    page.codeOpen = !page.codeOpen
-    if (page.codeOpen) { signalTracer.ensureCodeView() }
+  property real codeW: 0
+  property real codeH: 0
+
+  function clampCode() {
+    const maxW = page.width - 8
+    const minW = Math.min(480, maxW)
+    const minH = Math.min(300, page.height)
+    page.codeW = Math.max(minW, Math.min(maxW, page.codeW))
+    page.codeH = Math.max(minH, Math.min(page.height, page.codeH))
   }
+  function toggleCode() {
+    if (!page.codeOpen && page.codeW <= 0) {
+      page.codeW = Math.min(1280, Math.max(480, page.width * 0.94))
+      page.codeH = page.height
+    }
+    page.codeOpen = !page.codeOpen
+    if (page.codeOpen) {
+      page.clampCode()
+      signalTracer.ensureCodeView()
+    }
+  }
+  onWidthChanged: if (page.codeOpen) { page.clampCode() }
+  onHeightChanged: if (page.codeOpen) { page.clampCode() }
 
   Component.onCompleted: signalTracer.autoUseHierarchyCache()
   Connections {
@@ -26,8 +45,6 @@ Item {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       ui: page.ui
-      onCacheRequested: signalTracer.useHierarchyCache()
-      onFolderRequested: dialogs.openFolder()
     }
     StLoadPanel {
       Layout.fillWidth: true
@@ -62,11 +79,16 @@ Item {
       StCodePicker {
         visible: page.codeOpen
         anchors.right: parent.right
-        anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: Math.min(820, parent.width * 0.77)
+        width: page.codeW
+        height: page.codeH
         view: signalTracer.codeView
         onCloseRequested: page.codeOpen = false
+        onResized: function (w, h) {
+          page.codeW = w
+          page.codeH = h
+          page.clampCode()
+        }
       }
     }
   }

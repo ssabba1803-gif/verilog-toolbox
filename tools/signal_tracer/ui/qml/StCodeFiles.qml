@@ -47,6 +47,7 @@ Item {
       clip: true
       spacing: 2
       model: files.shown()
+      ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
       delegate: Rectangle {
         property string filePath: modelData.path
         width: listView.width

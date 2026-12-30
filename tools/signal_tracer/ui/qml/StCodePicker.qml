@@ -1,35 +1,49 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 // [코드에서 선택] 패널: 왼쪽 파일 목록 + 오른쪽 원문(신호 클릭 → 즉시 추적).
+// 경계 손잡이로 창 크기를, 가운데 핸들로 파일 목록 폭을 조절한다.
 GlassPanel {
   id: picker
   objectName: "stCodePicker"
   property var view: ({})
   signal closeRequested()
+  signal resized(real newWidth, real newHeight)
 
   strong: true
   solid: true
 
-  RowLayout {
+  SplitView {
     anchors.fill: parent
     anchors.margins: 12
-    spacing: 12
+    orientation: Qt.Horizontal
+    handle: Rectangle {
+      implicitWidth: 8
+      radius: 4
+      color: SplitHandle.pressed ? Theme.accentPressed
+           : (SplitHandle.hovered ? Theme.accent : "#2F3346")
+      Rectangle {
+        anchors.centerIn: parent
+        width: 3
+        height: 44
+        radius: 1.5
+        color: SplitHandle.pressed || SplitHandle.hovered
+               ? Theme.accentDark : "#6B7280"
+      }
+    }
     StCodeFiles {
-      Layout.preferredWidth: 220
-      Layout.fillHeight: true
+      SplitView.preferredWidth: 260
+      SplitView.minimumWidth: 150
+      SplitView.fillHeight: true
       list: signalTracer.codeFiles || []
       currentRel: picker.view.relPath || ""
       onFileChosen: function (idx) { signalTracer.pickCodeFile(idx) }
     }
-    Rectangle {
-      Layout.preferredWidth: 1
-      Layout.fillHeight: true
-      color: "#22FFFFFF"
-    }
     ColumnLayout {
-      Layout.fillWidth: true
-      Layout.fillHeight: true
+      SplitView.fillWidth: true
+      SplitView.minimumWidth: 320
+      SplitView.fillHeight: true
       spacing: 6
       RowLayout {
         Layout.fillWidth: true
@@ -80,5 +94,11 @@ GlassPanel {
         lines: picker.view.lines || []
       }
     }
+  }
+
+  StResizeHandles {
+    anchors.fill: parent
+    target: picker
+    onResized: function (w, h) { picker.resized(w, h) }
   }
 }
