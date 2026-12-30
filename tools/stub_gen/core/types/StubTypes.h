@@ -12,7 +12,8 @@ struct Port {
   QString name;
   Dir dir = Dir::Input;
   bool isReg = false;
-  QString range;      // "[7:0]" 또는 빈 문자열
+  bool isSigned = false;
+  QString range;      // "[7:0]"·"[3:0][7:0]" 또는 빈 문자열
   int widthBits = 1;  // 0이면 파라미터 폭(미확정)
   QString widthExpr;  // 복제에 쓸 폭: "8", "WIDTH" 등
 };
@@ -30,6 +31,7 @@ struct StubDesign {
   QString moduleName;
   bool ansi = true;         // ANSI 포트 목록이면 헤더에 선언 포함
   QString headerText;      // "module ... (" ... ");" 원문 그대로
+  QStringList preamble;    // module 앞 `define/`timescale/`include 줄
   QStringList extraDecls;  // 본문의 parameter/localparam 선언 유지
   QVector<Port> ports;
   QStringList clockCandidates;

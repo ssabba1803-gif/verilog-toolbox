@@ -3,23 +3,42 @@
 namespace stub {
 namespace {
 
+QString baseName(const QString& outName) {
+  QString b = outName;
+  if (b.endsWith(QStringLiteral("_out"))) { b.chop(4); }
+  else if (b.endsWith(QStringLiteral("_o"))) { b.chop(2); }
+  else if (b.endsWith(QStringLiteral("_q"))) { b.chop(2); }
+  else if (b.endsWith(QStringLiteral("_d"))) { b.chop(2); }
+  else if (b.startsWith(QStringLiteral("out_"))) { b = b.mid(4); }
+  else if (b.startsWith(QStringLiteral("o_"))) { b = b.mid(2); }
+  else if (b.endsWith(QStringLiteral("out")) && b.size() > 3) { b.chop(3); }
+  else { return QString(); }
+  return b;
+}
+
 QStringList partnerNames(const QString& outName) {
   QStringList cands;
   if (outName.endsWith(QStringLiteral("_o"))) {
-    cands << outName.left(outName.size() - 2) + QStringLiteral("_i");
+    const QString base = outName.left(outName.size() - 2);
+    cands << base + QStringLiteral("_i") << base + QStringLiteral("_in");
   }
   if (outName.endsWith(QStringLiteral("_out"))) {
-    cands << outName.left(outName.size() - 4) + QStringLiteral("_in");
+    const QString base = outName.left(outName.size() - 4);
+    cands << base + QStringLiteral("_in") << base;
   }
   if (outName.startsWith(QStringLiteral("o_"))) {
-    cands << QStringLiteral("i_") + outName.mid(2);
+    const QString base = outName.mid(2);
+    cands << QStringLiteral("i_") + base << base;
   }
   if (outName.startsWith(QStringLiteral("out_"))) {
-    cands << QStringLiteral("in_") + outName.mid(4);
+    const QString base = outName.mid(4);
+    cands << QStringLiteral("in_") + base << base;
   }
   if (outName.endsWith(QStringLiteral("out")) && outName.size() > 3) {
     cands << outName.left(outName.size() - 3) + QStringLiteral("in");
   }
+  const QString base = baseName(outName);
+  if (!base.isEmpty() && !cands.contains(base)) { cands << base; }
   return cands;
 }
 
@@ -30,12 +49,25 @@ const Port* findInput(const QVector<Port>& ports, const QString& name) {
   return nullptr;
 }
 
+bool widthClash(const QVector<Port>& ports, const QString& outName,
+                const Port& in) {
+  if (in.widthBits <= 0) { return false; }
+  for (const Port& p : ports) {
+    if (p.dir != Dir::Output || p.name != outName) { continue; }
+    return p.widthBits > 0 && p.widthBits != in.widthBits;
+  }
+  return false;
+}
+
 }  // namespace
 
 QString videoPartner(const QString& outName, const QVector<Port>& ports) {
   for (const QString& cand : partnerNames(outName)) {
     if (clockScoreOf(cand) >= 0 || resetScoreOf(cand) >= 0) { continue; }
-    if (findInput(ports, cand) != nullptr) { return cand; }
+    const Port* in = findInput(ports, cand);
+    if (in == nullptr) { continue; }
+    if (widthClash(ports, outName, *in)) { continue; }
+    return cand;
   }
   return QString();
 }

@@ -12,7 +12,7 @@ TbAppController::TbAppController(QObject* parent) : QObject(parent) {
 QString TbAppController::normalizePath(const QString& pathOrUrl) const {
   const QUrl url(pathOrUrl);
   if (url.isLocalFile()) { return url.toLocalFile(); }
-  return pathOrUrl;
+  return pathOrUrl.trimmed();
 }
 
 void TbAppController::pushUi() {

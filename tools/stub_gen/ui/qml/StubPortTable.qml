@@ -8,6 +8,17 @@ GlassPanel {
   signal modeChosen(string port, string mode)
   signal inputChosen(string port, string input)
 
+  // 가장 긴 폭 문자열([DATA_W-1:0] 등)이 잘리지 않을 만큼 폭 열을 넓힌다.
+  readonly property int widthColW: {
+    var outs = panel.ui.outputs || []
+    var maxLen = 1
+    for (var i = 0; i < outs.length; ++i) {
+      var t = (outs[i].widthText || "1") + ""
+      if (t.length > maxLen) { maxLen = t.length }
+    }
+    return Math.min(116, Math.max(46, Math.round(maxLen * 6.8) + 8))
+  }
+
   strong: true
 
   ColumnLayout {
@@ -45,7 +56,7 @@ GlassPanel {
         text: "폭"
         color: Theme.textDim
         font.pixelSize: 10
-        Layout.preferredWidth: 58
+        Layout.preferredWidth: panel.widthColW
       }
       Text {
         text: "모드"
@@ -60,7 +71,18 @@ GlassPanel {
         Layout.preferredWidth: 132
       }
     }
+    Text {
+      visible: (panel.ui.outputs || []).length === 0
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      horizontalAlignment: Text.AlignHCenter
+      verticalAlignment: Text.AlignVCenter
+      text: "출력(output) 포트가 없습니다.\n이 모듈은 스텁 본문이 비어 있습니다."
+      color: Theme.textDim
+      font.pixelSize: 12
+    }
     ListView {
+      visible: (panel.ui.outputs || []).length > 0
       Layout.fillWidth: true
       Layout.fillHeight: true
       clip: true
@@ -69,6 +91,7 @@ GlassPanel {
       delegate: StubPortRow {
         width: ListView.view.width
         info: modelData
+        widthColW: panel.widthColW
         inputOptions: panel.ui.inputOptions || []
         onModeChosen: function (m) {
           panel.modeChosen(modelData.name, m)

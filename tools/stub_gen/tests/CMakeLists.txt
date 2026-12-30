@@ -4,6 +4,8 @@ set(STUB_TEST_SOURCES
   "test_stub_gen.cpp"
   "test_stub_override.cpp"
   "test_stub_lint_dump.cpp"
+  "test_stub_edges.cpp"
+  "test_stub_edges2.cpp"
   "stub_test_util.h"
   "lint_dump_util.h"
 )

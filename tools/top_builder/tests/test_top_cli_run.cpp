@@ -59,6 +59,16 @@ TEST(TopCliRun, GenerateVerifyReportAndExternalVerify) {
 #endif
 }
 
+TEST(TopCliRun, MissingInputPathIsReportedClearly) {
+  const QString missing =
+      QString::fromUtf8(TOP_FIXTURE_DIR) + "/no_such_folder";
+  const auto r = top::verify::executeTopBuildCli({"--excel", missing});
+  EXPECT_EQ(r.exitCode, 2);
+  EXPECT_TRUE(r.output.contains("찾을 수 없습니다"))
+      << r.output.toStdString();
+  EXPECT_TRUE(r.output.contains("[PC 환경 확인]"));
+}
+
 TEST(TopCliRun, StrictTreatsManualAsFail) {
 #ifndef TOP_HAS_OPENXLSX_TEST
   GTEST_SKIP() << "OpenXLSX가 연결되지 않은 빌드";

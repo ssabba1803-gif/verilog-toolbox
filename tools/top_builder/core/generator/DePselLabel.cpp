@@ -60,6 +60,23 @@ QRectF clampRect(const Drawn& d, const QRectF& r) {
   return QRectF(x, y, r.width(), r.height());
 }
 
+// PSEL 낙하선의 세로 구간을 얇은 장애물 사각형으로 모은다.
+void collectApbLines(const Drawn& d, QVector<QRectF>& lines) {
+  for (const EdgeLine& e : d.edges) {
+    if (!e.apb) { continue; }
+    const int n = static_cast<int>(e.pts.size());
+    const int from = std::max(1, std::min(e.dropFrom, n - 1));
+    for (int i = from + 1; i < n; ++i) {
+      const QPointF a = e.pts.at(i - 1);
+      const QPointF b = e.pts.at(i);
+      if (std::abs(a.x() - b.x()) > 0.5) { continue; }
+      const double y0 = std::min(a.y(), b.y());
+      const double y1 = std::max(a.y(), b.y());
+      lines.append(QRectF(a.x() - 1.5, y0, 3.0, y1 - y0));
+    }
+  }
+}
+
 }  // namespace
 
 // 모든 신호 라벨 뒤에 흰 알약(halo)을 깔고, 박스·다른 라벨과 겹치면
@@ -71,21 +88,33 @@ void placeLabels(Drawn& d) {
     taken.append(QRectF(nb.x - 4.0, nb.y - 4.0,
                         nb.w + 8.0, nb.h + 8.0));
   }
+  QVector<QRectF> apbLines;
+  collectApbLines(d, apbLines);
   for (EdgeLine& e : d.edges) {
     const QString text = edgeLabelText(e);
     e.lw = std::max(30.0, textPx(text, kLabelFs) + 14.0);
     e.lh = kLabelH;
     const QPointF c = anchorOf(d, e);
     QRectF chosen = clampRect(d, centerRect(c, e.lw, e.lh));
+    QRectF fallback;
+    bool hasFallback = false;
+    bool clean = false;
     for (int k = 0; k < 25; ++k) {
       const double step = static_cast<double>((k + 1) / 2);
       const double dy = (k % 2 == 1 ? 24.0 : -24.0) * step;
       const QRectF r =
           clampRect(d, centerRect(c + QPointF(0.0, dy), e.lw, e.lh));
       if (hitsAny(r, taken)) { continue; }
+      if (!hasFallback) {
+        fallback = r;
+        hasFallback = true;
+      }
+      if (!e.apb && hitsAny(r, apbLines)) { continue; }
       chosen = r;
+      clean = true;
       break;
     }
+    if (!clean && hasFallback) { chosen = fallback; }
     e.lx = chosen.center().x();
     e.ly = chosen.center().y();
     taken.append(chosen.adjusted(-2.0, -2.0, 2.0, 2.0));

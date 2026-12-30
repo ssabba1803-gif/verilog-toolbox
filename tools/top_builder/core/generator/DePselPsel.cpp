@@ -65,7 +65,7 @@ void routePsel(Drawn& d) {
       continue;
     }
     if (b.zone == 1 && coveredAbove(d, e.to, lx)) {
-      const double xg = b.x - kColGap / 2.0;
+      const double xg = b.x - 12.0;
       const double my = b.y + b.h / 2.0;
       e.pts.append(QPointF(xg, d.busY));
       e.pts.append(QPointF(xg, my));

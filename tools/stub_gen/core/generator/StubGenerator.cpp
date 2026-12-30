@@ -40,8 +40,7 @@ void emitConst(QStringList& lines, const Port& p, const QString& value,
 }
 
 void emitFf(QStringList& lines, const Port& p, const QString& src,
-            const GenOptions& opt) {
-  const QString target = p.isReg ? p.name : p.name + QStringLiteral("_q");
+            const GenOptions& opt, const QString& target) {
   if (opt.reset.isEmpty()) {
     lines << QStringLiteral("  always @(posedge %1) begin").arg(opt.clock);
     lines << QStringLiteral("    %1 <= %2;").arg(target, src);
@@ -68,6 +67,7 @@ namespace gen {
 
 QString regDecl(const Port& p, const QString& name) {
   QString s = QStringLiteral("  reg ");
+  if (p.isSigned) { s += QStringLiteral("signed "); }
   if (!p.range.isEmpty()) { s += p.range + QLatin1Char(' '); }
   return s + name + QLatin1Char(';');
 }
@@ -75,8 +75,19 @@ QString regDecl(const Port& p, const QString& name) {
 QString portDecl(const Port& p) {
   QString s = QStringLiteral("  ") + dirWord(p.dir);
   if (p.isReg) { s += QStringLiteral(" reg"); }
+  if (p.isSigned) { s += QStringLiteral(" signed"); }
   if (!p.range.isEmpty()) { s += QLatin1Char(' ') + p.range; }
   return s + QLatin1Char(' ') + p.name + QLatin1Char(';');
+}
+
+QString ffName(const StubDesign& d, const Port& p) {
+  const QString base = p.name + QStringLiteral("_q");
+  if (findPort(d, base) == nullptr) { return base; }
+  for (int i = 2; i < 100; ++i) {
+    const QString cand = base + QString::number(i);
+    if (findPort(d, cand) == nullptr) { return cand; }
+  }
+  return base + QStringLiteral("_ff");
 }
 
 bool needsReg(const StubDesign& d, const Port& p, const OutputSetting& s,
@@ -91,7 +102,8 @@ void emitSetting(QStringList& lines, const StubDesign& d, const Port& p,
   const bool ff = s.mode == Mode::Ff1Clk;
   const bool srcOk = usableSource(d, s.sourceInput);
   if (ff && !opt.clock.isEmpty() && srcOk) {
-    emitFf(lines, p, s.sourceInput, opt);
+    const QString target = p.isReg ? p.name : gen::ffName(d, p);
+    emitFf(lines, p, s.sourceInput, opt, target);
     return;
   }
   if (ff) {

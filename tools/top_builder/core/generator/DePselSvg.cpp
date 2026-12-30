@@ -92,7 +92,8 @@ QString buildDePselSvg(const QString& topName, const DePselDiagram& dg,
         num(d.width - 24.0) + "\" y2=\"" + num(d.splitY) +
         "\" stroke=\"#E2E8F0\" stroke-width=\"1\" stroke-dasharray=\"4 4\""
         "/>\n";
-    addText(o, 32, d.splitY + 17, "start", 11, "#64748B", false,
+    const double capX = d.hasBottomRail ? d.trunkX + 14.0 : 32.0;
+    addText(o, capX, d.splitY + 22, "start", 11, "#64748B", false,
             "APB / PSEL 전용 블록 (DE 없음 — 데이터 파이프라인과 분리)");
   }
   emitBusSvg(o, d, highlight);

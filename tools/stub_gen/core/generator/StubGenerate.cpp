@@ -22,6 +22,7 @@ QString generateStub(const StubDesign& design, const GenOptions& opt) {
   if (!opt.sourceLabel.isEmpty()) {
     lines << QStringLiteral("// Source: %1").arg(opt.sourceLabel);
   }
+  for (const QString& pre : design.preamble) { lines << pre; }
   lines << design.headerText;
   for (const QString& decl : design.extraDecls) {
     lines << QStringLiteral("  ") + decl;
@@ -35,7 +36,7 @@ QString generateStub(const StubDesign& design, const GenOptions& opt) {
     if (p.dir != Dir::Output) { continue; }
     const OutputSetting s = settingFor(opt.outputs, p.name);
     if (gen::needsReg(design, p, s, opt)) {
-      lines << gen::regDecl(p, p.name + QStringLiteral("_q"));
+      lines << gen::regDecl(p, gen::ffName(design, p));
     }
   }
   for (const Port& p : design.ports) {
