@@ -12,8 +12,7 @@ const char* kUsage =
     "verilog_toolbox [--version|-v] [--help|-h]\n"
     "verilog_toolbox --popup <tool> <path>\n"
     "  <tool>: port_extractor | top_builder | tb_generator |\n"
-    "          apb_reg_generator | apb_demux_gen | mem_wrapper |\n"
-    "          hierarchy_extractor | signal_tracer\n";
+    "          stub_gen | hierarchy_extractor | signal_tracer\n";
 }  // namespace
 
 const char* usageText() { return kUsage; }
@@ -45,13 +44,10 @@ QString normalizeToolId(const QString& raw) {
       {QStringLiteral("top_gen"), QStringLiteral("top_builder")},
       {QStringLiteral("tb_generator"), QStringLiteral("tb_generator")},
       {QStringLiteral("tb_gen"), QStringLiteral("tb_generator")},
-      {QStringLiteral("apb_reg_generator"),
-       QStringLiteral("apb_reg_generator")},
-      {QStringLiteral("apb_reg"), QStringLiteral("apb_reg_generator")},
-      {QStringLiteral("apb_demux_gen"), QStringLiteral("apb_demux_gen")},
-      {QStringLiteral("apb_demux"), QStringLiteral("apb_demux_gen")},
-      {QStringLiteral("mem_wrapper"), QStringLiteral("mem_wrapper")},
-      {QStringLiteral("mem_wrap"), QStringLiteral("mem_wrapper")},
+      {QStringLiteral("stub_gen"), QStringLiteral("stub_gen")},
+      {QStringLiteral("stubgen"), QStringLiteral("stub_gen")},
+      {QStringLiteral("stub"), QStringLiteral("stub_gen")},
+      {QStringLiteral("bypass_gen"), QStringLiteral("stub_gen")},
       {QStringLiteral("hierarchy_extractor"),
        QStringLiteral("hierarchy_extractor")},
       {QStringLiteral("hier_tree"), QStringLiteral("hierarchy_extractor")},
@@ -81,9 +77,8 @@ bool parsePopupArgs(const QStringList& args, PopupRequest& out,
   const QString tool = normalizeToolId(args.at(at + 1));
   if (tool.isEmpty()) {
     error = QStringLiteral("알 수 없는 도구 '%1'입니다. 예: port_extractor, "
-                           "top_builder, tb_generator, apb_reg_generator, "
-                           "apb_demux_gen, mem_wrapper, hierarchy_extractor, "
-                           "signal_tracer")
+                           "top_builder, tb_generator, stub_gen, "
+                           "hierarchy_extractor, signal_tracer")
                 .arg(args.at(at + 1));
     return false;
   }

@@ -30,10 +30,7 @@ void TopPipelineRunner::shutdown() {
 
 void TopPipelineRunner::resetSteps() {
   labels_ = {QStringLiteral("엑셀 다시 읽기"),
-             QStringLiteral("Top Verilog 생성"),
-             QStringLiteral("L1 정적 검증"),
-             QStringLiteral("L2 스텁 시뮬레이션"),
-             QStringLiteral("외부 top.v 검증")};
+             QStringLiteral("Top Verilog 생성")};
   statuses_.fill(QStringLiteral("PENDING"), kTopPipelineStepCount);
   details_.fill(QString(), kTopPipelineStepCount);
   currentStep_ = -1;

@@ -7,10 +7,6 @@ import subprocess
 import sys
 import tempfile
 
-# APB RTL exposes REG_* probe wires that are intentionally not read inside
-# the module, and read-only maps do not use the fixed APB PWDATA/PSTRB ports.
-# Both are produced by design, so only UNUSEDSIGNAL is waived for APB files.
-APB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL"]
 # Top Builder maps NC rows to empty named-pin connections (.port ()) by spec
 # (README: NC/constant -> .port () / .port (1'b0)). Verilator flags those as
 # PINCONNECTEMPTY; the emitted connection is intentional, so waive only it.
@@ -19,11 +15,9 @@ TOP_VERILATOR_WAIVERS = ["-Wno-PINCONNECTEMPTY"]
 # skeleton does not drive yet; only those unused warnings are waived.
 TB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM",
                         "-Wno-DECLFILENAME"]
-# Memory wrapper FPGA_MEM dumps add a stub IP module after the wrapper; only
-# stub-internal warnings (unused stub inputs, undriven stub outputs, file name)
-# are waived. The wrapper itself is linted clean in mem/ without waivers.
-MEM_FPGA_VERILATOR_WAIVERS = ["-Wno-DECLFILENAME", "-Wno-UNUSEDSIGNAL",
-                              "-Wno-UNDRIVEN"]
+# Stub Gen constants leave the original inputs unread by design; only that
+# unused-input warning is waived.
+STUB_VERILATOR_WAIVERS = ["-Wno-UNUSEDSIGNAL", "-Wno-DECLFILENAME"]
 
 
 def run_cmd(cmd):
@@ -68,26 +62,6 @@ def require_targets(label, count, failures):
         print("[FAIL] %s (대상 0개)" % label)
         return False
     return True
-
-
-def lint_apb(root, failures):
-    apb_dir = os.path.join(root, "apb")
-    if not os.path.isdir(apb_dir):
-        failures.append("apb: 덤프 폴더 없음 (%s)" % apb_dir)
-        return
-    names = sorted(n for n in os.listdir(apb_dir) if n.endswith(".v"))
-    print("== APB Reg Generator generated files: %d ==" % len(names))
-    require_targets("apb", len(names), failures)
-    for name in names:
-        path = os.path.join(apb_dir, name)
-        module = name[:-2]
-        print("\n-- %s" % path)
-        check("apb/%s iverilog" % name,
-              ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module, path],
-              failures)
-        check("apb/%s verilator" % name,
-              ["verilator", "--lint-only", "-Wall"] + APB_VERILATOR_WAIVERS +
-              ["--top-module", module, path], failures)
 
 
 def inject_params(text, top, params):
@@ -179,44 +153,27 @@ def first_module(path):
     return m.group(1) if m else None
 
 
-def lint_mem(root, failures):
-    mem_dir = os.path.join(root, "mem")
-    if not os.path.isdir(mem_dir):
-        failures.append("mem: 덤프 폴더 없음 (%s)" % mem_dir)
+def lint_stub(root, failures):
+    stub_root = os.path.join(root, "stub")
+    if not os.path.isdir(stub_root):
+        failures.append("stub: 덤프 폴더 없음 (%s)" % stub_root)
         return
-    names = sorted(n for n in os.listdir(mem_dir) if n.endswith(".v"))
-    print("\n== Memory Wrapper Generator: %d (else branch) + fpga ==" %
-          len(names))
-    require_targets("mem", len(names), failures)
+    names = sorted(n for n in os.listdir(stub_root) if n.endswith(".v"))
+    print("\n== Stub Gen generated modules: %d ==" % len(names))
+    require_targets("stub", len(names), failures)
     for name in names:
-        path = os.path.join(mem_dir, name)
-        module = name[:-2]
-        print("\n-- %s" % path)
-        check("mem/%s iverilog" % name,
-              ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module, path],
-              failures)
-        check("mem/%s verilator" % name,
-              ["verilator", "--lint-only", "-Wall", "--top-module", module,
-               path], failures)
-    fpga_dir = os.path.join(root, "mem_fpga")
-    if not os.path.isdir(fpga_dir):
-        failures.append("mem_fpga: 덤프 폴더 없음 (%s)" % fpga_dir)
-        return
-    fpga_names = sorted(n for n in os.listdir(fpga_dir) if n.endswith(".v"))
-    require_targets("mem_fpga", len(fpga_names), failures)
-    for name in fpga_names:
-        path = os.path.join(fpga_dir, name)
+        path = os.path.join(stub_root, name)
         module = first_module(path)
         if module is None:
-            failures.append("mem_fpga/%s: no module found" % name)
+            failures.append("stub/%s: no module found" % name)
             continue
-        print("\n-- %s (FPGA_MEM + stub, top=%s)" % (path, module))
-        check("mem_fpga/%s iverilog" % name,
+        print("\n-- %s (top=%s)" % (path, module))
+        check("stub/%s iverilog" % name,
               ["iverilog", "-g2001", "-Wall", "-tnull", "-s", module, path],
               failures)
-        check("mem_fpga/%s verilator" % name,
+        check("stub/%s verilator" % name,
               ["verilator", "--lint-only", "-Wall"] +
-              MEM_FPGA_VERILATOR_WAIVERS + ["--top-module", module, path],
+              STUB_VERILATOR_WAIVERS + ["--top-module", module, path],
               failures)
 
 
@@ -227,15 +184,12 @@ def main():
     root = os.path.abspath(sys.argv[1])
     print("iverilog: " + tool_version(["iverilog", "-V"]))
     print("verilator: " + tool_version(["verilator", "--version"]))
-    print("APB Verilator waivers: " + " ".join(APB_VERILATOR_WAIVERS))
     print("Top Verilator waivers: " + " ".join(TOP_VERILATOR_WAIVERS))
-    print("Mem FPGA Verilator waivers: " +
-          " ".join(MEM_FPGA_VERILATOR_WAIVERS))
+    print("Stub Verilator waivers: " + " ".join(STUB_VERILATOR_WAIVERS))
     failures = []
-    lint_apb(root, failures)
     lint_top(root, failures)
     lint_tb(root, failures)
-    lint_mem(root, failures)
+    lint_stub(root, failures)
     print("\n== SUMMARY ==")
     if failures:
         for f in failures:

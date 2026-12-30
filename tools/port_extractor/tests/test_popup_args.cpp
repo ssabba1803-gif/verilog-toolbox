@@ -35,9 +35,9 @@ TEST(ShellPopupArgs, AliasesNormalizeToCanonicalId) {
   EXPECT_EQ(normalizeToolId("top_gen"), QString("top_builder"));
   EXPECT_EQ(normalizeToolId("Top-Gen"), QString("top_builder"));
   EXPECT_EQ(normalizeToolId("tb_gen"), QString("tb_generator"));
-  EXPECT_EQ(normalizeToolId("apb_reg"), QString("apb_reg_generator"));
-  EXPECT_EQ(normalizeToolId("apb_demux"), QString("apb_demux_gen"));
-  EXPECT_EQ(normalizeToolId("mem_wrap"), QString("mem_wrapper"));
+  EXPECT_EQ(normalizeToolId("stub_gen"), QString("stub_gen"));
+  EXPECT_EQ(normalizeToolId("Stub Gen"), QString("stub_gen"));
+  EXPECT_EQ(normalizeToolId("bypass_gen"), QString("stub_gen"));
   EXPECT_EQ(normalizeToolId("hier_tree"), QString("hierarchy_extractor"));
   EXPECT_EQ(normalizeToolId("signal_trace"), QString("signal_tracer"));
   EXPECT_EQ(normalizeToolId("nope"), QString());

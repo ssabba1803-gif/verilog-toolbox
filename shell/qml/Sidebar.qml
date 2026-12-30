@@ -12,9 +12,7 @@ Rectangle {
   }
   function iconOf(id, sel) {
     var m = { "port_extractor": "port_ext", "top_builder": "top_gen",
-              "tb_generator": "tb_gen", "apb_reg_generator": "apb_reg",
-              "apb_demux_gen": "apb_demux",
-              "mem_wrapper": "mem_wrap",
+              "tb_generator": "tb_gen", "stub_gen": "stub_gen",
               "hierarchy_extractor": "hier_tree",
               "signal_tracer": "signal_trace" }
     return "qrc:/qt/qml/ToolboxShell/resources/icons/" +

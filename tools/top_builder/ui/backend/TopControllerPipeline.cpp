@@ -54,11 +54,6 @@ void TopAppController::applyPipelineOutcome(quint64 serial) {
     return;
   }
   applyBuild(out->build, false);
-  if (out->l1Ran && out->buildOk) {
-    verifyResult_ = out->l1;
-    verifyCode_ = out->build.code;
-    verifyName_ = topName_;
-  }
   statusText_ = QString("파이프라인 %1 — %2")
                     .arg(pipeline_->overall(), pipeline_->summaryLine());
 }

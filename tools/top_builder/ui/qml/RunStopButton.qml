@@ -11,7 +11,7 @@ Rectangle {
       || (btn.canRun && !btn.active)
   readonly property string tipText: btn.running
       ? "■ 중단: 실행 중인 단계·시뮬레이션을 안전하게 중단합니다"
-      : "▶ 실행: 엑셀 다시 읽기 → Top 생성 → L1 → L2 → 외부 검증"
+      : "▶ 실행: 엑셀 다시 읽기 → Top 생성 → DE·PSEL 연결도 갱신"
   signal clicked()
 
   width: 34

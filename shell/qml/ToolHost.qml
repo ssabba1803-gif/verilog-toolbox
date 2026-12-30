@@ -22,9 +22,7 @@ Item {
     if (toolId === "port_extractor") { portExtractor.startPath(path) }
     else if (toolId === "top_builder") { topBuilder.openFolder(path) }
     else if (toolId === "tb_generator") { tbController.openFile(path) }
-    else if (toolId === "apb_reg_generator") { apbReg.openFile(path) }
-    else if (toolId === "apb_demux_gen") { apbDemux.openFile(path) }
-    else if (toolId === "mem_wrapper") { memWrapper.openFile(path) }
+    else if (toolId === "stub_gen") { stubGen.openFile(path) }
     else if (toolId === "hierarchy_extractor") { openHierPath(path) }
     else if (toolId === "signal_tracer") { signalTracer.openFolder(path) }
   }
@@ -65,7 +63,8 @@ Item {
         color: Theme.danger
         font.pixelSize: 14
         text: "도구 화면을 불러오지 못했습니다.\n" + modelData.qmlUrl
-              + "\nQML 모듈(VpeUi/ApbUi/TopUi)이 포함된 빌드인지 확인하세요"
+              + "\nQML 모듈(VpeUi/TopUi/TbUi/StubUi/HierUi/StUi)이 "
+              + "포함된 빌드인지 확인하세요"
       }
     }
   }

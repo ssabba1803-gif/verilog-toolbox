@@ -25,7 +25,7 @@ QString TopPipelineRunner::stepLine(int index, const QString& status,
 }
 
 QString TopPipelineRunner::buildSummary() const {
-  static const char* kShort[] = {"엑셀", "생성", "L1", "L2", "외부"};
+  static const char* kShort[] = {"엑셀", "생성"};
   QStringList parts;
   for (int i = 0; i < kTopPipelineStepCount; ++i) {
     QString token = statuses_.value(i);

@@ -55,9 +55,7 @@ Push-Location $shellDir
 & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release verilog_toolbox.exe `
   --qmldir ../../../../shell/qml `
   --qmldir ../../../../tools/port_extractor/ui/qml `
-  --qmldir ../../../../tools/apb_reg_generator/ui/qml `
-  --qmldir ../../../../tools/apb_demux_gen/ui/qml `
-  --qmldir ../../../../tools/top_builder/ui/qml --qmldir ../../../../tools/tb_generator/ui/qml --qmldir ../../../../tools/mem_wrapper/ui/qml --qmldir ../../../../tools/hierarchy_extractor/ui/qml --qmldir ../../../../tools/signal_tracer/ui/qml
+  --qmldir ../../../../tools/top_builder/ui/qml --qmldir ../../../../tools/tb_generator/ui/qml --qmldir ../../../../tools/stub_gen/ui/qml --qmldir ../../../../tools/hierarchy_extractor/ui/qml --qmldir ../../../../tools/signal_tracer/ui/qml
 CheckExit
 Pop-Location
 
