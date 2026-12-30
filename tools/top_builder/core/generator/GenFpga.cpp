@@ -45,7 +45,7 @@ QString resetReplBlock(const QString& base, const QString& clk) {
   }
   out += QStringLiteral("    end else begin\n");
   for (int i = 1; i <= 4; ++i) {
-    out += QStringLiteral("      %1%2 <= 1'b1;\n").arg(base).arg(i);
+    out += QStringLiteral("      %1%2 <= %1;\n").arg(base).arg(i);
   }
   out += QStringLiteral("    end\n");
   out += QStringLiteral("  end\n");
