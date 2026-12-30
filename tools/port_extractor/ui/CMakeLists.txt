@@ -65,6 +65,7 @@ set(VPE_QML_FILES
   "qml/GlassPanel.qml"
   "qml/PillButton.qml"
   "qml/HeaderIconButton.qml"
+  "qml/RunButton.qml"
   "qml/IconButton.qml"
   "qml/ToggleSwitch.qml"
   "qml/SearchField.qml"
