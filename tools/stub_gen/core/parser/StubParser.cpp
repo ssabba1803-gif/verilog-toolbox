@@ -2,6 +2,7 @@
 #include <QHash>
 #include <QRegularExpression>
 #include "parser/StubPort.h"
+#include "parser/StubScan.h"
 #include "parser/StubText.h"
 #include "parser/StubWidth.h"
 
@@ -86,6 +87,9 @@ bool parseModule(const QString& text, StubDesign& out) {
     return fail(out, QStringLiteral("module 헤더 끝 ';' 가 없습니다."));
   }
   out.headerText = text.mid(modPos, semi - modPos + 1).trimmed();
+  out.headerText.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+  out.headerText.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+  out.preamble = directivePreamble(text, modPos);
   int endMod = masked.indexOf(QStringLiteral("endmodule"), semi + 1);
   if (endMod < 0) { endMod = masked.size(); }
   const QString body = masked.mid(semi + 1, endMod - semi - 1);

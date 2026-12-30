@@ -20,7 +20,6 @@ Item {
     anchors.fill: parent
     anchors.margins: 1
     radius: Theme.radius - 1
-    color: panel.solid ? Theme.panelStrong
-         : (panel.strong ? Theme.panelStrong : Theme.panel)
+    color: panel.strong ? Theme.panelStrong : Theme.panel
   }
 }

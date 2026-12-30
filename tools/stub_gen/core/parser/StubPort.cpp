@@ -1,5 +1,6 @@
 #include "parser/StubPort.h"
 #include <QRegularExpression>
+#include "parser/StubScan.h"
 #include "parser/StubText.h"
 #include "parser/StubWidth.h"
 
@@ -10,6 +11,7 @@ struct AnsiState {
   Dir dir = Dir::Input;
   bool dirSet = false;
   bool isReg = false;
+  bool isSigned = false;
   QString range;
 };
 
@@ -40,12 +42,14 @@ bool parseAnsiChunk(const QString& raw, const QHash<QString, int>& params,
     st.dir = toDir(t0);
     st.dirSet = true;
     st.isReg = false;
+    st.isSigned = false;
     st.range.clear();
     idx = 1;
   }
   if (!st.dirSet) { return false; }
   while (idx < toks.size() && isTypeKw(toks.at(idx))) {
     st.isReg = st.isReg || toks.at(idx) == QLatin1String("reg");
+    st.isSigned = st.isSigned || toks.at(idx) == QLatin1String("signed");
     idx += 1;
   }
   QString rest;
@@ -54,20 +58,19 @@ bool parseAnsiChunk(const QString& raw, const QHash<QString, int>& params,
     rest += toks.at(i);
   }
   if (rest.isEmpty()) { return false; }
-  QString namePart = rest;
-  const bool hasRange = rest.startsWith(QLatin1Char('['));
-  const int close = hasRange ? rest.indexOf(QLatin1Char(']')) : -1;
-  const bool rangeOk = hasRange && close > 0;
-  if (rangeOk) {
-    st.range = rest.left(close + 1);
-    namePart = rest.mid(close + 1).trimmed();
+  if (rest.startsWith(QLatin1Char('['))) {
+    QString tail;
+    const QString range = takeRangePrefix(rest, tail);
+    rest = tail;
+    st.range = range.isEmpty() ? st.range : range;
   }
-  const QString name = firstIdent(namePart);
+  const QString name = firstIdent(rest);
   if (name.isEmpty()) { return false; }
   out = Port();
   out.name = name;
   out.dir = st.dir;
   out.isReg = st.isReg;
+  out.isSigned = st.isSigned;
   resolveRange(st.range, params, out);
   return true;
 }
@@ -76,12 +79,14 @@ void parseDeclChunk(const QString& dirWord, QString rest,
                     const QHash<QString, int>& params, QVector<Port>& out) {
   rest = squeeze(rest);
   bool isReg = false;
+  bool isSigned = false;
   const QStringList parts = rest.split(QLatin1Char(' '), Qt::SkipEmptyParts);
   int idx = 0;
   const bool firstRange = rest.startsWith(QLatin1Char('['));
   if (!firstRange) {
     while (idx < parts.size() && isTypeKw(parts.at(idx))) {
       isReg = isReg || parts.at(idx) == QLatin1String("reg");
+      isSigned = isSigned || parts.at(idx) == QLatin1String("signed");
       idx += 1;
     }
   }
@@ -90,14 +95,9 @@ void parseDeclChunk(const QString& dirWord, QString rest,
     if (!remain.isEmpty()) { remain += QLatin1Char(' '); }
     remain += parts.at(i);
   }
-  QString range;
-  const bool hasRange = remain.startsWith(QLatin1Char('['));
-  const int close = hasRange ? remain.indexOf(QLatin1Char(']')) : -1;
-  const bool rangeOk = hasRange && close > 0;
-  if (rangeOk) {
-    range = remain.left(close + 1);
-    remain = remain.mid(close + 1).trimmed();
-  }
+  QString afterRange;
+  const QString range = takeRangePrefix(remain, afterRange);
+  remain = afterRange;
   const Dir dir = toDir(dirWord);
   for (const QString& chunk : splitTopLevel(remain, QLatin1Char(','))) {
     const QString name = firstIdent(chunk.trimmed());
@@ -106,6 +106,7 @@ void parseDeclChunk(const QString& dirWord, QString rest,
     p.name = name;
     p.dir = dir;
     p.isReg = isReg;
+    p.isSigned = isSigned;
     resolveRange(range, params, p);
     out << p;
   }

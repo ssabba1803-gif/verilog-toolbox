@@ -1,4 +1,5 @@
 #include <QFileInfo>
+#include "ErrorHint.h"
 #include "builder/TopBuildFromFiles.h"
 #include "builder/TopBuilder.h"
 #include "verify/L2Verify.h"
@@ -12,6 +13,14 @@ TopBuildRun runTopBuild(const TopBuildOptions& opt) {
   out.exitCode = 2;
   if (opt.excel.isEmpty()) {
     out.output = "오류: --excel <폴더|파일>이 필요합니다.\n";
+    return out;
+  }
+  for (const QString& p : opt.excel) {
+    if (QFileInfo::exists(p)) { continue; }
+    out.output = "오류: " + toolbox::formatError(
+        toolbox::ErrorTarget::Environment, QFileInfo(p).fileName(),
+        QStringLiteral("엑셀 폴더/파일을 찾을 수 없습니다(이동/삭제됨)."),
+        QStringLiteral("경로를 확인하고 다시 지정하세요.")) + "\n";
     return out;
   }
   const bool hasExt = !opt.externalTop.isEmpty();

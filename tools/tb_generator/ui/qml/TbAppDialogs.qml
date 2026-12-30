@@ -14,8 +14,8 @@ Item {
 
   FileDialog {
     id: vDialog
-    title: "Verilog(.v) 파일 열기"
-    nameFilters: ["Verilog (*.v)", "모든 파일 (*)"]
+    title: "Verilog(.v / .sv) 파일 열기"
+    nameFilters: ["Verilog (*.v *.sv)", "모든 파일 (*)"]
     onAccepted: tbController.openFile(selectedFile)
   }
   FileDialog {

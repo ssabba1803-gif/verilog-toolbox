@@ -14,6 +14,7 @@ set(TOP_TEST_SOURCES
   "test_depsel_v2_fix.h"
   "test_depsel_v2.cpp"
   "test_depsel_v2_route.cpp"
+  "test_depsel_v2_polish.cpp"
   "test_depsel_v2_more.cpp"
   "test_depsel_v2_dense.cpp"
   "test_stub.cpp"

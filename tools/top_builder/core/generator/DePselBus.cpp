@@ -29,7 +29,7 @@ void placeBusZones(Drawn& d) {
   }
   const double splitY = d.pipeBottom + 26.0;
   d.splitY = botIds.isEmpty() ? 0.0 : splitY;
-  const double botY = splitY + 60.0;
+  const double botY = splitY + 66.0;
   d.rowLineY = botY - 30.0;
   for (int k = 0; k < botIds.size(); ++k) {
     NodeBox& nb = d.nodes[botIds[k]];

@@ -33,6 +33,7 @@ bool parseVerilogFile(const QString& path, TbDesign& out, QString& error) {
     return false;
   }
   vpe::ExtractConfig cfg;
+  cfg.allowSvExtension = true;  // .v/.sv 모두 허용
   cfg.inputFiles.push_back(path.toStdString());
   cfg.outputDir = QDir::tempPath().toStdString();
   const std::string tempBase =

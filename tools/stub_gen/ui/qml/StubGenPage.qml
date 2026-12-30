@@ -50,8 +50,8 @@ Item {
       Layout.fillHeight: true
       spacing: 6
       StubPortTable {
-        Layout.preferredWidth: 500
-        Layout.minimumWidth: 380
+        Layout.preferredWidth: 520
+        Layout.minimumWidth: 460
         Layout.fillHeight: true
         ui: page.ui
         onModeChosen: function (port, mode) {

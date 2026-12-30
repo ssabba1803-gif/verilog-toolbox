@@ -5,9 +5,29 @@
 #include "parser/TbVpeParser.h"
 #include "parser/TbXlsxParser.h"
 
+void TbAppController::clearDesign() {
+  design_ = tb::TbDesign();
+  inputPath_.clear();
+  fileName_.clear();
+  code_.clear();
+  codeReady_ = false;
+  hasFile_ = false;
+  savedPath_.clear();
+  suggestedUrl_.clear();
+  clockName_.clear();
+  resetName_.clear();
+  clockOverride_.clear();
+  resetOverride_.clear();
+  polarityOverride_ = false;
+  fromExcel_ = false;
+  reloadNote_.clear();
+  watcher_.clear();
+}
+
 void TbAppController::openFile(const QString& pathOrUrl) {
   const QString path = normalizePath(pathOrUrl);
   if (path.isEmpty()) {
+    clearDesign();
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Settings, "파일 열기",
         "열 파일 경로가 비어 있습니다.",
@@ -15,21 +35,28 @@ void TbAppController::openFile(const QString& pathOrUrl) {
     pushUi();
     return;
   }
-  const QString suffix = QFileInfo(path).suffix().toLower();
+  const QFileInfo info(path);
+  const QString suffix = info.suffix().toLower();
   tb::TbDesign design;
   QString err;
   bool ok = false;
-  if (suffix == QLatin1String("v")) {
+  if (!info.isFile()) {
+    err = toolbox::formatError(
+        toolbox::ErrorTarget::Environment, info.fileName(),
+        "파일을 찾을 수 없습니다(이동/삭제됨이거나 폴더).",
+        "Verilog(.v/.sv) 또는 Excel(.xlsx) 파일을 다시 고르세요.");
+  } else if (suffix == QLatin1String("v") || suffix == QLatin1String("sv")) {
     ok = tb::parseVerilogFile(path, design, err);
   } else if (suffix == QLatin1String("xlsx")) {
     ok = tb::parseXlsxFile(path, design, err);
   } else {
     err = toolbox::formatError(
-        toolbox::ErrorTarget::Settings, QFileInfo(path).fileName(),
+        toolbox::ErrorTarget::Settings, info.fileName(),
         "지원하지 않는 파일 형식입니다.",
-        "Verilog(.v) 또는 Port Extractor 5열 Excel(.xlsx)만 열 수 있습니다.");
+        "Verilog(.v/.sv) 또는 Port Extractor 5열 Excel(.xlsx)만 열 수 있습니다.");
   }
   if (!ok) {
+    clearDesign();
     errorText_ = err;
     statusText_ = "파일을 읽지 못했습니다. 아래 오류 안내를 확인하세요.";
     pushUi();

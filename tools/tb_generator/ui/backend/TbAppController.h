@@ -31,6 +31,7 @@ class TbAppController : public QObject {
 
  private:
   QString normalizePath(const QString& pathOrUrl) const;
+  void clearDesign();
   void loadDesign(const QString& path, const tb::TbDesign& design);
   void regenerate();
   void pushUi();
