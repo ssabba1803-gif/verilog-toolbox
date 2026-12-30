@@ -13,11 +13,9 @@
 #include "builder/InstanceOptions.h"
 #include "types/BuildResult.h"
 #include "types/RowEdit.h"
-#include "verify/L2Verify.h"
-#include "verify/VerifyTypes.h"
 
-// 파이프라인 단계 수(①~⑤).
-inline constexpr int kTopPipelineStepCount = 5;
+// 파이프라인 단계 수(① 엑셀 읽기 · ② Top 생성).
+inline constexpr int kTopPipelineStepCount = 2;
 
 // ▶ 실행 1회분 입력: 현재 경로와 편집 상태 스냅샷.
 struct TopPipelineInput {
@@ -31,24 +29,16 @@ struct TopPipelineInput {
 struct TopPipelineOutcome {
   quint64 serial = 0;
   bool cancelled = false;
-  bool buildOk = false;  // ② Top 코드까지 생성 성공
+  bool buildOk = false;
   QString folderPath;
   top::BuildResult build;
-  bool l1Ran = false;
-  top::verify::VerifyResult l1;
-  bool l2Ran = false;
-  top::verify::L2Result l2;
-  bool externalRan = false;
-  top::verify::VerifyResult external;
-  QString externalName;
-  QString externalFile;
   int fileCount = 0;
   int threadCount = 1;
 };
 
 class TopPipelineTask;
 
-// 5단계 자동 파이프라인 ①~⑤의 상태·로그를 보관하고 QThreadPool로 실행한다.
+// 2단계 자동 파이프라인 ①~②의 상태·로그를 보관하고 QThreadPool로 실행한다.
 // 상태는 메인 스레드에서만 바뀐다(워커는 시그널만 큐로 보낸다).
 class TopPipelineRunner : public QObject {
   Q_OBJECT

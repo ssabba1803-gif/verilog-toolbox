@@ -53,7 +53,6 @@ Item {
       onStubRequested: dialogs.saveStubs()
       onConstraintRequested: dialogs.saveConstraints()
       onEditSaveRequested: editSaveDialog.opened = true
-      onVerifyReportRequested: dialogs.saveVerifyReport()
     }
     StatusBadge {
       visible: page.ui.hasFolder === true

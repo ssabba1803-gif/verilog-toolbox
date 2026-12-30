@@ -10,12 +10,9 @@
 #include "ToolRegistry.h"
 #include "ToolSetup.h"
 #include "ToolboxMeta.h"
-#include "backend/ApbAppController.h"
-#include "backend/ApbDemuxAppController.h"
-#include "backend/ApbDiffController.h"
 #include "backend/HierAppController.h"
-#include "backend/MemAppController.h"
 #include "backend/StAppController.h"
+#include "backend/StubAppController.h"
 #include "backend/TbAppController.h"
 #include "backend/TopAppController.h"
 #include "backend/VpeAppController.h"
@@ -47,24 +44,18 @@ int main(int argc, char** argv) {
   QCoreApplication::setOrganizationName(toolbox::kOrgName);
   QCoreApplication::setApplicationName("VerilogToolbox");
   VpeAppController portExtractor;
-  ApbAppController apbReg;
-  ApbDiffController apbDiffer(&apbReg);
-  ApbDemuxAppController apbDemux;
   TopAppController topBuilder;
   TbAppController tbController;
-  MemAppController memWrapper;
+  StubAppController stubGen;
   HierAppController hierExtractor;
   StAppController signalTracer(&hierExtractor);
   ToolRegistry registry;
   registerAllTools(registry);
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
-  engine.rootContext()->setContextProperty("apbReg", &apbReg);
-  engine.rootContext()->setContextProperty("apbDiffer", &apbDiffer);
-  engine.rootContext()->setContextProperty("apbDemux", &apbDemux);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
   engine.rootContext()->setContextProperty("tbController", &tbController);
-  engine.rootContext()->setContextProperty("memWrapper", &memWrapper);
+  engine.rootContext()->setContextProperty("stubGen", &stubGen);
   engine.rootContext()->setContextProperty("hierExtractor", &hierExtractor);
   engine.rootContext()->setContextProperty("signalTracer", &signalTracer);
   engine.rootContext()->setContextProperty("toolRegistry", &registry);

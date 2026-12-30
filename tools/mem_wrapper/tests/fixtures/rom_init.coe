@@ -1,4 +1,0 @@
-; test coe
-memory_initialization_radix=16;
-memory_initialization_vector=
-00, 03, 06, 09, 0C, 0F, 12, 15, 18, 1B, 1E, 21, 24, 27, 2A, 2D;

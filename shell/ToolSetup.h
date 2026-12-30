@@ -2,5 +2,5 @@
 
 class ToolRegistry;
 
-// 사이드바에 보일 도구 8개를 순서대로 등록한다.
+// 사이드바에 보일 도구 6개를 순서대로 등록한다.
 void registerAllTools(ToolRegistry& registry);

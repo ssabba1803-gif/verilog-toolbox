@@ -23,15 +23,13 @@ TEST(SidebarOrder, DefaultToolOrderTitles) {
   ToolRegistry reg(&store);
   registerAllTools(reg);
   EXPECT_EQ(ids(reg), (QStringList{"port_extractor", "top_builder",
-                                   "tb_generator", "apb_reg_generator",
-                                   "apb_demux_gen", "mem_wrapper",
+                                   "tb_generator", "stub_gen",
                                    "hierarchy_extractor", "signal_tracer"}));
   QStringList titles;
   for (const QVariant& v : reg.tools()) {
     titles << v.toMap().value("title").toString();
   }
   EXPECT_EQ(titles, (QStringList{"Port Ext", "Top Gen", "TB Gen",
-                                 "APB Reg Gen", "APB Demux Gen",
-                                 "Mem Wrap Gen", "Hier Tree",
+                                 "Stub Gen", "Hier Tree",
                                  "Signal Tracer"}));
 }

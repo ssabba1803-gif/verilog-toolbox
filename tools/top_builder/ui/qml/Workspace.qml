@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 결과 화면: 왼쪽 = 검증 요약 + 연결된 모듈,
-// 오른쪽 = 연결도 / Verilog / 연결 검증 / 모듈·연결.
+// 결과 화면: 왼쪽 = 연결된 모듈, 오른쪽 = 연결도 / Verilog / 모듈·연결.
 RowLayout {
   id: space
   property string codeText: ""
@@ -13,7 +12,6 @@ RowLayout {
   signal stubRequested()
   signal constraintRequested()
   signal editSaveRequested()
-  signal verifyReportRequested()
 
   spacing: 6
 
@@ -23,10 +21,6 @@ RowLayout {
     Layout.maximumWidth: 320
     Layout.fillHeight: true
     spacing: 5
-    VerifySummaryBar {
-      Layout.fillWidth: true
-      onDetailRequested: space.view = 2
-    }
     ConnectedModulesPanel {
       Layout.fillWidth: true
       Layout.fillHeight: true
@@ -56,18 +50,11 @@ RowLayout {
         onClicked: space.view = 1
       }
       PillButton {
-        text: "연결 검증"
+        text: "모듈 · 연결"
         primary: space.view === 2
         implicitHeight: 26
-        tip: "L1 정적 왕복 검증 · 파이프라인 로그"
-        onClicked: space.view = 2
-      }
-      PillButton {
-        text: "모듈 · 연결"
-        primary: space.view === 3
-        implicitHeight: 26
         tip: "모듈·인스턴스 편집 · 연결 점검"
-        onClicked: space.view = 3
+        onClicked: space.view = 2
       }
       Item { Layout.fillWidth: true }
     }
@@ -96,19 +83,8 @@ RowLayout {
           }
         }
       }
-      GlassPanel {
-        visible: space.view === 2; anchors.fill: parent
-        ColumnLayout {
-          anchors.fill: parent; anchors.margins: 8
-          VerifyPanel {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            onReportRequested: space.verifyReportRequested()
-          }
-        }
-      }
       RowLayout {
-        visible: space.view === 3; anchors.fill: parent
+        visible: space.view === 2; anchors.fill: parent
         spacing: 8
         FileList {
           Layout.fillWidth: true; Layout.preferredWidth: 560

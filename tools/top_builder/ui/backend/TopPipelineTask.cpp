@@ -32,24 +32,20 @@ bool sleepCancelled(const TopPipelineCtx& c) {
 }
 
 void skipRemaining(TopPipelineCtx& c, int from, const QString& detail) {
-  for (int i = from; i < 5; ++i) {
+  for (int i = from; i < kTopPipelineStepCount; ++i) {
     doneStep(c, i, QStringLiteral("SKIP"), detail);
   }
 }
 
 void runSteps(TopPipelineCtx& c) {
-  bool cancelled = !stepLoadExcel(c);
-  const bool built = c.out->buildOk;
-  if (!cancelled && built) { cancelled = !stepL1(c); }
-  if (!cancelled && built) { cancelled = !stepL2(c); }
-  if (!cancelled && built) { cancelled = !stepExternal(c); }
+  const bool cancelled = !stepLoadExcel(c);
   if (cancelled) { c.out->cancelled = true; }
 }
 
 // 예외가 난 현재 단계는 FAIL, 남은 단계는 SKIP으로 표시한다.
 void failFromException(TopPipelineCtx& c, const QString& msg) {
   const int at = c.currentStep < 0 ? 0 : c.currentStep;
-  for (int i = at; i < 5; ++i) {
+  for (int i = at; i < kTopPipelineStepCount; ++i) {
     const bool cur = i == at;
     doneStep(c, i, cur ? QStringLiteral("FAIL") : QStringLiteral("SKIP"),
              cur ? QStringLiteral("내부 오류: ") + msg

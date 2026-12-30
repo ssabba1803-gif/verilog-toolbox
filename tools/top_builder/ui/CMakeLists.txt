@@ -56,8 +56,6 @@ set(TOP_QML_FILES
   "qml/DiagramPanel.qml"
   "qml/ConnectedModulesPanel.qml"
   "qml/ConnectedModuleRow.qml"
-  "qml/VerifySummaryBar.qml"
-  "qml/PipelineLog.qml"
   "qml/RunStopButton.qml"
   "qml/DropCard.qml"
   "qml/EmptyState.qml"
@@ -81,12 +79,6 @@ set(TOP_QML_FILES
   "qml/ConnectionPanel.qml"
   "qml/VerilogPreviewTab.qml"
   "qml/EditSaveDialog.qml"
-  "qml/VerifyBadge.qml"
-  "qml/VerifyHeader.qml"
-  "qml/VerifyFilterRow.qml"
-  "qml/VerifyRow.qml"
-  "qml/VerifyDetail.qml"
-  "qml/VerifyPanel.qml"
 )
 
 set(UI_ICON_DIR "${CMAKE_SOURCE_DIR}/shared/icons/ui")
