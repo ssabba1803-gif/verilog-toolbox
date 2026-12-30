@@ -58,7 +58,7 @@ Rectangle {
     width: parent.width - 48
     horizontalAlignment: Text.AlignHCenter
     visible: viewport.source.length === 0
-    text: "포트를 추출하거나 파일을 선택하면 여기에 4:3 블록도가 표시됩니다."
+    text: "포트를 추출하거나 폴더를 열면 여기에 4:3 블록도가 표시됩니다."
     color: "#64748B"
     font.pixelSize: 13
     wrapMode: Text.Wrap

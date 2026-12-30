@@ -34,7 +34,7 @@ void VpeAppController::startPath(const QString& path) {
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Settings, name,
         "Verilog(.v / .sv) 파일만 열 수 있습니다.",
-        "상단 파일 열기 아이콘으로 .v 파일을 고르거나 폴더 열기 아이콘으로 일괄 추출하세요.");
+        "상단 폴더 열기 아이콘으로 RTL 폴더를 선택하세요.");
     statusText_ = "파일을 읽지 못했습니다. 아래 오류 안내를 확인하세요.";
     appendLog(errorText_);
     pushUi();
@@ -57,4 +57,21 @@ void VpeAppController::startPath(const QString& path) {
   copyNote_.clear();
   appendLog("분석 시작: " + local);
   startWorker(local, config_);
+}
+
+// 시작 화면에 드롭된 경로: 폴더만 연다. 파일 드롭은 상위 폴더를 대신 열지 않고 안내만 남긴다.
+void VpeAppController::dropPath(const QString& path) {
+  QString local = path;
+  if (local.startsWith("file://")) { local = QUrl(local).toLocalFile(); }
+  if (QFileInfo(local).isDir()) {
+    startPath(local);
+    return;
+  }
+  statusText_ = "폴더만 열 수 있습니다.";
+  errorText_ = toolbox::formatError(
+      toolbox::ErrorTarget::Settings, QFileInfo(local).fileName(),
+      "Port Extractor는 폴더 열기만 지원합니다.",
+      "RTL 폴더를 드롭하거나 [폴더 열기]를 눌러 주세요.");
+  appendLog(errorText_);
+  pushUi();
 }

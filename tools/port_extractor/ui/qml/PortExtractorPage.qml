@@ -37,7 +37,8 @@ Item {
         statusText: page.ui.statusText || ""
         errorText: page.ui.errorText || ""
         ui: page.ui
-        onFileChosen: function (path) { portExtractor.startPath(path) }
+        onFolderChosen: function (path) { portExtractor.startPath(path) }
+        onPathDropped: function (path) { portExtractor.dropPath(path) }
       }
       FolderScreen {
         anchors.fill: parent

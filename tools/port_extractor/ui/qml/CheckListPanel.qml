@@ -2,20 +2,15 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// 결과 하단 점검 목록: 프레임 없이 행만 최대한 보여 주고, 클릭 = 소스 팝업.
-Item {
+// 결과 하단 점검 목록: 프레임 없이 행만 보여 주고, 클릭 = 소스 팝업.
+// 바깥 ScrollView 안에 들어가므로 자체 높이는 내용대로 늘어난다.
+ColumnLayout {
   id: panel
   property var issues: []
   property string details: ""
   signal issueClicked(int sourceIndex)
   readonly property int rowH: 22
-  readonly property int maxRows: 10
-  readonly property int shownRows: Math.min(panel.issues.length, panel.maxRows)
-  readonly property bool hasDetails: panel.details.length > 0
-  Layout.fillWidth: true
-  Layout.preferredHeight: panel.issues.length === 0
-      ? (panel.hasDetails ? 44 : 20)
-      : panel.shownRows * panel.rowH + (panel.hasDetails ? 24 : 2)
+  spacing: 1
 
   function locOf(it) {
     if (!it) { return "" }
@@ -28,42 +23,17 @@ Item {
 
   Text {
     visible: panel.issues.length === 0
-    anchors.left: parent.left
-    anchors.leftMargin: 3
-    anchors.top: parent.top
-    anchors.topMargin: 2
+    Layout.leftMargin: 3
+    Layout.topMargin: 2
     text: "점검 항목 없음"
     color: Theme.textDim
     font.pixelSize: 12
   }
-  Text {
-    visible: panel.issues.length === 0 && panel.hasDetails
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    text: panel.details
-    color: Theme.warn
-    font.pixelSize: 12
-    wrapMode: Text.Wrap
-  }
-  ListView {
-    id: list
-    visible: panel.issues.length > 0
-    anchors.fill: parent
-    clip: true
-    spacing: 1
-    boundsBehavior: Flickable.StopAtBounds
+  Repeater {
     model: panel.issues
-    ScrollBar.vertical: ScrollBar {
-      policy: ScrollBar.AsNeeded
-      width: 9
-      contentItem: Rectangle { implicitWidth: 6; radius: 3
-        color: Theme.borderTop }
-      background: Rectangle { implicitWidth: 9; color: "transparent" }
-    }
-    delegate: Rectangle {
-      width: list.width
-      height: panel.rowH
+    Rectangle {
+      Layout.fillWidth: true
+      Layout.preferredHeight: panel.rowH
       radius: 6
       color: itemArea.containsMouse ? "#14FFFFFF" : "transparent"
       RowLayout {
@@ -105,14 +75,15 @@ Item {
       ToolTip.delay: 350
       ToolTip.text: modelData.note || ""
     }
-    footer: Text {
-      visible: panel.hasDetails
-      width: list.width
-      bottomPadding: 4
-      text: panel.details
-      color: Theme.warn
-      font.pixelSize: 12
-      wrapMode: Text.Wrap
-    }
+  }
+  Text {
+    visible: panel.details.length > 0
+    Layout.fillWidth: true
+    Layout.topMargin: 2
+    Layout.bottomMargin: 4
+    text: panel.details
+    color: Theme.warn
+    font.pixelSize: 12
+    wrapMode: Text.Wrap
   }
 }
