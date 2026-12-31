@@ -10,16 +10,16 @@ Item {
   property real codeH: 0
 
   function clampCode() {
-    const maxW = page.width - 8
+    const maxW = stage.width - 8
     const minW = Math.min(480, maxW)
-    const minH = Math.min(300, page.height)
+    const minH = Math.min(300, stage.height)
     page.codeW = Math.max(minW, Math.min(maxW, page.codeW))
-    page.codeH = Math.max(minH, Math.min(page.height, page.codeH))
+    page.codeH = Math.max(minH, Math.min(stage.height, page.codeH))
   }
   function toggleCode() {
     if (!page.codeOpen && page.codeW <= 0) {
-      page.codeW = Math.min(1280, Math.max(480, page.width * 0.94))
-      page.codeH = page.height
+      page.codeW = Math.min(1280, Math.max(480, stage.width * 0.94))
+      page.codeH = stage.height
     }
     page.codeOpen = !page.codeOpen
     if (page.codeOpen) {
@@ -27,8 +27,6 @@ Item {
       signalTracer.ensureCodeView()
     }
   }
-  onWidthChanged: if (page.codeOpen) { page.clampCode() }
-  onHeightChanged: if (page.codeOpen) { page.clampCode() }
 
   Component.onCompleted: signalTracer.autoUseHierarchyCache()
   Connections {
@@ -68,9 +66,13 @@ Item {
       onTogglePicker: page.toggleCode()
     }
     Item {
+      id: stage
+      objectName: "stStage"
       visible: page.ui.hasGraph === true
       Layout.fillWidth: true
       Layout.fillHeight: true
+      onWidthChanged: if (page.codeOpen) { page.clampCode() }
+      onHeightChanged: if (page.codeOpen) { page.clampCode() }
       StPreview {
         anchors.fill: parent
         ui: page.ui

@@ -5,6 +5,7 @@ import QtQuick.Controls
 // 세로는 ListView 스크롤, 가로는 가로 스크롤바·Shift+휠·트랙패드로 옮긴다.
 Rectangle {
   id: view
+  objectName: "stCodeView"
   property var lines: []
   property real hOffset: 0
   property real lineWidth: 0
@@ -58,6 +59,7 @@ Rectangle {
 
   ListView {
     id: codeList
+    objectName: "stCodeList"
     anchors.fill: parent
     anchors.margins: 6
     anchors.bottomMargin: view.maxHOffset() > 0 ? 16 : 6
@@ -65,7 +67,10 @@ Rectangle {
     spacing: 0
     boundsBehavior: Flickable.StopAtBounds
     model: view.lines
-    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+    ScrollBar.vertical: ScrollBar {
+      policy: codeList.contentHeight > codeList.height
+              ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+    }
     onWidthChanged: view.syncBar()
     delegate: Rectangle {
       width: Math.max(codeList.width, 48 + codeRow.implicitWidth + 16)
@@ -101,6 +106,7 @@ Rectangle {
   // 가로 스크롤바: 코드가 화면보다 길 때만 보이고, 끌어서 옮긴다.
   ScrollBar {
     id: hbar
+    objectName: "stCodeHbar"
     orientation: Qt.Horizontal
     anchors.left: parent.left
     anchors.right: parent.right
@@ -108,7 +114,7 @@ Rectangle {
     anchors.leftMargin: 8
     anchors.rightMargin: 8
     anchors.bottomMargin: 4
-    visible: view.maxHOffset() > 0
+    policy: view.maxHOffset() > 0 ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
     size: view.lineWidth > 0
           ? Math.max(0.05, Math.min(1, codeList.width / view.lineWidth)) : 1
     onPositionChanged: {
