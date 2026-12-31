@@ -7,6 +7,8 @@ add_library(toolbox_shared STATIC
   "DiagFormat.h"
   "RecentFilesStore.h"
   "RecentFilesStore.cpp"
+  "TempCleanup.h"
+  "TempCleanup.cpp"
   "FileWatchGuard.h"
   "FileWatchGuard.cpp"
   "FileWatchGuardStable.cpp"

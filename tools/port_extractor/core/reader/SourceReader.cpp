@@ -1,9 +1,9 @@
 #include "SourceReader.h"
-#include <fstream>
-#include <sstream>
+#include <string>
+#include "../file_guard/PathUtil.h"
+#include "../file_guard/TextFile.h"
 #include "Cp949Codec.h"
 #include "EncodingDetector.h"
-#include "../file_guard/PathUtil.h"
 
 namespace vpe {
 namespace {
@@ -18,19 +18,28 @@ std::string normalizeNewlines(const std::string& in) {
   }
   return out;
 }
+
+std::string readErrorText(ReadResult rr, const std::string& path) {
+  if (rr == ReadResult::OpenFailed) {
+    return "파일을 열 수 없음: " + path;
+  }
+  if (rr == ReadResult::TooLarge) {
+    return "파일이 너무 큽니다(최대 64 MiB). 큰 소스는 파일을 나눠 다시 "
+           "시도하세요: " + path;
+  }
+  return "파일을 읽을 수 없음: " + path;
+}
 }  // namespace
 
 SourceText readSourceText(const std::string& path) {
   SourceText out;
   out.path = path;
-  std::ifstream in(pathFromUtf8(path), std::ios::binary);
-  if (!in) {
-    out.error = "파일을 열 수 없음: " + path;
+  std::string bytes;
+  const ReadResult rr = readFileCapped(path, kMaxSourceBytes, bytes);
+  if (rr != ReadResult::Ok) {
+    out.error = readErrorText(rr, path);
     return out;
   }
-  std::ostringstream ss;
-  ss << in.rdbuf();
-  std::string bytes = ss.str();
   EncodingKind kind = detectEncoding(bytes);
   out.encoding = kind;
   if (kind == EncodingKind::Unknown) {

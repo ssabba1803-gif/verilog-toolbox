@@ -1,5 +1,6 @@
 set(VPE_TEST_SOURCES
   "test_reader.cpp"
+  "test_temp_cleanup.cpp"
   "test_input_preparer.cpp"
   "test_expr_width.cpp"
   "test_width_columns.cpp"
@@ -88,7 +89,7 @@ if(NOT TOOLBOX_GTEST_TARGETS)
 endif()
 
 add_executable(vpe_tests ${VPE_TEST_SOURCES})
-target_link_libraries(vpe_tests PRIVATE vpe_core Qt6::Core
+target_link_libraries(vpe_tests PRIVATE vpe_core toolbox_shared Qt6::Core
                       ${TOOLBOX_GTEST_TARGETS})
 # VPE_SOURCE_DIR은 tools/port_extractor/ — 저장소 정책 테스트가 이 도구 트리만
 # 검사하도록 좁힌다(통합 저장소 문서에는 다른 도구의 금지 토큰 언급이 있다).

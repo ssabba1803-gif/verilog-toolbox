@@ -71,3 +71,16 @@ TEST(FileGuard, MoveReplaceAndTempBase) {
   EXPECT_TRUE(fs::is_directory(d2));
   fs::remove_all(dir);
 }
+
+TEST(FileGuard, FlushFileToDiskReportsMissingFile) {
+  fs::path dir = fs::temp_directory_path() / "vpe_flush_test";
+  fs::remove_all(dir);
+  fs::create_directories(dir);
+  const std::string f = (dir / "f.txt").string();
+  ASSERT_TRUE(writeAllBytes(f, "durable"));
+  std::string err;
+  EXPECT_TRUE(flushFileToDisk(f, err)) << err;
+  EXPECT_FALSE(flushFileToDisk((dir / "missing.txt").string(), err));
+  EXPECT_FALSE(err.empty());
+  fs::remove_all(dir);
+}

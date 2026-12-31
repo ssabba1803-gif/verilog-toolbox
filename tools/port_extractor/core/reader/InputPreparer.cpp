@@ -30,10 +30,16 @@ PreparedInputs prepareInputs(const ExtractConfig& cfg,
   SourceText st = readSourceText(input);
   if (!st.ok) {
     const bool enc = st.error.find("인코딩") != std::string::npos;
-    addPrepareError(p, input, enc ? "vpe-encoding" : "vpe-file-open",
-        st.error,
-        enc ? "메모장에서 UTF-8(또는 ANSI/CP949)로 저장한 뒤 다시 시도하세요."
-            : "파일이 삭제·이동되지 않았는지, 열려 있지 않은지 확인하세요.");
+    const bool big = st.error.find("너무 큽니다") != std::string::npos;
+    const std::string code = enc ? "vpe-encoding"
+        : (big ? "vpe-file-too-large" : "vpe-file-open");
+    const std::string hint = enc
+        ? "메모장에서 UTF-8(또는 ANSI/CP949)로 저장한 뒤 다시 시도하세요."
+        : (big ? "64 MiB 이하 파일만 열 수 있습니다. 큰 소스는 파일을 나눠 "
+                 "다시 시도하세요."
+               : "파일이 삭제·이동되지 않았는지, 열려 있지 않은지 "
+                 "확인하세요.");
+    addPrepareError(p, input, code, st.error, hint);
     return p;
   }
   p.sources.push_back(st);

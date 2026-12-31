@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #ifdef STUB_TEST_HAS_GUI
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QString>
@@ -52,5 +53,26 @@ TEST(StubNotice, RunAndSaveAnnounceFileAndPath) {
                   .startsWith(QStringLiteral("저장 실패")));
   EXPECT_TRUE(ui.value("toastText").toString().contains("video_apb.v"));
   EXPECT_GT(ui.value("toastSerial").toInt(), serial1);
+}
+
+// 저장에 실패하면(폴더 경로) 성공으로 보지 않고 오류 안내와 실패 토스트를 낸다.
+TEST(StubNotice, SaveFailureShowsErrorAndFailureToast) {
+  stubtest::ensureGuiApp();
+  QTemporaryDir tmp;
+  ASSERT_TRUE(tmp.isValid());
+  const QString src = QString::fromUtf8(STUB_FIXTURE_DIR) + "/simple_comb.v";
+  const QString orig = tmp.filePath("simple_comb.v");
+  ASSERT_TRUE(QFile::copy(src, orig));
+  StubAppController ctl;
+  ctl.openFile(orig);
+  const QString dirTarget = tmp.filePath("blocked");
+  ASSERT_TRUE(QDir().mkpath(dirTarget));
+  ctl.saveStub(dirTarget);
+  const QVariantMap ui = ctl.ui();
+  EXPECT_FALSE(ui.value("errorText").toString().isEmpty());
+  EXPECT_TRUE(ui.value("statusText").toString().contains("저장하지 못했습니다"));
+  EXPECT_FALSE(ui.value("toastOk").toBool());
+  EXPECT_TRUE(ui.value("toastText").toString().startsWith("저장 실패"));
+  EXPECT_TRUE(ui.value("savedPath").toString().isEmpty());
 }
 #endif
