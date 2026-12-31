@@ -31,6 +31,8 @@ QtObject {
   readonly property int pill: 999
   readonly property string mono:
       Qt.platform.os === "windows" ? "Consolas" : "Monospace"
-  readonly property color titleBar: "#0E0F12"
+  // 맨 윗줄 타이틀 바: 본문(#0E0F12)보다 살짝 밝게 + 1px 하단 경계선.
+  readonly property color titleBar: "#171922"
+  readonly property color titleBarBorder: "#2E3145"
   readonly property color sidebar: "#16181F"
 }

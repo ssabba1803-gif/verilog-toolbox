@@ -9,6 +9,7 @@ set(SHELL_QML_FILES
   "qml/SidebarLoadBadge.qml"
   "qml/LoadToast.qml"
   "qml/TitleBarButton.qml"
+  "qml/TitleBar.qml"
   "qml/ResizeEdges.qml"
 )
 
@@ -31,6 +32,15 @@ set(SHELL_APP_SOURCES
   "ToolSetup.cpp"
   "ToolRegistry.h"
   "ToolRegistry.cpp"
+  "WinFrameGeom.h"
+  "WinFrameGeom.cpp"
+  "WinFrameWinUtil.h"
+  "WinFrameNative.h"
+  "WinFrameNative.cpp"
+  "WinFrameWin32.cpp"
+  "WinFrameMax.cpp"
+  "WinFrameHit.cpp"
+  "WinFrameQmlHit.cpp"
 )
 if(WIN32)
   # .exe 아이콘 리소스는 qt_finalize_executable 전에 소스로 넣는다.
@@ -78,6 +88,15 @@ if(TARGET Qt6::QuickDialogs2)
   target_link_libraries(verilog_toolbox PRIVATE Qt6::QuickDialogs2)
 endif()
 qt_finalize_executable(verilog_toolbox)
+
+# 프레임리스 창 프레임 기하(최대화 작업 영역·8방향 히트) 단위 테스트.
+if(TOOLBOX_BUILD_TESTS AND TOOLBOX_GTEST_TARGETS)
+  add_executable(shell_frame_tests "WinFrameGeomTest.cpp" "WinFrameGeom.cpp")
+  target_include_directories(shell_frame_tests PRIVATE
+                             "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(shell_frame_tests PRIVATE ${TOOLBOX_GTEST_TARGETS})
+  add_test(NAME shell_frame_tests COMMAND shell_frame_tests)
+endif()
 
 # Windows 포터블 zip 최상위의 초경량 GUI 런처(콘솔 창 없음).
 # 같은 폴더 app\verilog_toolbox_app.exe 를 실행만 한다. 다른 OS에서는 제외.

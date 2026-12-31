@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Window
 // 왼쪽 고정 사이드바 — 다크 패널, 활성 도구는 피클 퍼플(#8B5CF6) 포인트.
 Rectangle {
   id: sidebar
@@ -22,28 +21,9 @@ Rectangle {
   Rectangle {
     x: 1; y: 1; width: parent.width - 2; height: 2; color: Theme.accentStrong
   }
-  // 맨 위 빈 띠: 누른 채 움직이면 창 이동, 더블클릭이면 최대화/복원.
-  MouseArea {
-    id: dragArea
-    anchors.left: parent.left; anchors.right: parent.right
-    anchors.top: parent.top; height: 14
-    property bool moving: false
-    onPressed: dragArea.moving = false
-    onPositionChanged: function (mouse) {
-      if (pressed && !dragArea.moving) {
-        dragArea.moving = true
-        Window.window.startSystemMove()
-      }
-    }
-    onDoubleClicked: {
-      var w = Window.window
-      if (w.visibility === Window.Maximized) { w.showNormal() }
-      else { w.showMaximized() }
-    }
-  }
   Column {
     anchors.fill: parent
-    anchors.topMargin: 14; anchors.bottomMargin: 10
+    anchors.topMargin: 10; anchors.bottomMargin: 10
     anchors.leftMargin: 10; anchors.rightMargin: 10
     spacing: 6
     Column {
