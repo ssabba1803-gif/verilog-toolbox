@@ -12,7 +12,15 @@ ApplicationWindow {
   title: "Verilog Toolbox"
   color: Theme.bg
   flags: Qt.FramelessWindowHint | Qt.Window
+  property bool nativeMaximized: false
   property bool isMaximized: visibility === Window.Maximized
+                             || nativeMaximized
+  Connections {
+    target: winFrame
+    function onMaximizedChanged(maximized) {
+      win.nativeMaximized = maximized
+    }
+  }
   property var tools: toolRegistry.tools
   property string currentId: ""
   Shortcut {
@@ -48,10 +56,20 @@ ApplicationWindow {
     function onToolsChanged() { win.ensureCurrent() }
   }
   Rectangle { anchors.fill: parent; color: Theme.bg }
+  // 맨 윗줄: 살짝 다른 색의 타이틀 바(드래그 이동·더블클릭 최대화·창 버튼).
+  TitleBar {
+    id: titleBar
+    anchors.left: parent.left; anchors.right: parent.right
+    anchors.top: parent.top
+    maximized: win.isMaximized
+    onMinimizeRequested: win.showMinimized()
+    onToggleMaximizeRequested: win.toggleMaximize()
+    onCloseRequested: win.close()
+  }
   Sidebar {
     id: sidebar
     visible: !popupMode
-    anchors.top: parent.top; anchors.bottom: parent.bottom
+    anchors.top: titleBar.bottom; anchors.bottom: parent.bottom
     anchors.left: parent.left
     width: 224
     tools: win.tools
@@ -59,7 +77,7 @@ ApplicationWindow {
     onToolSelected: function (id) { win.currentId = id }
   }
   ToolHost {
-    anchors.top: parent.top; anchors.bottom: parent.bottom
+    anchors.top: titleBar.bottom; anchors.bottom: parent.bottom
     anchors.left: popupMode ? parent.left : sidebar.right
     anchors.right: parent.right
     tools: win.tools
@@ -67,43 +85,17 @@ ApplicationWindow {
     autoLoadTool: popupMode ? popupToolId : ""
     autoLoadPath: popupMode ? popupPath : ""
   }
-  // 도구 헤더 위 여백(맨 위 10px)만 덮는 투명 이동 띠.
-  MouseArea {
-    id: topDrag
-    anchors.left: popupMode ? parent.left : sidebar.right
-    anchors.right: parent.right
-    anchors.top: parent.top
-    height: 10
-    z: 100
-    property bool moving: false
-    onPressed: topDrag.moving = false
-    onPositionChanged: function (mouse) {
-      if (pressed && !topDrag.moving) {
-        topDrag.moving = true
-        Window.window.startSystemMove()
-      }
-    }
-    onDoubleClicked: win.toggleMaximize()
-  }
-  WindowControls {
-    anchors.top: parent.top
-    anchors.right: parent.right
-    z: 500
-    maximized: win.isMaximized
-    onMinimizeRequested: win.showMinimized()
-    onToggleMaximizeRequested: win.toggleMaximize()
-    onCloseRequested: win.close()
-  }
   LoadToast {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom; anchors.bottomMargin: 74
     currentTool: win.currentId
     onJumpRequested: function (id) { win.currentId = id }
   }
+  // Windows는 네이티브 WM_NCHITTEST가 8방향 리사이즈를 맡는다.
   ResizeEdges {
     anchors.fill: parent
     z: 600
-    disabled: win.isMaximized
+    disabled: win.isMaximized || Qt.platform.os === "windows"
     topGap: 0
   }
 }

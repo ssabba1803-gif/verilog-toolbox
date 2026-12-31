@@ -172,7 +172,7 @@ endif()
 # 테스트 실행 파일은 파일별 익명 헬퍼 이름이 겹칠 수 있어 Unity로 묶지 않는다.
 if(VT_UNITY_BUILD)
   set(_vt_no_unity_tests top_tests tb_tests stub_tests
-    hier_tests st_tests vpe_tests qt_backend_tests)
+    hier_tests st_tests vpe_tests qt_backend_tests shell_frame_tests)
   foreach(t IN LISTS _vt_no_unity_tests)
     if(TARGET ${t})
       set_target_properties(${t} PROPERTIES UNITY_BUILD FALSE)
@@ -190,7 +190,7 @@ if(VT_WARNINGS_AS_ERRORS)
     stub_core stub_backend stub_tests
     hier_core hier_backend hier_tests
     st_core st_backend st_tests
-    qt_backend_tests
+    qt_backend_tests shell_frame_tests
     verilog_toolbox toolbox_launcher
   )
   foreach(t IN LISTS _vt_werror_targets)

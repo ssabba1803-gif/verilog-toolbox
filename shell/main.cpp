@@ -3,6 +3,7 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickWindow>
 #include <QString>
 #include <QVariantMap>
 #include "FontSetup.h"
@@ -10,6 +11,7 @@
 #include "ToolRegistry.h"
 #include "ToolSetup.h"
 #include "ToolboxMeta.h"
+#include "WinFrameNative.h"
 #include "backend/HierAppController.h"
 #include "backend/StAppController.h"
 #include "backend/StubAppController.h"
@@ -51,6 +53,8 @@ int main(int argc, char** argv) {
   StAppController signalTracer(&hierExtractor);
   ToolRegistry registry;
   registerAllTools(registry);
+  // Windows 프레임리스 프레임(Win+스냅·작업 영역 최대화·8방향 리사이즈).
+  WinFrameNative winFrame;
   QQmlApplicationEngine engine;
   engine.rootContext()->setContextProperty("portExtractor", &portExtractor);
   engine.rootContext()->setContextProperty("topBuilder", &topBuilder);
@@ -65,7 +69,9 @@ int main(int argc, char** argv) {
   engine.rootContext()->setContextProperty("popupMode", hasPopup);
   engine.rootContext()->setContextProperty("popupToolId", popup.toolId);
   engine.rootContext()->setContextProperty("popupPath", popup.path);
+  engine.rootContext()->setContextProperty("winFrame", &winFrame);
   engine.loadFromModule("ToolboxShell", "Main");
   if (engine.rootObjects().isEmpty()) { return 1; }
+  winFrame.attach(qobject_cast<QQuickWindow*>(engine.rootObjects().first()));
   return app.exec();
 }
