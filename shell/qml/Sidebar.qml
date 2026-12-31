@@ -5,6 +5,12 @@ Rectangle {
   property var tools: []
   property string currentId: ""
   signal toolSelected(string id)
+  // Signal Tracer는 Hier Tree 아래 화면이라 Hier Tree 메뉴를 활성으로 둔다.
+  function isActive(id) {
+    if (id === sidebar.currentId) { return true }
+    if (id !== "hierarchy_extractor") { return false }
+    return sidebar.currentId === "signal_tracer"
+  }
   function loadOf(id) {
     return id === "hierarchy_extractor" ? hierExtractor.load
          : id === "signal_tracer" ? signalTracer.load : ({})
@@ -33,9 +39,9 @@ Rectangle {
         delegate: SidebarItem {
           width: parent ? parent.width : 0
           title: modelData.title
-          selected: modelData.id === sidebar.currentId
+          selected: sidebar.isActive(modelData.id)
           iconSource: sidebar.iconOf(modelData.id,
-                                     modelData.id === sidebar.currentId)
+                                     sidebar.isActive(modelData.id))
           canMoveUp: index > 0
           canMoveDown: index < sidebar.tools.length - 1
           load: sidebar.loadOf(modelData.id)

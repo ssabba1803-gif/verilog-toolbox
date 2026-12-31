@@ -8,6 +8,11 @@ Item {
   property bool codeOpen: false
   property real codeW: 0
   property real codeH: 0
+  // 셸(ToolHost)이 받아 Hier Tree 화면으로 되돌린다.
+  signal navigateRequested(string toolId)
+  // --popup 단일 도구 창에서는 [← Hier Tree] 버튼을 숨긴다.
+  readonly property bool inPopup: (typeof popupMode !== "undefined")
+                                  && popupMode === true
 
   function clampCode() {
     const maxW = stage.width - 8
@@ -43,6 +48,8 @@ Item {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       ui: page.ui
+      showBack: !page.inPopup
+      onBackRequested: page.navigateRequested("hierarchy_extractor")
     }
     StLoadPanel {
       Layout.fillWidth: true

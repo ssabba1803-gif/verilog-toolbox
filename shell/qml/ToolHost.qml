@@ -10,6 +10,8 @@ Item {
   property string currentId: ""
   property string autoLoadTool: ""
   property string autoLoadPath: ""
+  // 도구 화면(예: Hier Tree의 [Signal Tracer 열기])이 요청한 화면 전환.
+  signal navigateRequested(string toolId)
 
   function openHierPath(path) { hierExtractor.openFolder(path) }
   function autoLoad(toolId, path) {
@@ -39,6 +41,11 @@ Item {
         asynchronous: true
         source: modelData.qmlUrl
         onLoaded: {
+          if (loader.item && loader.item.navigateRequested) {
+            loader.item.navigateRequested.connect(function (id) {
+              host.navigateRequested(id)
+            })
+          }
           if (slot.didAutoLoad) { return }
           if (host.autoLoadPath.length === 0) { return }
           if (modelData.id !== host.autoLoadTool) { return }

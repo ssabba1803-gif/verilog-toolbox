@@ -13,8 +13,8 @@ void StAppController::connectFromCache() {
 void StAppController::useHierarchyCache() {
   if (hier_ == nullptr || !hier_->hasResult()) {
     failSettings(QStringLiteral("Hierarchy 캐시"),
-        QStringLiteral("Hierarchy Extractor에서 먼저 폴더를 열어 추출하세요."),
-        QStringLiteral("Hierarchy Extractor에서 [폴더 열기] 후 이 버튼을 "
+        QStringLiteral("Hier Tree에서 먼저 폴더를 열어 추출하세요."),
+        QStringLiteral("Hier Tree에서 [폴더 열기] 후 이 버튼을 "
                        "누르세요."));
     return;
   }

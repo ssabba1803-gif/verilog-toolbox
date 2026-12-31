@@ -41,7 +41,7 @@ void StAppController::finishLoad(bool cancelled) {
               .arg(static_cast<int>(res->topCandidates.size()))
         : QString::fromStdString(res->fatalError);
     failSettings(src, cause,
-        QStringLiteral("Hierarchy Extractor에서 Top을 선택한 뒤 다시 여세요."));
+        QStringLiteral("Hier Tree에서 Top을 선택한 뒤 다시 여세요."));
     return;
   }
   sig::DesignGraph g;

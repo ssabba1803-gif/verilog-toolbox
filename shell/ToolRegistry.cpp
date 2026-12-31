@@ -34,6 +34,12 @@ QStringList ToolRegistry::mergeOrder(const QStringList& defaults,
 }
 
 QVariantList ToolRegistry::tools() const {
+  QVariantList list = sidebarTools();
+  for (const QString& id : hiddenIds_) { list.append(byId_.value(id)); }
+  return list;
+}
+
+QVariantList ToolRegistry::sidebarTools() const {
   QVariantList list;
   for (const QString& id : order_) { list.append(byId_.value(id)); }
   return list;
@@ -54,13 +60,15 @@ void ToolRegistry::saveOrder() {
 }
 
 void ToolRegistry::add(const QString& id, const QString& title,
-                       const QString& qmlUrl) {
+                       const QString& qmlUrl, bool sidebar) {
   QVariantMap entry;
   entry.insert(QStringLiteral("id"), id);
   entry.insert(QStringLiteral("title"), title);
   entry.insert(QStringLiteral("qmlUrl"), qmlUrl);
+  entry.insert(QStringLiteral("sidebar"), sidebar);
   byId_.insert(id, entry);
-  if (!defaultIds_.contains(id)) { defaultIds_ << id; }
+  if (sidebar && !defaultIds_.contains(id)) { defaultIds_ << id; }
+  if (!sidebar && !hiddenIds_.contains(id)) { hiddenIds_ << id; }
   rebuild();
   emit toolsChanged();
 }

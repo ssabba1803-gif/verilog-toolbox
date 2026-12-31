@@ -5,6 +5,11 @@ Item {
   id: page
   property var ui: hierExtractor.ui
   property var load: hierExtractor.load
+  // 셸(ToolHost)이 받아 다른 도구 화면으로 전환한다(예: signal_tracer).
+  signal navigateRequested(string toolId)
+  // --popup 단일 도구 창에서는 다른 화면으로 나가는 버튼을 숨긴다.
+  readonly property bool inPopup: (typeof popupMode !== "undefined")
+                                  && popupMode === true
   Backdrop { anchors.fill: parent }
   ColumnLayout {
     anchors.fill: parent
@@ -14,7 +19,9 @@ Item {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       pathText: page.ui.inputPath || ""
+      showEntry: !page.inPopup
       onFolderRequested: dialogs.openFolder()
+      onSignalTracerRequested: page.navigateRequested("signal_tracer")
     }
     HierLoadPanel {
       Layout.fillWidth: true
