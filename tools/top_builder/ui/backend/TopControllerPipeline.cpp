@@ -15,6 +15,7 @@ void TopAppController::startPipeline() {
   input.edits = rowEdits_;
   errorText_.clear();
   errorDialogOpen_ = false;
+  setNotice(QString(), QString());
   statusText_ = "파이프라인 실행 중…";
   pipeline_->start(input);
 }
@@ -51,9 +52,17 @@ void TopAppController::applyPipelineOutcome(quint64 serial) {
   if (out->cancelled || pipeline_->cancelRequested()) {
     statusText_ = "파이프라인 중단됨 (CANCELLED) — ▶를 누르면 현재 경로 "
                   "Excel을 다시 불러와 재실행합니다.";
+    setNotice("error", "실행 중단됨 (CANCELLED)");
     return;
   }
   applyBuild(out->build, false);
   statusText_ = QString("파이프라인 %1 — %2")
                     .arg(pipeline_->overall(), pipeline_->summaryLine());
+  if (out->build.ok && out->build.errors.isEmpty()) {
+    setNotice("ok", QString("실행 완료 · Top 파일 생성됨 (%1.v)")
+                         .arg(topName_));
+  } else {
+    setNotice("error", QString("실행 실패 — 오류 %1건 · Top Verilog 생성 차단")
+                            .arg(out->build.errors.size()));
+  }
 }

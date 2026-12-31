@@ -1,101 +1,52 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
-// 결과 화면: 왼쪽 = 연결된 모듈, 오른쪽 = 연결도 / Verilog / 모듈·연결.
-RowLayout {
+// 결과 화면: 왼쪽 = 연결된 모듈, 오른쪽 = de / APB(PSEL) 연결도(위),
+// 하단 = 생성 차단 사유·로그(기본 130px 고정, 경계 드래그, 내부 스크롤).
+SplitView {
   id: space
-  property string codeText: ""
-  property bool codeReady: false
-  property int view: 0
-  signal saveRequested()
-  signal svgRequested()
-  signal stubRequested()
-  signal constraintRequested()
-  signal editSaveRequested()
+  orientation: Qt.Vertical
 
-  spacing: 6
-
-  ColumnLayout {
-    Layout.preferredWidth: 268
-    Layout.minimumWidth: 220
-    Layout.maximumWidth: 320
-    Layout.fillHeight: true
-    spacing: 5
-    ConnectedModulesPanel {
-      Layout.fillWidth: true
-      Layout.fillHeight: true
+  handle: Rectangle {
+    implicitHeight: 8
+    radius: 4
+    color: SplitHandle.pressed ? Theme.accentPressed
+        : (SplitHandle.hovered ? Theme.accent : "#2F3346")
+    Rectangle {
+      anchors.centerIn: parent
+      width: 44
+      height: 3
+      radius: 1.5
+      color: SplitHandle.pressed || SplitHandle.hovered
+          ? Theme.accentDark : "#6B7280"
     }
   }
-
-  ColumnLayout {
-    Layout.fillWidth: true
-    Layout.fillHeight: true
-    spacing: 5
-
-    RowLayout {
-      Layout.fillWidth: true
+  RowLayout {
+    SplitView.fillHeight: true
+    SplitView.minimumHeight: 180
+    spacing: 6
+    ColumnLayout {
+      Layout.preferredWidth: 268
+      Layout.minimumWidth: 220
+      Layout.maximumWidth: 320
+      Layout.fillHeight: true
       spacing: 5
-      PillButton {
-        text: "연결도"
-        primary: space.view === 0
-        implicitHeight: 26
-        tip: "de / APB(PSEL) 연결도 미리보기"
-        onClicked: space.view = 0
+      ConnectedModulesPanel {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
       }
-      PillButton {
-        text: "Verilog"
-        primary: space.view === 1
-        implicitHeight: 26
-        tip: "Top Verilog 미리보기"
-        onClicked: space.view = 1
-      }
-      PillButton {
-        text: "모듈 · 연결"
-        primary: space.view === 2
-        implicitHeight: 26
-        tip: "모듈·인스턴스 편집 · 연결 점검"
-        onClicked: space.view = 2
-      }
-      Item { Layout.fillWidth: true }
     }
-
-    Item {
+    DiagramPanel {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      DiagramPanel {
-        visible: space.view === 0
-        anchors.fill: parent
-        onPptCopyRequested: topBuilder.copyDiagramSvg()
-      }
-      GlassPanel {
-        visible: space.view === 1; anchors.fill: parent
-        ColumnLayout {
-          anchors.fill: parent; anchors.margins: 8; spacing: 6
-          VerilogPreviewTab {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            codeText: space.codeText
-            codeReady: space.codeReady
-            onSaveRequested: space.saveRequested()
-            onSvgRequested: space.svgRequested()
-            onStubRequested: space.stubRequested()
-            onConstraintRequested: space.constraintRequested()
-          }
-        }
-      }
-      RowLayout {
-        visible: space.view === 2; anchors.fill: parent
-        spacing: 8
-        FileList {
-          Layout.fillWidth: true; Layout.preferredWidth: 560
-          Layout.fillHeight: true
-        }
-        ConnectionPanel {
-          Layout.fillWidth: true; Layout.preferredWidth: 460
-          Layout.fillHeight: true
-          onSaveRequested: space.editSaveRequested()
-        }
-      }
+      onPptCopyRequested: topBuilder.copyDiagramSvg()
     }
+  }
+  Item {
+    SplitView.preferredHeight: 130
+    SplitView.minimumHeight: 60
+    clip: true
+    BottomLog { anchors.fill: parent }
   }
 }

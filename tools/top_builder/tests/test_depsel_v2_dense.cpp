@@ -81,7 +81,7 @@ TEST(DePselV2, UnconnectedSignalsStayOutOfLayout) {
   QVector<top::SourceError> er;
   QVector<top::InputRow> cam = {
       testutil::makeRow(2, "output", "1", "de_o", "cam_de", "wire"),
-      testutil::makeRow(3, "input", "1", "mode_sel", "4'hF", "const")};
+      testutil::makeRow(3, "input", "1", "de_const_sel", "4'hF", "const")};
   QVector<top::InputRow> isp = {
       testutil::makeRow(2, "input", "1", "de_i", "cam_de", "wire")};
   const top::DePselDiagram dg = top::buildDePselDiagram(
@@ -94,5 +94,5 @@ TEST(DePselV2, UnconnectedSignalsStayOutOfLayout) {
   EXPECT_FALSE(labelsOverlap(d));
   const QString svg = top::buildDePselSvg("top_u", dg);
   EXPECT_TRUE(svg.contains("unconnected:"));
-  EXPECT_TRUE(svg.contains("mode_sel"));
+  EXPECT_TRUE(svg.contains("de_const_sel"));
 }

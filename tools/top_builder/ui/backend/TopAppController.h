@@ -72,6 +72,7 @@ class TopAppController : public QObject {
   QVariantList warningsToVariant() const;
   void optionChanged(const QString& fileName);  void pruneOptions();
   void pushUi();
+  void setNotice(const QString& kind, const QString& text);
   void fillCheckUi(QVariantMap& map) const;
   void rebuildForEdit();
   bool saveEditsFor(const QString& target, bool asCopy);
@@ -91,6 +92,8 @@ class TopAppController : public QObject {
   QString code_;
   bool hasFolder_ = false;  bool errorDialogOpen_ = false;
   QString statusText_;
+  QString noticeText_;
+  QString noticeKind_;
   QString errorText_;  QString reloadNote_;
   top::verify::VerifyResult verifyResult_;
   QString verifyFilter_ = QStringLiteral("all");

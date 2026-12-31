@@ -19,7 +19,7 @@ QVector<top::ModuleSource> sampleModules() {
   QVector<top::InputRow> cam = {
       testutil::makeRow(2, "input", "1", "de_cfg_i", "de_cfg", "input"),
       testutil::makeRow(3, "output", "1", "cam_de_o", "cam_de", "wire"),
-      testutil::makeRow(4, "input", "4", "mode_sel", "4'hF", "const")};
+      testutil::makeRow(4, "input", "4", "de_cfg_sel", "4'hF", "const")};
   QVector<top::InputRow> isp = {
       testutil::makeRow(2, "input", "1", "de_i", "cam_de", "wire"),
       testutil::makeRow(3, "output", "1", "de_o", "de_mid", "wire"),
@@ -85,7 +85,7 @@ TEST(DePselDiagram, CollectsDeAndPselLinksOnly) {
   EXPECT_FALSE(cfg->unconnected);
   bool hasMode = false;
   for (const QString& u : dg.unconnected) {
-    if (u.contains("mode_sel") && u.contains("su1_cam")) { hasMode = true; }
+    if (u.contains("de_cfg_sel") && u.contains("su1_cam")) { hasMode = true; }
   }
   EXPECT_TRUE(hasMode);
 }
@@ -102,7 +102,7 @@ TEST(DePselDiagram, SvgHasFullNamesBoxesAndHighlight) {
   EXPECT_TRUE(svg.contains("#7C3AED"));
   EXPECT_TRUE(svg.contains("×2"));
   EXPECT_TRUE(svg.contains("unconnected:"));
-  EXPECT_TRUE(svg.contains("mode_sel"));
+  EXPECT_TRUE(svg.contains("de_cfg_sel"));
   const QString hl = top::buildDePselSvg("top_v", dg, "su2_isp");
   EXPECT_TRUE(hl.contains("fill=\"#F5F3FF\""));
   EXPECT_TRUE(hl.contains("stroke-width=\"2.6\""));
