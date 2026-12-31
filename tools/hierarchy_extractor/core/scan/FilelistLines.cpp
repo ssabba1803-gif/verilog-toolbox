@@ -50,8 +50,9 @@ std::string stripFilelistComments(const std::string& text) {
   return out;
 }
 
-std::vector<std::string> splitFilelistTokens(const std::string& line) {
-  std::vector<std::string> out;
+bool splitFilelistTokens(const std::string& line, std::size_t maxTokens,
+                         std::vector<std::string>& out) {
+  out.clear();
   std::string cur;
   bool inQuote = false;
   char qc = '\0';
@@ -70,16 +71,22 @@ std::vector<std::string> splitFilelistTokens(const std::string& line) {
       qc = c;
       continue;
     }
-    if (std::isspace(static_cast<unsigned char>(c)) && !cur.empty()) {
-      out.push_back(cur);
-      cur.clear();
+    if (std::isspace(static_cast<unsigned char>(c)) && cur.empty()) {
       continue;
     }
-    if (std::isspace(static_cast<unsigned char>(c))) { continue; }
-    cur += c;
+    if (!std::isspace(static_cast<unsigned char>(c))) {
+      cur += c;
+      continue;
+    }
+    // 상한을 넘는 토큰은 여기서 바로 중단하고 더 쌓지 않는다.
+    if (out.size() >= maxTokens) { return false; }
+    out.push_back(cur);
+    cur.clear();
   }
-  if (!cur.empty()) { out.push_back(cur); }
-  return out;
+  if (cur.empty()) { return true; }
+  if (out.size() >= maxTokens) { return false; }
+  out.push_back(cur);
+  return true;
 }
 
 }  // namespace hv

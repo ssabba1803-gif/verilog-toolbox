@@ -23,13 +23,14 @@ QString uniqueEditName() {
 QString workDirFor(const QString& targetPath) {
 #ifdef _WIN32
   const QString dir = QFileInfo(targetPath).absolutePath();
-  if (pathdetail::isAsciiText(dir)) { return dir; }
   const QString shortDir = pathdetail::shortAsciiPath(dir);
-  if (!shortDir.isEmpty()) { return shortDir; }
   const QString tempDir = QDir::tempPath();
-  if (pathdetail::isAsciiText(tempDir)) { return tempDir; }
-  if (pathdetail::cp949Encodable(tempDir)) { return tempDir; }
-  return QString();
+  const bool tempUsable = pathdetail::isAsciiText(tempDir) ||
+                          pathdetail::cp949Encodable(tempDir);
+  // 다른 볼륨의 임시 폴더에 사본을 만들면 원자적 교체가 불가능하다.
+  const bool sameVol = pathdetail::sameVolume(dir, tempDir);
+  return chooseWorkDir(pathdetail::isAsciiText(dir), dir, shortDir, tempDir,
+                       tempUsable, sameVol);
 #else
   return QFileInfo(targetPath).absolutePath();
 #endif
@@ -37,13 +38,22 @@ QString workDirFor(const QString& targetPath) {
 
 }  // namespace
 
+QString chooseWorkDir(bool dirAscii, const QString& dir,
+                      const QString& shortDir, const QString& tempDir,
+                      bool tempUsable, bool tempSameVol) {
+  if (dirAscii) { return dir; }
+  if (!shortDir.isEmpty()) { return shortDir; }
+  if (tempUsable && tempSameVol) { return tempDir; }
+  return QString();
+}
+
 bool makeWorkCopy(const QString& sourcePath, const QString& targetPath,
                   QString& workPath, QString& error) {
   workPath.clear();
   const QString dir = workDirFor(targetPath);
   if (dir.isEmpty()) {
-    error = "임시 작업 폴더를 정하지 못했습니다. 경로에 쓸 수 없는 문자가 "
-            "있습니다.";
+    error = "저장 폴더와 같은 볼륨에 ASCII 임시 경로를 만들 수 없어 저장할 "
+            "수 없습니다. 저장 폴더 경로를 영문으로 바꾸세요.";
     return false;
   }
   const QString path = QDir(dir).filePath(uniqueEditName());

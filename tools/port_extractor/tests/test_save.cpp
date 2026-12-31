@@ -54,6 +54,22 @@ TEST(SaveGuard, CommitPairCreatesBackupsAndNewFiles) {
   fs::remove_all(dir);
 }
 
+TEST(SaveGuard, WriteAllBytesReplacesWithoutDeletingFirst) {
+  fs::path dir = freshDir("vpe_save_replace");
+  std::string f = (dir / "report.txt").string();
+  ASSERT_TRUE(writeAllBytes(f, "old"));
+  ASSERT_TRUE(writeAllBytes(f, "new-content"));
+  EXPECT_EQ(readText(f), "new-content");
+  EXPECT_FALSE(hasTempLeftover(dir));
+  // 교체가 안 되는 대상(폴더)은 지우지 않고 실패하며 임시 파일만 정리한다.
+  fs::path keep = dir / "keepdir";
+  fs::create_directories(keep);
+  EXPECT_FALSE(writeAllBytes(keep.string(), "x"));
+  EXPECT_TRUE(fs::is_directory(keep));
+  EXPECT_FALSE(hasTempLeftover(dir));
+  fs::remove_all(dir);
+}
+
 TEST(SaveGuard, TxtFailureRollsBackExcelToBackup) {
   fs::path dir = freshDir("vpe_save_txt_fail");
   std::string d = dir.string();

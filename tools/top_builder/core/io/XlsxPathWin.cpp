@@ -2,9 +2,27 @@
 #include <string>
 #ifdef _WIN32
 #include <windows.h>
+#include <QDir>
 
 namespace top {
 namespace pathdetail {
+namespace {
+
+QString volumeRoot(const QString& path) {
+  const std::wstring w =
+      QDir::toNativeSeparators(path).toStdWString();
+  wchar_t buf[1024] = {0};
+  if (GetVolumePathNameW(w.c_str(), buf, 1024) == 0) { return QString(); }
+  return QString::fromWCharArray(buf);
+}
+
+}  // namespace
+
+bool sameVolume(const QString& a, const QString& b) {
+  const QString va = volumeRoot(a);
+  if (va.isEmpty()) { return false; }
+  return QString::compare(va, volumeRoot(b), Qt::CaseInsensitive) == 0;
+}
 
 bool isAsciiText(const QString& text) {
   for (const QChar c : text) {
@@ -48,6 +66,8 @@ bool isAsciiText(const QString& text) {
 bool cp949Encodable(const QString&) { return true; }
 
 QString shortAsciiPath(const QString&) { return QString(); }
+
+bool sameVolume(const QString&, const QString&) { return true; }
 
 }  // namespace pathdetail
 }  // namespace top

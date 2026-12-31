@@ -15,5 +15,9 @@ bool cp949Encodable(const QString& text);
 // 그 외 플랫폼은 빈 문자열.
 QString shortAsciiPath(const QString& path);
 
+// 두 경로가 같은 볼륨(드라이브·네트워크 공유)에 있는가.
+// Windows에서 볼륨을 판별하지 못하면 false, 그 외 플랫폼은 항상 true.
+bool sameVolume(const QString& a, const QString& b);
+
 }  // namespace pathdetail
 }  // namespace top
