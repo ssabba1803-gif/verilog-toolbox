@@ -20,7 +20,7 @@ void VpeAppController::saveNow() {
         "저장 폴더 권한과 파일이 Excel에서 열려 있지 않은지, 경로가 260자를 "
         "넘지 않는지 확인하세요.");
     appendLog(errorText_);
-    pushUi();
+    notifyToast("저장 실패 · " + QFileInfo(excelPath_).fileName(), false);
     return;
   }
   canSave_ = true;
@@ -32,7 +32,8 @@ void VpeAppController::saveNow() {
   settings_.setOutputDir(folderPath_);
   setStep(5, "done");
   appendLog((resave ? "다시 저장 완료: " : "저장 완료: ") + excelPath_);
-  pushUi();
+  notifyToast(QString("저장 완료 · %1  ·  %2")
+                  .arg(QFileInfo(excelPath_).fileName(), folderPath_));
   emit stepsChanged();
 }
 

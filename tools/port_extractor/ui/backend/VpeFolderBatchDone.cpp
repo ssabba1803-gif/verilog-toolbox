@@ -28,8 +28,10 @@ void VpeFolderController::onBatchDone() {
     failedText_ = workerErr;
     progressText_ = "일괄 추출을 마치지 못했습니다";
     pushUi();
+    emit toastRequested("실행 실패 · " + workerErr, false);
     return;
   }
+  QString doneToast;
   if (res.ok) {
     successCount_ = res.success;
     failedCount_ = res.failed;
@@ -39,6 +41,10 @@ void VpeFolderController::onBatchDone() {
     warningText_ = warningLines(res);
     applyBatchStatuses(res);
     progressText_ = QString("완료 · 출력 폴더: %1").arg(outputDir_);
+    doneToast = res.success > 0
+        ? QString("저장 완료 · %1개 파일 추출·저장됨 · %2")
+              .arg(res.success).arg(outputDir_)
+        : QString();
   } else {
     failedCount_ = batchTotal_;
     summaryText_ = QString("성공 0건 / 실패 %1건").arg(batchTotal_);
@@ -47,9 +53,11 @@ void VpeFolderController::onBatchDone() {
         QString::fromStdString(res.error),
         "다시 시도하거나 출력 폴더를 확인해 보세요.");
     progressText_ = "일괄 추출을 마치지 못했습니다";
+    emit toastRequested("실행 실패 · " + folderName_, false);
   }
   if (res.ok && res.success > 0 && settings_ != nullptr) {
     settings_->setOutputDir(outputDir_);
   }
   pushUi();
+  if (!doneToast.isEmpty()) { emit toastRequested(doneToast, true); }
 }

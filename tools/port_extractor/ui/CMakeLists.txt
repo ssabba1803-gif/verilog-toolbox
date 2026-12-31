@@ -95,6 +95,7 @@ set(VPE_QML_FILES
   "qml/FolderTopPicker.qml"
   "qml/SavePathField.qml"
   "qml/VpeHeader.qml"
+  "qml/VpeToast.qml"
   "qml/PortExtractorPage.qml"
   "qml/BlockView.qml"
   "qml/VpeZoomChip.qml"

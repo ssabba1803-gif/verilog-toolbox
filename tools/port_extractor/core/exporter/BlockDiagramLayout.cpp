@@ -12,7 +12,7 @@ SideLayout layoutSide(const std::vector<const PortInfo*>& ports,
   lay.rowH = std::min(30.0, height / n);
   const double total = lay.rowH * n;
   const double y0 = top + (height - total) / 2.0;
-  lay.font = std::max(4.0, std::min(14.0, lay.rowH * 0.62));
+  lay.font = std::max(4.0, std::min(15.0, lay.rowH * 0.66));
   for (size_t i = 0; i < ports.size(); ++i) {
     SideRow row;
     row.p = ports[i];
