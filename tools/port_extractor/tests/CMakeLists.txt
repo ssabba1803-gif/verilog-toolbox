@@ -32,6 +32,7 @@ set(VPE_TEST_SOURCES
   "test_block_diagram_deco.cpp"
   "test_block_diagram_more.cpp"
   "test_sidebar_default.cpp"
+  "test_ui_source_policy.cpp"
   "test_popup_args.cpp"
   "test_fpga_extract.cpp"
   "test_realworld_include.cpp"

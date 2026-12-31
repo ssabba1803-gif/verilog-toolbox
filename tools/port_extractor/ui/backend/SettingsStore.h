@@ -5,12 +5,11 @@
 class SettingsStore {
  public:
   SettingsStore();
+  explicit SettingsStore(const QString& iniPath);  // 테스트용 .ini 지정
   QString definesText() const;
   QString paramsText() const;
   QString lastDir() const;
   QString outputDir() const;
-  void setDefinesText(const QString& v);
-  void setParamsText(const QString& v);
   void setLastDir(const QString& v);
   void setOutputDir(const QString& v);
 

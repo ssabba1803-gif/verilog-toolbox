@@ -1,4 +1,5 @@
 #include "backend/VpeFolderController.h"
+#include <QDir>
 #include <QFileInfo>
 #include <QUrl>
 #include "ErrorHint.h"
@@ -13,7 +14,18 @@ void addHeaderDir(QStringList& dirs, const QString& path) {
 }  // namespace
 
 void VpeFolderController::openFolder(const QString& pathOrUrl) {
+  openFolderRescan(pathOrUrl, false);
+}
+
+void VpeFolderController::reloadFolder() {
+  if (folder_.isEmpty()) { return; }
+  openFolderRescan(folder_, true);
+}
+
+void VpeFolderController::openFolderRescan(const QString& pathOrUrl,
+                                           bool keepOutput) {
   if (busy_) { return; }
+  const QString keep = keepOutput ? outputDir_ : QString();
   QString path = pathOrUrl;
   if (path.startsWith("file://")) { path = QUrl(path).toLocalFile(); }
   clearState();
@@ -21,10 +33,22 @@ void VpeFolderController::openFolder(const QString& pathOrUrl) {
   folderName_ = QFileInfo(path).fileName();
   if (folderName_.isEmpty()) { folderName_ = path; }
   applyScan(path);
+  // 드래그·선택한 폴더가 항상 기본 출력 폴더다(새 폴더를 열면 자동 변경).
+  outputDir_ = folder_;
+  if (!keep.isEmpty() && QFileInfo(keep).isDir()) { outputDir_ = keep; }
   applyTopPlan(QString());
   if (settings_ != nullptr) {
     settings_->setLastDir(QFileInfo(path).absolutePath());
   }
+  pushUi();
+}
+
+void VpeFolderController::setOutputDir(const QString& pathOrUrl) {
+  if (busy_ || folder_.isEmpty()) { return; }
+  QString path = pathOrUrl;
+  if (path.startsWith("file://")) { path = QUrl(path).toLocalFile(); }
+  if (path.isEmpty() || !QFileInfo(path).isDir()) { return; }
+  outputDir_ = QDir::cleanPath(path);
   pushUi();
 }
 
@@ -53,9 +77,4 @@ void VpeFolderController::applyScan(const QString& folder) {
       addHeaderDir(headerDirs_, it.path);
     }
   }
-  // 기본 출력 폴더 = 마지막으로 저장한 폴더(있으면), 없으면 선택한 폴더.
-  const QString lastDir = settings_ != nullptr ? settings_->outputDir()
-                                               : QString();
-  outputDir_ = (!lastDir.isEmpty() && QFileInfo(lastDir).isDir())
-                   ? lastDir : folder;
 }

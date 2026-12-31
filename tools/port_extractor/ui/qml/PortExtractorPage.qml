@@ -7,7 +7,7 @@ Item {
   property var ui: portExtractor.ui
   property var steps: portExtractor.steps
   property var folderUi: portExtractor.folder.ui
-  property bool settingsOpen: false
+  property bool dragActive: false
   readonly property bool folderCanSave: page.ui.screen === "folder" &&
       page.folderUi.selectedCount > 0 && page.folderUi.busy !== true
 
@@ -24,7 +24,6 @@ Item {
       folderUi: page.folderUi
       canSave: page.ui.canSave === true || page.folderCanSave
       canRefresh: page.ui.canRefresh === true
-      onSettingsRequested: page.settingsOpen = true
     }
     Item {
       Layout.fillWidth: true
@@ -38,7 +37,6 @@ Item {
         errorText: page.ui.errorText || ""
         ui: page.ui
         onFolderChosen: function (path) { portExtractor.startPath(path) }
-        onPathDropped: function (path) { portExtractor.dropPath(path) }
       }
       FolderScreen {
         anchors.fill: parent
@@ -59,15 +57,34 @@ Item {
     }
   }
 
+  // 화면 어디에나 폴더를 드롭하면 그 폴더로 열고 저장 경로도 그 폴더가 된다.
+  DropArea {
+    anchors.fill: parent
+    onEntered: function (drag) { page.dragActive = drag.hasUrls }
+    onExited: page.dragActive = false
+    onDropped: function (drop) {
+      page.dragActive = false
+      if (drop.hasUrls && drop.urls.length > 0) {
+        portExtractor.dropPath(drop.urls[0])
+      }
+    }
+  }
+  Rectangle {
+    visible: page.dragActive
+    anchors.fill: parent
+    z: 90
+    radius: Theme.radius
+    color: "#338B5CF6"
+    border.width: 2
+    border.color: Theme.accent
+    Text {
+      anchors.centerIn: parent
+      text: "폴더를 놓으면 그 폴더로 열고 저장 경로가 됩니다"
+      color: Theme.textMain
+      font.pixelSize: 18
+      font.bold: true
+    }
+  }
+
   ModuleChoiceDialog { visible: page.ui.moduleChoiceOpen === true }
-  SettingsDialog {
-    visible: page.settingsOpen
-    ui: page.ui
-    onClosed: page.settingsOpen = false
-  }
-  Shortcut {
-    sequence: "Esc"
-    enabled: page.settingsOpen
-    onActivated: page.settingsOpen = false
-  }
 }

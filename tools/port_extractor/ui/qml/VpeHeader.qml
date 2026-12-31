@@ -3,7 +3,8 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// 상단 한 줄: 제목 · *.v → *.xlsx · 폴더 열기 · ▶ 실행(Excel 저장) · 새로고침 · Top · 저장 경로 · 설정.
+// 상단 한 줄: 제목 · *.v → *.xlsx · 폴더 열기 · ▶ 실행(Excel 저장) · 새로고침 · Top
+// · 저장 경로(클릭하면 저장 폴더 변경).
 RowLayout {
   id: bar
   property var ui: ({})
@@ -26,7 +27,10 @@ RowLayout {
     var i = Math.max(s.lastIndexOf("/"), s.lastIndexOf("\\"))
     return i >= 0 ? s.substring(i + 1) : s
   }
-  signal settingsRequested()
+  function applySaveDir(path) {
+    if (bar.folderMode) { portExtractor.folder.setOutputDir(path) }
+    else { portExtractor.setSaveDir(path) }
+  }
 
   z: 50
   spacing: 6
@@ -112,29 +116,10 @@ RowLayout {
     color: Theme.textDim
     font.pixelSize: 11
   }
-  Item {
+  SavePathField {
     Layout.fillWidth: true
     Layout.minimumWidth: 40
-    Layout.preferredHeight: 24
-    Text {
-      anchors.fill: parent
-      horizontalAlignment: Text.AlignRight
-      verticalAlignment: Text.AlignVCenter
-      text: bar.savePath
-      color: Theme.textDim
-      font.pixelSize: 11
-      elide: Text.ElideMiddle
-    }
-    MouseArea {
-      id: pathArea
-      anchors.fill: parent
-      hoverEnabled: true
-      acceptedButtons: Qt.NoButton
-    }
-    ToolTip.visible: pathArea.containsMouse && bar.savePath.length > 0
-    ToolTip.delay: 350
-    ToolTip.text: bar.savePath
+    path: bar.savePath
+    onDirChosen: function (path) { bar.applySaveDir(path) }
   }
-  PillButton { text: "설정"; tip: "define · parameter 고급 설정"
-    onClicked: bar.settingsRequested() }
 }

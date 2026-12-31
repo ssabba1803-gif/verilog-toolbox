@@ -2,14 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
-// 시작 화면: RTL 폴더 열기(드롭 포함)만 지원한다.
+// 시작 화면: RTL 폴더 열기 버튼(폴더 드롭은 페이지가 받는다).
 GlassPanel {
   id: card
   property string statusText: ""
   property string errorText: ""
   property var ui: ({})
   signal folderChosen(string path)
-  signal pathDropped(string path)
 
   strong: true
 
@@ -66,15 +65,6 @@ GlassPanel {
       Layout.fillWidth: true; wrapMode: Text.WordWrap
       text: card.errorText; color: Theme.danger; font.pixelSize: 12
       horizontalAlignment: Text.AlignHCenter
-    }
-  }
-
-  DropArea {
-    anchors.fill: parent
-    onDropped: function (drop) {
-      if (drop.hasUrls && drop.urls.length > 0) {
-        card.pathDropped(drop.urls[0])
-      }
     }
   }
 }

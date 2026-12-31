@@ -6,7 +6,7 @@ void VpeAppController::refresh() {
   if (busy_ || folder_->ui().value("busy").toBool()) { return; }
   const QString folderDir = folder_->ui().value("folder").toString();
   if (screen_ == "folder" && !folderDir.isEmpty()) {
-    folder_->openFolder(folderDir);
+    folder_->reloadFolder();
     return;
   }
   if (!inputPath_.isEmpty()) { startPath(inputPath_); }

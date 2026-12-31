@@ -150,7 +150,7 @@ Item {
 
 - 셸의 `ToolHost.qml`이 `Loader { source: "qrc:/qt/qml/XxUi/XxPage.qml" }`로 지연
   로드하고, 한 번 연 뒤에는 `visible`만 바꿔 상태를 유지한다.
-- 페이지 안에 떠 있는 팝업은 `Item` 오버레이(예: `SettingsDialog.qml`)로 만든다.
+- 페이지 안에 떠 있는 팝업은 `Item` 오버레이(예: `ModuleChoiceDialog.qml`)로 만든다.
   `ApplicationWindow`/`Window`를 새로 만들지 않는다.
 
 ## 6. 백엔드 컨트롤러 — 고유 클래스 이름 + `Q_INVOKABLE`
