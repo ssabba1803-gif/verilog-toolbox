@@ -14,7 +14,7 @@ HierAppController::HierAppController(QObject* parent) : QObject(parent) {
   connect(load_, &hierui::HierLoadBridge::cancelled, this,
           [this]() { finishLoad(true); });
   statusText_ = QStringLiteral(
-      "① RTL 폴더(.v/.sv) · .f filelist · 여러 파일을 여세요. "
+      "① RTL 폴더(.v/.sv)를 여세요. "
       "헤더(.vh/.svh) 폴더는 자동 +incdir+로 등록됩니다.");
   pushUi();
 }

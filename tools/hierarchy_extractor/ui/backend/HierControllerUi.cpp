@@ -25,7 +25,6 @@ void HierAppController::pushUi() {
   map.insert("selectedTop", QString::fromStdString(result_.selectedTop));
   map.insert("topCandidates", topItems());
   map.insert("excludeText", excludeText_);
-  map.insert("definesText", definesText_);
   map.insert("totalInstances", static_cast<int>(result_.nodes.size()));
   map.insert("maxDepth", result_.maxDepth);
   map.insert("moduleCount", static_cast<int>(result_.moduleDefs.size()));
@@ -66,7 +65,6 @@ void HierAppController::pushUi() {
       .arg(shown).arg(static_cast<int>(result_.nodes.size())));
   map.insert("searchText", search_);
   map.insert("searchCount", matches);
-  map.insert("recentFiles", recent_.entries());
   map.insert("excelUrl", suggestedUrl(".xlsx"));
   map.insert("treeUrl", suggestedUrl("_tree.txt"));
   map.insert("syntaxUrl", suggestedUrl("_syntax.txt"));

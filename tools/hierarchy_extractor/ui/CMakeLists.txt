@@ -36,7 +36,6 @@ set(HIER_QML_FILES
   "qml/GlassPanel.qml"
   "qml/PillButton.qml"
   "qml/ToggleSwitch.qml"
-  "qml/RecentMenu.qml"
   "qml/HierCodeArea.qml"
   "qml/HierHeader.qml"
   "qml/HierEmptyCard.qml"

@@ -12,7 +12,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 | **APB Reg Gen** | `ApbRegGeneratorPage.qml` (URI `ApbUi`) | `apb_core` | 2시트 Excel(Address Map · Signal Connection)을 검증하고 APB4 슬레이브 레지스터 맵의 순수 Verilog-2001 RTL 생성 |
 | **APB Demux Gen** | `ApbDemuxPage.qml` (URI `AdgUi`) | `apb_demux_core` | 주소 맵 Excel(`SubTop`·`Base`·`Size`)에서 APB4 Demux RTL(`apb_demux_<SubTop>.v`·`apb_demux_top.v`·`global_define.vh`) 생성 |
 | **Mem Wrap Gen** | `MemPage.qml` (URI `MemUi`) | `mem_core` | 메모리 Excel(`SRAM_1P`·`SRAM_2P`·`ROM`·`SDRAM`·`DRAM`)에서 `` `ifdef FPGA_MEM `` 분기 래퍼 `.v`·Vivado IP Tcl·ROM `.hex ↔ .coe` 생성 |
-| **Hier Tree** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더·`.f`·파일 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 폴더 전체 문법 검사 `.txt` (진단은 GUI 목록 없이 저장 파일에 포함) |
+| **Hier Tree** | `HierPage.qml` (URI `HierUi`) | `hier_core` (내장 slang v9.0) | 폴더 → 전체 계층 4시트 Excel(`전체 계층 표`·`트리 보기`·`요약·점검`·`미연결 파일`), 트리 `.txt`, 폴더 전체 문법 검사 `.txt` (진단은 GUI 목록 없이 저장 파일에 포함) |
 | **Signal Tracer** | `StPage.qml` (URI `StUi`) | `st_core` (hier_core 캐시 공유 + SVG·PPTX 엔진) | 신호명(비트 슬라이스 포함)으로 Driver·Load·Top In/Out 연결 추적 → 4:3 LG 스타일 미리보기(Ctrl+휠 50~300% 줌) · `[코드에서 선택]`(원문에서 신호 클릭 추적) · PPT 도형 복사(SVG) · PNG 복사 · 네이티브 편집 가능 `.pptx` 저장 |
 
 - 빌드 안내: [README_BUILD.md](README_BUILD.md) · 의존성 고정: [deps/VERSIONS.md](deps/VERSIONS.md)
@@ -47,7 +47,7 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 
 ### 공통 UX — 최근 파일 · 자동 다시 읽기 · 3단 오류 안내
 
-- 사이드바 각 도구 상단의 `최근 파일 ▾`(Port Extractor 첫 화면은 제거): 도구별 최대 10개를 QSettings에 저장하고 파일명은
+- 사이드바 각 도구 상단의 `최근 파일 ▾`(Port Extractor 첫 화면·Hier Tree는 제거): 도구별 최대 10개를 QSettings에 저장하고 파일명은
   진하게, 경로는 흐리게 보여 준다. 없는 파일은 `(이동/삭제됨)`으로 표시하며 클릭하면
   목록에서 정리하고 안내한다.
 - `엑셀이 바뀌면 자동 다시 읽기`(Port Extractor는 `파일이 바뀌면 자동 다시 읽기`) 토글:
@@ -194,8 +194,8 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 
 ### Hierarchy Extractor 요약
 
-- 입력은 **RTL 폴더**(드래그 앤 드롭 또는 `[폴더 열기]`), **`.f` filelist**(`[.f 열기]`, `+incdir+`·`-D`·중첩 `-f`/`-F`·주석·따옴표 경로 지원),
-  **여러 `.v`/`.sv` 파일**(`[파일 선택]`, 다중 선택)이다. 헤더(`.vh`/`.svh`)가 있는 모든 폴더는 자동 `+incdir+`로 등록한다.
+- 입력은 **RTL 폴더** 하나다(헤더의 `[폴더 열기]` 아이콘·첫 화면 `[폴더 열기]` 버튼·드래그 앤 드롭). 파일/`.f` 열기 버튼과
+  `최근 파일` 메뉴는 두지 않는다. 헤더(`.vh`/`.svh`)가 있는 모든 폴더는 자동 `+incdir+`로 등록한다.
 - 엔진은 **내장 slang v9.0**(별도 verilator/iverilog 불필요)이고, 다른 모듈에서 인스턴스화되지 않은 모듈을
   **Top 후보**로 자동 탐색한다(1개면 자동 선택, 2개 이상이면 옵션 줄의 `Top` 선택기에서 고른다).
 - **비동기 로딩 + 진행 표시**: 큰 폴더도 UI를 막지 않고 백그라운드 스레드에서 읽는다. 페이지 위 진행 배너에
@@ -209,9 +209,11 @@ C++20 / CMake / Qt 6 Quick(QML), 다크 글래스모피즘(`#0B0B0D` + LG 레드
 - **Top 후보 정렬·필터 팝업**: 후보가 50개 이상이어도 안전하도록 `모듈명 (하위 N)` 형식으로
   하위 인스턴스 수 내림차순 → 이름 오름차순 정렬하고, `tb_*`·`*_tb`·단독(하위 0) 모듈 숨기기 토글(기본 켜짐,
   모두 숨겨지면 자동 해제)과 검색 입력이 있는 높이 제한(≤320) 스크롤 팝업에서 고른다.
-- 옵션 줄: `Top` 선택 · `제외 패턴`(`tb/, sim/, *_bak.v` 등 글롭/폴더명) · `-D 매크로`(`FPGA_MEM, WIDTH=8`) · `[다시 추출]`.
+- 옵션 줄: `Top` 선택 · `제외 패턴`(`tb/, sim/, *_bak.v` 등 글롭/폴더명) · `[다시 추출]` (`-D 매크로` 입력은 두지 않는다).
 - 결과 화면: 요약 칩(`Top` · 인스턴스 · 최대 깊이 · 정의 모듈 · 오류/경고 · 미연결 파일 · 소요 ms) +
-  미리보기 탭(`트리 보기` · `요약·점검` · `미연결 파일` · `문법 검사`). 진단 목록 패널은 GUI에 그리지 않고
+  미리보기 탭(`트리 보기` · `요약·점검` · `미연결 파일` · `문법 검사`). 탭은 어느 순서로 눌러도 즉시 바뀌고(`StackLayout`),
+  문법 검사 전에는 `문법 검사` 탭이 숨는다. 텍스트 탭(`요약·점검`·`미연결 파일`·`문법 검사`)은 세로·가로 스크롤바가 있어
+  긴 목록도 휠·드래그로 끝까지 볼 수 있다. 진단 목록 패널은 GUI에 그리지 않고
   요약 칩 건수와 저장 파일(`요약·점검` 시트 · `syntax.txt`)에만 담는다(문법 오류가 있어도 읽히는 부분까지 계속 추출).
 - **트리 보기 탐색기 UX** (재파싱 없이 즉시, 0ms):
   - **`표시 깊이`(Max Depth)**: `전체` / `1` / `2` / `3` / `4` / `5`(실제 `maxDepth`가 5보다 깊으면 그 범위까지) 버튼.

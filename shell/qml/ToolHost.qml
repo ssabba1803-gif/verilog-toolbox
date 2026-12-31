@@ -11,13 +11,7 @@ Item {
   property string autoLoadTool: ""
   property string autoLoadPath: ""
 
-  function openHierPath(path) {
-    if (/\.f$/i.test(path)) { return hierExtractor.openFilelist(path) }
-    if (/\.(v|sv|vh|svh)$/i.test(path)) {
-      return hierExtractor.openFiles([path])
-    }
-    return hierExtractor.openFolder(path)
-  }
+  function openHierPath(path) { hierExtractor.openFolder(path) }
   function autoLoad(toolId, path) {
     if (toolId === "port_extractor") { portExtractor.startPath(path) }
     else if (toolId === "top_builder") { topBuilder.openFolder(path) }

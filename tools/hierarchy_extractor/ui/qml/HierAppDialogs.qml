@@ -1,12 +1,10 @@
 import QtQuick
 import QtQuick.Dialogs
 
-// Hierarchy Extractor 파일 선택/저장 대화상자.
+// Hierarchy Extractor 폴더 선택/저장 대화상자.
 Item {
   id: dialogs
   function openFolder() { folderDialog.open() }
-  function openFilelist() { filelistDialog.open() }
-  function openFiles() { filesDialog.open() }
   function openExcel() {
     if (hierExtractor.ui.excelUrl) {
       excelDialog.currentFile = hierExtractor.ui.excelUrl
@@ -28,21 +26,8 @@ Item {
 
   FolderDialog {
     id: folderDialog
-    title: "RTL 폴더 열기 (.v/.sv/.vh/.svh · .f)"
+    title: "RTL 폴더 열기 (.v/.sv/.vh/.svh)"
     onAccepted: hierExtractor.openFolder(selectedFolder)
-  }
-  FileDialog {
-    id: filelistDialog
-    title: ".f filelist 열기"
-    nameFilters: ["Filelist (*.f)", "모든 파일 (*)"]
-    onAccepted: hierExtractor.openFilelist(selectedFile)
-  }
-  FileDialog {
-    id: filesDialog
-    title: "Verilog/SystemVerilog 파일 선택 (여러 개 가능)"
-    fileMode: FileDialog.OpenFiles
-    nameFilters: ["Verilog (*.v *.sv *.vh *.svh)", "모든 파일 (*)"]
-    onAccepted: hierExtractor.openFiles(selectedFiles)
   }
   FileDialog {
     id: excelDialog

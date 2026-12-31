@@ -2,12 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// ③ 옵션: Top 선택(후보 2개 이상) · 제외 패턴 · -D 매크로 · 다시 추출.
+// ③ 옵션: Top 선택(후보 2개 이상) · 제외 패턴 · 다시 추출.
 GlassPanel {
   id: bar
   property var ui: ({})
   signal topChosen(string top)
-  signal applyRequested(string excludes, string defines)
+  signal applyRequested(string excludes)
 
   implicitHeight: 52
 
@@ -45,34 +45,13 @@ GlassPanel {
         border.width: 1
         border.color: "#30FFFFFF"
       }
-      onAccepted: bar.applyRequested(exField.text, defField.text)
-    }
-    Text {
-      text: "-D 매크로"
-      color: Theme.textDim
-      font.pixelSize: 11
-    }
-    TextField {
-      id: defField
-      Layout.preferredWidth: 170
-      placeholderText: "예: FPGA_MEM, WIDTH=8"
-      placeholderTextColor: "#8A8A93"
-      text: bar.ui.definesText || ""
-      color: Theme.textMain
-      font.pixelSize: 12
-      background: Rectangle {
-        color: "#0AFFFFFF"
-        radius: 8
-        border.width: 1
-        border.color: "#30FFFFFF"
-      }
-      onAccepted: bar.applyRequested(exField.text, defField.text)
+      onAccepted: bar.applyRequested(exField.text)
     }
     PillButton {
       text: "다시 추출"
       iconSource: "icons/refresh.svg"
       tip: "옵션을 적용해 다시 추출"
-      onClicked: bar.applyRequested(exField.text, defField.text)
+      onClicked: bar.applyRequested(exField.text)
     }
   }
 }

@@ -3,25 +3,12 @@
 #include "ErrorHint.h"
 #include "backend/HierLoadBridge.h"
 
-void HierAppController::applyOptionsToConfig(const QString& excludes,
-                                             const QString& defines) {
+void HierAppController::applyOptionsToConfig(const QString& excludes) {
   const QRegularExpression sep(QStringLiteral("[,;\\n]"));
   const QStringList ex = excludes.split(sep, Qt::SkipEmptyParts);
   for (const QString& e : ex) {
     const QString t = e.trimmed();
     if (!t.isEmpty()) { cfg_.excludes.push_back(t.toStdString()); }
-  }
-  const QStringList defs = defines.split(sep, Qt::SkipEmptyParts);
-  for (const QString& d : defs) {
-    const QString t = d.trimmed();
-    if (t.isEmpty()) { continue; }
-    const int eq = t.indexOf('=');
-    if (eq < 0) {
-      cfg_.defines[t.toStdString()] = "";
-      continue;
-    }
-    cfg_.defines[t.left(eq).trimmed().toStdString()] =
-        t.mid(eq + 1).trimmed().toStdString();
   }
 }
 
@@ -73,11 +60,9 @@ void HierAppController::selectTop(const QString& top) {
   if (hasInput_) { extract(); }
 }
 
-void HierAppController::applyOptions(const QString& excludes,
-                                     const QString& defines) {
+void HierAppController::applyOptions(const QString& excludes) {
   excludeText_ = excludes;
-  definesText_ = defines;
-  applyOptionsToConfig(excludes, defines);
+  applyOptionsToConfig(excludes);
   if (hasInput_) {
     extract();
     return;
