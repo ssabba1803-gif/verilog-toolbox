@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // 상단 한 줄: TB Gen · *.v / *.xlsx → tb_*.v · 열기 아이콘 2종 ·
-// 최근 파일 · 연 파일 경로. (Port Ext / Top Gen 헤더 패밀리룩)
+// 최근 파일 · 연 파일 경로(버튼 바로 옆, 가운데 생략).
 RowLayout {
   id: bar
   property var recentFiles: []
@@ -51,13 +51,16 @@ RowLayout {
     entries: bar.recentFiles
     onChosen: function (path) { bar.recentChosen(path) }
   }
+  // 열어 둔 파일 경로는 오른쪽 끝이 아니라 열기 버튼들 바로 옆에 둔다.
   Item {
+    objectName: "tbPathText"
     Layout.fillWidth: true
     Layout.minimumWidth: 40
+    Layout.leftMargin: 4
     Layout.preferredHeight: 24
     Text {
       anchors.fill: parent
-      horizontalAlignment: Text.AlignRight
+      horizontalAlignment: Text.AlignLeft
       verticalAlignment: Text.AlignVCenter
       text: bar.pathText
       color: Theme.textDim

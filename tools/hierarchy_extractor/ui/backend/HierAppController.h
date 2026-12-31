@@ -51,6 +51,7 @@ class HierAppController : public QObject {
   void resetTreeState();
   void applyOptionsToConfig(const QString& excludes);
   void pushUi();
+  void notifyToast(const QString& text, bool ok = true);
   bool writeText(const QString& path, const QString& text,
                  const QString& what);
   QVariantList treeRows(int& shown, int& matches) const;
@@ -74,6 +75,9 @@ class HierAppController : public QObject {
   bool hasInput_ = false;
   bool hasSyntax_ = false;
   int cacheSerial_ = 0;
+  QString toastText_;
+  int toastSerial_ = 0;
+  bool toastOk_ = true;
   QVariantMap ui_;
   hierui::HierLoadBridge* load_ = nullptr;
   hierui::HierTreeModel* treeModel_ = nullptr;

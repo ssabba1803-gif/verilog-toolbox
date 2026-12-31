@@ -70,6 +70,17 @@ Item {
       }
     }
   }
+  // 실행·저장 완료 토스트(파일명·경로 포함), 실패는 빨간 테두리.
+  StubToast {
+    id: toast
+    z: 85
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    anchors.topMargin: 46
+    text: page.ui.toastText || ""
+    serial: page.ui.toastSerial || 0
+    ok: page.ui.toastOk !== false
+  }
   StubAppDialogs { id: dialogs }
   DropArea {
     anchors.fill: parent

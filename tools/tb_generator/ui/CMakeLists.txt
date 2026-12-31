@@ -30,6 +30,7 @@ set(TB_QML_FILES
   "qml/TbEmptyCard.qml"
   "qml/TbPreview.qml"
   "qml/TbAppDialogs.qml"
+  "qml/TbToast.qml"
   "qml/TbGeneratorPage.qml"
 )
 

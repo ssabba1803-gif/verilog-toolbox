@@ -52,6 +52,7 @@ if(TARGET hier_uiplugin AND TARGET hier_backend AND TARGET Qt6::Quick
   target_sources(hier_tests PRIVATE
     "test_hier_qml_tabs.cpp"
     "test_hier_signal_entry.cpp"
+    "test_hier_notice.cpp"
     "hier_qml_util.h"
   )
   target_link_libraries(hier_tests PRIVATE hier_uiplugin hier_backend

@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 상단 한 줄: Hier Tree · 폴더 → 계층 Excel · 폴더 열기 · Signal Tracer 진입 · 경로.
+// 상단 한 줄: Hier Tree · 폴더 → 계층 Excel · 폴더 열기 · Signal Tracer 진입 ·
+// 폴더 경로(버튼 바로 옆, 가운데 생략).
 RowLayout {
   id: bar
   property string pathText: ""
@@ -79,12 +80,14 @@ RowLayout {
     Layout.rightMargin: 2
   }
   Item {
+    objectName: "hierPathText"
     Layout.fillWidth: true
     Layout.minimumWidth: 40
+    Layout.leftMargin: 4
     Layout.preferredHeight: 24
     Text {
       anchors.fill: parent
-      horizontalAlignment: Text.AlignRight
+      horizontalAlignment: Text.AlignLeft
       verticalAlignment: Text.AlignVCenter
       text: bar.pathText
       color: Theme.textDim

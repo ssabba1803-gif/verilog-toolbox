@@ -32,7 +32,7 @@ void TbAppController::openFile(const QString& pathOrUrl) {
         toolbox::ErrorTarget::Settings, "파일 열기",
         "열 파일 경로가 비어 있습니다.",
         "[Verilog 열기] 또는 [Excel 열기]로 파일을 고르세요.");
-    pushUi();
+    notifyToast(QStringLiteral("생성 실패 · 열 파일 경로가 비어 있습니다"), false);
     return;
   }
   const QFileInfo info(path);
@@ -59,7 +59,7 @@ void TbAppController::openFile(const QString& pathOrUrl) {
     clearDesign();
     errorText_ = err;
     statusText_ = "파일을 읽지 못했습니다. 아래 오류 안내를 확인하세요.";
-    pushUi();
+    notifyToast(QStringLiteral("생성 실패 · %1").arg(info.fileName()), false);
     return;
   }
   loadDesign(path, design);
@@ -85,6 +85,10 @@ void TbAppController::loadDesign(const QString& path,
     statusText_ = QString("테스트벤치 틀을 만들었습니다: tb_%1.v — 클럭·리셋을 "
                           "확인한 뒤 [tb_*.v 저장]을 누르세요.")
                       .arg(design_.moduleName);
+    notifyToast(QStringLiteral("생성 완료 · tb_%1.v  ·  %2")
+                    .arg(design_.moduleName,
+                         QFileInfo(inputPath_).absolutePath()));
+    return;
   }
-  pushUi();
+  notifyToast(QStringLiteral("생성 실패 · %1").arg(fileName_), false);
 }

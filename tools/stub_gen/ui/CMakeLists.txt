@@ -26,6 +26,7 @@ set(STUB_QML_FILES
   "qml/StubPreview.qml"
   "qml/StubEmptyCard.qml"
   "qml/StubAppDialogs.qml"
+  "qml/StubToast.qml"
   "qml/StubGenPage.qml"
 )
 

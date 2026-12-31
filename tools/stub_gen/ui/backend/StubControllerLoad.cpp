@@ -18,7 +18,8 @@ void StubAppController::openFile(const QString& pathOrUrl) {
     statusText_ = QStringLiteral("파일을 열지 못했습니다.");
     hasFile_ = false;
     code_.clear();
-    pushUi();
+    notifyToast(QStringLiteral("생성 실패 · %1").arg(QFileInfo(path).fileName()),
+                false);
     return;
   }
   const QString text = QString::fromUtf8(file.readAll());
@@ -39,7 +40,7 @@ void StubAppController::loadDesign(const QString& path, const QString& text) {
     statusText_ = QStringLiteral("Verilog 모듈을 해석하지 못했습니다.");
     hasFile_ = false;
     code_.clear();
-    pushUi();
+    notifyToast(QStringLiteral("생성 실패 · %1").arg(fileName_), false);
     return;
   }
   stub::classifyDefaults(design_);

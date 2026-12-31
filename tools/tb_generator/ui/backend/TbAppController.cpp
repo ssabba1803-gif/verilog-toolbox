@@ -15,6 +15,13 @@ QString TbAppController::normalizePath(const QString& pathOrUrl) const {
   return pathOrUrl.trimmed();
 }
 
+void TbAppController::notifyToast(const QString& text, bool ok) {
+  toastText_ = text;
+  toastOk_ = ok;
+  ++toastSerial_;
+  pushUi();
+}
+
 void TbAppController::pushUi() {
   QVariantMap map;
   map.insert("hasFile", hasFile_);
@@ -31,6 +38,9 @@ void TbAppController::pushUi() {
   map.insert("autoReload", autoReload_);
   map.insert("reloadNote", reloadNote_);
   map.insert("fromExcel", fromExcel_);
+  map.insert("toastText", toastText_);
+  map.insert("toastSerial", toastSerial_);
+  map.insert("toastOk", toastOk_);
   map.insert("savedPath", savedPath_);
   map.insert("recentFiles", recent_.entries());
   map.insert("suggestedUrl", suggestedUrl_);

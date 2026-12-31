@@ -29,8 +29,9 @@ class StubAppController : public QObject {
   QString normalizePath(const QString& pathOrUrl) const;
   void loadDesign(const QString& path, const QString& text);
   void regenerate();
-  bool writeStub(const QString& path);
+  bool writeStub(const QString& path, const QString& verb);
   void pushUi();
+  void notifyToast(const QString& text, bool ok = true);
   QString stubPathForInput() const;
   bool isInputPort(const QString& name) const;
   stub::OutputSetting* settingOf(const QString& port);
@@ -46,5 +47,8 @@ class StubAppController : public QObject {
   QString reset_;
   bool resetActiveLow_ = true;
   bool hasFile_ = false;
+  QString toastText_;
+  int toastSerial_ = 0;
+  bool toastOk_ = true;
   QVariantMap ui_;
 };
