@@ -68,6 +68,19 @@ QQuickItem* WinFrameNative::captionItem() const {
     return m_caption;
 }
 
+QQuickItem* WinFrameNative::controlsItem() const {
+    if (m_controls || !m_window) {
+        return m_controls;
+    }
+    QQuickItem* root = m_window->contentItem();
+    if (!root) {
+        return nullptr;
+    }
+    m_controls =
+        root->findChild<QQuickItem*>(QStringLiteral("vtWindowControls"));
+    return m_controls;
+}
+
 bool WinFrameNative::nativeEventFilter(const QByteArray& eventType,
                                        void* message, qintptr* result) {
     Q_UNUSED(eventType);

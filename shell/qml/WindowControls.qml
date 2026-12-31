@@ -4,6 +4,7 @@ import QtQuick
 // 상단 전체를 덮는 검은 막대는 두지 않는다.
 Row {
   id: controls
+  objectName: "vtWindowControls"
   property bool maximized: false
   signal minimizeRequested()
   signal toggleMaximizeRequested()

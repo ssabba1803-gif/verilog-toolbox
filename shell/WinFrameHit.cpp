@@ -53,9 +53,10 @@ LRESULT winFrameToLResult(vtframe::Hit hit) {
 }  // namespace
 
 // WM_NCHITTEST: 좌표를 ScreenToClient로 클라이언트 기준(px)으로 바꿔 Qt의
-// 논리 좌표(장면 DIP)로 환산한다. 상호작용 컨트롤(창 버튼·도구 헤더 버튼)이
-// 최우선으로 HTCLIENT, 그다음 DPI 반영 8방향 리사이즈 경계, 마지막으로
-// 상단 타이틀 바(vtCaptionBar) 캡션 드래그 띠 순서다.
+// 논리 좌표(장면 DIP)로 환산한다. 비최대화일 때 DPI 반영 8방향 리사이즈
+// 경계가 최우선이고(우측 상단 창 버튼 vtWindowControls만 HTCLIENT 예외 —
+// QML 배경·ResizeEdges·스크롤바가 경계를 가려도 리사이즈가 된다), 그다음
+// 상호작용 컨트롤 HTCLIENT, 마지막으로 상단 타이틀 바(vtCaptionBar) 캡션.
 bool WinFrameNative::handleNcHitTest(void* message, qintptr* result) {
     auto* msg = static_cast<MSG*>(message);
     if (IsIconic(msg->hwnd)) {
@@ -82,11 +83,12 @@ bool WinFrameNative::handleNcHitTest(void* message, qintptr* result) {
     }
     const QPointF scene(px / dpr, py / dpr);
     QQuickItem* root = m_window ? m_window->contentItem() : nullptr;
+    const bool exempt = winFramePointInItem(controlsItem(), scene);
     const bool interactive = winFramePointInteractive(root, scene);
     const bool caption = !interactive
-        && winFramePointInCaption(captionItem(), scene);
+        && winFramePointInItem(captionItem(), scene);
     *result = winFrameToLResult(vtframe::resolveFrameHit(
-        interactive, caption, px, py, w, h, border, zoomed));
+        interactive, caption, exempt, px, py, w, h, border, zoomed));
     return true;
 }
 
