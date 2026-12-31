@@ -85,9 +85,9 @@ bool winFramePointInteractive(QQuickItem* root, const QPointF& scenePos) {
     return winFrameHitItem(root, scenePos);
 }
 
-bool winFramePointInCaption(QQuickItem* caption, const QPointF& scenePos) {
-    if (!caption || !caption->isVisible()) {
+bool winFramePointInItem(QQuickItem* item, const QPointF& scenePos) {
+    if (!item || !item->isVisible()) {
         return false;
     }
-    return winFrameItemContains(caption, scenePos);
+    return winFrameItemContains(item, scenePos);
 }

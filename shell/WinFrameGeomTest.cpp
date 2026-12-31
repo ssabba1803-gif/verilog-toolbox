@@ -49,19 +49,19 @@ TEST(WinFrameGeom, ClampToWork) {
 }
 
 TEST(WinFrameGeom, ResizeBorderFollowsDpi) {
-  EXPECT_EQ(vtframe::resizeBorder(96), 8);
-  EXPECT_EQ(vtframe::resizeBorder(144), 12);
-  EXPECT_EQ(vtframe::resizeBorder(192), 16);
-  EXPECT_EQ(vtframe::resizeBorder(0), 8);
-  EXPECT_EQ(vtframe::resizeBorder(48), 4);
+  EXPECT_EQ(vtframe::resizeBorder(96), 10);
+  EXPECT_EQ(vtframe::resizeBorder(144), 15);
+  EXPECT_EQ(vtframe::resizeBorder(192), 20);
+  EXPECT_EQ(vtframe::resizeBorder(0), 10);
+  EXPECT_EQ(vtframe::resizeBorder(48), 8);
 }
 
 TEST(WinFrameGeom, FrameHitTestEightDirections) {
-  const int b = 8;
+  const int b = 10;
   EXPECT_EQ(vtframe::frameHitTest(3, 300, 1000, 700, b, false), Hit::Left);
-  EXPECT_EQ(vtframe::frameHitTest(997, 300, 1000, 700, b, false), Hit::Right);
+  EXPECT_EQ(vtframe::frameHitTest(995, 300, 1000, 700, b, false), Hit::Right);
   EXPECT_EQ(vtframe::frameHitTest(500, 2, 1000, 700, b, false), Hit::Top);
-  EXPECT_EQ(vtframe::frameHitTest(500, 698, 1000, 700, b, false),
+  EXPECT_EQ(vtframe::frameHitTest(500, 695, 1000, 700, b, false),
             Hit::Bottom);
   EXPECT_EQ(vtframe::frameHitTest(2, 2, 1000, 700, b, false), Hit::TopLeft);
   EXPECT_EQ(vtframe::frameHitTest(998, 2, 1000, 700, b, false), Hit::TopRight);
@@ -74,24 +74,48 @@ TEST(WinFrameGeom, FrameHitTestEightDirections) {
   EXPECT_EQ(vtframe::frameHitTest(2, 2, 1000, 700, b, true), Hit::Client);
 }
 
-TEST(WinFrameGeom, InteractiveWinsOverBorderAndCaption) {
-  const int b = 8;
-  // 창 버튼·도구 헤더 컨트롤은 최대화에서도 HTCLIENT.
-  EXPECT_EQ(vtframe::resolveFrameHit(true, true, 999, 1, 1000, 700, b, true),
-            Hit::Client);
-  EXPECT_EQ(vtframe::resolveFrameHit(true, false, 2, 2, 1000, 700, b, false),
-            Hit::Client);
-  // 경계가 캡션보다 먼저다.
-  EXPECT_EQ(vtframe::resolveFrameHit(false, true, 500, 2, 1000, 700, b, false),
-            Hit::Top);
-  EXPECT_EQ(vtframe::resolveFrameHit(false, false, 996, 300, 1000, 700, b,
+TEST(WinFrameGeom, BorderBeatsQmlBackgroundMouseArea) {
+  const int b = 10;
+  // QML 배경 MouseArea·스크롤바(interactive)가 경계 위에 겹쳐도 경계가 먼저.
+  EXPECT_EQ(vtframe::resolveFrameHit(true, true, false, 2, 2, 1000, 700, b,
                                      false),
+            Hit::TopLeft);
+  EXPECT_EQ(vtframe::resolveFrameHit(true, false, false, 995, 300, 1000, 700,
+                                     b, false),
             Hit::Right);
-  // 상단 타이틀 바 빈 곳은 드래그(HTCAPTION).
-  EXPECT_EQ(vtframe::resolveFrameHit(false, true, 500, 20, 1000, 700, b, true),
+  EXPECT_EQ(vtframe::resolveFrameHit(true, true, false, 500, 3, 1000, 700, b,
+                                     false),
+            Hit::Top);
+  EXPECT_EQ(vtframe::resolveFrameHit(true, false, false, 500, 696, 1000, 700,
+                                     b, false),
+            Hit::Bottom);
+  // 본문 안쪽 상호작용 컨트롤은 그대로 HTCLIENT.
+  EXPECT_EQ(vtframe::resolveFrameHit(true, true, false, 500, 300, 1000, 700,
+                                     b, false),
+            Hit::Client);
+}
+
+TEST(WinFrameGeom, WindowButtonsStayClientOnBorder) {
+  const int b = 10;
+  // 우측 상단 창 버튼(최소화·최대화·닫기) 위에서는 경계보다 HTCLIENT 우선.
+  EXPECT_EQ(vtframe::resolveFrameHit(true, true, true, 998, 2, 1000, 700, b,
+                                     false),
+            Hit::Client);
+  EXPECT_EQ(vtframe::resolveFrameHit(true, false, true, 995, 20, 1000, 700, b,
+                                     false),
+            Hit::Client);
+  // 최대화 상태: 경계 없음, 캡션 빈 곳은 HTCAPTION, 버튼은 Client.
+  EXPECT_EQ(vtframe::resolveFrameHit(false, true, false, 500, 20, 1000, 700,
+                                     b, true),
             Hit::Caption);
-  // 타이틀 바 밖 본문은 클라이언트.
-  EXPECT_EQ(vtframe::resolveFrameHit(false, false, 500, 300, 1000, 700, b,
+  EXPECT_EQ(vtframe::resolveFrameHit(true, true, true, 999, 1, 1000, 700, b,
                                      true),
             Hit::Client);
+  EXPECT_EQ(vtframe::resolveFrameHit(false, false, false, 500, 300, 1000, 700,
+                                     b, true),
+            Hit::Client);
+  // 상단 테두리는 타이틀 바 캡션(드래그)보다 먼저 잡힌다.
+  EXPECT_EQ(vtframe::resolveFrameHit(false, true, false, 500, 2, 1000, 700, b,
+                                     false),
+            Hit::Top);
 }

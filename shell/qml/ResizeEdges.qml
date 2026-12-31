@@ -7,6 +7,8 @@ Item {
   id: grips
   property bool disabled: false
   property int topGap: 0   // 좌우 그립은 이 높이 아래에서만 (타이틀바 버튼 보호)
+  // disabled면 그립 자체를 꺼 Qt 입력·커서를 가로채지 않게 한다.
+  enabled: !disabled
   function begin(edges) {
     if (grips.disabled) { return }
     Window.window.startSystemResize(edges)

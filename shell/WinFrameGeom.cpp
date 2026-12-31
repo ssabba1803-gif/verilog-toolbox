@@ -36,8 +36,8 @@ Rect clampToWork(const Rect& proposed, const Rect& work) {
 
 int resizeBorder(int dpi) {
     const int d = dpi > 0 ? dpi : 96;
-    const int px = (8 * d + 48) / 96;
-    return px < 4 ? 4 : px;
+    const int px = (10 * d + 48) / 96;
+    return px < 8 ? 8 : px;
 }
 
 Hit frameHitTest(int x, int y, int w, int h, int border, bool maximized) {
@@ -78,14 +78,15 @@ Hit frameHitTest(int x, int y, int w, int h, int border, bool maximized) {
     return Hit::Client;
 }
 
-Hit resolveFrameHit(bool interactive, bool caption, int x, int y, int w,
-                    int h, int border, bool maximized) {
-    if (interactive) {
-        return Hit::Client;
-    }
-    const Hit edge = frameHitTest(x, y, w, h, border, maximized);
+Hit resolveFrameHit(bool interactive, bool caption, bool edgeExempt, int x,
+                    int y, int w, int h, int border, bool maximized) {
+    const Hit edge = edgeExempt ? Hit::Client
+                                : frameHitTest(x, y, w, h, border, maximized);
     if (edge != Hit::Client) {
         return edge;
+    }
+    if (interactive || edgeExempt) {
+        return Hit::Client;
     }
     return caption ? Hit::Caption : Hit::Client;
 }
