@@ -3,7 +3,6 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QGuiApplication>
-#include <QMouseEvent>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QString>
@@ -111,12 +110,7 @@ inline bool makeFixture(const QString& dir) {
 inline void clickItem(QQuickWindow* win, QQuickItem* item) {
   const QPointF c =
       item->mapToScene(QPointF(item->width() / 2, item->height() / 2));
-  QMouseEvent press(QEvent::MouseButtonPress, c, win->mapToGlobal(c),
-                    Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-  QMouseEvent release(QEvent::MouseButtonRelease, c, win->mapToGlobal(c),
-                      Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-  QCoreApplication::sendEvent(win, &press);
-  QCoreApplication::sendEvent(win, &release);
+  QTest::mouseClick(win, Qt::LeftButton, Qt::NoModifier, c.toPoint());
   QTest::qWait(120);
 }
 

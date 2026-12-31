@@ -17,6 +17,7 @@ void expectTab(QQuickWindow* win, QQuickItem* root, QQuickItem* preview,
                const char* name, int want) {
   QQuickItem* btn = hiertest::byName(root, QString::fromLatin1(name));
   ASSERT_NE(btn, nullptr) << name;
+  ASSERT_TRUE(btn->isVisible()) << name;
   hiertest::clickItem(win, btn);
   EXPECT_EQ(preview->property("tabIndex").toInt(), want) << name;
 }
