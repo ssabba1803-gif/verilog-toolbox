@@ -29,7 +29,8 @@ ReadResult readFileCapped(const std::string& path, std::size_t limit,
   if (!in) { return ReadResult::OpenFailed; }
   char buf[64 * 1024];
   while (out.size() <= limit) {
-    const std::size_t want = std::min(sizeof(buf), limit + 1 - out.size());
+    const std::size_t want =
+        (std::min)(sizeof(buf), limit + 1 - out.size());
     in.read(buf, static_cast<std::streamsize>(want));
     const std::streamsize got = in.gcount();
     if (got <= 0) { break; }
