@@ -7,6 +7,15 @@ namespace pipeline {
 CommitOutcome commitOutput(const OutputPlan& plan) {
   CommitOutcome out;
   std::string err;
+  // 교체 전에 임시 파일을 디스크까지 내려 전원 차단 때 0바이트·옛 내용이
+  // 되지 않게 한다. 백업을 옮기기 전에 확인해 실패하면 원본을 그대로 둔다.
+  if (!plan.tempPath.empty() && !flushFileToDisk(plan.tempPath, err)) {
+    out.error = "임시 파일 디스크 반영 실패: " + plan.tempPath + " (" +
+                err + ")";
+    out.state = "기존 파일 유지, 임시 파일 정리";
+    removeFile(plan.tempPath);
+    return out;
+  }
   const bool hadBackup = !plan.backupPath.empty();
   if (hadBackup && !moveExclusive(plan.finalPath, plan.backupPath, err)) {
     out.error = "기존 파일 백업 실패: " + plan.finalPath + " (" + err + ")";
