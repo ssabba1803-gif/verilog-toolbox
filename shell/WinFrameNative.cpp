@@ -49,6 +49,13 @@ void WinFrameNative::attach(QQuickWindow* window) {
 #endif
 }
 
+// 창이 다시 보일 때 Qt가 스타일을 되돌렸으면 프레임 스타일을 재적용한다.
+void WinFrameNative::ensureNativeFrame() {
+    if (m_hwnd != 0) {
+        vtframe_native::applyFrame(m_hwnd);
+    }
+}
+
 QQuickItem* WinFrameNative::captionItem() const {
     if (m_caption || !m_window) {
         return m_caption;
