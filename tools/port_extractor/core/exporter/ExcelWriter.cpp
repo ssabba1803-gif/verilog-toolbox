@@ -73,9 +73,10 @@ std::string asciiTempPath(const std::string& finalPath) {
   }
   std::error_code ec;
   const fs::path temp = fs::temp_directory_path(ec);
-  const std::string tempU8 = pathToUtf8(temp);
-  if (!ec && isAsciiPath(tempU8) && sameVolume(dir, temp)) {
-    return pathToUtf8(temp / uniqueTempName(".xlsx"));
+  std::string t = ec ? std::string() : pathToUtf8(temp);
+  if (!t.empty() && !isAsciiPath(t)) { t = shortAsciiDir(temp); }
+  if (!t.empty() && isAsciiPath(t) && sameVolume(dir, temp)) {
+    return pathToUtf8(pathFromUtf8(t) / uniqueTempName(".xlsx"));
   }
   return std::string();
 }

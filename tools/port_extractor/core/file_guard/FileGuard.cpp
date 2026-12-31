@@ -19,6 +19,19 @@ namespace {
 std::filesystem::path toPath(const std::string& s) {
   return std::filesystem::path(std::u8string(s.begin(), s.end()));
 }
+#ifndef _WIN32
+// rename/link 뒤 디렉터리 항목 변경을 디스크에 내린다. 파일 이동 자체는 이미
+// 성공했으므로, 디렉터리 fsync를 지원하지 않는 파일시스템(EINVAL 등)이나
+// 권한 문제로 실패해도 이동 결과를 실패로 돌리지 않는다(최선 노력).
+void syncParentDir(const std::filesystem::path& p) {
+  const std::filesystem::path parent = p.parent_path();
+  if (parent.empty()) { return; }
+  const int fd = ::open(parent.c_str(), O_RDONLY | O_DIRECTORY);
+  if (fd < 0) { return; }
+  ::fsync(fd);
+  ::close(fd);
+}
+#endif
 }  // namespace
 
 bool flushFileToDisk(const std::string& path, std::string& error) {
@@ -81,6 +94,8 @@ bool moveReplace(const std::string& src, const std::string& dst,
     error = "파일 이동 실패: " + dst + " (" + ec.message() + ")";
     return false;
   }
+  syncParentDir(toPath(dst));
+  syncParentDir(toPath(src));
   return true;
 #endif
 }
@@ -106,6 +121,8 @@ bool moveExclusive(const std::string& src, const std::string& dst,
     error = "임시 파일 정리 실패: " + src + " (" + ec.message() + ")";
     return false;
   }
+  syncParentDir(toPath(dst));
+  syncParentDir(toPath(src));
   return true;
 #endif
 }
