@@ -20,7 +20,8 @@ target_compile_definitions(tb_tests PRIVATE
   TB_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
 )
 if(TARGET tb_backend AND TARGET Qt6::Quick)
-  target_sources(tb_tests PRIVATE "test_tb_ctrl.cpp" "tb_gui_util.h")
+  target_sources(tb_tests PRIVATE "test_tb_ctrl.cpp" "test_tb_notice.cpp"
+                 "tb_gui_util.h")
   target_link_libraries(tb_tests PRIVATE tb_backend Qt6::Quick)
   target_compile_definitions(tb_tests PRIVATE TB_TEST_HAS_GUI=1)
 endif()

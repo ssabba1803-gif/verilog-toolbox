@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// 상단 한 줄: Stub Gen · *.v → *_stub.v · 열기 · ▶ 실행 · 저장 · 모듈명.
+// 상단 한 줄: Stub Gen · *.v → *_stub.v · 열기 · ▶ 실행 · 저장 ·
+// 저장 대상 경로(버튼 바로 옆, 가운데 생략) · 모듈명.
 RowLayout {
   id: bar
   property var ui: ({})
@@ -85,7 +86,24 @@ RowLayout {
     enabled: bar.ui.codeReady === true
     onClicked: bar.saveRequested()
   }
-  Item { Layout.fillWidth: true; Layout.minimumWidth: 8 }
+  // 저장 대상 경로(원본 옆 <원본명>_stub.v, 저장 뒤에는 저장한 파일):
+  // 헤더 오른쪽 끝이 아니라 저장 버튼 바로 옆에 둔다.
+  Item {
+    objectName: "stubSavePath"
+    Layout.fillWidth: true
+    Layout.minimumWidth: 60
+    Layout.leftMargin: 6
+    Layout.preferredHeight: 24
+    Text {
+      anchors.fill: parent
+      horizontalAlignment: Text.AlignLeft
+      verticalAlignment: Text.AlignVCenter
+      text: bar.ui.savePath || ""
+      color: Theme.textDim
+      font.pixelSize: 11
+      elide: Text.ElideMiddle
+    }
+  }
   Text {
     text: bar.ui.moduleName || ""
     color: Theme.accent

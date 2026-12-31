@@ -35,6 +35,7 @@ class TbAppController : public QObject {
   void loadDesign(const QString& path, const tb::TbDesign& design);
   void regenerate();
   void pushUi();
+  void notifyToast(const QString& text, bool ok = true);
 
   tb::TbDesign design_;
   toolbox::RecentFilesStore recent_{QStringLiteral("tb_generator")};
@@ -57,5 +58,8 @@ class TbAppController : public QObject {
   bool hasFile_ = false;
   bool codeReady_ = false;
   bool fromExcel_ = false;
+  QString toastText_;
+  int toastSerial_ = 0;
+  bool toastOk_ = true;
   QVariantMap ui_;
 };

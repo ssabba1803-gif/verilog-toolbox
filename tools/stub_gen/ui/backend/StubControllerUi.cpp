@@ -70,6 +70,9 @@ void StubAppController::pushUi() {
   map.insert("codeText", code_);
   map.insert("codeReady", hasFile_ && !code_.isEmpty());
   map.insert("savedPath", savedPath_);
+  map.insert("toastText", toastText_);
+  map.insert("toastSerial", toastSerial_);
+  map.insert("toastOk", toastOk_);
   map.insert("clockName", clock_);
   map.insert("resetName", reset_);
   map.insert("resetActiveLow", resetActiveLow_);
@@ -83,6 +86,18 @@ void StubAppController::pushUi() {
     suggested = QUrl::fromLocalFile(stubPathForInput()).toString();
   }
   map.insert("suggestedUrl", suggested);
+  QString savePath;
+  if (hasFile_ && !inputPath_.isEmpty()) {
+    savePath = savedPath_.isEmpty() ? stubPathForInput() : savedPath_;
+  }
+  map.insert("savePath", savePath);
   ui_ = map;
   emit uiChanged();
+}
+
+void StubAppController::notifyToast(const QString& text, bool ok) {
+  toastText_ = text;
+  toastOk_ = ok;
+  ++toastSerial_;
+  pushUi();
 }

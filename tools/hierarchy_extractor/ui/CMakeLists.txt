@@ -53,6 +53,7 @@ set(HIER_QML_FILES
   "qml/HierLoadPanel.qml"
   "qml/HierLoadBar.qml"
   "qml/HierDropArea.qml"
+  "qml/HierToast.qml"
   "qml/HierPage.qml"
 )
 

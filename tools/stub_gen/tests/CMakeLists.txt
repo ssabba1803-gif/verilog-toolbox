@@ -24,6 +24,7 @@ target_compile_definitions(stub_tests PRIVATE
 if(TARGET stub_uiplugin AND TARGET stub_backend AND TARGET Qt6::Quick)
   target_sources(stub_tests PRIVATE
     "test_stub_ctrl.cpp"
+    "test_stub_notice.cpp"
     "test_stub_qml.cpp"
     "stub_gui_util.h"
   )

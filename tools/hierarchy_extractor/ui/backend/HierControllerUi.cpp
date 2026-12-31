@@ -69,6 +69,16 @@ void HierAppController::pushUi() {
   map.insert("treeUrl", suggestedUrl("_tree.txt"));
   map.insert("syntaxUrl", suggestedUrl("_syntax.txt"));
   map.insert("cacheSerial", cacheSerial_);
+  map.insert("toastText", toastText_);
+  map.insert("toastSerial", toastSerial_);
+  map.insert("toastOk", toastOk_);
   ui_ = map;
   emit uiChanged();
+}
+
+void HierAppController::notifyToast(const QString& text, bool ok) {
+  toastText_ = text;
+  toastOk_ = ok;
+  ++toastSerial_;
+  pushUi();
 }
