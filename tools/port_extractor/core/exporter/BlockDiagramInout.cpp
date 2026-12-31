@@ -14,7 +14,7 @@ void drawInoutWire(std::string& o, const PortInfo& p, double x, double y1,
   arrowV(o, x, y1, y2, c, sw);
   if (!bus) { return; }
   slashV(o, x, (y1 + y2) / 2.0, c);
-  text(o, x + 7.0, y1 + 11.0, "start", 9.5, "#334155", true, busLabel(p));
+  text(o, x + 7.0, y1 + 11.0, "start", 10.0, "#1E293B", true, busLabel(p));
 }
 }  // namespace
 
@@ -44,11 +44,11 @@ void appendInouts(std::string& o, const ModuleInfo& m,
            11.0, active);
     }
     if (nets && !p.topNetName.empty()) {
-      text(o, x + 7.0, y1 + 28.0, "start", 8.5, "#64748B", false,
+      text(o, x + 7.0, y1 + 28.0, "start", 9.0, "#475569", true,
            cutText(p.topNetName, 14));
     }
-    const char* ink = active ? "#5B21B6" : "#1E293B";
-    text(o, x, y1 - 8.0, "middle", fs, ink, active, portLabel(p));
+    const char* ink = active ? "#5B21B6" : "#0F172A";
+    text(o, x, y1 - 8.0, "middle", fs, ink, true, portLabel(p));
     if (warn) { warnBadge(o, x - 8.0, y1 + 12.0); }
   }
 }

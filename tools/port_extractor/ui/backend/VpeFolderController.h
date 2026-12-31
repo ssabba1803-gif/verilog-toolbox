@@ -35,6 +35,7 @@ class VpeFolderController : public QObject {
 
  signals:
   void uiChanged();
+  void toastRequested(const QString& text, bool ok);
 
  private slots:
   void onBatchProgress(int done, int total, const QString& input);

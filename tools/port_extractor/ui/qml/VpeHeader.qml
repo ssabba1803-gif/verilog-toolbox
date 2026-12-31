@@ -3,8 +3,8 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// 상단 한 줄: 제목 · *.v → *.xlsx · 폴더 열기 · ▶ 실행(Excel 저장) · 새로고침 · Top
-// · 저장 경로(클릭하면 저장 폴더 변경).
+// 상단 한 줄: 제목 · *.v → *.xlsx · 폴더 열기 · ▶ 실행 · 새로고침
+// · 저장 경로(버튼 옆, 클릭하면 저장 폴더 변경) · Top.
 RowLayout {
   id: bar
   property var ui: ({})
@@ -76,6 +76,13 @@ RowLayout {
     enabled: bar.canRefresh
     onClicked: portExtractor.refresh()
   }
+  SavePathField {
+    Layout.fillWidth: true
+    Layout.minimumWidth: 120
+    Layout.leftMargin: 4
+    path: bar.savePath
+    onDirChosen: function (path) { bar.applySaveDir(path) }
+  }
   Rectangle {
     Layout.leftMargin: 4; Layout.rightMargin: 2
     width: 1; height: 18; color: Theme.borderMid
@@ -115,11 +122,5 @@ RowLayout {
     text: "Top 없음"
     color: Theme.textDim
     font.pixelSize: 11
-  }
-  SavePathField {
-    Layout.fillWidth: true
-    Layout.minimumWidth: 40
-    path: bar.savePath
-    onDirChosen: function (path) { bar.applySaveDir(path) }
   }
 }

@@ -57,6 +57,7 @@ class VpeAppController : public QObject {
   void openModuleChoice();
   QString buildErrorText(); QString buildWarningText();
   void pushUi(); void resetSteps();
+  void notifyToast(const QString& text, bool ok = true);
   void addSaveUi(QVariantMap& m) const;
   void appendLog(const QString& line);
   void setStep(int index, const QString& state);
@@ -77,6 +78,9 @@ class VpeAppController : public QObject {
   QVariantList steps_;
   bool busy_ = false, canSave_ = false, moduleChoiceOpen_ = false;
   int currentModule_ = 0, progressPercent_ = 0;
+  QString toastText_;
+  int toastSerial_ = 0;
+  bool toastOk_ = true;
   bool autoTopDone_ = false, autoTopTried_ = false;
   int autoTopIndex_ = -1;
   QStringList autoTopCandidates_;

@@ -31,14 +31,32 @@ Item {
       SplitView.minimumHeight: 180
       spacing: 5
       FolderHeader { ui: screen.ui }
-      RowLayout {
+      SplitView {
+        id: hsplit
+        objectName: "folderHSplit"
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: 8
+        orientation: Qt.Horizontal
+        // 왼쪽 파일 목록 ↔ 오른쪽 블록도/포트 표 경계. 호버·드래그 시 보라색
+        // 강조, SplitView가 핸들 호버 시 Qt.SplitHCursor를 자동으로 씌운다.
+        handle: Rectangle {
+          implicitWidth: 8
+          radius: 4
+          color: SplitHandle.pressed ? Theme.accentPressed
+              : (SplitHandle.hovered ? Theme.accent : "#2F3346")
+          Rectangle {
+            anchors.centerIn: parent
+            width: 3
+            height: 44
+            radius: 1.5
+            color: SplitHandle.pressed || SplitHandle.hovered
+                ? Theme.accentDark : "#6B7280"
+          }
+        }
         ColumnLayout {
-          Layout.fillWidth: true
-          Layout.preferredWidth: 500
-          Layout.fillHeight: true
+          SplitView.fillHeight: true
+          SplitView.minimumWidth: 220
+          SplitView.preferredWidth: Math.round(hsplit.width * 0.49)
           spacing: 4
           ListView {
             id: list
@@ -67,10 +85,9 @@ Item {
           }
         }
         BlockDiagramPanel {
-          Layout.fillWidth: true
-          Layout.preferredWidth: 420
-          Layout.minimumWidth: 330
-          Layout.fillHeight: true
+          SplitView.fillHeight: true
+          SplitView.minimumWidth: 260
+          SplitView.preferredWidth: 500
           info: screen.ui.preview || ({})
           showTableTab: true
           onPptCopyRequested: portExtractor.folder.copyBlockSvg()

@@ -19,7 +19,6 @@ Item {
   RowLayout {
     anchors.fill: parent
     spacing: 4
-    layoutDirection: Qt.RightToLeft
     Image {
       visible: field.path.length > 0
       Layout.preferredWidth: 13
@@ -32,7 +31,7 @@ Item {
     }
     Text {
       Layout.fillWidth: true
-      horizontalAlignment: Text.AlignRight
+      horizontalAlignment: Text.AlignLeft
       verticalAlignment: Text.AlignVCenter
       text: field.path
       color: pathArea.containsMouse ? Theme.accent : Theme.textDim

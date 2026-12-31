@@ -8,6 +8,8 @@
 VpeAppController::VpeAppController(QObject* parent) : QObject(parent) {
   preview_ = new PreviewModel(this);
   folder_ = new VpeFolderController(&settings_, this);
+  connect(folder_, &VpeFolderController::toastRequested, this,
+          [this](const QString& text, bool ok) { notifyToast(text, ok); });
   resetSteps();
   statusText_ = "RTL 폴더를 열면 하위 .v/.sv 파일을 일괄 추출합니다";
 }
@@ -38,6 +40,9 @@ QVariantMap VpeAppController::ui() const {
   m["hasInput"] = !inputPath_.isEmpty();
   m["inputPath"] = inputPath_;
   m["canRefresh"] = !inputPath_.isEmpty() || screen_ == "folder";
+  m["toastText"] = toastText_;
+  m["toastSerial"] = toastSerial_;
+  m["toastOk"] = toastOk_;
   m["topPath"] = top_.path;
   m["inputName"] = inputPath_.isEmpty()
       ? QString() : QFileInfo(inputPath_).fileName();
@@ -78,6 +83,13 @@ vpe::ExtractConfig VpeAppController::buildConfig(const QString& path) const {
 }
 
 void VpeAppController::pushUi() { emit uiChanged(); }
+
+void VpeAppController::notifyToast(const QString& text, bool ok) {
+  toastText_ = text;
+  toastOk_ = ok;
+  ++toastSerial_;
+  pushUi();
+}
 
 void VpeAppController::appendLog(const QString& line) {
   logLines_ << line;

@@ -15,16 +15,16 @@ void drawWire(std::string& o, const SideRow& row, int side, bool active,
   const double mid = (start + end) / 2.0;
   slashH(o, mid, row.cy, c);
   if (row.rowH < 18.0) { return; }
-  const double bfs = std::max(8.0, std::min(10.5, row.rowH * 0.34));
-  text(o, mid, row.cy + 9.5, "middle", bfs, "#334155", true,
+  const double bfs = std::max(8.5, std::min(11.0, row.rowH * 0.36));
+  text(o, mid, row.cy + 9.5, "middle", bfs, "#1E293B", true,
        busLabel(*row.p));
 }
 
 void drawNet(std::string& o, const SideRow& row, double start, double end) {
   if (!row.showNet || row.p->topNetName.empty()) { return; }
-  const double nfs = std::max(6.5, std::min(10.0, row.rowH * 0.36));
-  text(o, (start + end) / 2.0, row.cy - 4.5, "middle", nfs, "#64748B",
-       false, cutText(row.p->topNetName, 20));
+  const double nfs = std::max(7.5, std::min(10.5, row.rowH * 0.4));
+  text(o, (start + end) / 2.0, row.cy - 4.5, "middle", nfs, "#475569",
+       true, cutText(row.p->topNetName, 20));
 }
 }  // namespace
 
@@ -53,9 +53,9 @@ void appendSide(std::string& o, const ModuleInfo& m, int side,
     }
     const double inset = warn ? 20.0 : 10.0;
     const double tx = side == 0 ? kBoxX + inset : kBoxX + kBoxW - inset;
-    const char* ink = active ? "#5B21B6" : "#1E293B";
+    const char* ink = active ? "#5B21B6" : "#0F172A";
     text(o, tx, row.cy + row.font * 0.36,
-         side == 0 ? "start" : "end", row.font, ink, active,
+         side == 0 ? "start" : "end", row.font, ink, true,
          portLabel(*row.p));
     if (!warn) { continue; }
     const double bx = side == 0 ? kBoxX + 9.5 : kBoxX + kBoxW - 9.5;

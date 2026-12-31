@@ -1,4 +1,5 @@
 #include "VpeAppController.h"
+#include <QFileInfo>
 #include "../../core/file_guard/TempPaths.h"
 #include "ErrorHint.h"
 #include "Worker.h"
@@ -54,5 +55,8 @@ void VpeAppController::onWorkerDone() {
   applyResult();
   canSave_ = true;
   screen_ = "result";
-  pushUi();
+  const int ports = result_.modules.empty()
+      ? 0 : static_cast<int>(result_.modules[0].ports.size());
+  notifyToast(QString("실행 완료 · %1 추출됨 · 포트 %2개")
+                  .arg(QFileInfo(inputPath_).fileName()).arg(ports));
 }
