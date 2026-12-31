@@ -7,6 +7,11 @@
 #include "ExcelSheets.h"
 #include "SheetNames.h"
 #ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <cstring>
 #include "../file_guard/FileGuard.h"
 #include "../file_guard/PathUtil.h"
 #include "../file_guard/TimeStamp.h"
@@ -22,16 +27,57 @@ std::string cellErrorText(int code) {
   return "Excel 셀 저장 실패(코드 " + std::to_string(code) + ")";
 }
 #ifdef _WIN32
+bool isAsciiPath(const std::string& s) {
+  return std::all_of(s.begin(), s.end(), [](char c) {
+    return static_cast<unsigned char>(c) < 0x80;
+  });
+}
+
+// 폴더의 8.3 ASCII 짧은 경로(없거나 ASCII가 아니면 빈 문자열).
+std::string shortAsciiDir(const std::filesystem::path& dir) {
+  constexpr DWORD kBuf = 1024;
+  wchar_t buf[kBuf] = {0};
+  const DWORD n = GetShortPathNameW(dir.wstring().c_str(), buf, kBuf);
+  if (n == 0 || n >= kBuf) { return std::string(); }
+  const std::string s = pathToUtf8(std::filesystem::path(buf));
+  return isAsciiPath(s) ? s : std::string();
+}
+
+bool sameVolume(const std::filesystem::path& a,
+                const std::filesystem::path& b) {
+  constexpr DWORD kBuf = 1024;
+  wchar_t va[kBuf] = {0};
+  wchar_t vb[kBuf] = {0};
+  if (GetVolumePathNameW(a.wstring().c_str(), va, kBuf) == 0) {
+    return false;
+  }
+  if (GetVolumePathNameW(b.wstring().c_str(), vb, kBuf) == 0) {
+    return false;
+  }
+  return _wcsicmp(va, vb) == 0;
+}
+
 // libxlsxwriter는 Windows에서 UTF-8 경로를 받는다(ANSI path.string()은 한글에서 깨짐).
+// 최종 파일과 같은 폴더·같은 볼륨의 ASCII 경로에만 쓴다(다른 볼륨 복사식 이동 금지).
+// 쓸 수 있는 경로가 없으면 빈 문자열.
 std::string asciiTempPath(const std::string& finalPath) {
   namespace fs = std::filesystem;
   const fs::path dir = pathFromUtf8(finalPath).parent_path();
   const std::string dirU8 = pathToUtf8(dir);
-  const bool ascii = !dirU8.empty() &&
-      std::all_of(dirU8.begin(), dirU8.end(),
-                  [](char c) { return static_cast<unsigned char>(c) < 0x80; });
-  const fs::path base = ascii ? dir : fs::temp_directory_path();
-  return pathToUtf8(base / uniqueTempName(".xlsx"));
+  if (isAsciiPath(dirU8)) {
+    return pathToUtf8(dir / uniqueTempName(".xlsx"));
+  }
+  const std::string shortDir = shortAsciiDir(dir);
+  if (!shortDir.empty()) {
+    return pathToUtf8(pathFromUtf8(shortDir) / uniqueTempName(".xlsx"));
+  }
+  std::error_code ec;
+  const fs::path temp = fs::temp_directory_path(ec);
+  const std::string tempU8 = pathToUtf8(temp);
+  if (!ec && isAsciiPath(tempU8) && sameVolume(dir, temp)) {
+    return pathToUtf8(temp / uniqueTempName(".xlsx"));
+  }
+  return std::string();
 }
 #endif
 }  // namespace
@@ -40,6 +86,11 @@ bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
                         std::string& error) {
 #ifdef _WIN32
   const std::string writePath = asciiTempPath(path);
+  if (writePath.empty()) {
+    error = "저장 폴더('" + path + "')와 같은 볼륨에 ASCII 임시 경로를 만들 수 "
+            "없어 저장할 수 없습니다. 폴더 경로를 영문으로 바꾸세요.";
+    return false;
+  }
 #else
   const std::string writePath = path;
 #endif

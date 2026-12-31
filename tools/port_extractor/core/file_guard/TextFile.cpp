@@ -1,10 +1,10 @@
 #include "TextFile.h"
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
-#include <sstream>
 #include <system_error>
 #include "FileGuard.h"
 #include "PathUtil.h"
@@ -22,14 +22,33 @@ std::string tempSibling(const std::filesystem::path& p) {
 }
 }  // namespace
 
-bool readAllBytes(const std::string& path, std::string& out) {
+ReadResult readFileCapped(const std::string& path, std::size_t limit,
+                          std::string& out) {
+  out.clear();
   std::ifstream in(pathFromUtf8(path), std::ios::binary);
-  if (!in) { return false; }
-  std::ostringstream ss;
-  ss << in.rdbuf();
-  if (in.bad()) { return false; }
-  out = ss.str();
-  return true;
+  if (!in) { return ReadResult::OpenFailed; }
+  char buf[64 * 1024];
+  while (out.size() <= limit) {
+    const std::size_t want =
+        (std::min)(sizeof(buf), limit + 1 - out.size());
+    in.read(buf, static_cast<std::streamsize>(want));
+    const std::streamsize got = in.gcount();
+    if (got <= 0) { break; }
+    out.append(buf, static_cast<std::size_t>(got));
+  }
+  if (out.size() > limit) {
+    out.clear();
+    return ReadResult::TooLarge;
+  }
+  if (in.bad()) {
+    out.clear();
+    return ReadResult::ReadFailed;
+  }
+  return ReadResult::Ok;
+}
+
+bool readAllBytes(const std::string& path, std::string& out) {
+  return readFileCapped(path, kMaxSourceBytes, out) == ReadResult::Ok;
 }
 
 bool writeAllBytes(const std::string& path, const std::string& data) {
@@ -58,6 +77,7 @@ bool writeAllBytes(const std::string& path, const std::string& data) {
     }
   }
   // 같은 폴더(같은 볼륨) 안에서 대상 파일을 지우지 않고 교체한다.
+  // moveReplace가 교체 직전에 임시 파일을 디스크까지 내린다(fsync/FlushFileBuffers).
   // 교체가 실패하면 기존 대상 파일은 그대로 남고 임시 파일만 지운다.
   std::string moveErr;
   if (!moveReplace(tmpPath, path, moveErr)) {

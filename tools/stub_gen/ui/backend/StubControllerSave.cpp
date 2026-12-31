@@ -43,8 +43,10 @@ bool StubAppController::writeStub(const QString& path, const QString& verb) {
                 false);
     return false;
   }
-  out.write(code_.toUtf8());
-  if (!out.commit()) {
+  const QByteArray bytes = code_.toUtf8();
+  const bool wrote = out.write(bytes) == bytes.size();
+  if (!wrote || !out.commit()) {
+    out.cancelWriting();
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Environment, target.fileName(),
         QStringLiteral("스텁 파일 저장을 마무리하지 못했습니다."),

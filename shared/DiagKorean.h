@@ -31,6 +31,9 @@ inline QString koreanDiagCause(const QString& code, const QString& message) {
   if (c == QLatin1String("vpe-encoding")) {
     return "인코딩을 판별하지 못했습니다(UTF-8/CP949 아님).";
   }
+  if (c == QLatin1String("vpe-file-too-large")) {
+    return "파일이 너무 커서 읽지 않았습니다(최대 64 MiB).";
+  }
   if (c == QLatin1String("vpe-ext")) { return "지원하지 않는 파일 형식입니다."; }
   if (c == QLatin1String("vpe-no-module")) { return "module 선언을 찾지 못했습니다."; }
   if (c == QLatin1String("vpe-temp") || c == QLatin1String("vpe-stage")) {

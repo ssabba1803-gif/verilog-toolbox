@@ -17,4 +17,5 @@ class BackendQtTest : public QObject {
   void snippetPartialReadEdgeCases();
   void hierDepthState();
   void signalTracerCodePicker();
+  void signalTracerPptxTempCleanup();
 };

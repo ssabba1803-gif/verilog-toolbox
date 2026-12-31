@@ -5,9 +5,11 @@
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QString>
+#include <QTimer>
 #include <QVariantMap>
 #include "FontSetup.h"
 #include "ShellArgs.h"
+#include "TempCleanup.h"
 #include "ToolRegistry.h"
 #include "ToolSetup.h"
 #include "ToolboxMeta.h"
@@ -73,5 +75,8 @@ int main(int argc, char** argv) {
   engine.loadFromModule("ToolboxShell", "Main");
   if (engine.rootObjects().isEmpty()) { return 1; }
   winFrame.attach(qobject_cast<QQuickWindow*>(engine.rootObjects().first()));
+  // 창이 뜬 뒤 한 번: 강제 종료 뒤 %TEMP%에 남은 미리보기 폴더·임시 파일 정리.
+  QTimer::singleShot(1500, &app,
+                     []() { toolbox::cleanupStaleTempOnStartup(); });
   return app.exec();
 }

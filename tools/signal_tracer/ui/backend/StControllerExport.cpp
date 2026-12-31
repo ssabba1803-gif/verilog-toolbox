@@ -61,6 +61,8 @@ void StAppController::savePptx(const QString& pathOrUrl) {
           .arg(QUuid::createUuid().toString(QUuid::Id128));
   std::string err;
   if (!sig::writePptx(tempPath.toStdString(), {spec}, opt, &err)) {
+    // 쓰다 만 임시 파일이 남지 않게 실패 반환 때도 지운다.
+    QFile::remove(tempPath);
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Environment,
         QFileInfo(path).fileName(), QString::fromStdString(err),
         QStringLiteral("저장 폴더 권한·경로를 확인하세요."));

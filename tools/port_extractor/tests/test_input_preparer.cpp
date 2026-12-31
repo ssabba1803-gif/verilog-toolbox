@@ -83,3 +83,19 @@ TEST(InputPreparer, Cp949CreatesTempCopyAndCleansIt) {
   EXPECT_FALSE(fs::exists(tempDir));
   fs::remove_all(dir);
 }
+
+TEST(InputPreparer, OversizedSourceGivesTooLargeDiagnostic) {
+  fs::path dir = freshInputDir("vpe_input_big");
+  const std::string path = (dir / "huge.v").string();
+  writeAllBytes(path, "module huge; endmodule\n");
+  fs::resize_file(path, kMaxSourceBytes + 1);
+  ExtractConfig cfg;
+  cfg.inputFiles = {path};
+  PreparedInputs prep = prepareInputs(cfg, (dir / "tmp").string());
+  EXPECT_FALSE(prep.ok);
+  ASSERT_FALSE(prep.diagnostics.empty());
+  EXPECT_EQ(prep.diagnostics[0].code, "vpe-file-too-large");
+  EXPECT_NE(prep.diagnostics[0].message.find("64 MiB"), std::string::npos);
+  EXPECT_NE(prep.diagnostics[0].fixHint.find("64 MiB"), std::string::npos);
+  fs::remove_all(dir);
+}
