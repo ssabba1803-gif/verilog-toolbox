@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 컴팩트 상태 한 줄: 폴더 이름 · 상태/오류 · 경고 수.
+// 컴팩트 상태 한 줄: 상태/오류 · 경고 수.
 RowLayout {
   id: bar
   property var ui: ({})
@@ -15,14 +15,6 @@ RowLayout {
     return bar.ui.errorText || ""
   }
 
-  Text {
-    text: bar.ui.folderName || ""
-    color: Theme.textMain
-    font.pixelSize: 12
-    font.bold: true
-    elide: Text.ElideMiddle
-    Layout.maximumWidth: 220
-  }
   Text {
     Layout.fillWidth: true
     elide: Text.ElideRight

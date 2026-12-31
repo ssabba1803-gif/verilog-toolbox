@@ -1,4 +1,5 @@
 #include "parser/TopNameRule.h"
+#include <QDir>
 #include "parser/TokenRules.h"
 #include "parser/VerilogKeywords.h"
 
@@ -19,6 +20,31 @@ QString identifierProblem(const QString& name, const QString& label) {
 
 QString topModuleNameError(const QString& name) {
   return identifierProblem(name.trimmed(), QStringLiteral("Top 모듈명"));
+}
+
+QString defaultTopNameFromFolder(const QString& folderPath) {
+  const QString slash = QString(folderPath).replace(QLatin1Char('\\'),
+                                                   QLatin1Char('/'));
+  const QString raw = QDir(slash).dirName();
+  QString out;
+  bool hasAlnum = false;
+  for (const QChar c : raw) {
+    const bool alpha = (c >= QLatin1Char('a') && c <= QLatin1Char('z')) ||
+        (c >= QLatin1Char('A') && c <= QLatin1Char('Z'));
+    const bool digit = c >= QLatin1Char('0') && c <= QLatin1Char('9');
+    const bool sym = c == QLatin1Char('_') || c == QLatin1Char('$');
+    hasAlnum = hasAlnum || alpha || digit;
+    out += (alpha || digit || sym) ? c : QLatin1Char('_');
+  }
+  if (!hasAlnum) { return QStringLiteral("top"); }
+  const QChar first = out.at(0);
+  if (first >= QLatin1Char('0') && first <= QLatin1Char('9')) {
+    out.prepend(QLatin1Char('_'));
+  }
+  if (first == QLatin1Char('$')) { out[0] = QLatin1Char('_'); }
+  if (isVerilogKeyword(out)) { out += QStringLiteral("_top"); }
+  if (!topModuleNameError(out).isEmpty()) { return QStringLiteral("top"); }
+  return out;
 }
 
 QString moduleTypeNameError(const QString& name) {

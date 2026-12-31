@@ -13,6 +13,8 @@ void TopAppController::saveStubs(const QString& folderUrl) {
         "서브모듈 스텁 저장",
         "오류 없이 조립된 뒤에만 스텁 .v를 저장할 수 있습니다.",
         "오류를 고친 뒤 [▶ 실행]을 누르세요.");
+    setNotice("error", "저장 실패 — 오류 없이 조립된 뒤에만 스텁 .v를 "
+                       "저장할 수 있습니다");
     pushUi();
     return;
   }
@@ -26,13 +28,14 @@ void TopAppController::saveStubs(const QString& folderUrl) {
       errorText_ = toolbox::formatError(toolbox::ErrorTarget::Environment,
           QFileInfo(path).fileName(), err,
           "폴더 권한과 파일이 열려 있지 않은지 확인하세요.");
+      setNotice("error", "저장 실패 — " + err);
       pushUi();
       return;
     }
     ++saved;
   }
   errorText_.clear();
-  statusText_ = QString("서브모듈 스텁 %1개를 저장했습니다: %2")
-                    .arg(saved).arg(dir);
+  statusText_ = QString("저장 완료 · %1 (스텁 %2개)").arg(dir).arg(saved);
+  setNotice("ok", statusText_);
   pushUi();
 }

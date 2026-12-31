@@ -12,6 +12,7 @@ void TopAppController::saveVerilog(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Settings, "Top Verilog 저장",
         "저장할 .v 파일 경로가 비어 있습니다.", "저장 위치를 지정하세요.");
+    setNotice("error", "저장 실패 — 저장할 .v 파일 경로가 비어 있습니다");
     pushUi();
     return;
   }
@@ -20,6 +21,8 @@ void TopAppController::saveVerilog(const QString& pathOrUrl) {
         toolbox::ErrorTarget::Settings, "Top Verilog 저장",
         "오류 없이 .v 미리보기가 만들어져야 저장할 수 있습니다.",
         "오류를 고친 뒤 [▶ 실행]을 누르세요.");
+    setNotice("error", "저장 실패 — 오류 없이 .v가 만들어져야 저장할 수 "
+                       "있습니다");
     pushUi();
     return;
   }
@@ -28,11 +31,13 @@ void TopAppController::saveVerilog(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(
         toolbox::ErrorTarget::Environment, QFileInfo(path).fileName(), err,
         "폴더 권한과 파일이 열려 있지 않은지 확인하세요.");
+    setNotice("error", "저장 실패 — " + err);
     pushUi();
     return;
   }
   errorText_.clear();
-  statusText_ = "Verilog 파일을 저장했습니다: " + path;
+  statusText_ = "저장 완료 · " + path;
+  setNotice("ok", statusText_);
   pushUi();
 }
 

@@ -3,6 +3,11 @@
 #include <QFileInfo>
 #include <QUrl>
 
+void TopAppController::setNotice(const QString& kind, const QString& text) {
+  noticeKind_ = kind;
+  noticeText_ = text;
+}
+
 void TopAppController::pushUi() {
   rebuildDiagram();
   int recognized = 0;
@@ -23,6 +28,8 @@ void TopAppController::pushUi() {
   map.insert("topName", topName_);
   map.insert("topNameError", topNameError_);
   map.insert("statusText", statusText_);
+  map.insert("noticeText", noticeText_);
+  map.insert("noticeKind", noticeKind_);
   map.insert("errorText", errorText_);
   map.insert("errors", errorsToVariant());
   map.insert("errorCount", static_cast<int>(last_.errors.size()));

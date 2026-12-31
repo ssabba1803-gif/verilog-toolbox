@@ -6,9 +6,32 @@
 namespace top {
 namespace {
 
+// '_'로 나눈 토큰이 de 또는 de+숫자(de0, de1)일 때만 DE 신호로 본다.
+// delay·mode·code·video_data 처럼 단어 안에 de가 낀 오탐을 막는다.
+bool isDeToken(const QString& tok) {
+  if (tok.size() < 2) { return false; }
+  if (tok.at(0).toLower() != QLatin1Char('d') ||
+      tok.at(1).toLower() != QLatin1Char('e')) {
+    return false;
+  }
+  for (int i = 2; i < tok.size(); ++i) {
+    const QChar c = tok.at(i);
+    if (c < QLatin1Char('0') || c > QLatin1Char('9')) { return false; }
+  }
+  return true;
+}
+
+bool hasDeToken(const QString& text) {
+  const QStringList toks = text.split(QLatin1Char('_'));
+  for (const QString& t : toks) {
+    if (isDeToken(t)) { return true; }
+  }
+  return false;
+}
+
 bool scanKeys(const QString& text, bool* de, bool* apb) {
   bool hit = false;
-  if (text.contains(QStringLiteral("de"), Qt::CaseInsensitive)) {
+  if (hasDeToken(text)) {
     *de = true;
     hit = true;
   }

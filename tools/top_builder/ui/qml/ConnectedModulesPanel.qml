@@ -18,12 +18,6 @@ ColumnLayout {
       font.pixelSize: 13
       font.bold: true
     }
-    Text {
-      text: panel.mods.length
-      color: Theme.accent
-      font.pixelSize: 12
-      font.bold: true
-    }
     Item { Layout.fillWidth: true }
     Text {
       text: "클릭 → 연결도 강조"

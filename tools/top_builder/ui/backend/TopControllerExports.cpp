@@ -33,6 +33,8 @@ void TopAppController::saveBlockDiagram(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "연결 블록도 저장", "오류 없이 조립된 뒤에만 블록도 SVG를 저장할 수 있습니다.",
         "오류를 고친 뒤 [▶ 실행]을 누르세요.");
+    setNotice("error", "저장 실패 — 오류 없이 조립된 뒤에만 블록도 SVG를 "
+                       "저장할 수 있습니다");
     pushUi();
     return;
   }
@@ -42,11 +44,13 @@ void TopAppController::saveBlockDiagram(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Environment,
         QFileInfo(path).fileName(), err,
         "폴더 권한과 파일이 열려 있지 않은지 확인하세요.");
+    setNotice("error", "저장 실패 — " + err);
     pushUi();
     return;
   }
   errorText_.clear();
-  statusText_ = "블록도 SVG를 저장했습니다: " + path;
+  statusText_ = "저장 완료 · " + path;
+  setNotice("ok", statusText_);
   pushUi();
 }
 
@@ -56,6 +60,8 @@ void TopAppController::saveConstraints(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Settings,
         "제약 초안 저장", "오류 없이 조립된 뒤에만 제약 초안을 저장할 수 있습니다.",
         "오류를 고친 뒤 [▶ 실행]을 누르세요.");
+    setNotice("error", "저장 실패 — 오류 없이 조립된 뒤에만 제약 초안을 "
+                       "저장할 수 있습니다");
     pushUi();
     return;
   }
@@ -66,10 +72,12 @@ void TopAppController::saveConstraints(const QString& pathOrUrl) {
     errorText_ = toolbox::formatError(toolbox::ErrorTarget::Environment,
         QFileInfo(path).fileName(), err,
         "폴더 권한과 파일이 열려 있지 않은지 확인하세요.");
+    setNotice("error", "저장 실패 — " + err);
     pushUi();
     return;
   }
   errorText_.clear();
-  statusText_ = "제약 초안을 저장했습니다: " + path;
+  statusText_ = "저장 완료 · " + path;
+  setNotice("ok", statusText_);
   pushUi();
 }

@@ -17,6 +17,9 @@ set(TOP_TEST_SOURCES
   "test_depsel_v2_polish.cpp"
   "test_depsel_v2_more.cpp"
   "test_depsel_v2_dense.cpp"
+  "test_depsel_de_match.cpp"
+  "test_top_folder_name.cpp"
+  "test_notice.cpp"
   "test_stub.cpp"
   "test_clock_lint.cpp"
   "test_constraints.cpp"
@@ -116,6 +119,7 @@ if(TARGET top_uiplugin AND TARGET top_backend AND TARGET Qt6::Quick)
     "test_verify_ctrl.cpp"
     "test_verify_ext_ctrl.cpp"
     "test_verify_qml.cpp"
+    "test_diagram_zoom.cpp"
   )
   target_link_libraries(top_tests PRIVATE top_uiplugin top_backend Qt6::Quick)
   target_compile_definitions(top_tests PRIVATE TOP_TEST_HAS_GUI=1)
