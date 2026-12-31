@@ -1,3 +1,4 @@
+#include "scan/FilelistLines.h"
 #include "scan/FilelistParser.h"
 #include <QTemporaryDir>
 #include "TestHarness.h"
@@ -57,4 +58,16 @@ HV_TEST(HierR6FilelistTokenCap) {
   ctx.check(!hv::parseFilelist(hugePath, data2, err2),
             "too many tokens rejected");
   ctx.check(err2.find("토큰") != std::string::npos, "token cap message");
+  // 분리는 상한을 넘는 순간 멈춰야 한다(전체 배열을 다 만들지 않는다).
+  std::vector<std::string> toks;
+  ctx.check(hv::splitFilelistTokens("a b c", 3, toks) &&
+            toks.size() == 3, "split keeps exactly cap tokens");
+  ctx.check(!hv::splitFilelistTokens("a b c d", 3, toks),
+            "split rejects cap+1 tokens");
+  ctx.check(toks.size() == 3, "split stores no more than cap tokens");
+  std::string giant;
+  for (int i = 0; i < 1000000; ++i) { giant += "+x "; }
+  ctx.check(!hv::splitFilelistTokens(giant, 1000, toks),
+            "giant line stops at cap");
+  ctx.check(toks.size() == 1000, "giant line keeps cap tokens only");
 }

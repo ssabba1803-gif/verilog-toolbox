@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include <system_error>
+#include "FileGuard.h"
 #include "PathUtil.h"
 
 namespace vpe {
@@ -56,11 +57,10 @@ bool writeAllBytes(const std::string& path, const std::string& data) {
       return false;
     }
   }
-#ifdef _WIN32
-  std::filesystem::remove(p, ec);
-#endif
-  std::filesystem::rename(pathFromUtf8(tmpPath), p, ec);
-  if (ec) {
+  // 같은 폴더(같은 볼륨) 안에서 대상 파일을 지우지 않고 교체한다.
+  // 교체가 실패하면 기존 대상 파일은 그대로 남고 임시 파일만 지운다.
+  std::string moveErr;
+  if (!moveReplace(tmpPath, path, moveErr)) {
     std::filesystem::remove(pathFromUtf8(tmpPath), ec);
     return false;
   }

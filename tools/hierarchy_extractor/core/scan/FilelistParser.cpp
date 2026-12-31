@@ -69,9 +69,10 @@ bool parseFilelistDepth(const std::string& path, FilelistData& out,
   const fs::path base = pathFromUtf8(path).parent_path();
   std::string line;
   bool ok = true;
+  std::vector<std::string> toks;
   while (ok && std::getline(ss, line)) {
-    const std::vector<std::string> toks = splitFilelistTokens(line);
-    if (toks.size() > kMaxTokensPerLine) {
+    // 상한을 넘는 토큰은 벡터에 쌓기 전에 그 자리에서 중단한다.
+    if (!splitFilelistTokens(line, kMaxTokensPerLine, toks)) {
       ok = filelistFail(err, ".f 토큰이 너무 많습니다(한 줄 최대 " +
                                  std::to_string(kMaxTokensPerLine) + "개).");
       break;
