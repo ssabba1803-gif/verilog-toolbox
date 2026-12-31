@@ -23,7 +23,6 @@ endif()
 
 set(ST_QML_FILES
   "qml/Theme.qml"
-  "qml/HeaderIconButton.qml"
   "qml/Backdrop.qml"
   "qml/GlassPanel.qml"
   "qml/PillButton.qml"
@@ -47,6 +46,7 @@ set(ST_QML_FILES
   "qml/StLoadPanel.qml"
   "qml/StLoadBar.qml"
   "qml/StPage.qml"
+  "qml/StResizeHandles.qml"
   "qml/StAppDialogs.qml"
   "qml/StCodePicker.qml"
   "qml/StCodeFiles.qml"

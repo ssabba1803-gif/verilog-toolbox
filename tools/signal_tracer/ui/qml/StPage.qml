@@ -6,9 +6,26 @@ Item {
   property var ui: signalTracer.ui
   property var load: signalTracer.load
   property bool codeOpen: false
+  property real codeW: 0
+  property real codeH: 0
+
+  function clampCode() {
+    const maxW = stage.width - 8
+    const minW = Math.min(480, maxW)
+    const minH = Math.min(300, stage.height)
+    page.codeW = Math.max(minW, Math.min(maxW, page.codeW))
+    page.codeH = Math.max(minH, Math.min(stage.height, page.codeH))
+  }
   function toggleCode() {
+    if (!page.codeOpen && page.codeW <= 0) {
+      page.codeW = Math.min(1280, Math.max(480, stage.width * 0.94))
+      page.codeH = stage.height
+    }
     page.codeOpen = !page.codeOpen
-    if (page.codeOpen) { signalTracer.ensureCodeView() }
+    if (page.codeOpen) {
+      page.clampCode()
+      signalTracer.ensureCodeView()
+    }
   }
 
   Component.onCompleted: signalTracer.autoUseHierarchyCache()
@@ -26,8 +43,6 @@ Item {
       Layout.fillWidth: true
       Layout.rightMargin: 140
       ui: page.ui
-      onCacheRequested: signalTracer.useHierarchyCache()
-      onFolderRequested: dialogs.openFolder()
     }
     StLoadPanel {
       Layout.fillWidth: true
@@ -51,9 +66,13 @@ Item {
       onTogglePicker: page.toggleCode()
     }
     Item {
+      id: stage
+      objectName: "stStage"
       visible: page.ui.hasGraph === true
       Layout.fillWidth: true
       Layout.fillHeight: true
+      onWidthChanged: if (page.codeOpen) { page.clampCode() }
+      onHeightChanged: if (page.codeOpen) { page.clampCode() }
       StPreview {
         anchors.fill: parent
         ui: page.ui
@@ -62,11 +81,16 @@ Item {
       StCodePicker {
         visible: page.codeOpen
         anchors.right: parent.right
-        anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: Math.min(820, parent.width * 0.77)
+        width: page.codeW
+        height: page.codeH
         view: signalTracer.codeView
         onCloseRequested: page.codeOpen = false
+        onResized: function (w, h) {
+          page.codeW = w
+          page.codeH = h
+          page.clampCode()
+        }
       }
     }
   }

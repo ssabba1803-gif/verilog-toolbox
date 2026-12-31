@@ -1,13 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 상단 한 줄: Signal Tracer · 신호 Driver·Load 추적 · 아이콘 2종 ·
-// 지금 연결된 소스 경로. (Port Ext / Top Gen 헤더 패밀리룩)
+// 상단 한 줄: Signal Tracer · 신호 Driver·Load 추적 · Hier Tree 경로 안내.
+// 별도 열기 버튼 없이 Hier Tree에 지정한 경로(폴더)를 그대로 사용한다.
 RowLayout {
   id: bar
   property var ui: ({})
-  signal cacheRequested()
-  signal folderRequested()
 
   z: 50
   spacing: 6
@@ -25,19 +23,6 @@ RowLayout {
     Layout.alignment: Qt.AlignBottom
     Layout.bottomMargin: 2
     Layout.rightMargin: 4
-  }
-  HeaderIconButton {
-    objectName: "stCacheButton"
-    iconSource: "icons/refresh.svg"
-    tip: "Hierarchy Extractor 캐시로 바로 시작"
-    enabled: bar.ui.hierarchyAvailable === true
-    onClicked: bar.cacheRequested()
-  }
-  HeaderIconButton {
-    objectName: "stFolderButton"
-    iconSource: "icons/folder_open.svg"
-    tip: "RTL 폴더 열기"
-    onClicked: bar.folderRequested()
   }
   Rectangle {
     visible: (bar.ui.sourceText || "").length > 0
@@ -57,9 +42,9 @@ RowLayout {
       horizontalAlignment: Text.AlignRight
       verticalAlignment: Text.AlignVCenter
       text: (bar.ui.sourceText || "").length > 0
-            ? (bar.ui.usingHier === true ? "Hierarchy 캐시 · "
+            ? (bar.ui.usingHier === true ? "Hier Tree 경로 그대로 사용 · "
                : "직접 연 폴더 · ") + bar.ui.sourceText
-            : ""
+            : "Hier Tree에 지정한 경로(폴더)를 그대로 사용합니다"
       color: Theme.textDim
       font.pixelSize: 11
       elide: Text.ElideMiddle
