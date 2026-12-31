@@ -22,6 +22,7 @@ ApplicationWindow {
     }
   }
   property var tools: toolRegistry.tools
+  property var sidebarTools: toolRegistry.sidebarTools
   property string currentId: ""
   Shortcut {
     enabled: popupMode
@@ -32,6 +33,7 @@ ApplicationWindow {
     if (win.visibility === Window.Maximized) { win.showNormal() }
     else { win.showMaximized() }
   }
+  function openTool(id) { win.currentId = id }
   function hasTool(list, id) {
     for (var p = 0; p < list.length; ++p) {
       if (list[p].id === id) { return true }
@@ -72,7 +74,7 @@ ApplicationWindow {
     anchors.top: titleBar.bottom; anchors.bottom: parent.bottom
     anchors.left: parent.left
     width: 224
-    tools: win.tools
+    tools: win.sidebarTools
     currentId: win.currentId
     onToolSelected: function (id) { win.currentId = id }
   }
@@ -84,6 +86,7 @@ ApplicationWindow {
     currentId: win.currentId
     autoLoadTool: popupMode ? popupToolId : ""
     autoLoadPath: popupMode ? popupPath : ""
+    onNavigateRequested: function (id) { win.openTool(id) }
   }
   LoadToast {
     anchors.horizontalCenter: parent.horizontalCenter

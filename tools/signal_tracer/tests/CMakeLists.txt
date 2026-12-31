@@ -58,3 +58,15 @@ if(TARGET Qt6::Test AND TARGET vpe_backend AND TARGET st_backend
                         hier_backend toolbox_shared Qt6::Test Qt6::Core)
   add_test(NAME qt_backend_tests COMMAND qt_backend_tests)
 endif()
+
+# QML [← Hier Tree] 버튼 검증(헤드리스): GUI 모듈과 Qt Test가 있을 때만 붙인다.
+if(TARGET st_uiplugin AND TARGET st_backend AND TARGET hier_backend
+   AND TARGET Qt6::Quick AND TARGET Qt6::Test)
+  target_sources(st_tests PRIVATE
+    "test_st_qml_back.cpp"
+    "st_qml_util.h"
+  )
+  target_link_libraries(st_tests PRIVATE st_uiplugin st_backend hier_backend
+                        Qt6::Test)
+  target_compile_definitions(st_tests PRIVATE ST_TEST_HAS_GUI=1)
+endif()

@@ -14,7 +14,7 @@ Item {
 
   FolderDialog {
     id: folderDialog
-    title: "RTL 폴더 열기 (Hierarchy Extractor 캐시 없이 직접 파싱)"
+    title: "RTL 폴더 열기 (Hier Tree 캐시 없이 직접 파싱)"
     onAccepted: signalTracer.openFolder(selectedFolder)
   }
   FileDialog {

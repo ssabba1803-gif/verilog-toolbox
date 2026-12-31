@@ -9,7 +9,7 @@ StAppController::StAppController(HierAppController* hier, QObject* parent)
   load_ = new hierui::HierLoadBridge(this);
   initLoadBridge();
   statusText_ = QStringLiteral(
-      "Hierarchy Extractor에서 폴더를 이미 여셨다면 [Hierarchy 캐시 사용] "
+      "Hier Tree에서 폴더를 이미 여셨다면 [Hierarchy 캐시 사용] "
       "한 번으로 0초 만에 추적합니다. 또는 [폴더 열기]로 직접 여세요.");
   pushUi();
 }
