@@ -7,8 +7,6 @@ GlassPanel {
   property string statusText: ""
   property string errorText: ""
   signal folderRequested()
-  signal filelistRequested()
-  signal filesRequested()
 
   strong: true
 
@@ -34,22 +32,11 @@ GlassPanel {
       wrapMode: Text.WordWrap
       Layout.fillWidth: true
     }
-    RowLayout {
+    PillButton {
+      text: "폴더 열기"; primary: true; highlight: true
+      iconSource: "icons/folder_open_white.svg"
+      tip: "RTL 폴더 전체 계층 추출"; onClicked: card.folderRequested()
       Layout.alignment: Qt.AlignHCenter
-      spacing: 12
-      PillButton {
-        text: "폴더 열기"; primary: true; highlight: true
-        iconSource: "icons/folder_open_white.svg"
-        tip: "RTL 폴더 전체 계층 추출"; onClicked: card.folderRequested()
-      }
-      PillButton {
-        text: ".f filelist 열기"; iconSource: "icons/file.svg"
-        tip: "filelist(.f) 파일로 열기"; onClicked: card.filelistRequested()
-      }
-      PillButton {
-        text: "파일 선택 (.v/.sv)"; iconSource: "icons/file_plus.svg"
-        tip: "Verilog 파일 직접 선택"; onClicked: card.filesRequested()
-      }
     }
     Text {
       text: "또는 RTL 폴더를 이 창으로 끌어다 놓으세요."

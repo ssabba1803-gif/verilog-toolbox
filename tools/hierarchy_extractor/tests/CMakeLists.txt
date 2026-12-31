@@ -45,3 +45,15 @@ if(TOOLBOX_HAS_OPENXLSX)
   endif()
 endif()
 add_test(NAME hier_tests COMMAND hier_tests)
+
+# QML 탭/스크롤 검증(헤드리스): GUI 모듈과 Qt Test가 있을 때만 붙인다.
+if(TARGET hier_uiplugin AND TARGET hier_backend AND TARGET Qt6::Quick
+   AND TARGET Qt6::Test)
+  target_sources(hier_tests PRIVATE
+    "test_hier_qml_tabs.cpp"
+    "hier_qml_util.h"
+  )
+  target_link_libraries(hier_tests PRIVATE hier_uiplugin hier_backend
+                        Qt6::Test)
+  target_compile_definitions(hier_tests PRIVATE HIER_TEST_HAS_GUI=1)
+endif()

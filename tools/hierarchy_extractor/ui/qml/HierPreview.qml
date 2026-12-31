@@ -11,14 +11,24 @@ GlassPanel {
   signal syntaxRequested()
 
   readonly property bool hasSyntax: view.ui.hasSyntax === true
+  readonly property int tabCount: view.hasSyntax ? 4 : 3
 
-  function tabLabels() {
-    var t = ["트리 보기", "요약·점검", "미연결 파일"]
-    if (view.hasSyntax) { t.push("문법 검사") }
-    return t
+  // 문법 검사 탭이 사라지거나 ui가 바뀌면 보이는 탭 안으로 되돌린다.
+  onHasSyntaxChanged: view.keepVisibleTab()
+  onUiChanged: view.keepVisibleTab()
+
+  function selectTab(index) {
+    var i = Number(index)
+    if (isNaN(i) || i < 0) { i = 0 }
+    if (i >= view.tabCount) { i = view.tabCount - 1 }
+    view.tabIndex = i
+  }
+  function keepVisibleTab() {
+    if (view.tabIndex < 0 || view.tabIndex >= view.tabCount) {
+      view.tabIndex = 0
+    }
   }
   function currentText() {
-    if (view.tabIndex === 0) { return "" }  // 트리 탭은 코드 영역을 쓰지 않는다
     if (view.tabIndex === 1) {
       return (view.ui.summaryLines || []).join("\n")
     }
@@ -39,24 +49,26 @@ GlassPanel {
     spacing: 8
     HierPreviewTabs {
       Layout.fillWidth: true
-      labels: view.tabLabels()
       current: view.tabIndex
       hasSyntax: view.hasSyntax
       syntaxSummary: view.ui.syntaxSummary || ""
-      onTabChosen: function (index) { view.tabIndex = index }
+      onTabChosen: function (index) { view.selectTab(index) }
     }
-    HierTreeTab {
-      visible: view.tabIndex === 0
+    // 페이지 전환은 StackLayout이 맡는다: 트리(0) 아니면 텍스트 영역(1) 하나만 보인다.
+    StackLayout {
+      currentIndex: view.tabIndex === 0 ? 0 : 1
       Layout.fillWidth: true
       Layout.fillHeight: true
-      ui: view.ui
-    }
-    HierCodeArea {
-      visible: view.tabIndex !== 0
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-      textValue: view.currentText()
-      showWhenReady: true
+      HierTreeTab {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        ui: view.ui
+      }
+      HierCodeArea {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        textValue: view.currentText()
+      }
     }
     HierExportRow {
       Layout.fillWidth: true

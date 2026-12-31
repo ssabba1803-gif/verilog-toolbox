@@ -13,12 +13,8 @@ Item {
     HierHeader {
       Layout.fillWidth: true
       Layout.rightMargin: 140
-      recentFiles: page.ui.recentFiles || []
       pathText: page.ui.inputPath || ""
       onFolderRequested: dialogs.openFolder()
-      onFilelistRequested: dialogs.openFilelist()
-      onFilesRequested: dialogs.openFiles()
-      onRecentChosen: function (path) { hierExtractor.openRecent(path) }
     }
     HierLoadPanel {
       Layout.fillWidth: true
@@ -32,8 +28,6 @@ Item {
       statusText: page.ui.statusText || ""
       errorText: page.ui.errorText || ""
       onFolderRequested: dialogs.openFolder()
-      onFilelistRequested: dialogs.openFilelist()
-      onFilesRequested: dialogs.openFiles()
     }
     HierSummaryBar {
       visible: page.ui.hasInput === true
@@ -44,9 +38,7 @@ Item {
       visible: page.ui.hasInput === true
       Layout.fillWidth: true
       ui: page.ui
-      onApplyRequested: function (ex, defs) {
-        hierExtractor.applyOptions(ex, defs)
-      }
+      onApplyRequested: function (ex) { hierExtractor.applyOptions(ex) }
       onTopChosen: function (top) { hierExtractor.selectTop(top) }
     }
     Text {

@@ -1,16 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 
-// 상단 한 줄: Hier Tree · 폴더/.f → 계층 Excel · 아이콘 3종 · 최근 파일 ·
-// 입력 경로. (Port Ext / Top Gen 헤더 패밀리룩)
+// 상단 한 줄: Hier Tree · 폴더 → 계층 Excel · 폴더 열기 · 입력 경로.
 RowLayout {
   id: bar
-  property var recentFiles: []
   property string pathText: ""
   signal folderRequested()
-  signal filelistRequested()
-  signal filesRequested()
-  signal recentChosen(string path)
 
   z: 50
   spacing: 6
@@ -22,7 +17,7 @@ RowLayout {
     font.bold: true
   }
   Text {
-    text: "폴더·.f → 계층 Excel · 문법 검사"
+    text: "폴더 → 계층 Excel · 문법 검사"
     color: Theme.textDim
     font.pixelSize: 11
     Layout.alignment: Qt.AlignBottom
@@ -35,28 +30,12 @@ RowLayout {
     tip: "RTL 폴더 열기 (전체 계층 추출)"
     onClicked: bar.folderRequested()
   }
-  HeaderIconButton {
-    objectName: "hierFilelistButton"
-    iconSource: "icons/file.svg"
-    tip: "filelist(.f) 파일로 열기"
-    onClicked: bar.filelistRequested()
-  }
-  HeaderIconButton {
-    objectName: "hierFilesButton"
-    iconSource: "icons/file_plus.svg"
-    tip: "Verilog(.v/.sv) 파일 직접 선택"
-    onClicked: bar.filesRequested()
-  }
   Rectangle {
     width: 1
     height: 18
     color: Theme.borderMid
     Layout.leftMargin: 2
     Layout.rightMargin: 2
-  }
-  RecentMenu {
-    entries: bar.recentFiles
-    onChosen: function (path) { bar.recentChosen(path) }
   }
   Item {
     Layout.fillWidth: true
