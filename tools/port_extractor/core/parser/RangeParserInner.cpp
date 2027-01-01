@@ -4,7 +4,8 @@
 namespace vpe {
 namespace {
 bool isUnsupportedChar(char c) {
-  static const std::string bad = "&|^~!<>=?{}[],.'\"@#;\\";
+  // <, >는 시프트(<<, >>)를 위해 통과시키고 비교 연산은 식 평가가 막는다.
+  static const std::string bad = "&|^~!=?{}[],.'\"@#;\\";
   return bad.find(c) != std::string::npos;
 }
 

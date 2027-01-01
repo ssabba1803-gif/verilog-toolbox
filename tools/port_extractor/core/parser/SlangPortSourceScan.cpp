@@ -32,6 +32,23 @@ std::string bracketsBetween(const std::string& text, size_t a, size_t b) {
   }
   return out;
 }
+// 배열 범위 뒤 선언 구분자(, ; ))를 괄호·대괄호 깊이 0에서만 찾는다.
+size_t declStop(const std::string& text, size_t from) {
+  int brackets = 0;
+  int parens = 0;
+  for (size_t i = from; i < text.size(); ++i) {
+    const char c = text[i];
+    if (c == '[') { ++brackets; continue; }
+    if (c == ']') { brackets = brackets > 0 ? brackets - 1 : 0; continue; }
+    if (c == '(') { ++parens; continue; }
+    if (c == ')' && parens > 0) { --parens; continue; }
+    if (c == ')' && brackets == 0) { return i; }
+    if ((c == ',' || c == ';') && brackets == 0 && parens == 0) {
+      return i;
+    }
+  }
+  return text.size();
+}
 size_t exactName(const std::string& line, const std::string& name,
                  size_t column) {
   bool atColumn = column > 0 && column - 1 + name.size() <= line.size();
@@ -49,7 +66,7 @@ size_t exactName(const std::string& line, const std::string& name,
   }
   return p;
 }
-// 문장 경계: 이전의 ; ) 또는 module 키워드 다음부터만 선언 키워드를 찾는다.
+// 문장 경계: 이전의 깊이 0인 ; ) 또는 module 키워드 다음부터만 찾는다.
 size_t statementStart(const SourceSnapshot& snap, size_t before) {
   size_t lo = 0;
   const size_t semi = lastAtOrBefore(snap.semiPos, before);

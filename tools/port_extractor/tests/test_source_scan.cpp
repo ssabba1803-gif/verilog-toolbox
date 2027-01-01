@@ -67,6 +67,35 @@ TEST(SourceScan, PortNamedRefOrModuleBusKeepsRange) {
   EXPECT_EQ(lastDeclKeyword(snap, bus), inPos);
 }
 
+TEST(SourceScan, ParenInsideRangeKeepsDeclarationAndArray) {
+  const std::string src =
+      "module top #(parameter int AW = 4) (\n"
+      "  input  wire [(1<<AW)-1:0] x [0:3],\n"
+      "  input  wire [AW-1:0] y [0:(1<<2)-1],\n"
+      "  input  logic [$clog2(DEPTH)-1:0] z\n"
+      ");\nendmodule\n";
+  const SourceSnapshot snap = makeSourceSnapshot(src);
+  const std::string& clean = snap.clean;
+  const size_t xPos = src.find("] x") + 2;
+  const size_t inX = src.find("input");
+  EXPECT_EQ(lastDeclKeyword(snap, xPos), inX);
+  EXPECT_EQ(bracketsBetween(clean, inX, xPos), "[(1<<AW)-1:0]");
+  const size_t stopX = declStop(clean, xPos + 1);
+  EXPECT_EQ(clean.substr(xPos, stopX - xPos), "x [0:3]");
+  const size_t yPos = src.find("] y") + 2;
+  const size_t inY = src.find("input", xPos);
+  EXPECT_EQ(lastDeclKeyword(snap, yPos), inY);
+  EXPECT_EQ(bracketsBetween(clean, inY, yPos), "[AW-1:0]");
+  const size_t stopY = declStop(clean, yPos + 1);
+  EXPECT_EQ(bracketsBetween(clean, yPos + 1, stopY), "[0:(1<<2)-1]");
+  const size_t zPos = src.find("] z") + 2;
+  const size_t inZ = src.find("input", yPos);
+  EXPECT_EQ(lastDeclKeyword(snap, zPos), inZ);
+  EXPECT_EQ(bracketsBetween(clean, inZ, zPos), "[$clog2(DEPTH)-1:0]");
+  const size_t stopZ = declStop(clean, zPos + 1);
+  EXPECT_EQ(bracketsBetween(clean, zPos + 1, stopZ), "");
+}
+
 TEST(SourceScan, ManyAnsiPortsUseNearestDeclaration) {
   std::string src = "module top (\n";
   for (int i = 0; i < 300; ++i) {

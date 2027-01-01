@@ -24,8 +24,7 @@ void fillSourceRanges(const slang::ast::PortSymbol& p,
   auto begin = srcscan::lastDeclKeyword(*snapshot, namePos);
   if (begin == std::string::npos) { return; }
   out.rangeText = srcscan::bracketsBetween(clean, begin, namePos);
-  size_t stop = clean.find_first_of(",;)", namePos + out.name.size());
-  if (stop == std::string::npos) { stop = clean.size(); }
+  size_t stop = srcscan::declStop(clean, namePos + out.name.size());
   out.arrayText = srcscan::bracketsBetween(clean, namePos + out.name.size(),
                                            stop);
 }

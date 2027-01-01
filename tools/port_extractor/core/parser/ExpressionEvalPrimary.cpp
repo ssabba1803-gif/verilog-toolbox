@@ -26,7 +26,7 @@ ExprResult ExprEvaluator::parseUnary() {
 }
 
 ExprResult ExprEvaluator::parseParen() {
-  ExprResult v = parseAdd();
+  ExprResult v = parseShift();
   if (v.state != ExprState::Ok) { return v; }
   if (!eatOp(")")) {
     return exprFail(ExprState::Invalid, "닫는 괄호 ) 누락");
@@ -57,7 +57,7 @@ ExprResult ExprEvaluator::parseClog2() {
   if (!eatOp("(")) {
     return exprFail(ExprState::Invalid, "$clog2 인자 형식 오류");
   }
-  ExprResult v = parseAdd();
+  ExprResult v = parseShift();
   if (v.state != ExprState::Ok) { return v; }
   if (!eatOp(")")) {
     return exprFail(ExprState::Invalid, "$clog2 닫는 괄호 누락");
