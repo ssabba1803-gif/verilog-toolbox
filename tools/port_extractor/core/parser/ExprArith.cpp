@@ -60,6 +60,32 @@ ExprResult arithNeg(long long a) {
   return exprOk(-a);
 }
 
+// Verilog 시프트(<<, >>, <<<, >>>). 폭 계산용이라 값은 부호 있는 64비트에
+// 들어오는 것만 정상으로 본다.
+ExprResult arithShl(long long a, long long b) {
+  if (b < 0) { return exprFail(ExprState::Invalid, "음수 시프트"); }
+  if (a == 0) { return exprOk(0); }
+  if (b >= 63) { return exprFail(ExprState::Invalid, "시프트 오버플로"); }
+  const unsigned long long ua = static_cast<unsigned long long>(a);
+  const unsigned long long r = ua << b;
+  if (r > static_cast<unsigned long long>(LLONG_MAX)) {
+    return exprFail(ExprState::Invalid, "시프트 오버플로");
+  }
+  return exprOk(static_cast<long long>(r));
+}
+
+ExprResult arithShr(long long a, long long b, bool arith) {
+  if (b < 0) { return exprFail(ExprState::Invalid, "음수 시프트"); }
+  if (b >= 64 && arith && a < 0) { return exprOk(-1); }
+  if (b >= 64) { return exprOk(0); }
+  if (arith) { return exprOk(a >> b); }
+  const unsigned long long u = static_cast<unsigned long long>(a) >> b;
+  if (u > static_cast<unsigned long long>(LLONG_MAX)) {
+    return exprFail(ExprState::Invalid, "시프트 오버플로");
+  }
+  return exprOk(static_cast<long long>(u));
+}
+
 // 정수 거듭제곱. 음수 지수는 IEEE에서도 0/x로 갈려 폭 계산에는 쓰지 않는다.
 ExprResult arithPow(long long a, long long b) {
   if (b < 0) {

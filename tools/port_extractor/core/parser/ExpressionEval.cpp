@@ -29,7 +29,7 @@ bool ExprEvaluator::eatOp(const char* text) {
 }
 
 ExprResult ExprEvaluator::run() {
-  ExprResult v = parseAdd();
+  ExprResult v = parseShift();
   if (v.state != ExprState::Ok) { return v; }
   const ExprToken& t = peek();
   if (t.kind == ExprTokKind::End) { return v; }

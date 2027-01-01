@@ -73,6 +73,18 @@ std::vector<ExprToken> tokenizeExpr(const std::string& s) {
       i += 2;
       continue;
     }
+    if (c == '<' || c == '>') {
+      const bool three = i + 2 < s.size() && s[i + 1] == c &&
+                         s[i + 2] == c;
+      const bool two = i + 1 < s.size() && s[i + 1] == c;
+      const size_t n = three ? 3 : (two ? 2 : 1);
+      ExprToken t;
+      t.kind = ExprTokKind::Op;
+      t.text = s.substr(i, n);
+      out.push_back(t);
+      i += n;
+      continue;
+    }
     ExprToken t;
     t.kind = ExprTokKind::Op;
     t.text = std::string(1, c);

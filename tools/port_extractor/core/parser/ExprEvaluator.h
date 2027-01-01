@@ -18,6 +18,7 @@ class ExprEvaluator {
   const ExprToken& peek() const;
   bool isOp(const char* text) const;
   bool eatOp(const char* text);
+  ExprResult parseShift();
   ExprResult parseAdd();
   ExprResult parseAddBody();
   ExprResult parseMul();
