@@ -1,4 +1,5 @@
 #pragma once
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -13,8 +14,12 @@ inline std::string outPath(const std::string& name) {
   return std::string(ST_OUT_DIR) + "/" + name;
 }
 
+inline std::filesystem::path utf8Path(const std::string& path) {
+  return std::filesystem::path(std::u8string(path.begin(), path.end()));
+}
+
 inline std::string readAll(const std::string& path) {
-  std::ifstream f(path, std::ios::binary);
+  std::ifstream f(utf8Path(path), std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(f),
                      std::istreambuf_iterator<char>());
 }

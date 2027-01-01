@@ -1,5 +1,6 @@
 #include "verify/ActualExtract.h"
 #include "verify/SlangShared.h"
+#include "io/XlsxPathInternal.h"
 
 #ifdef TOP_VERIFY_HAS_SLANG
 #include <exception>
@@ -12,6 +13,20 @@
 
 namespace top::verify {
 namespace drvdetail {
+
+// slang의 SourceLoader는 좁은 경로 문자열을 Windows ANSI 코드페이지의
+// fs::path로 해석한다. ASCII면 그대로, 비ASCII면 8.3 ASCII 짧은 경로,
+// 그것도 없으면 ANSI 바이트로 넘긴다.
+std::string slangArg(const QString& path) {
+#ifdef _WIN32
+  if (pathdetail::isAsciiText(path)) { return path.toStdString(); }
+  const QString shortPath = pathdetail::shortAsciiPath(path);
+  if (!shortPath.isEmpty()) { return shortPath.toStdString(); }
+  return path.toLocal8Bit().toStdString();
+#else
+  return path.toStdString();
+#endif
+}
 
 void collectErrors(slang::ast::Compilation& comp,
                    const slang::SourceManager& sm, RawTop& raw) {
@@ -40,7 +55,7 @@ RawTop runSlangFiles(const QStringList& files, const QString& topName) {
   driver.addStandardArgs();
   driver.languageVersion = slang::LanguageVersion::v1800_2017;
   for (const QString& f : files) {
-    driver.sourceLoader.addFiles(f.toStdString());
+    driver.sourceLoader.addFiles(drvdetail::slangArg(f));
   }
   try {
     if (!driver.parseAllSources()) {

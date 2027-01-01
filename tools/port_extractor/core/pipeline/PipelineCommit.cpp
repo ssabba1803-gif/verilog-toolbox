@@ -33,15 +33,18 @@ CommitOutcome commitOutput(const OutputPlan& plan) {
   if (hadBackup) {
     restored = moveExclusive(plan.backupPath, plan.finalPath, err);
   } else {
-    restored = !fileExists(plan.finalPath) || removeFile(plan.finalPath);
+    // 백업이 없다는 것은 '교체 전에 최종 파일이 없었다'는 계획이다. 그 사이
+    // 다른 프로세스가 최종 경로를 먼저 만들었다면(moveExclusive 실패) 그 파일은
+    // 남의 결과이므로 지우지 않고 그대로 보존한다.
+    restored = !fileExists(plan.finalPath);
   }
   removeFile(plan.tempPath);
   if (restored) {
     out.state = hadBackup ? "이전 파일 복원됨" : "새 파일 없음(기존 상태 유지)";
+  } else if (hadBackup) {
+    out.state = "백업 복원 실패(백업: " + plan.backupPath + ")";
   } else {
-    out.state = hadBackup
-        ? "백업 복원 실패(백업: " + plan.backupPath + ")"
-        : "새 파일 삭제 실패(파일 남아 있음)";
+    out.state = "다른 프로세스가 먼저 만든 최종 파일 보존(삭제 안 함)";
   }
   return out;
 }

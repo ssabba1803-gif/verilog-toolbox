@@ -1,4 +1,5 @@
 #include "PptxEmitter.h"
+#include <filesystem>
 #include <fstream>
 #include "PptxParts.h"
 #include "PptxShapes.h"
@@ -9,6 +10,13 @@ namespace {
 
 void setErr(std::string* err, const std::string& msg) {
   if (err != nullptr) { *err = msg; }
+}
+
+// 인자는 UTF-8 경로다. std::ofstream(const char*)는 Windows에서 ANSI
+// 코드페이지로 해석해 한글 %TEMP% 같은 비ASCII 경로를 열지 못하므로,
+// fs::path로 넘겨 Windows에서는 wide 경로로 열게 한다.
+std::filesystem::path utf8Path(const std::string& path) {
+  return std::filesystem::path(std::u8string(path.begin(), path.end()));
 }
 
 std::string slidePath(int n) {
@@ -52,7 +60,7 @@ bool writePptx(const std::string& path, const std::vector<SlideSpec>& slides,
               pptx::partSlideRels());
   }
   std::string bytes = z.finish();
-  std::ofstream f(path, std::ios::binary);
+  std::ofstream f(utf8Path(path), std::ios::binary);
   if (!f) {
     setErr(err, "PPTX 파일을 열 수 없음: " + path);
     return false;

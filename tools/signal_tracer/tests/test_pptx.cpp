@@ -47,6 +47,23 @@ TEST(Pptx, WritesZipPackageWithRequiredParts) {
   }
 }
 
+TEST(Pptx, WritesToNonAsciiUtf8Path) {
+  // 한글 %TEMP%처럼 비ASCII 경로에도 PPTX를 열고 쓸 수 있어야 한다.
+  const std::string dir = pptxutil::outPath(std::string("pptx_한글_경로"));
+  std::filesystem::create_directories(pptxutil::utf8Path(dir));
+  const std::string path = dir + "/신호_연결도.pptx";
+  std::vector<SlideSpec> slides = pptxutil::demoSlides();
+  PptxOptions opt;
+  opt.title = "Non-ASCII Path";
+  std::string err;
+  ASSERT_TRUE(writePptx(path, slides, opt, &err)) << err;
+  const std::string bytes = pptxutil::readAll(path);
+  ASSERT_GT(bytes.size(), 2000u);
+  EXPECT_EQ(bytes.rfind("PK\x03\x04", 0), 0u);
+  std::error_code ec;
+  std::filesystem::remove_all(pptxutil::utf8Path(dir), ec);
+}
+
 TEST(Pptx, SlideXmlHasEditableShapesAndUniqueIds) {
   DesignGraph g = demo::buildDemoGraph();
   LayoutPlan plan =

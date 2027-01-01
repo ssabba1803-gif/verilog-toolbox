@@ -53,6 +53,42 @@ TEST(SaveGuard, TxtFailureDeletesNewExcel) {
   fs::remove_all(dir);
 }
 
+TEST(SaveGuard, CompetitorFileAtFinalPathIsPreserved) {
+  fs::path dir = freshDir("vpe_save_new_race");
+  std::string d = dir.string();
+  OutputPlan p = planOutput(d, "top_ports", ".xlsx", false, false, "S5");
+  ASSERT_TRUE(p.backupPath.empty());
+  writeAllBytes(p.tempPath, "ours");
+  // 계획한 뒤 다른 프로세스가 최종 경로를 먼저 만들었다.
+  writeAllBytes(p.finalPath, "rival");
+  CommitOutcome out = commitOutput(p);
+  EXPECT_FALSE(out.ok);
+  EXPECT_EQ(readText(p.finalPath), "rival");
+  EXPECT_FALSE(fileExists(p.tempPath));
+  EXPECT_NE(out.state.find("보존"), std::string::npos);
+  fs::remove_all(dir);
+}
+
+TEST(SaveGuard, PairCommitKeepsCompetitorExcelAndOldTxt) {
+  fs::path dir = freshDir("vpe_save_pair_race");
+  std::string d = dir.string();
+  std::string t = (dir / "top_ports_report.txt").string();
+  writeAllBytes(t, "oldt");
+  OutputPlan xp = planOutput(d, "top_ports", ".xlsx", false, false, "S6");
+  OutputPlan tp =
+      planOutput(d, "top_ports_report", ".txt", true, false, "S6");
+  writeAllBytes(xp.tempPath, "newx");
+  writeAllBytes(tp.tempPath, "newt");
+  writeAllBytes(xp.finalPath, "rivalx");
+  std::string err;
+  EXPECT_FALSE(commitPairOutputs(xp, tp, err));
+  EXPECT_EQ(readText(xp.finalPath), "rivalx");
+  EXPECT_EQ(readText(t), "oldt");
+  EXPECT_NE(err.find("Excel 저장 실패"), std::string::npos);
+  EXPECT_FALSE(hasTempLeftover(dir));
+  fs::remove_all(dir);
+}
+
 TEST(SaveGuard, WritePairFailureKeepsExistingAndCleansTemp) {
 #ifndef VPE_HAS_XLSXWRITER
   fs::path dir = freshDir("vpe_save_pair_fail");

@@ -3,6 +3,9 @@
 #include <QFile>
 #include <QSaveFile>
 #include <QUuid>
+#ifdef _WIN32
+#include "frontend/SlangStageCopy.h"
+#endif
 
 #ifdef HIER_HAS_XLSXWRITER
 #include <xlsxwriter.h>
@@ -16,7 +19,14 @@ bool writeReportXlsx(const QString& path, const ReportBook& book,
     error = QStringLiteral("저장할 Excel 경로가 비어 있습니다.");
     return false;
   }
-  const QString tempPath = QDir::tempPath() +
+  // libxlsxwriter에 넘기는 경로다. 한글 %TEMP%를 피하려고 Windows에서는
+  // 8.3 ASCII 짧은 경로를 우선 쓰고, 없으면 시스템 임시 폴더를 그대로 쓴다.
+  QString tempDir = QDir::tempPath();
+#ifdef _WIN32
+  const QString asciiBase = slangstage::win::asciiTempBase();
+  if (!asciiBase.isEmpty()) { tempDir = asciiBase; }
+#endif
+  const QString tempPath = tempDir +
       QStringLiteral("/vt_hier_%1.xlsx")
           .arg(QUuid::createUuid().toString(QUuid::Id128));
   ::lxw_workbook* wb = workbook_new(tempPath.toUtf8().constData());

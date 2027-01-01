@@ -1,6 +1,7 @@
 set(VPE_TEST_SOURCES
   "test_reader.cpp"
   "test_temp_cleanup.cpp"
+  "test_temp_cleanup2.cpp"
   "test_input_preparer.cpp"
   "test_expr_width.cpp"
   "test_width_columns.cpp"

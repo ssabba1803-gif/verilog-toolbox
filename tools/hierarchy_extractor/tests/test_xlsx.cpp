@@ -1,3 +1,4 @@
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
@@ -28,6 +29,26 @@ HV_TEST(ReportBookXlsx) {
   QString err2;
   const bool bad = hv::writeReportXlsx(QString(), book, err2);
   ctx.check(!bad && !err2.isEmpty(), "empty path reports error");
+#endif
+}
+
+HV_TEST(XlsxNonAsciiPath) {
+#ifdef HIER_HAS_XLSXWRITER
+  const hv::HierarchyResult r =
+      hv::extractHierarchy(hvtest::folderConfig("basic_hier"));
+  const hv::ReportBook book = hv::buildReportBook(r);
+  QTemporaryDir dir;
+  const QString sub = dir.filePath(QString::fromUtf8("한글_출력"));
+  ctx.check(QDir().mkpath(sub), "korean output dir created");
+  const QString path = sub + QString::fromUtf8("/계층_보고서.xlsx");
+  QString err;
+  const bool ok = hv::writeReportXlsx(path, book, err);
+  ctx.check(ok && err.isEmpty(), "xlsx written: " + err.toStdString());
+  QFile f(path);
+  ctx.check(f.open(QIODevice::ReadOnly) && f.read(2) == "PK",
+            "xlsx starts with PK zip magic");
+#else
+  ctx.check(true, "xlsxwriter 미연결: 생략");
 #endif
 }
 

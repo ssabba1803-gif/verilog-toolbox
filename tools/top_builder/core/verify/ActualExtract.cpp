@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QSet>
 #include <QTemporaryDir>
+#include "io/XlsxPathInternal.h"
 #include "verify/VerifyStub.h"
 namespace top::verify {
 namespace extractdetail {
@@ -49,7 +50,8 @@ RawTop extractActual(const QString& topName, const QString& topCode,
     fail.fatalError = "검증할 su<숫자>_<모듈명>.xlsx 모듈이 없습니다.";
     return fail;
   }
-  QTemporaryDir dir;
+  // 한글 %TEMP%에서는 slang이 경로를 못 열 수 있으니 ASCII 임시 폴더를 쓴다.
+  QTemporaryDir dir(pathdetail::tempDirTemplate("top_l1"));
   if (!dir.isValid()) {
     fail.fatalError = "임시 폴더를 만들지 못했습니다.";
     return fail;

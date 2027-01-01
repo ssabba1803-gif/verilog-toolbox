@@ -18,4 +18,5 @@ class BackendQtTest : public QObject {
   void hierDepthState();
   void signalTracerCodePicker();
   void signalTracerPptxTempCleanup();
+  void signalTracerPptxKoreanTempPath();
 };
