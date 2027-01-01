@@ -19,5 +19,17 @@ QString shortAsciiPath(const QString& path);
 // Windows에서 볼륨을 판별하지 못하면 false, 그 외 플랫폼은 항상 true.
 bool sameVolume(const QString& a, const QString& b);
 
+// ASCII 임시 폴더 고르기(테스트용 순수 함수): tempPath가 ASCII면 그대로,
+// 아니면 8.3 ASCII 짧은 경로, 둘 다 ASCII가 아니면 빈 문자열.
+QString pickAsciiBase(const QString& tempPath, const QString& shortPath);
+
+// 다른 엔진(좁은 경로를 ANSI로 해석하는 slang 등)에 넘길 ASCII 임시 폴더.
+// Windows에서 한글이면 8.3 짧은 경로, 없으면 빈 문자열. 그 외 OS는 tempPath.
+QString asciiTempBase();
+
+// QTemporaryDir 템플릿 "<ASCII 임시 폴더>/vt_<name>_XXXXXX".
+// ASCII 임시 폴더가 없으면 QDir::tempPath() 아래에 만든다.
+QString tempDirTemplate(const QString& name);
+
 }  // namespace pathdetail
 }  // namespace top

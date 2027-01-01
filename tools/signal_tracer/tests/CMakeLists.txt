@@ -54,6 +54,7 @@ if(TARGET Qt6::Test AND TARGET vpe_backend AND TARGET st_backend
     "test_backend_vpe_snippet_qt.cpp"
     "test_backend_hier_st_qt.cpp"
     "test_backend_st_export_qt.cpp"
+    "test_backend_st_korean_qt.cpp"
   )
   target_link_libraries(qt_backend_tests PRIVATE vpe_backend st_backend
                         hier_backend toolbox_shared Qt6::Test Qt6::Core)

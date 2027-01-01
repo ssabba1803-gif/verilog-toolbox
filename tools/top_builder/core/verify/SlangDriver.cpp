@@ -34,13 +34,18 @@ void collectErrors(slang::ast::Compilation& comp,
 
 }  // namespace drvdetail
 
-RawTop runSlangFiles(const QStringList& files, const QString& topName) {
+RawTop runSlangTexts(const QVector<SlangText>& sources,
+                     const QString& topName) {
   RawTop raw;
   slang::driver::Driver driver;
   driver.addStandardArgs();
   driver.languageVersion = slang::LanguageVersion::v1800_2017;
-  for (const QString& f : files) {
-    driver.sourceLoader.addFiles(f.toStdString());
+  // 파일 경로 대신 원문 버퍼를 넘긴다. 경로는 ASCII 논리 이름만 쓴다.
+  for (const SlangText& s : sources) {
+    const std::string name = s.name.toStdString();
+    const std::string text = s.text.toStdString();
+    driver.sourceLoader.addBuffer(
+        driver.sourceManager.assignText(name, text));
   }
   try {
     if (!driver.parseAllSources()) {
@@ -76,8 +81,9 @@ bool slangAvailable() { return true; }
 }  // namespace top::verify
 #else
 namespace top::verify {
-RawTop runSlangFiles(const QStringList& files, const QString& topName) {
-  (void)files;
+RawTop runSlangTexts(const QVector<SlangText>& sources,
+                     const QString& topName) {
+  (void)sources;
   (void)topName;
   RawTop raw;
   raw.fatalError =

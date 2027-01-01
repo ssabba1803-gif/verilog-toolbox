@@ -77,4 +77,31 @@ bool resolveReadablePath(const QString& inputPath, QString& openPath,
 #endif
 }
 
+namespace pathdetail {
+QString pickAsciiBase(const QString& tempPath, const QString& shortPath) {
+  if (tempPath.isEmpty()) { return QString(); }
+  if (isAsciiText(tempPath)) { return tempPath; }
+  if (shortPath.isEmpty()) { return QString(); }
+  return isAsciiText(shortPath) ? shortPath : QString();
+}
+
+QString asciiTempBase() {
+#ifdef _WIN32
+  const QString tmp = QDir::tempPath();
+  return pickAsciiBase(tmp, shortAsciiPath(tmp));
+#else
+  return QDir::tempPath();
+#endif
+}
+
+QString tempDirTemplate(const QString& name) {
+  QString base = asciiTempBase();
+  if (base.isEmpty()) { base = QDir::tempPath(); }
+  while (base.endsWith(QLatin1Char('/')) || base.endsWith(QLatin1Char('\\'))) {
+    base.chop(1);
+  }
+  return base + "/vt_" + name + "_XXXXXX";
+}
+}  // namespace pathdetail
+
 }  // namespace top

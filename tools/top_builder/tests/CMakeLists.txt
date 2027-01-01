@@ -59,6 +59,7 @@ set(TOP_TEST_SOURCES
   "test_excel_guard.cpp"
   "test_excel_copy_readonly.cpp"
   "test_workdir.cpp"
+  "test_ascii_temp.cpp"
   "inst_util.h"
   "test_corner_r6.cpp"
   "test_corner_r6b.cpp"

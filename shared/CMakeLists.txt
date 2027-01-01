@@ -9,6 +9,8 @@ add_library(toolbox_shared STATIC
   "RecentFilesStore.cpp"
   "TempCleanup.h"
   "TempCleanup.cpp"
+  "TempCleanupMatch.h"
+  "TempCleanupMatch.cpp"
   "FileWatchGuard.h"
   "FileWatchGuard.cpp"
   "FileWatchGuardStable.cpp"

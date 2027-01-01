@@ -57,6 +57,12 @@ struct RawTop {
 
 namespace top::verify {
 
+// slang으로 해석할 Verilog 원문 한 개. 임시 파일 경로 대신 내용을 직접 넘긴다.
+struct SlangText {
+  QString name;  // 진단에 보이는 논리 이름(ASCII, 예: top_verify.v)
+  QString text;  // Verilog 원문
+};
+
 // slang Verilog 파서가 이 빌드에 연결되어 있는가.
 bool slangAvailable();
 
@@ -68,7 +74,8 @@ RawTop extractActual(const QString& topName, const QString& topCode,
                      const QStringList& params,
                      const QHash<QString, QString>& stubOverrides);
 
-// 내부: 임시 파일들을 slang으로 해석한다(ExtractInternal.cpp).
-RawTop runSlangFiles(const QStringList& files, const QString& topName);
+// 내부: 메모리의 Verilog 원문들을 slang으로 해석한다(ExtractInternal.cpp).
+RawTop runSlangTexts(const QVector<SlangText>& sources,
+                     const QString& topName);
 
 }  // namespace top::verify

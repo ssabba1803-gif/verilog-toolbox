@@ -1,4 +1,5 @@
 #include "SvgEmitter.h"
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include "SvgPrimitives.h"
@@ -8,6 +9,11 @@ namespace {
 
 void setErr(std::string* err, const std::string& msg) {
   if (err != nullptr) { *err = msg; }
+}
+
+// 인자는 UTF-8 경로다. Windows에서 비ASCII 경로도 열도록 fs::path로 넘긴다.
+std::filesystem::path utf8Path(const std::string& path) {
+  return std::filesystem::path(std::u8string(path.begin(), path.end()));
 }
 
 }  // namespace
@@ -33,7 +39,7 @@ std::string emitSvg(const SlideSpec& spec) {
 
 bool writeSvgFile(const std::string& path, const SlideSpec& spec,
                   std::string* err) {
-  std::ofstream f(path, std::ios::binary);
+  std::ofstream f(utf8Path(path), std::ios::binary);
   if (!f) {
     setErr(err, "SVG 파일을 열 수 없음: " + path);
     return false;

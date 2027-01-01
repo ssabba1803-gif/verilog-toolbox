@@ -1,6 +1,6 @@
 #include "verify/L2Verify.h"
-#include <QDir>
 #include <QTemporaryDir>
+#include "io/XlsxPathInternal.h"
 #include "verify/L2Internal.h"
 
 namespace top::verify {
@@ -33,7 +33,7 @@ L2Result runL2VerifyCancelable(const QString& topName,
     return res;
   }
   res.ran = true;
-  QTemporaryDir dir(QDir::tempPath() + "/vpe_top_l2_XXXXXX");
+  QTemporaryDir dir(pathdetail::tempDirTemplate("top_l2"));
   if (!dir.isValid()) {
     res.ran = false;
     res.errorText = "임시 폴더를 만들 수 없어 L2를 실행할 수 없습니다.";

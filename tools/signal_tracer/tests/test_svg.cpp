@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
+#include <filesystem>
 #include <regex>
 #include <set>
 #include <string>
 #include "TestUtil.h"
+#include "PptxUtil.h"
 #include "DemoGraph.h"
 #include "../core/tracer/SignalTracer.h"
 #include "../core/exporter/SvgEmitter.h"
@@ -62,4 +64,17 @@ TEST(Svg, HeaderFooterClutterRemoved) {
   EXPECT_EQ(svg.find("2 / 5"), std::string::npos);
   EXPECT_NE(svg.find("Top Hierarchy View"), std::string::npos);
   EXPECT_NE(svg.find("연결 상세 요약"), std::string::npos);
+}
+
+TEST(Svg, WritesToNonAsciiUtf8Path) {
+  DesignGraph g = demo::buildDemoGraph();
+  SlideSpec spec = testutil::specOf(traceSignal(g, "irq_pending"));
+  const std::string dir = std::string(ST_OUT_DIR) + "/svg_한글_경로";
+  std::filesystem::create_directories(pptxutil::utf8Path(dir));
+  const std::string path = dir + "/연결도.svg";
+  std::string err;
+  ASSERT_TRUE(writeSvgFile(path, spec, &err)) << err;
+  EXPECT_EQ(pptxutil::readAll(path).rfind("<?xml", 0), 0u);
+  std::error_code ec;
+  std::filesystem::remove_all(pptxutil::utf8Path(dir), ec);
 }
