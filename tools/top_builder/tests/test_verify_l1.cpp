@@ -57,7 +57,7 @@ TEST(VerifyL1, BaseFixturePassesWithManualAndSkip) {
   EXPECT_TRUE(vtest::hasPortStatus(v, Status::Skip, "pw"));
 }
 TEST(VerifyL1, PassesWithKoreanTempRoot) {
-  // 한글 %TEMP%에서도 L1 slang 검증이 끝까지 돼야 한다.
+  // 한글 %TEMP%에서도 L1 slang 검증이 끝까지 돼야 한다(파일 대신 메모리 버퍼).
   QTemporaryDir tmp;
   ASSERT_TRUE(tmp.isValid());
   const QString kdir = tmp.filePath(QString::fromUtf8("한글_임시"));
@@ -79,6 +79,10 @@ TEST(VerifyL1, PassesWithKoreanTempRoot) {
   EXPECT_TRUE(v.ok) << vtest::dumpRows(v);
   EXPECT_TRUE(v.fatalError.isEmpty());
   EXPECT_EQ(v.failCount, 0);
+  // 임시 파일을 만들지 않으므로 한글 임시 폴더에 찌꺼기가 남지 않는다.
+  const QDir kd(kdir);
+  EXPECT_TRUE(kd.entryList(QDir::AllEntries | QDir::NoDotAndDotDot)
+                  .isEmpty());
 }
 TEST(VerifyL1, ConcatRoundTripPasses) {
   const top::BuildResult b = vtest::concatFixture();

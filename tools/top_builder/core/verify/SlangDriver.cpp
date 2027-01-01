@@ -1,6 +1,5 @@
 #include "verify/ActualExtract.h"
 #include "verify/SlangShared.h"
-#include "io/XlsxPathInternal.h"
 
 #ifdef TOP_VERIFY_HAS_SLANG
 #include <exception>
@@ -13,20 +12,6 @@
 
 namespace top::verify {
 namespace drvdetail {
-
-// slang의 SourceLoader는 좁은 경로 문자열을 Windows ANSI 코드페이지의
-// fs::path로 해석한다. ASCII면 그대로, 비ASCII면 8.3 ASCII 짧은 경로,
-// 그것도 없으면 ANSI 바이트로 넘긴다.
-std::string slangArg(const QString& path) {
-#ifdef _WIN32
-  if (pathdetail::isAsciiText(path)) { return path.toStdString(); }
-  const QString shortPath = pathdetail::shortAsciiPath(path);
-  if (!shortPath.isEmpty()) { return shortPath.toStdString(); }
-  return path.toLocal8Bit().toStdString();
-#else
-  return path.toStdString();
-#endif
-}
 
 void collectErrors(slang::ast::Compilation& comp,
                    const slang::SourceManager& sm, RawTop& raw) {
@@ -49,13 +34,18 @@ void collectErrors(slang::ast::Compilation& comp,
 
 }  // namespace drvdetail
 
-RawTop runSlangFiles(const QStringList& files, const QString& topName) {
+RawTop runSlangTexts(const QVector<SlangText>& sources,
+                     const QString& topName) {
   RawTop raw;
   slang::driver::Driver driver;
   driver.addStandardArgs();
   driver.languageVersion = slang::LanguageVersion::v1800_2017;
-  for (const QString& f : files) {
-    driver.sourceLoader.addFiles(drvdetail::slangArg(f));
+  // 파일 경로 대신 원문 버퍼를 넘긴다. 경로는 ASCII 논리 이름만 쓴다.
+  for (const SlangText& s : sources) {
+    const std::string name = s.name.toStdString();
+    const std::string text = s.text.toStdString();
+    driver.sourceLoader.addBuffer(
+        driver.sourceManager.assignText(name, text));
   }
   try {
     if (!driver.parseAllSources()) {
@@ -91,8 +81,9 @@ bool slangAvailable() { return true; }
 }  // namespace top::verify
 #else
 namespace top::verify {
-RawTop runSlangFiles(const QStringList& files, const QString& topName) {
-  (void)files;
+RawTop runSlangTexts(const QVector<SlangText>& sources,
+                     const QString& topName) {
+  (void)sources;
   (void)topName;
   RawTop raw;
   raw.fatalError =
